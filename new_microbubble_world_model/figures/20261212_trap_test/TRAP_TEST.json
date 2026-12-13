@@ -1,0 +1,3242 @@
+{
+ "settings": {
+  "purpose": "“声阱的形状”测试用到的全部数：只开一对喇叭、波谷压在团上时，声压为零的地方是一条线（线形声阱）；再开垂直的那一对、也是波谷、错开四分之一拍时，声压为零的地方只剩一个点（点形声阱）。先线、再点、再线，看团是不是跟着在长条和圆盘之间变；团原样（紧）和摊开（松）各试一遍，把“宽”和“松”分开看。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "spread": {
+    "medium": [
+     1.0,
+     1.6
+    ],
+    "large": [
+     1.0,
+     2.0
+    ]
+   },
+   "use": "用“音调跟着团走”测试里这几档大小的起点。spread：每一档的团各试这几种摊开的倍数，1 = 原样；大于 1 = 把主要的团里每个粒子（一组 16 个泡）离团的中心的水平距离乘以这个数，高度不变，别的粒子不动（团变宽、变松，泡的个数不变）。中等的团原样约 43 微米宽，摊开 1.6 倍约 69 微米，和大的团原样一样宽；大的团摊开 2 倍约 140 微米，约是 2.75 MHz 半个波长（269 微米）的一半。"
+  },
+  "commands": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "point": 1.0,
+   "pairs": [
+    0,
+    2
+   ],
+   "phases": [
+    [
+     "line",
+     10
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "line",
+     10
+    ]
+   ],
+   "use": "音调一直是 tone_Hz。pairs：每个起点试这几对喇叭（两个方向，相差 45°）。line = 只开这一对，两片的强弱都是 strength，先后调成波谷压在主要的团起点时的中心（线形声阱：声压为零的线垂直于这一对的连线）。point = 再加开和它垂直的那一对，强弱是 strength × point，也是波谷压在同一个中心，并和这一对的条纹错开四分之一拍（点形声阱；pairs.pair_commands 的 point）。phases：依次用哪种声阱、各几步（一步 0.102 秒，和造样本时一步一样长）。声阱一直不挪地方，不跟着团走。"
+  },
+  "save_every_steps": 8,
+  "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，30 步里有 751 个时刻，量形状、做动画用（同“保持”测试）。"
+ },
+ "tone_MHz": 2.75,
+ "step_s": 0.10200000000000001,
+ "phases": [
+  "line",
+  "point",
+  "line"
+ ],
+ "phase_end_steps": [
+  10,
+  20,
+  30
+ ],
+ "stem_peak_kPa": {
+  "line": {
+   "counted": 40,
+   "median": 11.97571197500995,
+   "p25": 11.971953718394067,
+   "p75": 11.986862638836836
+  },
+  "point": {
+   "counted": 40,
+   "median": 17.209445778596816,
+   "p25": 16.85231566462524,
+   "p75": 17.77370024595333
+  }
+ },
+ "pressure_at_start_centre_kPa": {
+  "line": {
+   "counted": 40,
+   "median": 0.07660950766537565,
+   "p25": 0.049361667697638,
+   "p75": 0.14110690728817799
+  },
+  "point": {
+   "counted": 40,
+   "median": 0.15490547852349787,
+   "p25": 0.09678300892661272,
+   "p75": 0.2057933974212993
+  }
+ },
+ "arms": {
+  "Medium clusters, as is": {
+   "runs": 10,
+   "finished": 10,
+   "diameter_at_start_um": {
+    "counted": 10,
+    "median": 43.19927352195477,
+    "p25": 41.437070635169526,
+    "p75": 44.01367853584288
+   },
+   "width_at_start_um": {
+    "counted": 10,
+    "median": 42.49201088750754,
+    "p25": 41.765802131531146,
+    "p75": 44.84180935388779
+   },
+   "length_at_start_um": {
+    "counted": 10,
+    "median": 43.91171019696725,
+    "p25": 41.66881375775156,
+    "p75": 44.304795319484754
+   },
+   "aspect_at_start": {
+    "counted": 10,
+    "median": 1.01090762359257,
+    "p25": 0.9802592947672246,
+    "p75": 1.0390994491259138
+   },
+   "touching_neighbours_at_start": {
+    "counted": 10,
+    "median": 6.485714285714286,
+    "p25": 6.363636363636363,
+    "p75": 6.571428571428571
+   },
+   "largest_piece_share_at_start": {
+    "counted": 10,
+    "median": 1.0,
+    "p25": 1.0,
+    "p75": 1.0
+   },
+   "first_step": {
+    "force_wants_width_percent": {
+     "counted": 10,
+     "median": -5.969186307914018,
+     "p25": -6.976557299254119,
+     "p75": -5.1090771689312495
+    },
+    "width_change_percent": {
+     "counted": 10,
+     "median": -0.15223696179813564,
+     "p25": -0.2632812935597689,
+     "p75": -0.01244033341467863
+    },
+    "width_change_over_force_wants": {
+     "counted": 10,
+     "median": 0.02184359432150541,
+     "p25": 0.0022443796766252163,
+     "p75": 0.062358338910858416
+    },
+    "force_wants_length_percent": {
+     "counted": 10,
+     "median": -1.689764820115062,
+     "p25": -2.107010397804039,
+     "p75": -1.1318371782168366
+    },
+    "length_change_percent": {
+     "counted": 10,
+     "median": 0.014608335048652277,
+     "p25": -0.12233983552247822,
+     "p75": 0.01697293362407077
+    }
+   },
+   "phase_1_line": {
+    "steps": [
+     1,
+     10
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.9359908302121002,
+     "p25": -1.7823158257138672,
+     "p75": -0.05363812024688286
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 0.13559529157471972,
+     "p25": -0.07093084152085943,
+     "p75": 1.5876284839948125
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -0.9359908302121002,
+     "p25": -1.7823158257138672,
+     "p75": -0.05363812024688286
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": 0.13559529157471972,
+     "p25": -0.07093084152085943,
+     "p75": 1.5876284839948125
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 42.02932530691797,
+     "p25": 40.11530156316882,
+     "p75": 43.32936993982958
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 44.10117056581372,
+     "p25": 43.00355263926586,
+     "p75": 44.329544379288976
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.0297753722690124,
+     "p25": 0.9867551305750161,
+     "p75": 1.0659945477517812
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.0078433976427807,
+     "p25": 1.0003866061351492,
+     "p75": 1.034280278521168
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 0.7811728522097682,
+     "p25": 0.038598802995980674,
+     "p75": 3.3699443097086874
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 6.4714285714285715,
+     "p25": 6.393939393939394,
+     "p75": 6.571428571428571
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.17909279554009905,
+     "p25": 0.15203403854969932,
+     "p75": 0.27985158030849006
+    }
+   },
+   "phase_2_point": {
+    "steps": [
+     11,
+     20
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.06598973655404751,
+     "p25": -0.7453699315746168,
+     "p75": 0.18366937585179272
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.5866677602112637,
+     "p25": -0.7807392092735614,
+     "p75": -0.2137299839375953
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -0.9677968580249678,
+     "p25": -2.603340475627112,
+     "p75": -0.6027880247264451
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": 0.20390676962593743,
+     "p25": -0.6639087091985459,
+     "p75": 0.5220974421878887
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 41.957899177563135,
+     "p25": 39.970377557406586,
+     "p75": 43.734177289961806
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 43.17773819624624,
+     "p25": 41.9681890429094,
+     "p75": 44.15648787883387
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.0467855385707838,
+     "p25": 0.997995642170252,
+     "p75": 1.0617355420286132
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.009787431259152,
+     "p25": 0.9993709134183225,
+     "p75": 1.0324190953924282
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.5547326899313945,
+     "p25": -0.9224674142734796,
+     "p75": 0.44581159902091
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 6.485714285714286,
+     "p25": 6.371212121212121,
+     "p75": 6.571428571428571
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.5227072866640308,
+     "p25": 0.39934686456880886,
+     "p75": 0.8883521461414707
+    }
+   },
+   "phase_3_line": {
+    "steps": [
+     21,
+     30
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.18775600329147807,
+     "p25": -0.4049077236021823,
+     "p75": -0.08927358214716065
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 0.084249318686657,
+     "p25": 0.004627168368035173,
+     "p75": 0.14694661859378644
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -1.3492899888633332,
+     "p25": -2.924752301774099,
+     "p75": -0.7881637812472881
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": 0.19565220938866343,
+     "p25": -0.5692515105329217,
+     "p75": 0.5468298254218944
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 41.72030587906835,
+     "p25": 39.80908946633401,
+     "p75": 43.704663045829236
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 43.18135526810544,
+     "p25": 42.26305176586567,
+     "p75": 44.19441333265793
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.055028534806729,
+     "p25": 1.0004962592496067,
+     "p75": 1.061803084025265
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.0128318675221442,
+     "p25": 1.0013991719554234,
+     "p75": 1.034519797282478
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 0.19908450145378476,
+     "p25": 0.04467358276259461,
+     "p75": 0.4483956865060977
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 6.4714285714285715,
+     "p25": 6.371212121212121,
+     "p75": 6.571428571428571
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.7636398450261235,
+     "p25": 0.41071409271000636,
+     "p75": 0.9456059489914679
+    }
+   },
+   "camera_pieces_at_end": {
+    "1": 10
+   },
+   "camera_length_width_at_start_um": [
+    {
+     "counted": 10,
+     "median": 54.862953186035156,
+     "p25": 54.336788177490234,
+     "p75": 55.069427490234375
+    },
+    {
+     "counted": 10,
+     "median": 49.979217529296875,
+     "p25": 48.84227752685547,
+     "p75": 50.90668487548828
+    }
+   ],
+   "camera_length_width_at_end_um": [
+    {
+     "counted": 10,
+     "median": 53.17601776123047,
+     "p25": 51.40243625640869,
+     "p75": 54.53638744354248
+    },
+    {
+     "counted": 10,
+     "median": 50.160743713378906,
+     "p25": 48.63101291656494,
+     "p75": 51.86929798126221
+    }
+   ]
+  },
+  "Medium clusters, spread ×1.6": {
+   "runs": 10,
+   "finished": 10,
+   "diameter_at_start_um": {
+    "counted": 10,
+    "median": 69.11883763512762,
+    "p25": 66.29931301627124,
+    "p75": 70.4218856573486
+   },
+   "width_at_start_um": {
+    "counted": 10,
+    "median": 67.98721799299065,
+    "p25": 66.82527538778368,
+    "p75": 71.74689469948136
+   },
+   "length_at_start_um": {
+    "counted": 10,
+    "median": 70.25873341959189,
+    "p25": 66.6701043729658,
+    "p75": 70.88767128774359
+   },
+   "aspect_at_start": {
+    "counted": 10,
+    "median": 1.0109076500286536,
+    "p25": 0.9802593655272136,
+    "p75": 1.0390994285582544
+   },
+   "touching_neighbours_at_start": {
+    "counted": 10,
+    "median": 0.19047619047619047,
+    "p25": 0.17777777777777778,
+    "p75": 0.2857142857142857
+   },
+   "largest_piece_share_at_start": {
+    "counted": 10,
+    "median": 0.040671971706454466,
+    "p25": 0.039047619047619046,
+    "p75": 0.05182072829131653
+   },
+   "first_step": {
+    "force_wants_width_percent": {
+     "counted": 10,
+     "median": -7.8605368617731415,
+     "p25": -9.12274256144638,
+     "p75": -6.396924921940359
+    },
+    "width_change_percent": {
+     "counted": 10,
+     "median": -7.121610570641568,
+     "p25": -7.780697511833544,
+     "p75": -5.843155331727034
+    },
+    "width_change_over_force_wants": {
+     "counted": 10,
+     "median": 0.893730120119579,
+     "p25": 0.8707520151848471,
+     "p75": 0.9227573917346721
+    },
+    "force_wants_length_percent": {
+     "counted": 10,
+     "median": -2.06990605890687,
+     "p25": -2.34226355992595,
+     "p75": -1.5693361886098298
+    },
+    "length_change_percent": {
+     "counted": 10,
+     "median": -1.8982538879765256,
+     "p25": -2.1149660118274913,
+     "p75": -1.4545499763667937
+    }
+   },
+   "phase_1_line": {
+    "steps": [
+     1,
+     10
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -48.815661484061906,
+     "p25": -52.97591220296475,
+     "p75": -41.75658501082162
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -8.889454434486382,
+     "p25": -9.777950565214066,
+     "p75": -7.615197812772816
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -48.815661484061906,
+     "p25": -52.97591220296475,
+     "p75": -41.75658501082162
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -8.889454434486382,
+     "p25": -9.777950565214066,
+     "p75": -7.615197812772816
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 41.91494165777317,
+     "p25": 39.82328368802374,
+     "p75": 44.4512149761001
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 64.07033275876591,
+     "p25": 60.6969537681969,
+     "p75": 64.89588391067333
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.4550360512598774,
+     "p25": 1.3943471678782724,
+     "p75": 1.607765907165036
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.494842700686328,
+     "p25": 1.402195627158369,
+     "p75": 1.545306862747881
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 40.18598169027362,
+     "p25": 33.78890486081487,
+     "p75": 43.52190707853952
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 3.7063492063492065,
+     "p25": 3.362914862914863,
+     "p75": 3.930952380952381
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 0.9408038042644578,
+     "p25": 0.9265863743709997,
+     "p75": 0.9885550082101806
+    },
+    "runs_with_largest_piece_below_0p9": 1,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.24262779285499814,
+     "p25": 0.1903434559100699,
+     "p75": 0.33060778127425405
+    }
+   },
+   "phase_2_point": {
+    "steps": [
+     11,
+     20
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -4.982410694221414,
+     "p25": -5.562190626961551,
+     "p75": 0.31677346079008417
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -13.695939536080546,
+     "p25": -17.304640164715465,
+     "p75": -10.999186156948568
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -49.60541064757509,
+     "p25": -57.84018180112337,
+     "p75": -44.05985041928213
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -23.19466064376257,
+     "p25": -25.867119842054255,
+     "p75": -19.041022839896677
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 41.07479522787281,
+     "p25": 37.77372094140945,
+     "p75": 44.4626747520884
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 54.624138545195066,
+     "p25": 52.122842543214716,
+     "p75": 56.21006816815391
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.3348076016530794,
+     "p25": 1.2581090682705653,
+     "p75": 1.4022226299560365
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.3348103571699774,
+     "p25": 1.2501816704291642,
+     "p75": 1.3660850813110814
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -10.872087169930825,
+     "p25": -13.549343622841434,
+     "p75": -6.081989386332241
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.705627705627705,
+     "p25": 5.663419913419913,
+     "p75": 5.728571428571429
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.5197725849834891,
+     "p25": 0.39629587341502215,
+     "p75": 0.9173437933277487
+    }
+   },
+   "phase_3_line": {
+    "steps": [
+     21,
+     30
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.6640040771321205,
+     "p25": -1.1859351769957305,
+     "p75": -0.07559325178309567
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 1.2281152443346484,
+     "p25": 0.3186695047915996,
+     "p75": 1.9061353154677272
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -49.95994822117541,
+     "p25": -59.97291214235524,
+     "p75": -44.900167857481044
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -21.695137323219964,
+     "p25": -24.40868600166941,
+     "p75": -17.782105311909138
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 40.9230803038705,
+     "p25": 37.19836115861733,
+     "p75": 44.179394184032915
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 54.82480859310323,
+     "p25": 52.80076591864078,
+     "p75": 57.242856982672905
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.3412807233315687,
+     "p25": 1.29429497765484,
+     "p75": 1.4292991537195503
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.3605636969135846,
+     "p25": 1.286085758528232,
+     "p75": 1.4125229673095947
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 2.0223975845385445,
+     "p25": 0.5890769155098509,
+     "p75": 2.9986433059124846
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.846320346320347,
+     "p25": 5.754545454545455,
+     "p75": 5.885714285714286
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.78976735370937,
+     "p25": 0.42477174225903136,
+     "p75": 1.0005164082284757
+    }
+   },
+   "camera_pieces_at_end": {
+    "1": 10
+   },
+   "camera_length_width_at_start_um": [
+    {
+     "counted": 10,
+     "median": 76.90343475341797,
+     "p25": 75.95674896240234,
+     "p75": 77.0645523071289
+    },
+    {
+     "counted": 10,
+     "median": 69.8753890991211,
+     "p25": 68.67805480957031,
+     "p75": 71.96131134033203
+    }
+   ],
+   "camera_length_width_at_end_um": [
+    {
+     "counted": 10,
+     "median": 60.96492576599121,
+     "p25": 58.03881072998047,
+     "p75": 64.24945735931396
+    },
+    {
+     "counted": 10,
+     "median": 48.387630462646484,
+     "p25": 45.80772399902344,
+     "p75": 49.81419277191162
+    }
+   ]
+  },
+  "Large clusters, as is": {
+   "runs": 10,
+   "finished": 10,
+   "diameter_at_start_um": {
+    "counted": 10,
+    "median": 69.44690538621941,
+    "p25": 68.68140869598436,
+    "p75": 69.54789414274386
+   },
+   "width_at_start_um": {
+    "counted": 10,
+    "median": 71.7418124093795,
+    "p25": 62.82410967189851,
+    "p75": 76.17890358036055
+   },
+   "length_at_start_um": {
+    "counted": 10,
+    "median": 66.9559489187804,
+    "p25": 61.874540666016436,
+    "p75": 75.22284732235184
+   },
+   "aspect_at_start": {
+    "counted": 10,
+    "median": 0.9788466641629955,
+    "p25": 0.8742980048208715,
+    "p75": 1.0767639021684503
+   },
+   "touching_neighbours_at_start": {
+    "counted": 10,
+    "median": 5.495652173913044,
+    "p25": 5.235294117647059,
+    "p75": 5.538461538461538
+   },
+   "largest_piece_share_at_start": {
+    "counted": 10,
+    "median": 0.9189024390243903,
+    "p25": 0.8533950617283951,
+    "p75": 1.0
+   },
+   "first_step": {
+    "force_wants_width_percent": {
+     "counted": 10,
+     "median": -4.617995232778096,
+     "p25": -4.946354938285042,
+     "p75": -2.7640246196663023
+    },
+    "width_change_percent": {
+     "counted": 10,
+     "median": -2.099287369226151,
+     "p25": -2.491140074176296,
+     "p75": -1.8168007896795406
+    },
+    "width_change_over_force_wants": {
+     "counted": 10,
+     "median": 0.5782353815491754,
+     "p25": 0.4903814049544611,
+     "p75": 0.669012992918711
+    },
+    "force_wants_length_percent": {
+     "counted": 10,
+     "median": -1.0286724854471125,
+     "p25": -1.3595087121107388,
+     "p75": -0.7300507413377155
+    },
+    "length_change_percent": {
+     "counted": 10,
+     "median": -0.2071716838040782,
+     "p25": -0.3620761435997992,
+     "p75": -0.1583203031614912
+    }
+   },
+   "phase_1_line": {
+    "steps": [
+     1,
+     10
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -12.881329916314009,
+     "p25": -14.195192654306387,
+     "p75": -9.090011367294467
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.14363189892261252,
+     "p25": -1.1242924891878436,
+     "p75": 0.3059886695975604
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -12.881329916314009,
+     "p25": -14.195192654306387,
+     "p75": -9.090011367294467
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -0.14363189892261252,
+     "p25": -1.1242924891878436,
+     "p75": 0.3059886695975604
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 64.1182741242017,
+     "p25": 53.62248737782652,
+     "p75": 69.38528368915975
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 68.63665113909875,
+     "p25": 60.75073846968968,
+     "p75": 74.90479778304746
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.0777714951418749,
+     "p25": 0.9756299590463573,
+     "p75": 1.2060294646257355
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.1339983160538725,
+     "p25": 1.0866578408742296,
+     "p75": 1.1524000901186184
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 12.57458179010153,
+     "p25": 8.310324869774986,
+     "p75": 14.181972437651151
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.745616535994298,
+     "p25": 5.668032786885246,
+     "p75": 5.823529411764706
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 1,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.2043238651766023,
+     "p25": 0.09143341674813148,
+     "p75": 0.4263847496240929
+    }
+   },
+   "phase_2_point": {
+    "steps": [
+     11,
+     20
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.656132600646141,
+     "p25": -2.7041087524439487,
+     "p75": 0.26288435764925044
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -8.279554151237114,
+     "p25": -9.735012811844175,
+     "p75": -5.557049897709179
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -11.567100621463666,
+     "p25": -20.689339578954648,
+     "p75": -9.20106095907774
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -8.819102169323433,
+     "p25": -10.55495766160805,
+     "p75": -5.410139173028002
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 63.23434315138181,
+     "p25": 54.74926397288456,
+     "p75": 67.4247904539555
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 66.5180282187587,
+     "p25": 56.14285723295468,
+     "p75": 70.19744654759657
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.0501003005718896,
+     "p25": 0.9813828657763085,
+     "p75": 1.1289009615920844
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.0728695782664706,
+     "p25": 1.0308575294822768,
+     "p75": 1.1055466740025013
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -5.8511596395674434,
+     "p25": -8.67839495088409,
+     "p75": -2.936981622675755
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.97219543555127,
+     "p25": 5.867647058823529,
+     "p75": 6.0
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.6263050878036294,
+     "p25": 0.4756810188008402,
+     "p75": 0.9950256441530266
+    }
+   },
+   "phase_3_line": {
+    "steps": [
+     21,
+     30
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.51683458624181,
+     "p25": -0.592386971031602,
+     "p75": 0.2973093012820219
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 1.0970843156449157,
+     "p25": 0.20164832987256595,
+     "p75": 1.9167455470072716
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -11.53293625542478,
+     "p25": -22.927117224071296,
+     "p75": -7.3729703936911815
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -7.168123906804931,
+     "p25": -10.472941830696593,
+     "p75": -3.448974712953827
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 61.38699801616777,
+     "p25": 54.99011036008618,
+     "p75": 66.66288734343455
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 67.01961207979178,
+     "p25": 57.26231960511037,
+     "p75": 71.23652206138448
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.0674202847597,
+     "p25": 0.9971580369717385,
+     "p75": 1.1781452542557533
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.1067408404659198,
+     "p25": 1.0638327808117087,
+     "p75": 1.1201720712619865
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 1.3662672278899939,
+     "p25": 0.6143487703236835,
+     "p75": 2.96684663540839
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.990196078431373,
+     "p25": 5.951065643648764,
+     "p75": 6.114859184531316
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 0,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.7564466870421447,
+     "p25": 0.5139777299482051,
+     "p75": 1.1142440147606516
+    }
+   },
+   "camera_pieces_at_end": {
+    "1": 10
+   },
+   "camera_length_width_at_start_um": [
+    {
+     "counted": 10,
+     "median": 80.5806884765625,
+     "p25": 80.57757568359375,
+     "p75": 81.92491912841797
+    },
+    {
+     "counted": 10,
+     "median": 68.32177734375,
+     "p25": 67.08731842041016,
+     "p75": 69.97935485839844
+    }
+   ],
+   "camera_length_width_at_end_um": [
+    {
+     "counted": 10,
+     "median": 74.5422477722168,
+     "p25": 71.0463924407959,
+     "p75": 77.56112480163574
+    },
+    {
+     "counted": 10,
+     "median": 65.2818603515625,
+     "p25": 63.23306655883789,
+     "p75": 69.0660572052002
+    }
+   ]
+  },
+  "Large clusters, spread ×2": {
+   "runs": 10,
+   "finished": 10,
+   "diameter_at_start_um": {
+    "counted": 10,
+    "median": 138.89381077243883,
+    "p25": 137.36281739196872,
+    "p75": 139.0957882854877
+   },
+   "width_at_start_um": {
+    "counted": 10,
+    "median": 143.48362307840046,
+    "p25": 125.64821930985724,
+    "p75": 152.35780714011236
+   },
+   "length_at_start_um": {
+    "counted": 10,
+    "median": 133.9118966859435,
+    "p25": 123.74908121678212,
+    "p75": 150.44569464936626
+   },
+   "aspect_at_start": {
+    "counted": 10,
+    "median": 0.9788466538463889,
+    "p25": 0.874298017200875,
+    "p75": 1.0767638958081382
+   },
+   "touching_neighbours_at_start": {
+    "counted": 10,
+    "median": 0.0392156862745098,
+    "p25": 0.034782608695652174,
+    "p75": 0.0784313725490196
+   },
+   "largest_piece_share_at_start": {
+    "counted": 10,
+    "median": 0.020061728395061727,
+    "p25": 0.01980728051391863,
+    "p75": 0.024
+   },
+   "first_step": {
+    "force_wants_width_percent": {
+     "counted": 10,
+     "median": -5.509250217894692,
+     "p25": -5.850531886516519,
+     "p75": -3.1569124312047627
+    },
+    "width_change_percent": {
+     "counted": 10,
+     "median": -4.964263224401536,
+     "p25": -5.233631691196789,
+     "p75": -2.9325831884745917
+    },
+    "width_change_over_force_wants": {
+     "counted": 10,
+     "median": 0.9267453294655836,
+     "p25": 0.8922835137927116,
+     "p75": 0.9314862581905395
+    },
+    "force_wants_length_percent": {
+     "counted": 10,
+     "median": -1.3685080428351184,
+     "p25": -1.9345278953015104,
+     "p75": -0.8964051885094636
+    },
+    "length_change_percent": {
+     "counted": 10,
+     "median": -1.234043844894519,
+     "p25": -1.6710975812840707,
+     "p75": -0.8341016290696261
+    }
+   },
+   "phase_1_line": {
+    "steps": [
+     1,
+     10
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -39.657491917092344,
+     "p25": -42.52001816433993,
+     "p75": -23.90256720905001
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -6.736864938023652,
+     "p25": -8.791023329466894,
+     "p75": -5.315202943255881
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -39.657491917092344,
+     "p25": -42.52001816433993,
+     "p75": -23.90256720905001
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -6.736864938023652,
+     "p25": -8.791023329466894,
+     "p75": -5.315202943255881
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 102.40440952893255,
+     "p25": 81.0988360061768,
+     "p75": 121.14667039974726
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 126.8358470139954,
+     "p25": 113.33739851872994,
+     "p75": 141.14823567372588
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.235457133498315,
+     "p25": 1.113527027101474,
+     "p75": 1.443342881453701
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.3621472782688877,
+     "p25": 1.212979718208505,
+     "p75": 1.3772973503756896
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 30.906213415472465,
+     "p25": 19.305312746465418,
+     "p75": 32.01231323915082
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 2.2131147540983607,
+     "p25": 1.9690963341858483,
+     "p75": 2.5888746803069056
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 0.31473944869703435,
+     "p25": 0.20985010706638116,
+     "p75": 0.37460834124723014
+    },
+    "runs_with_largest_piece_below_0p9": 10,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.4011214920878843,
+     "p25": 0.19173985236571112,
+     "p75": 0.48354863531308867
+    }
+   },
+   "phase_2_point": {
+    "steps": [
+     11,
+     20
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -27.598288819269875,
+     "p25": -30.992740349030896,
+     "p75": -23.367320198226416
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -27.815137874448567,
+     "p25": -31.87266554304035,
+     "p75": -22.840206263887687
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -68.38466196216922,
+     "p25": -71.07682883529327,
+     "p75": -47.89478376459439
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -34.96051106522464,
+     "p25": -38.80902073468504,
+     "p75": -28.64951386224768
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 75.3328015471723,
+     "p25": 60.03314350317515,
+     "p75": 94.96213843913617
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 97.04545211996505,
+     "p25": 82.4488570658299,
+     "p75": 113.5370730767282
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.2581488903429756,
+     "p25": 1.151136882434586,
+     "p75": 1.3730574209614157
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.3085158340853078,
+     "p25": 1.2308464699925965,
+     "p75": 1.3791536984879582
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -0.016523509798121117,
+     "p25": -4.348823103681528,
+     "p75": 5.395727932988582
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 4.696078431372548,
+     "p25": 4.2956521739130435,
+     "p75": 5.045081967213115
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 0.9926829268292683,
+     "p25": 0.5356171832517672,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 4,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.7936447756764975,
+     "p25": 0.532734475828038,
+     "p75": 1.2463149295056568
+    }
+   },
+   "phase_3_line": {
+    "steps": [
+     21,
+     30
+    ],
+    "width_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": -11.241322702608386,
+     "p25": -13.742361434055812,
+     "p75": -10.231949197111152
+    },
+    "length_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 1.128703842111987,
+     "p25": -0.4620902547558565,
+     "p75": 2.151753833787412
+    },
+    "width_change_since_start_percent": {
+     "counted": 10,
+     "median": -75.86994183306244,
+     "p25": -83.59101023638652,
+     "p75": -61.21940677232699
+    },
+    "length_change_since_start_percent": {
+     "counted": 10,
+     "median": -33.718015122494506,
+     "p25": -36.12538438448679,
+     "p75": -28.707286864937384
+    },
+    "width_at_end_um": {
+     "counted": 10,
+     "median": 66.14098495039514,
+     "p25": 56.196352870305375,
+     "p75": 78.86884701234419
+    },
+    "length_at_end_um": {
+     "counted": 10,
+     "median": 97.9233433423257,
+     "p25": 84.22457537810807,
+     "p75": 112.9168128072101
+    },
+    "aspect_at_end": {
+     "counted": 10,
+     "median": 1.4363180310030321,
+     "p25": 1.342409565563286,
+     "p75": 1.4936590890120858
+    },
+    "aspect_over_start_at_end": {
+     "counted": 10,
+     "median": 1.4373618432126976,
+     "p25": 1.3848678708774727,
+     "p75": 1.627462176608565
+    },
+    "aspect_change_in_this_phase_percent": {
+     "counted": 10,
+     "median": 12.492059967624934,
+     "p25": 10.779905990438865,
+     "p75": 13.342796462197088
+    },
+    "touching_neighbours_at_end": {
+     "counted": 10,
+     "median": 5.519607843137255,
+     "p25": 4.839539204756596,
+     "p75": 5.653567984570877
+    },
+    "largest_piece_share_at_end": {
+     "counted": 10,
+     "median": 1.0,
+     "p25": 0.9904746434904921,
+     "p75": 1.0
+    },
+    "runs_with_largest_piece_below_0p9": 1,
+    "runs_with_outside_particles_joined": 0,
+    "centre_moved_um": {
+     "counted": 10,
+     "median": 0.7981033055198041,
+     "p25": 0.7156238229517573,
+     "p75": 1.2905905073104065
+    }
+   },
+   "camera_pieces_at_end": {
+    "1": 10
+   },
+   "camera_length_width_at_start_um": [
+    {
+     "counted": 10,
+     "median": 145.44540405273438,
+     "p25": 141.423583984375,
+     "p75": 149.10301208496094
+    },
+    {
+     "counted": 10,
+     "median": 115.91275787353516,
+     "p25": 114.20389556884766,
+     "p75": 118.33432006835938
+    }
+   ],
+   "camera_length_width_at_end_um": [
+    {
+     "counted": 10,
+     "median": 95.66323471069336,
+     "p25": 87.72724533081055,
+     "p75": 106.62065887451172
+    },
+    {
+     "counted": 10,
+     "median": 66.5158805847168,
+     "p25": 61.065335273742676,
+     "p75": 75.36661720275879
+    }
+   ]
+  }
+ },
+ "per_run": [
+  {
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "size": "medium",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 44.01367853584288,
+   "width_um_at_start_and_phase_ends": [
+    42.64722282774093,
+    42.194362957710034,
+    42.18980138699471,
+    42.18857348963191
+   ],
+   "length_um_at_start_and_phase_ends": [
+    45.33896978972995,
+    45.14323991264668,
+    44.83755005735772,
+    44.808596903620824
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.063116582593465,
+    1.0698879364025997,
+    1.0627580264262442,
+    1.0621026784570662
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.485714285714286,
+    6.485714285714286,
+    6.485714285714286,
+    6.457142857142857
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "size": "medium",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 44.01367853584288,
+   "width_um_at_start_and_phase_ends": [
+    43.6653434087676,
+    43.7077056005361,
+    44.2489692576175,
+    44.21002623122834
+   ],
+   "length_um_at_start_and_phase_ends": [
+    44.359278415089534,
+    44.10326915623376,
+    42.83059650793323,
+    42.830997886510346
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.015892122954943,
+    1.0090502017953742,
+    0.9679456318761572,
+    0.9688073393690073
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.485714285714286,
+    6.457142857142857,
+    6.485714285714286,
+    6.485714285714286
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "size": "medium",
+   "group": "d0_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 70.4218856573486,
+   "width_um_at_start_and_phase_ends": [
+    68.23555824136848,
+    41.42624360913435,
+    41.944496439006905,
+    41.404227692118
+   ],
+   "length_um_at_start_and_phase_ends": [
+    72.54235652685199,
+    67.74802769925326,
+    59.84440785473647,
+    61.03757825901316
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0631166271146952,
+    1.6353891107885783,
+    1.4267523259400317,
+    1.474187097822204
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.3142857142857143,
+    3.9714285714285715,
+    5.714285714285714,
+    5.885714285714286
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9885057471264368,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "size": "medium",
+   "group": "d2_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 70.4218856573486,
+   "width_um_at_start_and_phase_ends": [
+    69.86455361519837,
+    43.34955408556179,
+    45.16994800444718,
+    44.785628833709225
+   ],
+   "length_um_at_start_and_phase_ends": [
+    70.97484798947558,
+    64.64877804221202,
+    56.33714373819997,
+    57.552620578016494
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0158920985939808,
+    1.4913366332352713,
+    1.2472262251143909,
+    1.2850689401216537
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.3142857142857143,
+    3.9714285714285715,
+    5.8,
+    5.885714285714286
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 6,
+   "seed": 423,
+   "step": 14,
+   "size": "medium",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 44.77589515995075,
+   "width_um_at_start_and_phase_ends": [
+    45.75149671139675,
+    45.72960010349679,
+    45.811023230679574,
+    45.80451582789087
+   ],
+   "length_um_at_start_and_phase_ends": [
+    43.7785578042134,
+    43.748164753229716,
+    43.524879884559255,
+    43.53171264970054
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9568770630690233,
+    0.9566706171542584,
+    0.9500962173534405,
+    0.950380368897898
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.64935064935065,
+    6.675324675324675,
+    6.64935064935065,
+    6.64935064935065
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 6,
+   "seed": 423,
+   "step": 14,
+   "size": "medium",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 44.77589515995075,
+   "width_um_at_start_and_phase_ends": [
+    45.233964668927854,
+    45.216370490131524,
+    44.84786284012638,
+    44.80619548795985
+   ],
+   "length_um_at_start_and_phase_ends": [
+    44.31309078680913,
+    44.28145150031684,
+    44.51666570298893,
+    44.55862531449679
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9796419816644706,
+    0.97932344016823,
+    0.9926150965472289,
+    0.994474644169921
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.64935064935065,
+    6.675324675324675,
+    6.64935064935065,
+    6.64935064935065
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 6,
+   "seed": 423,
+   "step": 14,
+   "size": "medium",
+   "group": "d0_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 71.64143225592119,
+   "width_um_at_start_and_phase_ends": [
+    73.20239596949574,
+    53.000710829019475,
+    49.57667093188896,
+    49.83508648944015
+   ],
+   "length_um_at_start_and_phase_ends": [
+    70.04568835971843,
+    64.97825253349377,
+    55.101770148357474,
+    55.50418574069642
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9568769905961446,
+    1.2259883219889993,
+    1.111445547121532,
+    1.1137571869662055
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.2857142857142857,
+    2.987012987012987,
+    5.662337662337662,
+    5.714285714285714
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9211382113821138,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 6,
+   "seed": 423,
+   "step": 14,
+   "size": "medium",
+   "group": "d2_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 71.64143225592119,
+   "width_um_at_start_and_phase_ends": [
+    72.37434172757568,
+    48.22353047293744,
+    45.96301658790059,
+    45.59775464441808
+   ],
+   "length_um_at_start_and_phase_ends": [
+    70.9009442318065,
+    65.57485141757637,
+    59.32711287584046,
+    60.279004615943236
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.979641991062037,
+    1.359810258072588,
+    1.290757597739089,
+    1.3219730902543987
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.2857142857142857,
+    3.2987012987012987,
+    5.662337662337662,
+    5.8441558441558445
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9382113821138212,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 7,
+   "seed": 7,
+   "step": 0,
+   "size": "medium",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 41.437070635169526,
+   "width_um_at_start_and_phase_ends": [
+    41.31453442879727,
+    34.68859525889379,
+    38.05898587958237,
+    37.539969826276014
+   ],
+   "length_um_at_start_and_phase_ends": [
+    41.55924554873179,
+    44.819153500915526,
+    41.78567097309459,
+    42.70228791878973
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0059231242301971,
+    1.2920429082357945,
+    1.097918665129527,
+    1.1375152435231943
+   ],
+   "touching_at_start_and_phase_ends": [
+    2.8,
+    4.977777777777778,
+    5.644444444444445,
+    5.733333333333333
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 7,
+   "seed": 7,
+   "step": 0,
+   "size": "medium",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 41.437070635169526,
+   "width_um_at_start_and_phase_ends": [
+    45.442914483778424,
+    39.31596848335995,
+    37.641559979993026,
+    37.55178178558193
+   ],
+   "length_um_at_start_and_phase_ends": [
+    37.00004282251657,
+    38.46635306480885,
+    39.673529823147405,
+    39.75851368610064
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.8142092830714968,
+    0.9783900676665083,
+    1.053982083745583,
+    1.058765038450612
+   ],
+   "touching_at_start_and_phase_ends": [
+    2.8,
+    5.511111111111111,
+    5.866666666666666,
+    5.866666666666666
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 7,
+   "seed": 7,
+   "step": 0,
+   "size": "medium",
+   "group": "d0_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 66.29931301627124,
+   "width_um_at_start_and_phase_ends": [
+    66.10325419289427,
+    35.14358905560343,
+    37.0331988918271,
+    35.671826625536475
+   ],
+   "length_um_at_start_and_phase_ends": [
+    66.49479708486025,
+    59.79600277074655,
+    49.45551686957912,
+    50.99501113491909
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0059232014633264,
+    1.7014768376712635,
+    1.335437346744937,
+    1.4295598504174487
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.17777777777777778,
+    3.5555555555555554,
+    5.511111111111111,
+    5.6
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9229691876750701,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 7,
+   "seed": 7,
+   "step": 0,
+   "size": "medium",
+   "group": "d2_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 66.29931301627124,
+   "width_um_at_start_and_phase_ends": [
+    72.70866073013774,
+    38.151669445329425,
+    37.22358304250282,
+    37.02676547996504
+   ],
+   "length_um_at_start_and_phase_ends": [
+    59.20007524553375,
+    53.664739221547855,
+    49.662880237175045,
+    49.75351789832739
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.8142094029933813,
+    1.4066157523840035,
+    1.3341778565612217,
+    1.3437176392101737
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.17777777777777778,
+    4.133333333333334,
+    5.733333333333333,
+    5.733333333333333
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 8,
+   "seed": 468,
+   "step": 4,
+   "size": "medium",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 41.286516400422464,
+   "width_um_at_start_and_phase_ends": [
+    40.563053663181975,
+    39.84439116015249,
+    39.796141731548026,
+    39.61878638584661
+   ],
+   "length_um_at_start_and_phase_ends": [
+    41.99751838481086,
+    42.75534860127791,
+    42.51574325235383,
+    42.11663971489099
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0353638247637877,
+    1.0730581483708705,
+    1.0683383213164572,
+    1.0630471944475488
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.363636363636363,
+    6.393939393939394,
+    6.363636363636363,
+    6.363636363636363
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 8,
+   "seed": 468,
+   "step": 4,
+   "size": "medium",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 41.286516400422464,
+   "width_um_at_start_and_phase_ends": [
+    41.65743510983897,
+    40.928032772217804,
+    40.493085034982265,
+    40.379998707796204
+   ],
+   "length_um_at_start_and_phase_ends": [
+    40.91223500414346,
+    41.3173699026005,
+    41.065547077284776,
+    41.129496083063735
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9821112340754867,
+    1.0095127252401679,
+    1.0141372790393213,
+    1.0185611044886642
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.363636363636363,
+    6.393939393939394,
+    6.393939393939394,
+    6.393939393939394
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 8,
+   "seed": 468,
+   "step": 4,
+   "size": "medium",
+   "group": "d0_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 66.05842624067596,
+   "width_um_at_start_and_phase_ends": [
+    64.90088497776652,
+    44.818435272946196,
+    42.34085499501206,
+    42.36069023500398
+   ],
+   "length_um_at_start_and_phase_ends": [
+    67.19602623728242,
+    62.30917203804793,
+    51.558021639003215,
+    52.44306265185442
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0353637898820973,
+    1.3902576397096955,
+    1.2176896674636584,
+    1.2380124677127913
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.15151515151515152,
+    2.8484848484848486,
+    5.666666666666667,
+    5.848484848484849
+   ],
+   "largest_piece_at_phase_ends": [
+    0.8866666666666667,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 8,
+   "seed": 468,
+   "step": 4,
+   "size": "medium",
+   "group": "d2_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 66.05842624067596,
+   "width_um_at_start_and_phase_ends": [
+    66.65188561517986,
+    42.40363970641198,
+    40.20509401673872,
+    40.441932915623
+   ],
+   "length_um_at_start_and_phase_ends": [
+    65.45958262103271,
+    60.159547678246554,
+    54.14650694203266,
+    54.145431445510035
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9821114889227437,
+    1.4187354692844834,
+    1.3467573765525747,
+    1.3388438074529638
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.15151515151515152,
+    3.6666666666666665,
+    5.696969696969697,
+    5.818181818181818
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9885714285714285,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "size": "medium",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 43.19927352195477,
+   "width_um_at_start_and_phase_ends": [
+    42.090903196607684,
+    42.06105513164377,
+    41.840185425718815,
+    41.78302104691762
+   ],
+   "length_um_at_start_and_phase_ends": [
+    44.279908917511634,
+    44.345575338946354,
+    44.294869141177905,
+    44.327786726161236
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.052006622682318,
+    1.0543143817993257,
+    1.0586680888357205,
+    1.0609043007298617
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.571428571428571,
+    6.571428571428571,
+    6.571428571428571,
+    6.571428571428571
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "size": "medium",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 43.19927352195477,
+   "width_um_at_start_and_phase_ends": [
+    42.33679894727415,
+    41.99759548219217,
+    42.075612929407455,
+    41.65759071121907
+   ],
+   "length_um_at_start_and_phase_ends": [
+    44.04486258972109,
+    44.09907197539368,
+    43.74134409180178,
+    43.79429315214801
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0403446572466224,
+    1.0500380192978567,
+    1.0395889933959848,
+    1.051292031162846
+   ],
+   "touching_at_start_and_phase_ends": [
+    6.571428571428571,
+    6.571428571428571,
+    6.571428571428571,
+    6.571428571428571
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "size": "medium",
+   "group": "d0_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 69.11883763512762,
+   "width_um_at_start_and_phase_ends": [
+    67.34544470559513,
+    40.07903180576985,
+    37.880542521864704,
+    37.7131481945742
+   ],
+   "length_um_at_start_and_phase_ends": [
+    70.84785245555486,
+    64.15914760986742,
+    53.81730525584921,
+    53.87387571899985
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0520066021580334,
+    1.6008158061500615,
+    1.4207110477571905,
+    1.4285170636258548
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.19047619047619047,
+    3.8095238095238093,
+    5.873015873015873,
+    5.904761904761905
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9374379344587885,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "size": "medium",
+   "group": "d2_spread",
+   "spread_factor": 1.6,
+   "finished": true,
+   "diameter_at_start_um": 69.11883763512762,
+   "width_um_at_start_and_phase_ends": [
+    67.73887774461281,
+    39.73803431544171,
+    37.738113747924366,
+    36.9400726825129
+   ],
+   "length_um_at_start_and_phase_ends": [
+    70.47177847946537,
+    63.981517907664426,
+    55.828841458015724,
+    56.31356619664213
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0403446414503068,
+    1.610082607503361,
+    1.4793755149218704,
+    1.5244573739915912
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.19047619047619047,
+    3.746031746031746,
+    5.714285714285714,
+    5.904761904761905
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9433962264150944,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 10,
+   "seed": 65,
+   "step": 13,
+   "size": "large",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 80.96986311935883,
+   "width_um_at_start_and_phase_ends": [
+    78.27372992078507,
+    68.6365791026805,
+    65.77567158685855,
+    62.395707433490685
+   ],
+   "length_um_at_start_and_phase_ends": [
+    83.57906838092548,
+    83.34146688112048,
+    75.18637506372724,
+    74.76122097457028
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0677792979267697,
+    1.2142427255362105,
+    1.1430727083408279,
+    1.1981789140584767
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.495652173913044,
+    5.7043478260869565,
+    5.773913043478261,
+    5.947826086956522
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 10,
+   "seed": 65,
+   "step": 13,
+   "size": "large",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 80.96986311935883,
+   "width_um_at_start_and_phase_ends": [
+    84.43337148404088,
+    73.47565978147078,
+    67.90381331852831,
+    67.01774244165512
+   ],
+   "length_um_at_start_and_phase_ends": [
+    77.3514269226714,
+    76.11935660409317,
+    68.89316621053429,
+    68.41550071515309
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9161238685972871,
+    1.0359805795617922,
+    1.014569916528326,
+    1.0208565407095718
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.495652173913044,
+    5.6173913043478265,
+    5.826086956521739,
+    5.860869565217391
+   ],
+   "largest_piece_at_phase_ends": [
+    0.7895595432300163,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 10,
+   "seed": 65,
+   "step": 13,
+   "size": "large",
+   "group": "d0_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 161.9397262387177,
+   "width_um_at_start_and_phase_ends": [
+    156.54746412890137,
+    125.11807262699611,
+    99.73816826456937,
+    88.0577065340829
+   ],
+   "length_um_at_start_and_phase_ends": [
+    167.15813676910435,
+    161.36558221638177,
+    125.53600162260862,
+    126.78006039038516
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0677792687300647,
+    1.2897064255253299,
+    1.2586555759637266,
+    1.4397383872508047
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.034782608695652174,
+    1.9130434782608696,
+    4.2956521739130435,
+    4.817391304347826
+   ],
+   "largest_piece_at_phase_ends": [
+    0.1723762914627515,
+    0.5356171832517672,
+    0.5524741707449701
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 10,
+   "seed": 65,
+   "step": 13,
+   "size": "large",
+   "group": "d2_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 161.9397262387177,
+   "width_um_at_start_and_phase_ends": [
+    168.86674454560864,
+    127.14286198791511,
+    96.13476435819231,
+    77.39006497522539
+   ],
+   "length_um_at_start_and_phase_ends": [
+    154.7028564696735,
+    143.08222332779403,
+    116.11357326744037,
+    114.48007703845197
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9161238755798382,
+    1.1253657585700245,
+    1.2078208548450613,
+    1.4792606399167656
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.034782608695652174,
+    2.608695652173913,
+    4.2956521739130435,
+    4.8
+   ],
+   "largest_piece_at_phase_ends": [
+    0.30886351277868407,
+    0.5356171832517672,
+    0.9940184883088635
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 11,
+   "seed": 480,
+   "step": 17,
+   "size": "large",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 69.44690538621941,
+   "width_um_at_start_and_phase_ends": [
+    74.45035102152484,
+    70.96722290022042,
+    69.9964139925208,
+    69.63771849354539
+   ],
+   "length_um_at_start_and_phase_ends": [
+    64.05380994302183,
+    66.24618056896199,
+    67.91895651016863,
+    68.88970742820977
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.860356050228733,
+    0.9334757351588042,
+    0.970320515525636,
+    0.9892585357257941
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.538461538461538,
+    5.897435897435898,
+    6.017094017094017,
+    6.0
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 11,
+   "seed": 480,
+   "step": 17,
+   "size": "large",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 69.44690538621941,
+   "width_um_at_start_and_phase_ends": [
+    69.03327379723417,
+    65.79518951668574,
+    65.98772186023703,
+    65.59832204877284
+   ],
+   "length_um_at_start_and_phase_ends": [
+    69.85808789453895,
+    71.02712170923552,
+    71.49179228940262,
+    73.34182840623848
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.011948065794003,
+    1.0795184607109147,
+    1.0834105235641154,
+    1.1180442748475834
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.538461538461538,
+    5.829059829059829,
+    6.0,
+    6.136752136752137
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 11,
+   "seed": 480,
+   "step": 17,
+   "size": "large",
+   "group": "d0_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 138.89381077243883,
+   "width_um_at_start_and_phase_ends": [
+    148.90069939935825,
+    124.25966478448224,
+    104.73061520975527,
+    93.4923154989923
+   ],
+   "length_um_at_start_and_phase_ends": [
+    128.10761972281372,
+    121.60357711678552,
+    97.50694481025243,
+    96.59001158640862
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.8603560644078873,
+    0.9786246995571452,
+    0.9310261819331892,
+    1.0331331625586888
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.11965811965811966,
+    1.6752136752136753,
+    3.965811965811966,
+    4.905982905982906
+   ],
+   "largest_piece_at_phase_ends": [
+    0.1943254817987152,
+    0.32066381156316914,
+    0.9817987152034261
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 11,
+   "seed": 480,
+   "step": 17,
+   "size": "large",
+   "group": "d2_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 138.89381077243883,
+   "width_um_at_start_and_phase_ends": [
+    138.06654675744267,
+    111.80768724554235,
+    91.44426068196776,
+    79.36177435805047
+   ],
+   "length_um_at_start_and_phase_ends": [
+    139.71617364907328,
+    132.0681169112053,
+    115.0041616132638,
+    113.71730194210211
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0119480564291123,
+    1.1812078414713003,
+    1.2576422047222249,
+    1.4328976747552598
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.11965811965811966,
+    1.7606837606837606,
+    3.7264957264957266,
+    4.735042735042735
+   ],
+   "largest_piece_at_phase_ends": [
+    0.256423982869379,
+    0.32066381156316914,
+    0.9892933618843683
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 12,
+   "seed": 470,
+   "step": 8,
+   "size": "large",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 59.48563390011108,
+   "width_um_at_start_and_phase_ends": [
+    57.09317696471964,
+    52.084668229934806,
+    52.17586914399756,
+    51.948049140474296
+   ],
+   "length_um_at_start_and_phase_ends": [
+    61.78551954197111,
+    61.532289631733384,
+    56.68311923684869,
+    56.78275898181639
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.082187449126383,
+    1.1813896818943106,
+    1.0863857213458543,
+    1.0930681694757856
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.19672131147541,
+    5.672131147540983,
+    6.0,
+    6.049180327868853
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 12,
+   "seed": 470,
+   "step": 8,
+   "size": "large",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 59.48563390011108,
+   "width_um_at_start_and_phase_ends": [
+    61.120562206143696,
+    53.8718549767906,
+    54.3295588074165,
+    54.008573656428716
+   ],
+   "length_um_at_start_and_phase_ends": [
+    57.80448214975207,
+    57.967437408617094,
+    55.24175631466191,
+    56.2646414009901
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.945745262531988,
+    1.076024529572835,
+    1.0167900775796637,
+    1.0417724000436148
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.19672131147541,
+    5.786885245901639,
+    5.983606557377049,
+    6.163934426229508
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 12,
+   "seed": 470,
+   "step": 8,
+   "size": "large",
+   "group": "d0_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 118.97126780022215,
+   "width_um_at_start_and_phase_ends": [
+    114.186351466997,
+    75.73214414830049,
+    57.673469594295426,
+    55.43195239301284
+   ],
+   "length_um_at_start_and_phase_ends": [
+    123.57103893027457,
+    112.85921374874245,
+    81.0519419509518,
+    83.06248422843721
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0821874711181223,
+    1.4902418915769617,
+    1.4053592149234728,
+    1.4984585720438592
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.03278688524590164,
+    2.2295081967213113,
+    5.032786885245901,
+    5.688524590163935
+   ],
+   "largest_piece_at_phase_ends": [
+    0.6239711934156379,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 12,
+   "seed": 470,
+   "step": 8,
+   "size": "large",
+   "group": "d2_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 118.97126780022215,
+   "width_um_at_start_and_phase_ends": [
+    122.24112380376465,
+    79.51146949547554,
+    61.641588863377876,
+    58.489554302182974
+   ],
+   "length_um_at_start_and_phase_ends": [
+    115.60896234654422,
+    103.57528585186678,
+    78.66403931983757,
+    80.6922133000066
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.9457452512636654,
+    1.302645851083919,
+    1.2761520390752445,
+    1.3796004134877629
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.03278688524590164,
+    2.19672131147541,
+    5.049180327868853,
+    5.655737704918033
+   ],
+   "largest_piece_at_phase_ends": [
+    0.3575102880658436,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 13,
+   "seed": 304,
+   "step": 2,
+   "size": "large",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 68.68140869598436,
+   "width_um_at_start_and_phase_ends": [
+    65.9989606927483,
+    51.32694117807455,
+    51.36038937135487,
+    51.63966163340048
+   ],
+   "length_um_at_start_and_phase_ends": [
+    71.2629566353147,
+    71.26112131991034,
+    65.11709992734879,
+    65.62372344443047
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0797587702490106,
+    1.388376546201649,
+    1.2678466951745195,
+    1.2708008024976118
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.235294117647059,
+    5.666666666666667,
+    5.862745098039215,
+    5.901960784313726
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 13,
+   "seed": 304,
+   "step": 2,
+   "size": "large",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 68.68140869598436,
+   "width_um_at_start_and_phase_ends": [
+    76.00146551880509,
+    62.44135873171768,
+    60.69301471590506,
+    60.37828859884486
+   ],
+   "length_um_at_start_and_phase_ends": [
+    60.48180751204079,
+    59.66353534712928,
+    53.1200738452056,
+    53.268861256527984
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.7957979112531157,
+    0.9555130855412124,
+    0.8752254949577434,
+    0.8822519235423826
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.235294117647059,
+    5.666666666666667,
+    5.882352941176471,
+    5.980392156862745
+   ],
+   "largest_piece_at_phase_ends": [
+    0.9189024390243903,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 13,
+   "seed": 304,
+   "step": 2,
+   "size": "large",
+   "group": "d0_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 137.36281739196872,
+   "width_um_at_start_and_phase_ends": [
+    131.9979212497375,
+    85.86093553828057,
+    59.496995049774235,
+    53.78425767257245
+   ],
+   "length_um_at_start_and_phase_ends": [
+    142.52591328927977,
+    135.34627271152144,
+    96.58395942967766,
+    99.25667509824278
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.0797587715008294,
+    1.5763428602659255,
+    1.6233418065715262,
+    1.8454596083206556
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.0784313725490196,
+    2.1372549019607843,
+    4.568627450980392,
+    5.392156862745098
+   ],
+   "largest_piece_at_phase_ends": [
+    0.19329268292682927,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 13,
+   "seed": 304,
+   "step": 2,
+   "size": "large",
+   "group": "d2_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 137.36281739196872,
+   "width_um_at_start_and_phase_ends": [
+    152.00293095517515,
+    101.37159793948858,
+    74.14522565197692,
+    66.33458883452248
+   ],
+   "length_um_at_start_and_phase_ends": [
+    120.96361500150132,
+    109.95596689179222,
+    72.39065143427,
+    73.13906743193252
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.7957979115361455,
+    1.0846821903451485,
+    0.9763359784493402,
+    1.1025781378457689
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.0784313725490196,
+    2.7450980392156863,
+    4.823529411764706,
+    5.647058823529412
+   ],
+   "largest_piece_at_phase_ends": [
+    0.3871951219512195,
+    0.9853658536585366,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 14,
+   "seed": 103,
+   "step": 7,
+   "size": "large",
+   "group": "d0_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 69.54789414274386,
+   "width_um_at_start_and_phase_ends": [
+    61.76582599828191,
+    53.539364844838495,
+    56.008379469288776,
+    57.93472047105857
+   ],
+   "length_um_at_start_and_phase_ends": [
+    76.54281088469756,
+    76.78364659444651,
+    70.63220665995067,
+    72.01879360577605
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.2392420832650517,
+    1.4341531099028137,
+    1.2611007018812357,
+    1.2431024611873844
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.568627450980392,
+    5.823529411764706,
+    5.96078431372549,
+    5.96078431372549
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 14,
+   "seed": 103,
+   "step": 7,
+   "size": "large",
+   "group": "d2_asis",
+   "spread_factor": 1.0,
+   "finished": true,
+   "diameter_at_start_um": 69.54789414274386,
+   "width_um_at_start_and_phase_ends": [
+    76.23804960087905,
+    69.63485188465283,
+    68.05379991081413,
+    68.50505165849941
+   ],
+   "length_um_at_start_and_phase_ends": [
+    62.1416040381524,
+    60.490221415675116,
+    55.962769898323344,
+    58.701001474992296
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.8150996039835191,
+    0.8686773903946058,
+    0.8223313021706896,
+    0.8568857340276055
+   ],
+   "touching_at_start_and_phase_ends": [
+    5.568627450980392,
+    5.823529411764706,
+    6.019607843137255,
+    6.1568627450980395
+   ],
+   "largest_piece_at_phase_ends": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 14,
+   "seed": 103,
+   "step": 7,
+   "size": "large",
+   "group": "d0_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 139.0957882854877,
+   "width_um_at_start_and_phase_ends": [
+    123.53165199656382,
+    77.98631219782685,
+    55.292075417072354,
+    49.70902988015506
+   ],
+   "length_um_at_start_and_phase_ends": [
+    153.0856217693951,
+    144.65431392488279,
+    109.13580746712138,
+    110.5153454025341
+   ],
+   "aspect_at_start_and_phase_ends": [
+    1.2392420832650515,
+    1.8548679870634233,
+    1.973805588665313,
+    2.2232448645443044
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.0392156862745098,
+    2.5294117647058822,
+    5.294117647058823,
+    5.647058823529412
+   ],
+   "largest_piece_at_phase_ends": [
+    0.32061538461538464,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 14,
+   "seed": 103,
+   "step": 7,
+   "size": "large",
+   "group": "d2_spread",
+   "spread_factor": 2.0,
+   "finished": true,
+   "diameter_at_start_um": 139.0957882854877,
+   "width_um_at_start_and_phase_ends": [
+    152.47609920175807,
+    103.43722111837653,
+    76.52037744236767,
+    65.9473810662678
+   ],
+   "length_um_at_start_and_phase_ends": [
+    124.28320807630479,
+    114.77195282869245,
+    86.63960241046418,
+    87.71084882712066
+   ],
+   "aspect_at_start_and_phase_ends": [
+    0.8150996039835192,
+    1.109580783278624,
+    1.1322422249644277,
+    1.3300126162551271
+   ],
+   "touching_at_start_and_phase_ends": [
+    0.0392156862745098,
+    3.176470588235294,
+    5.294117647058823,
+    5.784313725490196
+   ],
+   "largest_piece_at_phase_ends": [
+    0.3803076923076923,
+    1.0,
+    1.0
+   ],
+   "camera_pieces_at_end": 1
+  }
+ ],
+ "use": "width = 往线上压的方向（那一对喇叭的连线方向）上的大小，length = 顺着声阱那条线的方向上的大小（位置的标准差，按泡数加权）；aspect = length ÷ width；变了多少都是 100 × ln（后 ÷ 前）。带 _um 的 width、length = 标准差 × 2√5（当成均匀的球时就是它的直径）；diameter_at_start_um = 两个横向一起算的同一种直径。touching = 团里每个粒子平均挨着几个（表面相隔不到 0.5 微米）；largest_piece = 挨着的粒子连成的最大的一块里的泡占全团的几成；outside_particles_joined = 起点时不在团里的粒子挨上了团。force_wants = 这一步开始那一刻只算力（声力 ÷ 水的阻力），不管接触和粘力。camera_* = 相机画面里量的（摊开的团起点时在相机里不一定是一个团，只作参考）。每个 spread 给的是个数、中位数、上下四分位。",
+ "trap_dir": "data/20261212_trap_test",
+ "movies": [
+  {
+   "file": "trap_medium.mp4",
+   "chosen_among": "medium starts: final aspect of the spread runs closest to the median",
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "groups": [
+    "d0_asis",
+    "d0_spread",
+    "d2_asis",
+    "d2_spread"
+   ],
+   "view_half_um": 55.67596112322543,
+   "aspect_at_start_and_phase_ends": [
+    [
+     1.063116582593465,
+     1.0698879364025997,
+     1.0627580264262442,
+     1.0621026784570662
+    ],
+    [
+     1.0631166271146952,
+     1.6353891107885783,
+     1.4267523259400317,
+     1.474187097822204
+    ],
+    [
+     1.015892122954943,
+     1.0090502017953742,
+     0.9679456318761572,
+     0.9688073393690073
+    ],
+    [
+     1.0158920985939808,
+     1.4913366332352713,
+     1.2472262251143909,
+     1.2850689401216537
+    ]
+   ],
+   "touching_at_start_and_end": [
+    [
+     6.485714285714286,
+     6.457142857142857
+    ],
+    [
+     0.3142857142857143,
+     5.885714285714286
+    ],
+    [
+     6.485714285714286,
+     6.485714285714286
+    ],
+    [
+     0.3142857142857143,
+     5.885714285714286
+    ]
+   ]
+  },
+  {
+   "file": "trap_large.mp4",
+   "chosen_among": "large starts: final aspect of the spread runs closest to the median",
+   "start": 12,
+   "seed": 470,
+   "step": 8,
+   "groups": [
+    "d0_asis",
+    "d0_spread",
+    "d2_asis",
+    "d2_spread"
+   ],
+   "view_half_um": 108.79269781391102,
+   "aspect_at_start_and_phase_ends": [
+    [
+     1.082187449126383,
+     1.1813896818943106,
+     1.0863857213458543,
+     1.0930681694757856
+    ],
+    [
+     1.0821874711181223,
+     1.4902418915769617,
+     1.4053592149234728,
+     1.4984585720438592
+    ],
+    [
+     0.945745262531988,
+     1.076024529572835,
+     1.0167900775796637,
+     1.0417724000436148
+    ],
+    [
+     0.9457452512636654,
+     1.302645851083919,
+     1.2761520390752445,
+     1.3796004134877629
+    ]
+   ],
+   "touching_at_start_and_end": [
+    [
+     5.19672131147541,
+     6.049180327868853
+    ],
+    [
+     0.03278688524590164,
+     5.688524590163935
+    ],
+    [
+     5.19672131147541,
+     6.163934426229508
+    ],
+    [
+     0.03278688524590164,
+     5.655737704918033
+    ]
+   ]
+  },
+  {
+   "file": "trap_loose_start.mp4",
+   "chosen_among": "the start with the fewest touching neighbours as it is",
+   "start": 7,
+   "seed": 7,
+   "step": 0,
+   "groups": [
+    "d0_asis",
+    "d0_spread",
+    "d2_asis",
+    "d2_spread"
+   ],
+   "view_half_um": 49.835700010037904,
+   "aspect_at_start_and_phase_ends": [
+    [
+     1.0059231242301971,
+     1.2920429082357945,
+     1.097918665129527,
+     1.1375152435231943
+    ],
+    [
+     1.0059232014633264,
+     1.7014768376712635,
+     1.335437346744937,
+     1.4295598504174487
+    ],
+    [
+     0.8142092830714968,
+     0.9783900676665083,
+     1.053982083745583,
+     1.058765038450612
+    ],
+    [
+     0.8142094029933813,
+     1.4066157523840035,
+     1.3341778565612217,
+     1.3437176392101737
+    ]
+   ],
+   "touching_at_start_and_end": [
+    [
+     2.8,
+     5.733333333333333
+    ],
+    [
+     0.17777777777777778,
+     5.6
+    ],
+    [
+     2.8,
+     5.866666666666666
+    ],
+    [
+     0.17777777777777778,
+     5.733333333333333
+    ]
+   ]
+  }
+ ]
+}

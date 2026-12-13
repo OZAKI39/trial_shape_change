@@ -1,0 +1,2460 @@
+{
+ "simulations": 216,
+ "computed": 216,
+ "finished": 187,
+ "obvious_factor": 1.5,
+ "products": [
+  24.0,
+  30.0,
+  36.0,
+  42.0,
+  48.0,
+  54.0,
+  60.0,
+  0.0
+ ],
+ "sizes": [
+  "medium",
+  "large"
+ ],
+ "rows": {
+  "medium": {
+   "each": [
+    {
+     "group": "g0060",
+     "loosen_product_MHz_um": 24.0,
+     "finished": 15,
+     "sound_percent": 60.0,
+     "steady_percent": 26.666666666666668,
+     "clear_line_percent": 26.666666666666668,
+     "clear_cross_percent": 40.0,
+     "clear_both_percent": 13.333333333333334,
+     "both_percent": 33.33333333333333,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       1.0524521470069885,
+       1.135064959526062,
+       1.6232637763023376
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 10,
+      "quartiles": [
+       0.3504342660307884,
+       0.5903230309486389,
+       0.9094563275575638
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 9,
+      "quartiles": [
+       4.169588662541339,
+       91.86325148637864,
+       123.78493414194789
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 26.666666666666668,
+     "clear_cross_of_computed_percent": 40.0,
+     "clear_both_of_computed_percent": 13.333333333333334,
+     "sound_of_computed_percent": 60.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       2.1831610202789307,
+       4.471919536590576,
+       7.240704536437988
+      ]
+     },
+     "whole_after_first_loosening_percent": 46.666666666666664,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       5.610682010650635,
+       6.210526466369629,
+       6.452685356140137
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       1.9951677918434143,
+       2.868243932723999,
+       6.879554748535156
+      ]
+     },
+     "whole_at_end_percent": 66.66666666666666,
+     "unfinished": []
+    },
+    {
+     "group": "g0061",
+     "loosen_product_MHz_um": 30.0,
+     "finished": 15,
+     "sound_percent": 73.33333333333333,
+     "steady_percent": 6.666666666666667,
+     "clear_line_percent": 73.33333333333333,
+     "clear_cross_percent": 66.66666666666666,
+     "clear_both_percent": 53.333333333333336,
+     "both_percent": 66.66666666666666,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.7807742655277252,
+       2.0752789974212646,
+       3.2779438495635986
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 13,
+      "quartiles": [
+       0.32281073927879333,
+       0.40712031722068787,
+       0.530899167060852
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 11,
+      "quartiles": [
+       121.01404144971568,
+       171.79525116785834,
+       199.34627167808065
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 73.33333333333333,
+     "clear_cross_of_computed_percent": 66.66666666666666,
+     "clear_both_of_computed_percent": 53.333333333333336,
+     "sound_of_computed_percent": 73.33333333333333,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       1.2222042083740234,
+       3.8864457607269287,
+       6.831718921661377
+      ]
+     },
+     "whole_after_first_loosening_percent": 46.666666666666664,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       4.646081447601318,
+       4.909090995788574,
+       5.028571367263794
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       1.6636478304862976,
+       2.3150899410247803,
+       3.5268023014068604
+      ]
+     },
+     "whole_at_end_percent": 86.66666666666667,
+     "unfinished": []
+    },
+    {
+     "group": "g0062",
+     "loosen_product_MHz_um": 36.0,
+     "finished": 15,
+     "sound_percent": 93.33333333333333,
+     "steady_percent": 60.0,
+     "clear_line_percent": 100.0,
+     "clear_cross_percent": 73.33333333333333,
+     "clear_both_percent": 73.33333333333333,
+     "both_percent": 93.33333333333333,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.6245532035827637,
+       1.91143798828125,
+       2.3843008279800415
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 14,
+      "quartiles": [
+       0.5156371891498566,
+       0.5475761294364929,
+       0.6263820976018906
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 14,
+      "quartiles": [
+       115.48161913095461,
+       129.9777772796012,
+       135.4827224491478
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 100.0,
+     "clear_cross_of_computed_percent": 73.33333333333333,
+     "clear_both_of_computed_percent": 73.33333333333333,
+     "sound_of_computed_percent": 93.33333333333333,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       0.3782251477241516,
+       0.5954127311706543,
+       0.8365610241889954
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       4.238095283508301,
+       4.5625,
+       4.873236656188965
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       1.0387240052223206,
+       1.4671708345413208,
+       2.7037042379379272
+      ]
+     },
+     "whole_at_end_percent": 93.33333333333333,
+     "unfinished": []
+    },
+    {
+     "group": "g0063",
+     "loosen_product_MHz_um": 42.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 93.33333333333333,
+     "clear_line_percent": 33.33333333333333,
+     "clear_cross_percent": 33.33333333333333,
+     "clear_both_percent": 6.666666666666667,
+     "both_percent": 86.66666666666667,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.229944109916687,
+       1.377011775970459,
+       1.6802915334701538
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.6135633289813995,
+       0.7768436074256897,
+       0.8094044923782349
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       51.636202153739546,
+       63.85408192193689,
+       90.0551385118525
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 33.33333333333333,
+     "clear_cross_of_computed_percent": 33.33333333333333,
+     "clear_both_of_computed_percent": 6.666666666666667,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       0.25171279162168503,
+       0.42723536491394043,
+       0.6275763511657715
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       4.208420038223267,
+       4.98701286315918,
+       5.352380990982056
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       0.8002547919750214,
+       1.402603268623352,
+       2.520671010017395
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0064",
+     "loosen_product_MHz_um": 48.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 93.33333333333333,
+     "clear_line_percent": 6.666666666666667,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 26.666666666666668,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.0831289291381836,
+       1.1331086158752441,
+       1.2564946413040161
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.8185630738735199,
+       0.9405673146247864,
+       0.987075537443161
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       14.974217594557455,
+       23.573526877518596,
+       31.355216940468836
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 6.666666666666667,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       0.19852939248085022,
+       0.26946210861206055,
+       0.43539074063301086
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       5.531474351882935,
+       5.792207717895508,
+       5.853944540023804
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       0.9438470602035522,
+       1.4939242601394653,
+       2.2974106073379517
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0065",
+     "loosen_product_MHz_um": 54.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 6.666666666666667,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.0232527256011963,
+       1.0608038902282715,
+       1.1485583782196045
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.9386833012104034,
+       0.9788200259208679,
+       1.0347517728805542
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       3.3106924584311948,
+       7.187976693122865,
+       12.031659816707693
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       0.1370018795132637,
+       0.26668643951416016,
+       0.3555339574813843
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       6.156094789505005,
+       6.317460536956787,
+       6.488311767578125
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       0.6338017582893372,
+       1.483402967453003,
+       2.4007608890533447
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0066",
+     "loosen_product_MHz_um": 60.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 13.333333333333334,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.0126895904541016,
+       1.0570670366287231,
+       1.1266726851463318
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.9553365409374237,
+       0.9880982041358948,
+       1.031492531299591
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       2.1271460439887013,
+       5.391859517692595,
+       13.34941235635879
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       0.07755030691623688,
+       0.18219727277755737,
+       0.2837686240673065
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       6.237833499908447,
+       6.441176414489746,
+       6.609912633895874
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       0.8488697111606598,
+       1.5663888454437256,
+       2.4768407344818115
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0067",
+     "loosen_product_MHz_um": 0.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 13.333333333333334,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.0145756006240845,
+       1.0293647050857544,
+       1.0991820096969604
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.9575241804122925,
+       0.9986053109169006,
+       1.0305208563804626
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       0.6579788337613071,
+       2.8991619782891305,
+       7.093661350235095
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       7.805307177477516e-05,
+       0.0001716223341645673,
+       0.0003529758396325633
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       6.306490421295166,
+       6.4285712242126465,
+       6.60774827003479
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       0.7544174194335938,
+       1.317956805229187,
+       2.258932113647461
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    }
+   ],
+   "body": [
+    {
+     "group": "g0000",
+     "loosen_product_MHz_um": 24.0,
+     "finished": 11,
+     "sound_percent": 27.27272727272727,
+     "steady_percent": 18.181818181818183,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 9.090909090909092,
+     "clear_both_percent": 0.0,
+     "both_percent": 0.0,
+     "ratio_after_line": {
+      "n": 5,
+      "quartiles": [
+       1.0501799583435059,
+       1.0748103857040405,
+       1.0964716672897339
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 5,
+      "quartiles": [
+       1.1249955892562866,
+       1.3205111026763916,
+       1.5018136501312256
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 3,
+      "quartiles": [
+       -48.010885865808504,
+       -18.59214113364401,
+       -11.577813284687796
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 6.666666666666667,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 20.0,
+     "moved_in_first_loosening_um": {
+      "n": 10,
+      "quartiles": [
+       101.43896865844727,
+       157.97579956054688,
+       258.48532485961914
+      ]
+     },
+     "whole_after_first_loosening_percent": 27.27272727272727,
+     "touching_after_first_loosening": {
+      "n": 10,
+      "quartiles": [
+       5.517213225364685,
+       6.191075563430786,
+       6.4729814529418945
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 11,
+      "quartiles": [
+       252.70335388183594,
+       456.8763732910156,
+       667.9080810546875
+      ]
+     },
+     "whole_at_end_percent": 45.45454545454545,
+     "unfinished": [
+      423,
+      346,
+      388,
+      422
+     ]
+    },
+    {
+     "group": "g0001",
+     "loosen_product_MHz_um": 30.0,
+     "finished": 12,
+     "sound_percent": 8.333333333333332,
+     "steady_percent": 0.0,
+     "clear_line_percent": 8.333333333333332,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 0.0,
+     "ratio_after_line": {
+      "n": 3,
+      "quartiles": [
+       1.2641765475273132,
+       1.3671120405197144,
+       2.7405170798301697
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 1,
+      "quartiles": [
+       0.91037517786026,
+       0.91037517786026,
+       0.91037517786026
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 1,
+      "quartiles": [
+       24.33877888831349,
+       24.33877888831349,
+       24.33877888831349
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 6.666666666666667,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 6.666666666666667,
+     "moved_in_first_loosening_um": {
+      "n": 11,
+      "quartiles": [
+       110.83765411376953,
+       152.789794921875,
+       215.59960174560547
+      ]
+     },
+     "whole_after_first_loosening_percent": 16.666666666666664,
+     "touching_after_first_loosening": {
+      "n": 11,
+      "quartiles": [
+       2.0,
+       4.6315789222717285,
+       4.90282130241394
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       241.45343017578125,
+       344.41162109375,
+       481.4404983520508
+      ]
+     },
+     "whole_at_end_percent": 8.333333333333332,
+     "unfinished": [
+      169,
+      423,
+      468
+     ]
+    },
+    {
+     "group": "g0002",
+     "loosen_product_MHz_um": 36.0,
+     "finished": 12,
+     "sound_percent": 25.0,
+     "steady_percent": 0.0,
+     "clear_line_percent": 25.0,
+     "clear_cross_percent": 41.66666666666667,
+     "clear_both_percent": 8.333333333333332,
+     "both_percent": 16.666666666666664,
+     "ratio_after_line": {
+      "n": 6,
+      "quartiles": [
+       1.2013464570045471,
+       1.8441418409347534,
+       2.5158979296684265
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 6,
+      "quartiles": [
+       0.3897353634238243,
+       0.54688361287117,
+       0.6481532007455826
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 3,
+      "quartiles": [
+       92.61732150044517,
+       136.87284125919922,
+       145.45660911957617
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 20.0,
+     "clear_cross_of_computed_percent": 33.33333333333333,
+     "clear_both_of_computed_percent": 6.666666666666667,
+     "sound_of_computed_percent": 20.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       46.66502666473389,
+       59.3974609375,
+       98.68754768371582
+      ]
+     },
+     "whole_after_first_loosening_percent": 33.33333333333333,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       3.652173936367035,
+       4.423713207244873,
+       4.586649537086487
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       21.86653232574463,
+       50.32558631896973,
+       87.73820495605469
+      ]
+     },
+     "whole_at_end_percent": 50.0,
+     "unfinished": [
+      423,
+      468,
+      346
+     ]
+    },
+    {
+     "group": "g0003",
+     "loosen_product_MHz_um": 42.0,
+     "finished": 14,
+     "sound_percent": 92.85714285714286,
+     "steady_percent": 71.42857142857143,
+     "clear_line_percent": 28.57142857142857,
+     "clear_cross_percent": 21.428571428571427,
+     "clear_both_percent": 0.0,
+     "both_percent": 57.14285714285714,
+     "ratio_after_line": {
+      "n": 14,
+      "quartiles": [
+       1.165675163269043,
+       1.296946406364441,
+       1.5758118629455566
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 13,
+      "quartiles": [
+       0.6940961480140686,
+       0.7317531108856201,
+       0.8671968579292297
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 13,
+      "quartiles": [
+       41.72234072500149,
+       56.31321135041172,
+       69.175605160629
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 26.666666666666668,
+     "clear_cross_of_computed_percent": 20.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 86.66666666666667,
+     "moved_in_first_loosening_um": {
+      "n": 14,
+      "quartiles": [
+       36.905097007751465,
+       42.662376403808594,
+       64.01289081573486
+      ]
+     },
+     "whole_after_first_loosening_percent": 92.85714285714286,
+     "touching_after_first_loosening": {
+      "n": 14,
+      "quartiles": [
+       4.153061270713806,
+       5.112053632736206,
+       5.381192922592163
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 14,
+      "quartiles": [
+       23.935369968414307,
+       49.281227111816406,
+       64.54198169708252
+      ]
+     },
+     "whole_at_end_percent": 92.85714285714286,
+     "unfinished": [
+      468
+     ]
+    },
+    {
+     "group": "g0004",
+     "loosen_product_MHz_um": 48.0,
+     "finished": 13,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 7.6923076923076925,
+     "clear_cross_percent": 7.6923076923076925,
+     "clear_both_percent": 0.0,
+     "both_percent": 30.76923076923077,
+     "ratio_after_line": {
+      "n": 13,
+      "quartiles": [
+       1.0474920272827148,
+       1.164150357246399,
+       1.2417000532150269
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 13,
+      "quartiles": [
+       0.8160014748573303,
+       0.919236421585083,
+       0.9614144563674927
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 13,
+      "quartiles": [
+       16.020618316592426,
+       29.01424663026638,
+       39.31291675648792
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 6.666666666666667,
+     "clear_cross_of_computed_percent": 6.666666666666667,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 86.66666666666667,
+     "moved_in_first_loosening_um": {
+      "n": 13,
+      "quartiles": [
+       16.793569564819336,
+       30.492769241333008,
+       41.697200775146484
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 13,
+      "quartiles": [
+       5.569620132446289,
+       5.809523582458496,
+       5.96610164642334
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 13,
+      "quartiles": [
+       14.646109580993652,
+       26.74884796142578,
+       46.959373474121094
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": [
+      423,
+      346
+     ]
+    },
+    {
+     "group": "g0005",
+     "loosen_product_MHz_um": 54.0,
+     "finished": 14,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 7.142857142857142,
+     "ratio_after_line": {
+      "n": 14,
+      "quartiles": [
+       1.016464650630951,
+       1.0517566800117493,
+       1.0934233963489532
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 14,
+      "quartiles": [
+       0.9402463734149933,
+       0.9837966561317444,
+       1.0414044260978699
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 14,
+      "quartiles": [
+       1.3782668145520114,
+       6.604459921441686,
+       10.271781664698281
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 93.33333333333333,
+     "moved_in_first_loosening_um": {
+      "n": 14,
+      "quartiles": [
+       10.805652141571045,
+       23.53789710998535,
+       32.84844779968262
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 14,
+      "quartiles": [
+       6.108887553215027,
+       6.344444513320923,
+       6.429927706718445
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 14,
+      "quartiles": [
+       19.093398571014404,
+       21.730883598327637,
+       33.9551944732666
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": [
+      423
+     ]
+    },
+    {
+     "group": "g0006",
+     "loosen_product_MHz_um": 60.0,
+     "finished": 14,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 14.285714285714285,
+     "ratio_after_line": {
+      "n": 14,
+      "quartiles": [
+       1.0163075625896454,
+       1.0636971592903137,
+       1.1265935897827148
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 14,
+      "quartiles": [
+       0.9328856915235519,
+       0.9847498834133148,
+       1.042028784751892
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 14,
+      "quartiles": [
+       2.1711373814230934,
+       5.7177780399076195,
+       18.27739646346626
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 93.33333333333333,
+     "moved_in_first_loosening_um": {
+      "n": 14,
+      "quartiles": [
+       8.487096786499023,
+       18.79021167755127,
+       34.58979892730713
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 14,
+      "quartiles": [
+       6.2207359075546265,
+       6.420588254928589,
+       6.500287652015686
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 14,
+      "quartiles": [
+       5.945019245147705,
+       18.794069290161133,
+       21.182557582855225
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": [
+      423
+     ]
+    },
+    {
+     "group": "g0007",
+     "loosen_product_MHz_um": 0.0,
+     "finished": 15,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 13.333333333333334,
+     "ratio_after_line": {
+      "n": 15,
+      "quartiles": [
+       1.0098060965538025,
+       1.0224144458770752,
+       1.0809231400489807
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 15,
+      "quartiles": [
+       0.9532375037670135,
+       0.9778031706809998,
+       1.0150856375694275
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 15,
+      "quartiles": [
+       1.037677160331537,
+       2.928328933839736,
+       7.5460626932553065
+      ]
+     },
+     "computed": 15,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 15,
+      "quartiles": [
+       7.885829472797923e-05,
+       0.0009445318137295544,
+       0.0012058592401444912
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 15,
+      "quartiles": [
+       6.306490421295166,
+       6.4285712242126465,
+       6.60774827003479
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 15,
+      "quartiles": [
+       7.446863174438477,
+       11.510540008544922,
+       15.351264953613281
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    }
+   ]
+  },
+  "large": {
+   "each": [
+    {
+     "group": "g0060",
+     "loosen_product_MHz_um": 24.0,
+     "finished": 12,
+     "sound_percent": 66.66666666666666,
+     "steady_percent": 8.333333333333332,
+     "clear_line_percent": 16.666666666666664,
+     "clear_cross_percent": 16.666666666666664,
+     "clear_both_percent": 0.0,
+     "both_percent": 8.333333333333332,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       0.9792324602603912,
+       1.0302704572677612,
+       1.0961694717407227
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 8,
+      "quartiles": [
+       0.7414468079805374,
+       0.8903397917747498,
+       0.9683002531528473
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 8,
+      "quartiles": [
+       9.188161004638246,
+       27.300127720913864,
+       74.44765724059494
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 16.666666666666664,
+     "clear_cross_of_computed_percent": 16.666666666666664,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 66.66666666666666,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       1.2014588713645935,
+       2.638369083404541,
+       8.93980622291565
+      ]
+     },
+     "whole_after_first_loosening_percent": 75.0,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       6.662431597709656,
+       6.754901885986328,
+       6.82897686958313
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       2.2944567799568176,
+       6.260598182678223,
+       13.889629125595093
+      ]
+     },
+     "whole_at_end_percent": 66.66666666666666,
+     "unfinished": []
+    },
+    {
+     "group": "g0061",
+     "loosen_product_MHz_um": 30.0,
+     "finished": 12,
+     "sound_percent": 41.66666666666667,
+     "steady_percent": 8.333333333333332,
+     "clear_line_percent": 58.333333333333336,
+     "clear_cross_percent": 33.33333333333333,
+     "clear_both_percent": 33.33333333333333,
+     "both_percent": 33.33333333333333,
+     "ratio_after_line": {
+      "n": 8,
+      "quartiles": [
+       1.805458903312683,
+       1.9676710963249207,
+       2.282575488090515
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 7,
+      "quartiles": [
+       0.37052303552627563,
+       0.6586610674858093,
+       1.1339452266693115
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 5,
+      "quartiles": [
+       145.21675982346406,
+       161.26168236021363,
+       172.5854330990661
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 58.333333333333336,
+     "clear_cross_of_computed_percent": 33.33333333333333,
+     "clear_both_of_computed_percent": 33.33333333333333,
+     "sound_of_computed_percent": 41.66666666666667,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       2.890926778316498,
+       9.709834098815918,
+       12.487476825714111
+      ]
+     },
+     "whole_after_first_loosening_percent": 33.33333333333333,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.602136611938477,
+       5.849019527435303,
+       6.458333492279053
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       3.045897901058197,
+       4.661473751068115,
+       12.022115230560303
+      ]
+     },
+     "whole_at_end_percent": 58.333333333333336,
+     "unfinished": []
+    },
+    {
+     "group": "g0062",
+     "loosen_product_MHz_um": 36.0,
+     "finished": 12,
+     "sound_percent": 66.66666666666666,
+     "steady_percent": 16.666666666666664,
+     "clear_line_percent": 41.66666666666667,
+     "clear_cross_percent": 66.66666666666666,
+     "clear_both_percent": 25.0,
+     "both_percent": 50.0,
+     "ratio_after_line": {
+      "n": 9,
+      "quartiles": [
+       1.4433481693267822,
+       1.5180227756500244,
+       1.531134009361267
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 11,
+      "quartiles": [
+       0.37653079628944397,
+       0.4996667206287384,
+       0.6266522407531738
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 8,
+      "quartiles": [
+       96.85285376443122,
+       119.69265765824906,
+       139.0213636175112
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 41.66666666666667,
+     "clear_cross_of_computed_percent": 66.66666666666666,
+     "clear_both_of_computed_percent": 25.0,
+     "sound_of_computed_percent": 66.66666666666666,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       1.2141252160072327,
+       4.480485439300537,
+       10.615626573562622
+      ]
+     },
+     "whole_after_first_loosening_percent": 41.66666666666667,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.279945731163025,
+       5.595829725265503,
+       5.801219701766968
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.6543197631835938,
+       2.5626977682113647,
+       3.8577974438667297
+      ]
+     },
+     "whole_at_end_percent": 91.66666666666666,
+     "unfinished": []
+    },
+    {
+     "group": "g0063",
+     "loosen_product_MHz_um": 42.0,
+     "finished": 12,
+     "sound_percent": 91.66666666666666,
+     "steady_percent": 75.0,
+     "clear_line_percent": 33.33333333333333,
+     "clear_cross_percent": 41.66666666666667,
+     "clear_both_percent": 16.666666666666664,
+     "both_percent": 91.66666666666666,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       1.3719333410263062,
+       1.4457182884216309,
+       2.0566117763519287
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.6052088737487793,
+       0.6945871710777283,
+       0.7455984205007553
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 11,
+      "quartiles": [
+       65.53570899770132,
+       74.47609109164112,
+       111.30853621106138
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 33.33333333333333,
+     "clear_cross_of_computed_percent": 41.66666666666667,
+     "clear_both_of_computed_percent": 16.666666666666664,
+     "sound_of_computed_percent": 91.66666666666666,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.5262142270803452,
+       0.8626145422458649,
+       1.8734244108200073
+      ]
+     },
+     "whole_after_first_loosening_percent": 83.33333333333334,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.3234816789627075,
+       5.4739062786102295,
+       5.639369010925293
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.50331050157547,
+       2.6642508506774902,
+       3.0684481859207153
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0064",
+     "loosen_product_MHz_um": 48.0,
+     "finished": 12,
+     "sound_percent": 100.0,
+     "steady_percent": 83.33333333333334,
+     "clear_line_percent": 58.333333333333336,
+     "clear_cross_percent": 16.666666666666664,
+     "clear_both_percent": 16.666666666666664,
+     "both_percent": 75.0,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.2969180643558502,
+       1.5906200408935547,
+       1.6466509401798248
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.7246064990758896,
+       0.744017094373703,
+       0.853249192237854
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 12,
+      "quartiles": [
+       43.74587410182849,
+       62.18953360264546,
+       84.43300609164002
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 58.333333333333336,
+     "clear_cross_of_computed_percent": 16.666666666666664,
+     "clear_both_of_computed_percent": 16.666666666666664,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.5094037055969238,
+       0.6900855004787445,
+       1.323275238275528
+      ]
+     },
+     "whole_after_first_loosening_percent": 91.66666666666666,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.0591676235198975,
+       5.15262508392334,
+       5.435239791870117
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.5830585062503815,
+       2.336072325706482,
+       2.8960208892822266
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0065",
+     "loosen_product_MHz_um": 54.0,
+     "finished": 12,
+     "sound_percent": 100.0,
+     "steady_percent": 83.33333333333334,
+     "clear_line_percent": 41.66666666666667,
+     "clear_cross_percent": 16.666666666666664,
+     "clear_both_percent": 0.0,
+     "both_percent": 75.0,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.4071604013442993,
+       1.454119861125946,
+       1.6823521852493286
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.7487549781799316,
+       0.7833188772201538,
+       0.8444683849811554
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 12,
+      "quartiles": [
+       53.97328379803115,
+       71.51119861090146,
+       79.97475804118173
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 41.66666666666667,
+     "clear_cross_of_computed_percent": 16.666666666666664,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.28984666243195534,
+       0.6003104150295258,
+       0.8930564522743225
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       4.880396246910095,
+       5.255472660064697,
+       5.513551235198975
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.3674353659152985,
+       1.899466097354889,
+       2.5768606066703796
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0066",
+     "loosen_product_MHz_um": 60.0,
+     "finished": 12,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 25.0,
+     "clear_cross_percent": 8.333333333333332,
+     "clear_both_percent": 0.0,
+     "both_percent": 75.0,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.2483925223350525,
+       1.3148820996284485,
+       1.5018317699432373
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.7354583889245987,
+       0.828788697719574,
+       0.9524799287319183
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 12,
+      "quartiles": [
+       42.35979720760804,
+       50.11072104943894,
+       57.07694159269771
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 25.0,
+     "clear_cross_of_computed_percent": 8.333333333333332,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.23696306720376015,
+       0.3499737083911896,
+       0.7575417309999466
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       4.903028726577759,
+       5.3948681354522705,
+       5.66055703163147
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.3159285187721252,
+       1.7113639116287231,
+       1.9519817531108856
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    },
+    {
+     "group": "g0067",
+     "loosen_product_MHz_um": 0.0,
+     "finished": 12,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 41.66666666666667,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 41.66666666666667,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.1785469353199005,
+       1.2597482204437256,
+       1.5316596329212189
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.8077364265918732,
+       0.8960126340389252,
+       0.9884423762559891
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 12,
+      "quartiles": [
+       24.37157302732686,
+       30.969327203701802,
+       50.16641189645331
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 41.66666666666667,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.00021924920292804018,
+       0.0004617755184881389,
+       0.000950431902310811
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.236258387565613,
+       5.5633485317230225,
+       6.171210050582886
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       1.1492532789707184,
+       1.8001625537872314,
+       2.187927722930908
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    }
+   ],
+   "body": [
+    {
+     "group": "g0000",
+     "loosen_product_MHz_um": 24.0,
+     "finished": 10,
+     "sound_percent": 20.0,
+     "steady_percent": 10.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 10.0,
+     "ratio_after_line": {
+      "n": 5,
+      "quartiles": [
+       0.9479236006736755,
+       1.0173205137252808,
+       1.185787320137024
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 2,
+      "quartiles": [
+       0.9573294222354889,
+       1.0163258910179138,
+       1.0753223598003387
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 2,
+      "quartiles": [
+       -1.2239705609726013,
+       8.438068503556114,
+       18.10010756808483
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 16.666666666666664,
+     "moved_in_first_loosening_um": {
+      "n": 9,
+      "quartiles": [
+       203.25314331054688,
+       486.36358642578125,
+       512.9795532226562
+      ]
+     },
+     "whole_after_first_loosening_percent": 50.0,
+     "touching_after_first_loosening": {
+      "n": 9,
+      "quartiles": [
+       5.538461685180664,
+       5.933333396911621,
+       6.705882549285889
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 9,
+      "quartiles": [
+       515.6131591796875,
+       630.162841796875,
+       707.8460693359375
+      ]
+     },
+     "whole_at_end_percent": 20.0,
+     "unfinished": [
+      56,
+      101
+     ]
+    },
+    {
+     "group": "g0001",
+     "loosen_product_MHz_um": 30.0,
+     "finished": 7,
+     "sound_percent": 0.0,
+     "steady_percent": 0.0,
+     "clear_line_percent": 0.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 0.0,
+     "ratio_after_line": {
+      "n": 1,
+      "quartiles": [
+       1.139452338218689,
+       1.139452338218689,
+       1.139452338218689
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 0,
+      "quartiles": null
+     },
+     "swing_sound_percent": {
+      "n": 0,
+      "quartiles": null
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 0.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 0.0,
+     "moved_in_first_loosening_um": {
+      "n": 7,
+      "quartiles": [
+       176.57825088500977,
+       313.64312744140625,
+       335.7674865722656
+      ]
+     },
+     "whole_after_first_loosening_percent": 14.285714285714285,
+     "touching_after_first_loosening": {
+      "n": 7,
+      "quartiles": [
+       3.4285714626312256,
+       4.9666666984558105,
+       5.352067470550537
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 7,
+      "quartiles": [
+       532.7543029785156,
+       585.6201782226562,
+       707.2705078125
+      ]
+     },
+     "whole_at_end_percent": 0.0,
+     "unfinished": [
+      65,
+      392,
+      98,
+      180,
+      101
+     ]
+    },
+    {
+     "group": "g0002",
+     "loosen_product_MHz_um": 36.0,
+     "finished": 9,
+     "sound_percent": 22.22222222222222,
+     "steady_percent": 0.0,
+     "clear_line_percent": 11.11111111111111,
+     "clear_cross_percent": 11.11111111111111,
+     "clear_both_percent": 0.0,
+     "both_percent": 11.11111111111111,
+     "ratio_after_line": {
+      "n": 4,
+      "quartiles": [
+       1.3319252729415894,
+       1.433881163597107,
+       1.552823781967163
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 2,
+      "quartiles": [
+       0.7580031454563141,
+       0.9234846234321594,
+       1.0889661014080048
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 2,
+      "quartiles": [
+       29.727121039683745,
+       50.767388305999376,
+       71.80765557231501
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 8.333333333333332,
+     "clear_cross_of_computed_percent": 8.333333333333332,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 16.666666666666664,
+     "moved_in_first_loosening_um": {
+      "n": 9,
+      "quartiles": [
+       63.30061340332031,
+       122.45801544189453,
+       268.4581604003906
+      ]
+     },
+     "whole_after_first_loosening_percent": 22.22222222222222,
+     "touching_after_first_loosening": {
+      "n": 9,
+      "quartiles": [
+       4.682926654815674,
+       5.230769157409668,
+       5.376344203948975
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 9,
+      "quartiles": [
+       324.6475524902344,
+       521.9334716796875,
+       577.248779296875
+      ]
+     },
+     "whole_at_end_percent": 22.22222222222222,
+     "unfinished": [
+      392,
+      180,
+      101
+     ]
+    },
+    {
+     "group": "g0003",
+     "loosen_product_MHz_um": 42.0,
+     "finished": 10,
+     "sound_percent": 50.0,
+     "steady_percent": 40.0,
+     "clear_line_percent": 10.0,
+     "clear_cross_percent": 10.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 40.0,
+     "ratio_after_line": {
+      "n": 6,
+      "quartiles": [
+       1.1664569079875946,
+       1.214911162853241,
+       1.3248369097709656
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 6,
+      "quartiles": [
+       0.781623125076294,
+       0.7970869243144989,
+       0.894236370921135
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 5,
+      "quartiles": [
+       32.864192858591444,
+       38.31699101718488,
+       48.593997586709825
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 8.333333333333332,
+     "clear_cross_of_computed_percent": 8.333333333333332,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 41.66666666666667,
+     "moved_in_first_loosening_um": {
+      "n": 9,
+      "quartiles": [
+       95.746826171875,
+       104.143310546875,
+       139.6228790283203
+      ]
+     },
+     "whole_after_first_loosening_percent": 50.0,
+     "touching_after_first_loosening": {
+      "n": 9,
+      "quartiles": [
+       5.0,
+       5.315789699554443,
+       5.519999980926514
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 10,
+      "quartiles": [
+       418.4467315673828,
+       501.9976043701172,
+       556.8186492919922
+      ]
+     },
+     "whole_at_end_percent": 60.0,
+     "unfinished": [
+      65,
+      101
+     ]
+    },
+    {
+     "group": "g0004",
+     "loosen_product_MHz_um": 48.0,
+     "finished": 12,
+     "sound_percent": 83.33333333333334,
+     "steady_percent": 66.66666666666666,
+     "clear_line_percent": 33.33333333333333,
+     "clear_cross_percent": 16.666666666666664,
+     "clear_both_percent": 8.333333333333332,
+     "both_percent": 41.66666666666667,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       1.0653018355369568,
+       1.2332714796066284,
+       1.8414270281791687
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 10,
+      "quartiles": [
+       0.6899880766868591,
+       0.7163476347923279,
+       0.8764427751302719
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 10,
+      "quartiles": [
+       37.8212740332753,
+       46.43651286775929,
+       55.906345607260704
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 33.33333333333333,
+     "clear_cross_of_computed_percent": 16.666666666666664,
+     "clear_both_of_computed_percent": 8.333333333333332,
+     "sound_of_computed_percent": 83.33333333333334,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       36.11307144165039,
+       66.61977767944336,
+       121.24430274963379
+      ]
+     },
+     "whole_after_first_loosening_percent": 66.66666666666666,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.126136898994446,
+       5.330334663391113,
+       5.677210330963135
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       35.40335750579834,
+       72.64163589477539,
+       155.27268600463867
+      ]
+     },
+     "whole_at_end_percent": 83.33333333333334,
+     "unfinished": []
+    },
+    {
+     "group": "g0005",
+     "loosen_product_MHz_um": 54.0,
+     "finished": 11,
+     "sound_percent": 100.0,
+     "steady_percent": 81.81818181818183,
+     "clear_line_percent": 27.27272727272727,
+     "clear_cross_percent": 9.090909090909092,
+     "clear_both_percent": 0.0,
+     "both_percent": 54.54545454545454,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       1.1271117329597473,
+       1.3283110857009888,
+       1.5007703304290771
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 11,
+      "quartiles": [
+       0.7346046566963196,
+       0.7709110975265503,
+       0.8957358598709106
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 11,
+      "quartiles": [
+       36.52562840461714,
+       43.17895771376384,
+       76.19384132309503
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 25.0,
+     "clear_cross_of_computed_percent": 8.333333333333332,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 91.66666666666666,
+     "moved_in_first_loosening_um": {
+      "n": 11,
+      "quartiles": [
+       49.606149673461914,
+       55.23335266113281,
+       87.79427719116211
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 11,
+      "quartiles": [
+       5.025149345397949,
+       5.443478107452393,
+       5.740677833557129
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 11,
+      "quartiles": [
+       14.068244457244873,
+       33.31269836425781,
+       122.69556427001953
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": [
+      392
+     ]
+    },
+    {
+     "group": "g0006",
+     "loosen_product_MHz_um": 60.0,
+     "finished": 11,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 18.181818181818183,
+     "clear_cross_percent": 9.090909090909092,
+     "clear_both_percent": 0.0,
+     "both_percent": 45.45454545454545,
+     "ratio_after_line": {
+      "n": 11,
+      "quartiles": [
+       1.1443210244178772,
+       1.2149581909179688,
+       1.363053798675537
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 11,
+      "quartiles": [
+       0.8265141248703003,
+       0.853771984577179,
+       0.9423829317092896
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 11,
+      "quartiles": [
+       28.607790444968845,
+       38.92674130911976,
+       47.34108206883518
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 16.666666666666664,
+     "clear_cross_of_computed_percent": 8.333333333333332,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 91.66666666666666,
+     "moved_in_first_loosening_um": {
+      "n": 11,
+      "quartiles": [
+       34.198110580444336,
+       63.595802307128906,
+       104.12296295166016
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 11,
+      "quartiles": [
+       4.9731974601745605,
+       5.21999979019165,
+       5.5044121742248535
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 11,
+      "quartiles": [
+       16.52975606918335,
+       29.32062339782715,
+       67.10921669006348
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": [
+      394
+     ]
+    },
+    {
+     "group": "g0007",
+     "loosen_product_MHz_um": 0.0,
+     "finished": 12,
+     "sound_percent": 100.0,
+     "steady_percent": 100.0,
+     "clear_line_percent": 25.0,
+     "clear_cross_percent": 0.0,
+     "clear_both_percent": 0.0,
+     "both_percent": 66.66666666666666,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.1917447447776794,
+       1.2316381335258484,
+       1.5023947358131409
+      ]
+     },
+     "ratio_after_cross": {
+      "n": 12,
+      "quartiles": [
+       0.8409175127744675,
+       0.8798953890800476,
+       0.9280081242322922
+      ]
+     },
+     "swing_sound_percent": {
+      "n": 12,
+      "quartiles": [
+       22.4625450998626,
+       33.16057690203676,
+       50.95561099552948
+      ]
+     },
+     "computed": 12,
+     "clear_line_of_computed_percent": 25.0,
+     "clear_cross_of_computed_percent": 0.0,
+     "clear_both_of_computed_percent": 0.0,
+     "sound_of_computed_percent": 100.0,
+     "moved_in_first_loosening_um": {
+      "n": 12,
+      "quartiles": [
+       0.00045042444617138244,
+       0.0006794176588300616,
+       0.0009960338356904685
+      ]
+     },
+     "whole_after_first_loosening_percent": 100.0,
+     "touching_after_first_loosening": {
+      "n": 12,
+      "quartiles": [
+       5.236258387565613,
+       5.5548014640808105,
+       6.1652220487594604
+      ]
+     },
+     "moved_at_end_um": {
+      "n": 12,
+      "quartiles": [
+       13.427697658538818,
+       21.412439346313477,
+       29.30401611328125
+      ]
+     },
+     "whole_at_end_percent": 100.0,
+     "unfinished": []
+    }
+   ]
+  }
+ },
+ "whole_cluster_drag_by_shift_in_first_loosening": {
+  "medium": {
+   "thirds": [
+    {
+     "shift_um": [
+      2.090101480484009,
+      31.266941070556644
+     ],
+     "runs": 30,
+     "whole_at_line_end": 30,
+     "clear_line": 1,
+     "clear_cross": 1,
+     "clear_both": 0,
+     "ratio_after_line": {
+      "n": 30,
+      "quartiles": [
+       1.0316106975078583,
+       1.1398959159851074,
+       1.2064555287361145
+      ]
+     }
+    },
+    {
+     "shift_um": [
+      31.266941070556644,
+      63.260021209716804
+     ],
+     "runs": 29,
+     "whole_at_line_end": 26,
+     "clear_line": 8,
+     "clear_cross": 6,
+     "clear_both": 1,
+     "ratio_after_line": {
+      "n": 26,
+      "quartiles": [
+       1.044411152601242,
+       1.1967506408691406,
+       1.6051559448242188
+      ]
+     }
+    },
+    {
+     "shift_um": [
+      63.260021209716804,
+      619.717041015625
+     ],
+     "runs": 29,
+     "whole_at_line_end": 12,
+     "clear_line": 0,
+     "clear_cross": 3,
+     "clear_both": 0,
+     "ratio_after_line": {
+      "n": 12,
+      "quartiles": [
+       1.0581729412078857,
+       1.10428386926651,
+       1.189035564661026
+      ]
+     }
+    }
+   ],
+   "stopped_at_channel_end": 15,
+   "computed": 105,
+   "not_seen_after_first_loosening": 2
+  },
+  "large": {
+   "thirds": [
+    {
+     "shift_um": [
+      7.1871113777160645,
+      60.771082560221366
+     ],
+     "runs": 23,
+     "whole_at_line_end": 22,
+     "clear_line": 7,
+     "clear_cross": 4,
+     "clear_both": 0,
+     "ratio_after_line": {
+      "n": 22,
+      "quartiles": [
+       1.1814415454864502,
+       1.396909773349762,
+       1.6150483787059784
+      ]
+     }
+    },
+    {
+     "shift_um": [
+      60.771082560221366,
+      140.38977559407553
+     ],
+     "runs": 22,
+     "whole_at_line_end": 17,
+     "clear_line": 3,
+     "clear_cross": 1,
+     "clear_both": 1,
+     "ratio_after_line": {
+      "n": 17,
+      "quartiles": [
+       1.139452338218689,
+       1.2123513221740723,
+       1.3041995763778687
+      ]
+     }
+    },
+    {
+     "shift_um": [
+      140.38977559407553,
+      917.5166015625
+     ],
+     "runs": 23,
+     "whole_at_line_end": 9,
+     "clear_line": 1,
+     "clear_cross": 1,
+     "clear_both": 0,
+     "ratio_after_line": {
+      "n": 9,
+      "quartiles": [
+       0.9201149344444275,
+       1.022659182548523,
+       1.2309672832489014
+      ]
+     }
+    }
+   ],
+   "stopped_at_channel_end": 14,
+   "computed": 84,
+   "not_seen_after_first_loosening": 2
+  }
+ },
+ "movie": [
+  {
+   "start": 31,
+   "seed": 388,
+   "step": 11,
+   "group": "g0062",
+   "label": "Medium cluster,\neach particle its own drag",
+   "chosen_as": "the same start and setting, each particle its own drag",
+   "diameter_at_start_um": 42.53216864659797,
+   "view_half_um": 64.59695585979796,
+   "loosening_tone_MHz": [
+    0.85,
+    0.65,
+    0.85
+   ],
+   "touching_at_start_and_end": [
+    6.34375,
+    5.6875
+   ],
+   "ratio_at_phase_ends": [
+    1.6946388483047485,
+    3.174640417098999,
+    1.0758635997772217,
+    1.3417888879776,
+    1.3173445463180542,
+    0.6498948335647583
+   ],
+   "camera_share_at_end": 1.0,
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 31,
+   "seed": 388,
+   "step": 11,
+   "group": "g0002",
+   "label": "Medium cluster,\nwhole-cluster\ndrag",
+   "chosen_as": "of the starts that finished under whole-cluster drag, the one with the median shift in the first loosening step",
+   "diameter_at_start_um": 42.53216864659797,
+   "view_half_um": 333.0538183383592,
+   "loosening_tone_MHz": [
+    0.85,
+    0.8,
+    0.8
+   ],
+   "touching_at_start_and_end": [
+    6.34375,
+    5.733333110809326
+   ],
+   "ratio_at_phase_ends": [
+    1.7564595937728882,
+    2.234142780303955,
+    1.3028578758239746,
+    0.9273868203163147,
+    0.7477957606315613,
+    0.3940083682537079
+   ],
+   "camera_share_at_end": 0.9340550899505615,
+   "camera_pieces_at_end": 3
+  },
+  {
+   "start": 38,
+   "seed": 394,
+   "step": 18,
+   "group": "g0061",
+   "label": "Large cluster,\neach particle its own drag",
+   "chosen_as": "the same start and setting, each particle its own drag",
+   "diameter_at_start_um": 60.15427391683906,
+   "view_half_um": 145.32401699514432,
+   "loosening_tone_MHz": [
+    0.5,
+    0.4,
+    0.45
+   ],
+   "touching_at_start_and_end": [
+    6.800000190734863,
+    6.358620643615723
+   ],
+   "ratio_at_phase_ends": [
+    1.3333622217178345,
+    2.0391249656677246,
+    0.60732102394104,
+    1.559407114982605,
+    0.8113346695899963,
+    0.39831122756004333
+   ],
+   "camera_share_at_end": 1.0,
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 38,
+   "seed": 394,
+   "step": 18,
+   "group": "g0001",
+   "label": "Large cluster,\nwhole-cluster\ndrag",
+   "chosen_as": "of the starts that finished under whole-cluster drag, the one with the median shift in the first loosening step",
+   "diameter_at_start_um": 60.15427391683906,
+   "view_half_um": 952.5717327526091,
+   "loosening_tone_MHz": [
+    0.5,
+    0.6,
+    0.6
+   ],
+   "touching_at_start_and_end": [
+    6.800000190734863,
+    3.875
+   ],
+   "ratio_at_phase_ends": [
+    1.1507346630096436,
+    1.3263590335845947,
+    0.8336203098297119,
+    0.8464966416358948,
+    0.814792811870575,
+    0.8009222149848938
+   ],
+   "camera_share_at_end": 0.11421211063861847,
+   "camera_pieces_at_end": 4
+  }
+ ]
+}
