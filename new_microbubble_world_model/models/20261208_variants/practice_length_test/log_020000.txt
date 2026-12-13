@@ -1,0 +1,51 @@
+practice   1000/20000  error 1.3121  15 s
+practice   2000/20000  error 1.2821  29 s
+practice   3000/20000  error 1.2604  43 s
+practice   4000/20000  error 1.1258  57 s
+practice   5000/20000  error 0.9926  73 s
+practice   6000/20000  error 0.9148  89 s
+practice   7000/20000  error 0.8613  106 s
+practice   8000/20000  error 0.8182  123 s
+practice   9000/20000  error 0.7831  138 s
+practice  10000/20000  error 0.7555  152 s
+practice  11000/20000  error 0.7326  167 s
+practice  12000/20000  error 0.7139  182 s
+practice  13000/20000  error 0.7001  196 s
+practice  14000/20000  error 0.6871  211 s
+practice  15000/20000  error 0.6774  225 s
+practice  16000/20000  error 0.6692  239 s
+practice  17000/20000  error 0.6642  253 s
+practice  18000/20000  error 0.6601  268 s
+practice  19000/20000  error 0.6572  283 s
+practice  20000/20000  error 0.6586  297 s
+{
+ "updates": 20000,
+ "questions": 1199986,
+ "seconds": 297.5977120399475,
+ "clumps": 4979,
+ "direction_cosine": {
+  "value": 0.6298449039459229,
+  "low": 0.5944931074976921,
+  "high": 0.6575568333268165
+ },
+ "size_error_log10": {
+  "value": 0.11241799592971802,
+  "low": 0.10506162792444229,
+  "high": 0.12063639909029007
+ },
+ "direction_cosine_low": {
+  "value": 0.9735130071640015,
+  "low": 0.9572416394948959,
+  "high": 0.984332124888897
+ },
+ "direction_cosine_mid": {
+  "value": 0.9245138168334961,
+  "low": 0.9058685660362243,
+  "high": 0.9429133862257003
+ },
+ "direction_cosine_high": {
+  "value": 0.4735957384109497,
+  "low": 0.430712953209877,
+  "high": 0.514923945069313
+ }
+}
