@@ -1,0 +1,90 @@
+{
+ "search_dir": "data/20261212_loosen_search",
+ "band_MHz_um": [
+  39.0,
+  45.0
+ ],
+ "movie_test": "data/20261211_pair_direction_test",
+ "movie": [
+  {
+   "start": 0,
+   "seed": 192,
+   "step": 5,
+   "group": "d6_f2000_crest",
+   "chosen_as": "smallest start with another tone in or next to the band",
+   "tone_MHz": 2.0,
+   "diameter_at_start_um": 23.05916587308776,
+   "tone_times_diameter_MHz_um": 46.11833174617552,
+   "particles": 12,
+   "on_cluster_start_kPa": 11.955860378644529,
+   "view_half_um": 23.84664909706356,
+   "touching_at_start_and_end": [
+    5.333333333333333,
+    2.8333333333333335
+   ],
+   "diameter_growth_percent": 0.30167850424624815,
+   "largest_piece_at_end": 0.9246231155778895,
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "group": "d5_f1000_crest",
+   "chosen_as": "start in the band with the middle change of touching neighbours",
+   "tone_MHz": 1.0,
+   "diameter_at_start_um": 43.19927352195477,
+   "tone_times_diameter_MHz_um": 43.19927352195477,
+   "particles": 63,
+   "on_cluster_start_kPa": 11.996977271977459,
+   "view_half_um": 42.37102993279101,
+   "touching_at_start_and_end": [
+    6.571428571428571,
+    5.26984126984127
+   ],
+   "diameter_growth_percent": 11.821344652109165,
+   "largest_piece_at_end": 1.0,
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 10,
+   "seed": 65,
+   "step": 13,
+   "group": "d6_f0500_crest",
+   "chosen_as": "largest start with another tone in or next to the band",
+   "tone_MHz": 0.5,
+   "diameter_at_start_um": 80.96986311935885,
+   "tone_times_diameter_MHz_um": 40.484931559679424,
+   "particles": 115,
+   "on_cluster_start_kPa": 11.83162754058308,
+   "view_half_um": 82.66227492484988,
+   "touching_at_start_and_end": [
+    5.495652173913044,
+    5.721739130434782
+   ],
+   "diameter_growth_percent": 24.38832344414583,
+   "largest_piece_at_end": 0.4698205546492659,
+   "camera_pieces_at_end": 1
+  },
+  {
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "group": "d4_f2750_crest",
+   "chosen_as": "same start as the second panel, highest tone of the test",
+   "tone_MHz": 2.75,
+   "diameter_at_start_um": 43.19927352195477,
+   "tone_times_diameter_MHz_um": 118.79800218537562,
+   "particles": 63,
+   "on_cluster_start_kPa": 11.995817095940156,
+   "view_half_um": 36.499978525930665,
+   "touching_at_start_and_end": [
+    6.571428571428571,
+    6.5396825396825395
+   ],
+   "diameter_growth_percent": 0.0324024188288995,
+   "largest_piece_at_end": 1.0,
+   "camera_pieces_at_end": 1
+  }
+ ]
+}

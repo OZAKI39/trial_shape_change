@@ -1,0 +1,2578 @@
+{
+ "starts": 5,
+ "directions": 8,
+ "steps": 10,
+ "squeeze_levels": [
+  0.0,
+  0.1,
+  0.15,
+  0.2
+ ],
+ "sizes": [
+  "medium"
+ ],
+ "by_squeeze": {
+  "squeeze_0.00": {
+   "runs": 40,
+   "finished": 32,
+   "pressure_on_cluster_at_start_kPa": {
+    "counted": 40,
+    "median": 0.08245525663711153,
+    "p25": 0.025268053211090942,
+    "p75": 0.15424542061015561
+   },
+   "along_axis_change_at_end_percent": {
+    "counted": 32,
+    "median": 8.90516073105725,
+    "p25": 0.1598568745096396,
+    "p75": 63.24434900112548
+   },
+   "across_axis_change_at_end_percent": {
+    "counted": 32,
+    "median": -0.20322444339702378,
+    "p25": -4.040349660892577,
+    "p75": 1.9994467640360312
+   },
+   "two_halves_apart_at_end_percent": {
+    "counted": 32,
+    "median": 8.51391857079928,
+    "p25": -0.03061273320865933,
+    "p75": 73.71340790695308
+   },
+   "each_half_own_length_at_end_percent": {
+    "counted": 32,
+    "median": 10.280991313346023,
+    "p25": 0.40624991222619034,
+    "p75": 23.226984231624243
+   },
+   "middle_share_at_end_over_start": {
+    "counted": 32,
+    "median": 0.8924369238233868,
+    "p25": 0.5861561985415197,
+    "p75": 1.0145354282770571
+   },
+   "share_two_halves_pulled_apart_at_end": 0.25,
+   "outcome_counts": {
+    "not_longer": 14,
+    "longer_not_pulled_apart": 4,
+    "pulled_apart_on_the_way": 14
+   },
+   "share_pulled_apart_on_the_way": 0.4375,
+   "along_axis_change_of_those_longer_not_pulled_apart_percent": {
+    "counted": 4,
+    "median": 20.566826921107605,
+    "p25": 16.954835407406595,
+    "p75": 23.022964173438965
+   },
+   "their_lengthening_in_the_last_steps_percent": {
+    "counted": 4,
+    "median": 2.5133440187200673,
+    "p25": 1.9752301957822107,
+    "p75": 4.357722686908859
+   },
+   "share_more_than_one_piece_at_end": 0.0625,
+   "largest_lengthening_in_one_step_percent": {
+    "counted": 32,
+    "median": 7.682028557717507,
+    "p25": 0.3099652956096316,
+    "p75": 54.45098576902336
+   },
+   "share_with_a_step_of_tear_size": 0.4375,
+   "lengthening_in_the_first_step_percent": {
+    "counted": 40,
+    "median": 0.4931053165167737,
+    "p25": 0.09622020904373277,
+    "p75": 1.5500531539253402
+   },
+   "frequency_over_own_dipole_at_start": {
+    "counted": 40,
+    "median": 0.7947248755660302,
+    "p25": 0.7727912987232558,
+    "p75": 0.8339288968028739
+   },
+   "frequency_over_own_dipole_at_end": {
+    "counted": 32,
+    "median": 0.8420247730137219,
+    "p25": 0.7942039504427791,
+    "p75": 1.1095609845686423
+   },
+   "own_dipole_at_end_relative_to_start": {
+    "counted": 32,
+    "median": 0.9502157240834439,
+    "p25": 0.7523094605769389,
+    "p75": 0.9948018514202781
+   },
+   "share_frequency_above_own_dipole_at_end": 0.34375,
+   "force_wants_along_at_start_percent_per_step": {
+    "counted": 40,
+    "median": 5.7301723540711755,
+    "p25": -11.433647982237726,
+    "p75": 14.245956128132942
+   },
+   "force_wants_across_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -14.772668799022334,
+    "p25": -38.74247996187188,
+    "p75": -10.792022961376848
+   },
+   "cluster_centre_moved_um": {
+    "counted": 32,
+    "median": 2.976811937425364,
+    "p25": 1.9342184846239148,
+    "p75": 8.563994890402322
+   }
+  },
+  "squeeze_0.10": {
+   "runs": 40,
+   "finished": 33,
+   "pressure_on_cluster_at_start_kPa": {
+    "counted": 40,
+    "median": 1.234847048296504,
+    "p25": 1.1761914471057069,
+    "p75": 1.3509403171752121
+   },
+   "along_axis_change_at_end_percent": {
+    "counted": 33,
+    "median": 3.555554809159752,
+    "p25": 0.06875264319346225,
+    "p75": 8.931848488953921
+   },
+   "across_axis_change_at_end_percent": {
+    "counted": 33,
+    "median": -0.28590336035970093,
+    "p25": -12.490885022588985,
+    "p75": -0.08511586415725025
+   },
+   "two_halves_apart_at_end_percent": {
+    "counted": 33,
+    "median": 4.692714218915013,
+    "p25": -0.09614624349746302,
+    "p75": 8.402042480669031
+   },
+   "each_half_own_length_at_end_percent": {
+    "counted": 33,
+    "median": 1.7631746489291376,
+    "p25": 0.14602967467622407,
+    "p75": 13.273620810463841
+   },
+   "middle_share_at_end_over_start": {
+    "counted": 33,
+    "median": 0.9617977528089888,
+    "p25": 0.7821522309711286,
+    "p75": 1.030534351145038
+   },
+   "share_two_halves_pulled_apart_at_end": 0.09090909090909091,
+   "outcome_counts": {
+    "not_longer": 23,
+    "longer_not_pulled_apart": 1,
+    "pulled_apart_on_the_way": 9
+   },
+   "share_pulled_apart_on_the_way": 0.2727272727272727,
+   "along_axis_change_of_those_longer_not_pulled_apart_percent": {
+    "counted": 1,
+    "median": 23.456944809552613,
+    "p25": 23.456944809552613,
+    "p75": 23.456944809552613
+   },
+   "their_lengthening_in_the_last_steps_percent": {
+    "counted": 1,
+    "median": 16.081339819848537,
+    "p25": 16.081339819848537,
+    "p75": 16.081339819848537
+   },
+   "share_more_than_one_piece_at_end": 0.0,
+   "largest_lengthening_in_one_step_percent": {
+    "counted": 33,
+    "median": 1.1882617514681524,
+    "p25": 0.16830921102672458,
+    "p75": 30.056631088087926
+   },
+   "share_with_a_step_of_tear_size": 0.2727272727272727,
+   "lengthening_in_the_first_step_percent": {
+    "counted": 40,
+    "median": 0.42986630904110307,
+    "p25": 0.0525266211187757,
+    "p75": 1.045242266736416
+   },
+   "frequency_over_own_dipole_at_start": {
+    "counted": 40,
+    "median": 0.7947248755660302,
+    "p25": 0.7727912987232558,
+    "p75": 0.8339288968028739
+   },
+   "frequency_over_own_dipole_at_end": {
+    "counted": 33,
+    "median": 0.8175788697399029,
+    "p25": 0.7899467976929742,
+    "p75": 0.9071738591172103
+   },
+   "own_dipole_at_end_relative_to_start": {
+    "counted": 33,
+    "median": 0.987794301195598,
+    "p25": 0.8993315378366353,
+    "p75": 0.9940993391935368
+   },
+   "share_frequency_above_own_dipole_at_end": 0.18181818181818182,
+   "force_wants_along_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -19.35928421291477,
+    "p25": -63.14923458604761,
+    "p75": -3.9810812759297147
+   },
+   "force_wants_across_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -41.62852236033609,
+    "p25": -77.76402377387666,
+    "p75": -30.83766266559442
+   },
+   "cluster_centre_moved_um": {
+    "counted": 33,
+    "median": 3.522752468581348,
+    "p25": 1.0170523085562377,
+    "p75": 9.961311281340812
+   },
+   "against_pull_only": {
+    "pairs_finished_in_both": 32,
+    "along_axis_change_difference_percent": {
+     "counted": 32,
+     "median": -0.1555523483825623,
+     "p25": -11.490154778951627,
+     "p75": 0.06602822576899925
+    },
+    "two_halves_apart_difference_percent": {
+     "counted": 32,
+     "median": -0.33676205890686556,
+     "p25": -12.514229274417772,
+     "p75": 0.06522938179418378
+    },
+    "each_half_own_length_difference_percent": {
+     "counted": 32,
+     "median": -0.055089514047802546,
+     "p25": -8.869065645691618,
+     "p75": 0.7584574081162664
+    },
+    "pulled_apart_at_end_with_pull_only": 8,
+    "of_those_not_pulled_apart_at_end_with_squeeze": 6,
+    "not_pulled_apart_at_end_with_pull_only": 24,
+    "of_those_pulled_apart_at_end_with_squeeze": 1,
+    "pulled_apart_on_the_way_with_pull_only": 14,
+    "of_those_not_pulled_apart_with_squeeze": 5,
+    "of_those_pulled_apart_later_with_squeeze": 5,
+    "of_those_pulled_apart_at_the_same_step": 3,
+    "of_those_pulled_apart_earlier_with_squeeze": 1,
+    "not_pulled_apart_on_the_way_with_pull_only": 18,
+    "of_those_pulled_apart_with_squeeze": 0,
+    "outcome_with_squeeze_by_outcome_with_pull_only": {
+     "not_longer": {
+      "not_longer": 14,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 0
+     },
+     "longer_not_pulled_apart": {
+      "not_longer": 4,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 0
+     },
+     "pulled_apart_on_the_way": {
+      "not_longer": 4,
+      "longer_not_pulled_apart": 1,
+      "pulled_apart_on_the_way": 9
+     }
+    }
+   }
+  },
+  "squeeze_0.15": {
+   "runs": 40,
+   "finished": 33,
+   "pressure_on_cluster_at_start_kPa": {
+    "counted": 40,
+    "median": 1.8347257756207502,
+    "p25": 1.7760381925051494,
+    "p75": 1.9492877654577405
+   },
+   "along_axis_change_at_end_percent": {
+    "counted": 33,
+    "median": 1.8961706142450698,
+    "p25": 0.01642309096233717,
+    "p75": 8.390749561970681
+   },
+   "across_axis_change_at_end_percent": {
+    "counted": 33,
+    "median": -0.1881944399860566,
+    "p25": -2.577853808051753,
+    "p75": 0.09269947165945056
+   },
+   "two_halves_apart_at_end_percent": {
+    "counted": 33,
+    "median": 2.5141402945774214,
+    "p25": -0.32728234331390066,
+    "p75": 8.156802008452196
+   },
+   "each_half_own_length_at_end_percent": {
+    "counted": 33,
+    "median": 1.8230729991029635,
+    "p25": -0.8284102426896361,
+    "p75": 9.63647769998677
+   },
+   "middle_share_at_end_over_start": {
+    "counted": 33,
+    "median": 0.9713467048710602,
+    "p25": 0.9056603773584906,
+    "p75": 1.0369318181818181
+   },
+   "share_two_halves_pulled_apart_at_end": 0.030303030303030304,
+   "outcome_counts": {
+    "not_longer": 24,
+    "longer_not_pulled_apart": 4,
+    "pulled_apart_on_the_way": 5
+   },
+   "share_pulled_apart_on_the_way": 0.15151515151515152,
+   "along_axis_change_of_those_longer_not_pulled_apart_percent": {
+    "counted": 4,
+    "median": 11.732513116005228,
+    "p25": 11.503681010428377,
+    "p75": 11.862781693530092
+   },
+   "their_lengthening_in_the_last_steps_percent": {
+    "counted": 4,
+    "median": 6.023233949393442,
+    "p25": 5.041920667293142,
+    "p75": 6.613028381091411
+   },
+   "share_more_than_one_piece_at_end": 0.0,
+   "largest_lengthening_in_one_step_percent": {
+    "counted": 33,
+    "median": 0.8631450213504697,
+    "p25": 0.05859367992973241,
+    "p75": 3.014920890155077
+   },
+   "share_with_a_step_of_tear_size": 0.15151515151515152,
+   "lengthening_in_the_first_step_percent": {
+    "counted": 40,
+    "median": 0.34785117637227614,
+    "p25": 0.018591079844568717,
+    "p75": 0.8164139701754495
+   },
+   "frequency_over_own_dipole_at_start": {
+    "counted": 40,
+    "median": 0.7947248755660302,
+    "p25": 0.7727912987232558,
+    "p75": 0.8339288968028739
+   },
+   "frequency_over_own_dipole_at_end": {
+    "counted": 33,
+    "median": 0.8073919133030928,
+    "p25": 0.7862698540855333,
+    "p75": 0.8481646376109099
+   },
+   "own_dipole_at_end_relative_to_start": {
+    "counted": 33,
+    "median": 0.9913906804556503,
+    "p25": 0.9572821326413391,
+    "p75": 0.996689994826831
+   },
+   "share_frequency_above_own_dipole_at_end": 0.09090909090909091,
+   "force_wants_along_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -52.24977627812527,
+    "p25": -109.8346082634206,
+    "p75": -27.760742763061334
+   },
+   "force_wants_across_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -88.08750122722917,
+    "p25": -123.05522389866115,
+    "p75": -55.2601581751456
+   },
+   "cluster_centre_moved_um": {
+    "counted": 33,
+    "median": 3.6141150078323276,
+    "p25": 1.164401412770939,
+    "p75": 9.488542872305159
+   },
+   "against_pull_only": {
+    "pairs_finished_in_both": 32,
+    "along_axis_change_difference_percent": {
+     "counted": 32,
+     "median": -2.076992602084941,
+     "p25": -48.282973584756135,
+     "p75": -0.0047927007386422416
+    },
+    "two_halves_apart_difference_percent": {
+     "counted": 32,
+     "median": -3.0355462619743134,
+     "p25": -56.07957303366756,
+     "p75": -0.004858936803721001
+    },
+    "each_half_own_length_difference_percent": {
+     "counted": 32,
+     "median": -2.0884239358763708,
+     "p25": -18.363629120138597,
+     "p75": 0.06862725794714505
+    },
+    "pulled_apart_at_end_with_pull_only": 8,
+    "of_those_not_pulled_apart_at_end_with_squeeze": 8,
+    "not_pulled_apart_at_end_with_pull_only": 24,
+    "of_those_pulled_apart_at_end_with_squeeze": 1,
+    "pulled_apart_on_the_way_with_pull_only": 14,
+    "of_those_not_pulled_apart_with_squeeze": 10,
+    "of_those_pulled_apart_later_with_squeeze": 3,
+    "of_those_pulled_apart_at_the_same_step": 0,
+    "of_those_pulled_apart_earlier_with_squeeze": 1,
+    "not_pulled_apart_on_the_way_with_pull_only": 18,
+    "of_those_pulled_apart_with_squeeze": 1,
+    "outcome_with_squeeze_by_outcome_with_pull_only": {
+     "not_longer": {
+      "not_longer": 13,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 1
+     },
+     "longer_not_pulled_apart": {
+      "not_longer": 4,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 0
+     },
+     "pulled_apart_on_the_way": {
+      "not_longer": 6,
+      "longer_not_pulled_apart": 4,
+      "pulled_apart_on_the_way": 4
+     }
+    }
+   }
+  },
+  "squeeze_0.20": {
+   "runs": 40,
+   "finished": 34,
+   "pressure_on_cluster_at_start_kPa": {
+    "counted": 40,
+    "median": 2.434604502944996,
+    "p25": 2.3758849379045914,
+    "p75": 2.547635213740269
+   },
+   "along_axis_change_at_end_percent": {
+    "counted": 34,
+    "median": 0.10371099356742472,
+    "p25": -0.5848498572841124,
+    "p75": 1.902286609361106
+   },
+   "across_axis_change_at_end_percent": {
+    "counted": 34,
+    "median": -0.15118387780554357,
+    "p25": -0.40537930659549626,
+    "p75": 0.6818274048035249
+   },
+   "two_halves_apart_at_end_percent": {
+    "counted": 34,
+    "median": 0.9156043284870985,
+    "p25": -0.7282571069583401,
+    "p75": 3.1145620188259238
+   },
+   "each_half_own_length_at_end_percent": {
+    "counted": 34,
+    "median": 0.2632183814797569,
+    "p25": -3.593318991867577,
+    "p75": 1.5304999453886825
+   },
+   "middle_share_at_end_over_start": {
+    "counted": 34,
+    "median": 0.9800171082995144,
+    "p25": 0.9046759639048401,
+    "p75": 1.0528420215369556
+   },
+   "share_two_halves_pulled_apart_at_end": 0.0,
+   "outcome_counts": {
+    "not_longer": 29,
+    "longer_not_pulled_apart": 1,
+    "pulled_apart_on_the_way": 4
+   },
+   "share_pulled_apart_on_the_way": 0.11764705882352941,
+   "along_axis_change_of_those_longer_not_pulled_apart_percent": {
+    "counted": 1,
+    "median": 13.721408834495724,
+    "p25": 13.721408834495724,
+    "p75": 13.721408834495724
+   },
+   "their_lengthening_in_the_last_steps_percent": {
+    "counted": 1,
+    "median": 9.722729216147446,
+    "p25": 9.722729216147446,
+    "p75": 9.722729216147446
+   },
+   "share_more_than_one_piece_at_end": 0.0,
+   "largest_lengthening_in_one_step_percent": {
+    "counted": 34,
+    "median": 0.5676822814919317,
+    "p25": 0.06164847370933392,
+    "p75": 0.9669131613312032
+   },
+   "share_with_a_step_of_tear_size": 0.11764705882352941,
+   "lengthening_in_the_first_step_percent": {
+    "counted": 40,
+    "median": 0.29717304702836206,
+    "p25": -0.012331164663379766,
+    "p75": 0.7606432831055022
+   },
+   "frequency_over_own_dipole_at_start": {
+    "counted": 40,
+    "median": 0.7947248755660302,
+    "p25": 0.7727912987232558,
+    "p75": 0.8339288968028739
+   },
+   "frequency_over_own_dipole_at_end": {
+    "counted": 34,
+    "median": 0.7978064523109268,
+    "p25": 0.7786632641012785,
+    "p75": 0.8389010201026228
+   },
+   "own_dipole_at_end_relative_to_start": {
+    "counted": 34,
+    "median": 0.9950699404589912,
+    "p25": 0.9884664677364575,
+    "p75": 0.9980805544852926
+   },
+   "share_frequency_above_own_dipole_at_end": 0.029411764705882353,
+   "force_wants_along_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -100.3340224579645,
+    "p25": -171.8708505498421,
+    "p75": -62.1732380075893
+   },
+   "force_wants_across_at_start_percent_per_step": {
+    "counted": 40,
+    "median": -136.41790746525783,
+    "p25": -182.98278420490846,
+    "p75": -92.10612175970087
+   },
+   "cluster_centre_moved_um": {
+    "counted": 34,
+    "median": 3.9619651613483944,
+    "p25": 1.8321773694242613,
+    "p75": 7.719105632519907
+   },
+   "against_pull_only": {
+    "pairs_finished_in_both": 32,
+    "along_axis_change_difference_percent": {
+     "counted": 32,
+     "median": -11.308434149038515,
+     "p25": -46.53840019449946,
+     "p75": -0.08399633918413468
+    },
+    "two_halves_apart_difference_percent": {
+     "counted": 32,
+     "median": -13.734910141589403,
+     "p25": -58.06883139465049,
+     "p75": -0.15754461101179124
+    },
+    "each_half_own_length_difference_percent": {
+     "counted": 32,
+     "median": -7.525504453551761,
+     "p25": -23.620814597433295,
+     "p75": -0.024111844667568966
+    },
+    "pulled_apart_at_end_with_pull_only": 8,
+    "of_those_not_pulled_apart_at_end_with_squeeze": 8,
+    "not_pulled_apart_at_end_with_pull_only": 24,
+    "of_those_pulled_apart_at_end_with_squeeze": 0,
+    "pulled_apart_on_the_way_with_pull_only": 14,
+    "of_those_not_pulled_apart_with_squeeze": 11,
+    "of_those_pulled_apart_later_with_squeeze": 2,
+    "of_those_pulled_apart_at_the_same_step": 0,
+    "of_those_pulled_apart_earlier_with_squeeze": 1,
+    "not_pulled_apart_on_the_way_with_pull_only": 18,
+    "of_those_pulled_apart_with_squeeze": 1,
+    "outcome_with_squeeze_by_outcome_with_pull_only": {
+     "not_longer": {
+      "not_longer": 13,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 1
+     },
+     "longer_not_pulled_apart": {
+      "not_longer": 4,
+      "longer_not_pulled_apart": 0,
+      "pulled_apart_on_the_way": 0
+     },
+     "pulled_apart_on_the_way": {
+      "not_longer": 10,
+      "longer_not_pulled_apart": 1,
+      "pulled_apart_on_the_way": 3
+     }
+    }
+   }
+  }
+ },
+ "by_start_and_pair": [
+  {
+   "start": 5,
+   "pair": 0,
+   "along_axis_change_percent": [
+    54.68,
+    46.7,
+    72.18,
+    13.72
+   ],
+   "two_halves_apart_percent": [
+    61.76,
+    52.38,
+    78.91,
+    15.36
+   ],
+   "each_half_own_length_percent": [
+    33.61,
+    30.89,
+    52.34,
+    9.75
+   ],
+   "middle_share_over_start": [
+    0.66,
+    0.74,
+    0.73,
+    1.08
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "longer_not_pulled_apart"
+   ],
+   "first_step_pulled_apart": [
+    6,
+    6,
+    7,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -13.09,
+    -18.08,
+    32.24,
+    9.72
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 1,
+   "along_axis_change_percent": [
+    79.59,
+    57.26,
+    33.33,
+    35.66
+   ],
+   "two_halves_apart_percent": [
+    92.12,
+    66.75,
+    38.61,
+    35.96
+   ],
+   "each_half_own_length_percent": [
+    19.99,
+    26.48,
+    22.47,
+    37.41
+   ],
+   "middle_share_over_start": [
+    0.24,
+    0.71,
+    0.79,
+    1.06
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way"
+   ],
+   "first_step_pulled_apart": [
+    8,
+    5,
+    4,
+    4
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    66.56,
+    -13.9,
+    -33.59,
+    -38.01
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 2,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 3,
+   "along_axis_change_percent": [
+    0.3,
+    0.98,
+    1.07,
+    1.05
+   ],
+   "two_halves_apart_percent": [
+    0.91,
+    1.29,
+    1.63,
+    1.54
+   ],
+   "each_half_own_length_percent": [
+    -1.14,
+    0.22,
+    -0.12,
+    -0.05
+   ],
+   "middle_share_over_start": [
+    1.06,
+    1.01,
+    0.97,
+    0.97
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.02,
+    -0.05,
+    -0.04,
+    -0.04
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 4,
+   "along_axis_change_percent": [
+    -0.49,
+    -0.66,
+    -0.49,
+    -0.8
+   ],
+   "two_halves_apart_percent": [
+    -0.38,
+    -0.82,
+    -0.36,
+    -0.84
+   ],
+   "each_half_own_length_percent": [
+    -0.77,
+    -0.22,
+    -0.83,
+    -0.67
+   ],
+   "middle_share_over_start": [
+    1.01,
+    1.1,
+    1.06,
+    1.1
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -0.16,
+    -0.12,
+    -0.15,
+    -0.11
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 5,
+   "along_axis_change_percent": [
+    5.07,
+    1.01,
+    -1.96,
+    -2.39
+   ],
+   "two_halves_apart_percent": [
+    5.37,
+    1.64,
+    -0.63,
+    -1.34
+   ],
+   "each_half_own_length_percent": [
+    4.41,
+    -0.75,
+    -5.28,
+    -4.94
+   ],
+   "middle_share_over_start": [
+    0.65,
+    0.59,
+    0.64,
+    0.61
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    1.82,
+    1.97,
+    -0.4,
+    -0.27
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 6,
+   "along_axis_change_percent": [
+    0.84,
+    -1.87,
+    -2.62,
+    -3.02
+   ],
+   "two_halves_apart_percent": [
+    0.34,
+    -0.1,
+    -1.23,
+    -1.76
+   ],
+   "each_half_own_length_percent": [
+    1.39,
+    -6.61,
+    -6.42,
+    -6.5
+   ],
+   "middle_share_over_start": [
+    1.0,
+    1.0,
+    1.0,
+    0.98
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.13,
+    -0.13,
+    -0.11,
+    -0.05
+   ]
+  },
+  {
+   "start": 5,
+   "pair": 7,
+   "along_axis_change_percent": [
+    61.38,
+    73.58,
+    60.69,
+    51.95
+   ],
+   "two_halves_apart_percent": [
+    70.87,
+    85.33,
+    66.36,
+    58.32
+   ],
+   "each_half_own_length_percent": [
+    34.28,
+    47.14,
+    47.34,
+    36.36
+   ],
+   "middle_share_over_start": [
+    0.73,
+    0.78,
+    0.92,
+    0.84
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way"
+   ],
+   "first_step_pulled_apart": [
+    4,
+    9,
+    7,
+    9
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -0.55,
+    65.1,
+    -12.63,
+    42.12
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 0,
+   "along_axis_change_percent": [
+    -0.03,
+    -0.03,
+    -0.05,
+    -0.05
+   ],
+   "two_halves_apart_percent": [
+    -0.09,
+    -0.11,
+    -0.13,
+    -0.14
+   ],
+   "each_half_own_length_percent": [
+    0.12,
+    0.15,
+    0.15,
+    0.16
+   ],
+   "middle_share_over_start": [
+    1.04,
+    1.04,
+    1.04,
+    1.04
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.02,
+    0.02,
+    0.02,
+    0.02
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 1,
+   "along_axis_change_percent": [
+    0.05,
+    0.05,
+    0.05,
+    0.05
+   ],
+   "two_halves_apart_percent": [
+    -0.33,
+    -0.33,
+    -0.33,
+    -0.31
+   ],
+   "each_half_own_length_percent": [
+    0.78,
+    0.77,
+    0.77,
+    0.76
+   ],
+   "middle_share_over_start": [
+    0.91,
+    0.91,
+    0.91,
+    0.91
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.01,
+    0.03,
+    0.02,
+    0.03
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 2,
+   "along_axis_change_percent": [
+    0.15,
+    0.14,
+    0.14,
+    0.14
+   ],
+   "two_halves_apart_percent": [
+    -0.41,
+    -0.44,
+    -0.43,
+    -0.23
+   ],
+   "each_half_own_length_percent": [
+    0.82,
+    0.86,
+    0.85,
+    0.65
+   ],
+   "middle_share_over_start": [
+    1.16,
+    1.16,
+    1.16,
+    1.16
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.02,
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 3,
+   "along_axis_change_percent": [
+    0.21,
+    0.24,
+    0.02,
+    0.02
+   ],
+   "two_halves_apart_percent": [
+    -0.01,
+    0.01,
+    -0.22,
+    -0.22
+   ],
+   "each_half_own_length_percent": [
+    0.5,
+    0.57,
+    0.37,
+    0.37
+   ],
+   "middle_share_over_start": [
+    0.96,
+    0.96,
+    0.92,
+    0.92
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -0.05,
+    -0.06,
+    -0.07,
+    -0.09
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 4,
+   "along_axis_change_percent": [
+    null,
+    -0.04,
+    -0.06,
+    -0.05
+   ],
+   "two_halves_apart_percent": [
+    null,
+    -0.99,
+    -1.06,
+    -1.01
+   ],
+   "each_half_own_length_percent": [
+    null,
+    1.73,
+    1.82,
+    1.75
+   ],
+   "middle_share_over_start": [
+    null,
+    1.02,
+    1.02,
+    1.02
+   ],
+   "outcome": [
+    null,
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    null,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    -0.07,
+    -0.09,
+    -0.08
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 5,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    -0.03
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    -0.84
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    1.68
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    0.89
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    -0.06
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 6,
+   "along_axis_change_percent": [
+    0.16,
+    0.07,
+    0.07,
+    0.07
+   ],
+   "two_halves_apart_percent": [
+    0.73,
+    0.64,
+    0.64,
+    0.64
+   ],
+   "each_half_own_length_percent": [
+    -0.82,
+    -0.92,
+    -0.93,
+    -0.93
+   ],
+   "middle_share_over_start": [
+    1.03,
+    1.03,
+    1.03,
+    1.03
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.03,
+    0.01,
+    0.01,
+    -0.0
+   ]
+  },
+  {
+   "start": 6,
+   "pair": 7,
+   "along_axis_change_percent": [
+    0.06,
+    0.06,
+    0.02,
+    0.03
+   ],
+   "two_halves_apart_percent": [
+    -0.37,
+    -0.37,
+    -0.41,
+    -0.4
+   ],
+   "each_half_own_length_percent": [
+    0.8,
+    0.82,
+    0.76,
+    0.78
+   ],
+   "middle_share_over_start": [
+    1.04,
+    1.04,
+    1.04,
+    1.04
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.04,
+    0.03,
+    0.02,
+    0.02
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 0,
+   "along_axis_change_percent": [
+    284.19,
+    6.06,
+    -0.69,
+    -2.38
+   ],
+   "two_halves_apart_percent": [
+    312.74,
+    5.66,
+    -0.02,
+    -0.15
+   ],
+   "each_half_own_length_percent": [
+    40.15,
+    7.1,
+    -2.21,
+    -4.63
+   ],
+   "middle_share_over_start": [
+    0.0,
+    1.02,
+    0.97,
+    0.98
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    5,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    64.54,
+    0.87,
+    1.53,
+    0.7
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 1,
+   "along_axis_change_percent": [
+    22.77,
+    3.68,
+    1.34,
+    -0.76
+   ],
+   "two_halves_apart_percent": [
+    25.89,
+    5.03,
+    3.29,
+    0.98
+   ],
+   "each_half_own_length_percent": [
+    16.39,
+    1.33,
+    -1.97,
+    -5.02
+   ],
+   "middle_share_over_start": [
+    0.91,
+    0.97,
+    1.03,
+    0.9
+   ],
+   "outcome": [
+    "longer_not_pulled_apart",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    2.94,
+    1.62,
+    1.43,
+    1.34
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 2,
+   "along_axis_change_percent": [
+    12.74,
+    6.47,
+    -0.24,
+    -5.44
+   ],
+   "two_halves_apart_percent": [
+    11.66,
+    4.69,
+    -1.36,
+    -5.67
+   ],
+   "each_half_own_length_percent": [
+    16.15,
+    11.32,
+    3.13,
+    -4.23
+   ],
+   "middle_share_over_start": [
+    0.95,
+    0.97,
+    0.97,
+    0.93
+   ],
+   "outcome": [
+    "longer_not_pulled_apart",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    2.09,
+    0.83,
+    0.78,
+    0.11
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 3,
+   "along_axis_change_percent": [
+    23.77,
+    6.45,
+    1.9,
+    0.04
+   ],
+   "two_halves_apart_percent": [
+    24.61,
+    6.15,
+    1.1,
+    1.81
+   ],
+   "each_half_own_length_percent": [
+    21.89,
+    8.18,
+    4.41,
+    -1.7
+   ],
+   "middle_share_over_start": [
+    1.04,
+    1.08,
+    1.15,
+    1.05
+   ],
+   "outcome": [
+    "longer_not_pulled_apart",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    8.61,
+    0.67,
+    0.42,
+    0.22
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 4,
+   "along_axis_change_percent": [
+    18.36,
+    8.82,
+    7.38,
+    1.45
+   ],
+   "two_halves_apart_percent": [
+    17.05,
+    8.4,
+    5.98,
+    2.13
+   ],
+   "each_half_own_length_percent": [
+    21.28,
+    9.79,
+    10.6,
+    -0.23
+   ],
+   "middle_share_over_start": [
+    0.88,
+    1.03,
+    1.23,
+    1.06
+   ],
+   "outcome": [
+    "longer_not_pulled_apart",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    1.64,
+    0.74,
+    1.1,
+    0.76
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 5,
+   "along_axis_change_percent": [
+    -17.49,
+    -12.87,
+    -17.07,
+    -26.42
+   ],
+   "two_halves_apart_percent": [
+    -16.49,
+    -10.78,
+    -14.37,
+    -25.7
+   ],
+   "each_half_own_length_percent": [
+    -19.75,
+    -16.86,
+    -23.68,
+    -26.92
+   ],
+   "middle_share_over_start": [
+    0.94,
+    0.96,
+    0.91,
+    1.02
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.43,
+    1.49,
+    1.27,
+    1.91
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 6,
+   "along_axis_change_percent": [
+    -10.25,
+    8.93,
+    8.39,
+    -23.44
+   ],
+   "two_halves_apart_percent": [
+    -6.58,
+    6.96,
+    8.16,
+    -24.87
+   ],
+   "each_half_own_length_percent": [
+    -19.89,
+    13.27,
+    9.64,
+    -20.3
+   ],
+   "middle_share_over_start": [
+    0.64,
+    0.88,
+    0.79,
+    0.9
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way"
+   ],
+   "first_step_pulled_apart": [
+    1,
+    1,
+    2,
+    3
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -28.75,
+    -46.9,
+    -54.9,
+    -33.21
+   ]
+  },
+  {
+   "start": 7,
+   "pair": 7,
+   "along_axis_change_percent": [
+    -7.82,
+    -5.51,
+    77.22,
+    -8.54
+   ],
+   "two_halves_apart_percent": [
+    -7.76,
+    -5.16,
+    88.81,
+    -7.11
+   ],
+   "each_half_own_length_percent": [
+    -7.89,
+    -6.3,
+    33.5,
+    -11.92
+   ],
+   "middle_share_over_start": [
+    1.13,
+    0.94,
+    0.39,
+    0.96
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    8,
+    1
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    1.62,
+    0.17,
+    55.97,
+    -1.41
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 0,
+   "along_axis_change_percent": [
+    85.44,
+    23.46,
+    12.19,
+    1.42
+   ],
+   "two_halves_apart_percent": [
+    98.1,
+    25.38,
+    12.81,
+    1.8
+   ],
+   "each_half_own_length_percent": [
+    31.42,
+    18.76,
+    10.7,
+    0.46
+   ],
+   "middle_share_over_start": [
+    0.23,
+    0.76,
+    0.81,
+    0.84
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "longer_not_pulled_apart",
+    "longer_not_pulled_apart",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    66.18,
+    16.08,
+    6.73,
+    0.21
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 1,
+   "along_axis_change_percent": [
+    83.24,
+    77.23,
+    11.75,
+    4.14
+   ],
+   "two_halves_apart_percent": [
+    95.67,
+    93.25,
+    11.81,
+    4.78
+   ],
+   "each_half_own_length_percent": [
+    32.3,
+    30.72,
+    10.72,
+    1.86
+   ],
+   "middle_share_over_start": [
+    0.31,
+    0.62,
+    1.1,
+    1.05
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "longer_not_pulled_apart",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    7,
+    10,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    5.97,
+    69.79,
+    6.58,
+    1.2
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 2,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 3,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 4,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 5,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 6,
+   "along_axis_change_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "two_halves_apart_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "each_half_own_length_percent": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "middle_share_over_start": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "outcome": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "first_step_pulled_apart": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "start": 8,
+   "pair": 7,
+   "along_axis_change_percent": [
+    87.21,
+    80.71,
+    11.71,
+    0.79
+   ],
+   "two_halves_apart_percent": [
+    102.83,
+    92.3,
+    12.76,
+    1.67
+   ],
+   "each_half_own_length_percent": [
+    33.94,
+    35.42,
+    9.93,
+    -1.0
+   ],
+   "middle_share_over_start": [
+    0.62,
+    0.42,
+    0.97,
+    0.93
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "longer_not_pulled_apart",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    9,
+    10,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    75.56,
+    73.33,
+    5.47,
+    -0.11
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 0,
+   "along_axis_change_percent": [
+    41.76,
+    2.19,
+    2.28,
+    1.98
+   ],
+   "two_halves_apart_percent": [
+    48.72,
+    5.35,
+    5.54,
+    5.21
+   ],
+   "each_half_own_length_percent": [
+    22.82,
+    -3.86,
+    -4.04,
+    -4.26
+   ],
+   "middle_share_over_start": [
+    0.62,
+    0.92,
+    0.92,
+    0.92
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -26.05,
+    0.37,
+    0.54,
+    0.37
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 1,
+   "along_axis_change_percent": [
+    2.92,
+    2.98,
+    3.13,
+    3.14
+   ],
+   "two_halves_apart_percent": [
+    4.9,
+    5.1,
+    5.31,
+    5.31
+   ],
+   "each_half_own_length_percent": [
+    -1.46,
+    -1.71,
+    -1.7,
+    -1.65
+   ],
+   "middle_share_over_start": [
+    0.84,
+    0.84,
+    0.89,
+    0.89
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.73,
+    0.74,
+    0.74,
+    0.73
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 2,
+   "along_axis_change_percent": [
+    3.9,
+    3.98,
+    4.02,
+    4.04
+   ],
+   "two_halves_apart_percent": [
+    5.04,
+    5.04,
+    5.03,
+    4.73
+   ],
+   "each_half_own_length_percent": [
+    1.49,
+    1.76,
+    1.9,
+    2.35
+   ],
+   "middle_share_over_start": [
+    0.9,
+    0.85,
+    0.85,
+    0.85
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.95,
+    0.97,
+    0.99,
+    1.0
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 3,
+   "along_axis_change_percent": [
+    3.74,
+    3.6,
+    3.65,
+    3.69
+   ],
+   "two_halves_apart_percent": [
+    4.09,
+    3.85,
+    3.88,
+    3.91
+   ],
+   "each_half_own_length_percent": [
+    2.93,
+    3.03,
+    3.12,
+    3.2
+   ],
+   "middle_share_over_start": [
+    1.17,
+    1.17,
+    1.17,
+    1.17
+   ],
+   "outcome": [
+    "not_longer",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    0.98,
+    0.81,
+    0.83,
+    0.84
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 4,
+   "along_axis_change_percent": [
+    68.84,
+    80.17,
+    10.88,
+    3.23
+   ],
+   "two_halves_apart_percent": [
+    82.24,
+    98.2,
+    11.59,
+    3.44
+   ],
+   "each_half_own_length_percent": [
+    18.68,
+    21.24,
+    8.91,
+    2.32
+   ],
+   "middle_share_over_start": [
+    0.29,
+    0.42,
+    0.98,
+    0.89
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "longer_not_pulled_apart",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    6,
+    9,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -7.97,
+    70.75,
+    3.75,
+    0.48
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 5,
+   "along_axis_change_percent": [
+    56.01,
+    66.26,
+    1.66,
+    1.66
+   ],
+   "two_halves_apart_percent": [
+    65.89,
+    80.36,
+    2.09,
+    2.09
+   ],
+   "each_half_own_length_percent": [
+    24.46,
+    22.88,
+    0.73,
+    0.75
+   ],
+   "middle_share_over_start": [
+    0.5,
+    0.4,
+    1.09,
+    1.09
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    4,
+    6,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -17.43,
+    -8.95,
+    0.17,
+    0.17
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 6,
+   "along_axis_change_percent": [
+    77.1,
+    3.56,
+    2.43,
+    1.07
+   ],
+   "two_halves_apart_percent": [
+    89.09,
+    3.61,
+    2.51,
+    1.1
+   ],
+   "each_half_own_length_percent": [
+    26.34,
+    3.52,
+    2.33,
+    1.0
+   ],
+   "middle_share_over_start": [
+    0.28,
+    1.25,
+    1.26,
+    1.41
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -3.56,
+    0.07,
+    0.03,
+    0.05
+   ]
+  },
+  {
+   "start": 9,
+   "pair": 7,
+   "along_axis_change_percent": [
+    83.79,
+    3.49,
+    3.19,
+    0.91
+   ],
+   "two_halves_apart_percent": [
+    95.58,
+    3.94,
+    3.51,
+    0.85
+   ],
+   "each_half_own_length_percent": [
+    21.18,
+    2.72,
+    2.79,
+    1.07
+   ],
+   "middle_share_over_start": [
+    0.09,
+    0.86,
+    0.94,
+    1.0
+   ],
+   "outcome": [
+    "pulled_apart_on_the_way",
+    "not_longer",
+    "not_longer",
+    "not_longer"
+   ],
+   "first_step_pulled_apart": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "lengthening_in_the_last_steps_percent": [
+    -0.67,
+    0.12,
+    0.13,
+    0.08
+   ]
+  }
+ ],
+ "pull_only_against_the_fixed_frequency_runs": {
+  "runs_compared": 40,
+  "runs_with_identical_positions": 40,
+  "largest_difference_um": 0.0
+ },
+ "use": "squeeze：垂直那一对喇叭的强弱是拉的那一对的几成（0 = 不加，和“音调跟着团走”测试的 fixed 是同一组旋钮）。各项都是走完 10 步那一刻比起点变了多少（%，ln × 100）：along_axis、across_axis = 团沿连线、横着连线的大小；two_halves_apart、each_half_own_length = 沿连线方向从中心把团分成两半，两半的中心相隔的距离、每一半自己的长短（整团均匀变长时两样一样大）；middle_share = 离中心不到半个标准差的泡占的份额是起点时的几成；pulled_apart = 这个份额不到起点时的 0.5 倍；step_of_tear_size = 有一步里沿连线变长了 25 % 以上；force_wants = 起点那一刻这一组旋钮的声力想让团一步变多少（不管接触和粘力）；cluster_centre_moved = 走完以后团的中心离起点多远。by_start_and_pair：每个（起点, 方向）一行，每项 4 个数依次是几档。pulled_apart_at_end 只看走完那一刻。outcome：按全过程分三种。pulled_apart_on_the_way = 路上被扯开过：有一步里沿连线变长了 25 % 以上，或者某一步走完时 middle_share 不到 0.5 倍（后来又被压回去的也算）；其余的看走完那一刻，longer_not_pulled_apart = 沿连线变长 10 % 以上，not_longer = 不到。25 % 和 0.5 倍是“音调跟着团走”测试里原有的线；10 % 这条线和“按全过程分”是看过这次的结果以后定的，不是事先定的。first_step_pulled_apart = 第几步第一次被扯开（0 = 没有）；lengthening_in_the_last_steps = 最后 3 步里沿连线一共又变长了多少。",
+ "squeeze_dir": "data/20261211_squeeze_test",
+ "follow_dir": "data/20261211_follow_test",
+ "movies": [
+  {
+   "file": "squeeze_example.mp4",
+   "chosen_among": "the cluster of the process figure (fig_modes_flow)",
+   "pairs_to_choose_from": 1,
+   "start": 9,
+   "seed": 48,
+   "step": 11,
+   "pair": 6,
+   "pair_axis_deg": 123.74999999999997,
+   "groups": [
+    "d6_s00",
+    "d6_s10",
+    "d6_s15",
+    "d6_s20"
+   ],
+   "frequency_MHz": 0.5,
+   "pressure_on_cluster_at_start_kPa": [
+    0.018880313309747015,
+    1.1808405153312436,
+    1.780700929651738,
+    2.380561343972234
+   ],
+   "two_halves_apart_at_end_percent": [
+    89.08647117830819,
+    3.6124879955269855,
+    2.5141402945774214,
+    1.0979146438375043
+   ],
+   "each_half_own_length_at_end_percent": [
+    26.343210987606557,
+    3.515901711505779,
+    2.328385609102411,
+    0.9993378045630943
+   ],
+   "middle_share_at_end_over_start": [
+    0.28260869565217384,
+    1.2463768115942029,
+    1.2644927536231885,
+    1.4094202898550725
+   ]
+  },
+  {
+   "file": "squeeze_slow.mp4",
+   "chosen_among": "pulled apart on the way with pull only, longer and not pulled apart at squeeze 0.15",
+   "pairs_to_choose_from": 4,
+   "start": 8,
+   "seed": 468,
+   "step": 4,
+   "pair": 1,
+   "pair_axis_deg": 56.25000000000002,
+   "groups": [
+    "d1_s00",
+    "d1_s10",
+    "d1_s15",
+    "d1_s20"
+   ],
+   "frequency_MHz": 0.5,
+   "pressure_on_cluster_at_start_kPa": [
+    0.17665325491424408,
+    1.3714676152489902,
+    1.9688747954163626,
+    2.5662819755837365
+   ],
+   "two_halves_apart_at_end_percent": [
+    95.67369340972517,
+    93.24658945367959,
+    11.806247280637029,
+    4.784781883537662
+   ],
+   "each_half_own_length_at_end_percent": [
+    32.297834424129874,
+    30.720546127890437,
+    10.715532618292134,
+    1.8564838844434148
+   ],
+   "middle_share_at_end_over_start": [
+    0.3111111111111111,
+    0.6166666666666667,
+    1.1027777777777779,
+    1.052777777777778
+   ]
+  },
+  {
+   "file": "squeeze_apart.mp4",
+   "chosen_among": "pulled apart on the way at every squeeze level",
+   "pairs_to_choose_from": 3,
+   "start": 5,
+   "seed": 169,
+   "step": 15,
+   "pair": 1,
+   "pair_axis_deg": 56.25000000000002,
+   "groups": [
+    "d1_s00",
+    "d1_s10",
+    "d1_s15",
+    "d1_s20"
+   ],
+   "frequency_MHz": 0.5,
+   "pressure_on_cluster_at_start_kPa": [
+    0.1467761425087928,
+    1.3440978844839528,
+    1.942758755471533,
+    2.5414196264591133
+   ],
+   "two_halves_apart_at_end_percent": [
+    92.12099046460669,
+    66.74735308275288,
+    38.613368191285836,
+    35.963044281775105
+   ],
+   "each_half_own_length_at_end_percent": [
+    19.986744972892296,
+    26.47926295388408,
+    22.473719301656384,
+    37.408922342119716
+   ],
+   "middle_share_at_end_over_start": [
+    0.23756906077348067,
+    0.7127071823204422,
+    0.7900552486187845,
+    1.0580110497237571
+   ]
+  }
+ ]
+}
