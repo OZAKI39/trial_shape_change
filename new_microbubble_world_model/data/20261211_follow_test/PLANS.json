@@ -1,0 +1,110 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "starts_from": "data/20261211_hold_test",
+ "settings": {
+  "purpose": "“音调跟着团走”测试用到的全部数：“保持”测试的那些起点、8 个方向，波谷压在主要的团上，连着算几步。每一步开始前重新读团此刻自己的跷跷板频率，把音调定在它的 ratio 倍（follow）；对照（fixed）只在第一步读一次，之后音调不变。每一块的 use 说明这一块的数做什么用。",
+  "commands": {
+   "ratio": 0.8,
+   "strength": 1.0,
+   "use": "每一次只开一对相对的喇叭（8 个方向），两片的强弱都是 strength，先后调成波谷压在主要的团起点时的中心（同“保持”测试；两种做法都不挪波谷，只有音调不同）。音调：团此刻自己的跷跷板频率（只开这一对喇叭、波谷压在团此刻的中心，把表里 54 个音调扫一遍，“两半反着振的那一份 ÷ 各振各的”最大处，用最大的那一点和左右两点配抛物线读顶点）乘以 ratio，取表里最近的一个音调（一样近时取低的）。follow：每一步开始前都重新读、重新定；fixed：只用起点那一次读数，10 步不变。两种做法第一步的旋钮完全一样。"
+  },
+  "steps": 10,
+  "steps_use": "一共算 steps 步（一步 0.102 秒，和造样本时一步一样长）。每一步单独交给仿真器算，接着上一步结束时的粒子位置往下算。",
+  "save_every_steps": 8,
+  "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，10 步里有 251 个时刻，量形状、做动画用（同“保持”测试）。"
+ },
+ "starts": {
+  "per_size": 5,
+  "long_axis_um": {
+   "small": [
+    30,
+    40
+   ],
+   "medium": [
+    50,
+    62
+   ],
+   "large": [
+    78,
+    100
+   ]
+  },
+  "length_over_width_max": 1.25,
+  "solidity_min": 0.95,
+  "nearest_clump_um_min": 100,
+  "wall_margin_um": 100,
+  "end_margin_um": 200,
+  "view_margin_um": 150,
+  "particles_max": 300,
+  "seed": 0,
+  "use": "起点从正式那一批样本里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里面积最大的团。要求它接近圆（长 ÷ 宽不超过 length_over_width_max、实心度不低于 solidity_min，这样一步以后变扁的方向不是它原来就有的）、离最近的别的团边到边不少于 nearest_clump_um_min、离通道侧壁不少于 wall_margin_um、离有壁那一段的两端不少于 end_margin_um、离画面边不少于 view_margin_um，这条运行的粒子不超过 particles_max 个（计算时间随粒子数的平方涨）。按主要的团的长轴分三档（long_axis_um：正式那一批里最大的团长轴的中位数是 57 微米，5 %–95 % 是 30–93 微米），每档随机取 per_size 个，一条运行最多取一个（seed：随机数种子）。"
+ },
+ "groups": [
+  "d0_fixed",
+  "d1_fixed",
+  "d2_fixed",
+  "d3_fixed",
+  "d4_fixed",
+  "d5_fixed",
+  "d6_fixed",
+  "d7_fixed",
+  "d0_follow",
+  "d1_follow",
+  "d2_follow",
+  "d3_follow",
+  "d4_follow",
+  "d5_follow",
+  "d6_follow",
+  "d7_follow"
+ ],
+ "cases": 15,
+ "sizes": [
+  "small",
+  "medium",
+  "large"
+ ],
+ "pairs": [
+  [
+   0,
+   8
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   4,
+   12
+  ],
+  [
+   5,
+   13
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   7,
+   15
+  ]
+ ],
+ "pair_axis_deg": [
+  78.74999999999997,
+  56.25000000000002,
+  33.74999999999998,
+  11.249999999999982,
+  168.74999999999997,
+  146.25000000000003,
+  123.74999999999997,
+  101.25000000000003
+ ]
+}
