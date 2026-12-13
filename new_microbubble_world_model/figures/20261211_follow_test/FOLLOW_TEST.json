@@ -1,0 +1,5690 @@
+{
+ "starts": 15,
+ "directions": 8,
+ "steps": 10,
+ "ratio": 0.8,
+ "states_scanned": 2576,
+ "by_size": {
+  "all": {
+   "fixed": {
+    "runs": 120,
+    "finished": 112,
+    "end_change_percent": {
+     "counted": 112,
+     "median": 13.723520090063303,
+     "p25": 2.0858461132755415,
+     "p75": 50.05730410912497
+    },
+    "share_stretched_at_end": 0.8660714285714286,
+    "share_stretched_more_than_30_percent_at_end": 0.36607142857142855,
+    "largest_change_during_the_run_percent": {
+     "counted": 112,
+     "median": 28.85817909448958,
+     "p25": 6.262044048869431,
+     "p75": 76.7771332950544
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.24107142857142858,
+    "pieces_at_end": {
+     "counted": 112,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.14285714285714285,
+    "along_axis_change_at_end_percent": {
+     "counted": 112,
+     "median": 10.072195372539419,
+     "p25": 0.6212974530479025,
+     "p75": 55.01597263168006
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 112,
+     "median": 11.146742128034445,
+     "p25": -0.10116990717775184,
+     "p75": 61.734202582640556
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 112,
+     "median": 4.887386188235806,
+     "p25": -1.8027406457089326,
+     "p75": 26.07073843565647
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 112,
+     "median": 0.9412518692587053,
+     "p25": 0.712704257767549,
+     "p75": 1.0735120220733148
+    },
+    "share_two_halves_pulled_apart_at_end": 0.16071428571428573,
+    "below_or_above": {
+     "below": {
+      "steps": 1036,
+      "share_force_along_outward": 0.5772200772200772,
+      "share_stretches_along_pair_axis": 0.8996138996138996,
+      "change_along_minus_across_percent": {
+       "counted": 1036,
+       "median": 1.029413184584465,
+       "p25": 0.20020362307398556,
+       "p75": 4.909805086677263
+      }
+     },
+     "above": {
+      "steps": 132,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.1590909090909091,
+      "change_along_minus_across_percent": {
+       "counted": 132,
+       "median": -7.409107467763994,
+       "p25": -14.906373620244615,
+       "p75": -1.1535099076095765
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.796510129129558,
+       "p25": 0.7803720234591657,
+       "p75": 0.8186184716130789
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.525
+     },
+     "after_1_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 2.488367861644077,
+       "p25": 0.430464756167444,
+       "p75": 6.6919605325684905
+      },
+      "share_stretched": 0.9416666666666667,
+      "share_frequency_above_own_dipole": 0.041666666666666664,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.8004051610918497,
+       "p25": 0.784885351451114,
+       "p75": 0.824227370255346
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9984498472063179,
+       "p25": 0.9921705302918283,
+       "p75": 1.000889924691088
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5166666666666667
+     },
+     "after_2_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 4.927152241677527,
+       "p25": 0.67789774022544,
+       "p75": 12.834199691494872
+      },
+      "share_stretched": 0.925,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.8072743814957861,
+       "p25": 0.7842835379646338,
+       "p75": 0.8341307204995626
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9966104395837223,
+       "p25": 0.9850959239142696,
+       "p75": 1.0015617058804547
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5083333333333333
+     },
+     "after_3_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 6.688303906794122,
+       "p25": 0.8274071089384529,
+       "p75": 18.183995053679574
+      },
+      "share_stretched": 0.9333333333333333,
+      "share_frequency_above_own_dipole": 0.08333333333333333,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.8077657795769085,
+       "p25": 0.7857944662176933,
+       "p75": 0.8390148836786839
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9942715225248211,
+       "p25": 0.9593148238457145,
+       "p75": 1.0019484841099715
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.4666666666666667
+     },
+     "after_4_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 8.868477383631824,
+       "p25": 1.2507517643018133,
+       "p75": 24.82276995083685
+      },
+      "share_stretched": 0.9166666666666666,
+      "share_frequency_above_own_dipole": 0.14166666666666666,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.812887968959991,
+       "p25": 0.7902424027894139,
+       "p75": 0.8545922814420879
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9920117320863657,
+       "p25": 0.9415476962950545,
+       "p75": 1.001087844137476
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.475
+     },
+     "after_5_steps": {
+      "runs": 119,
+      "change_so_far_percent": {
+       "counted": 119,
+       "median": 9.87214564720995,
+       "p25": 1.4820968187026786,
+       "p75": 27.17740593978732
+      },
+      "share_stretched": 0.9159663865546218,
+      "share_frequency_above_own_dipole": 0.13445378151260504,
+      "frequency_over_own_dipole": {
+       "counted": 119,
+       "median": 0.8146324638603785,
+       "p25": 0.791954943400671,
+       "p75": 0.8788146181205436
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 119,
+       "median": 0.9898686172943147,
+       "p25": 0.9210077731903902,
+       "p75": 1.0020452950713303
+      },
+      "frequency_MHz": {
+       "counted": 119,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5042016806722689
+     },
+     "after_6_steps": {
+      "runs": 118,
+      "change_so_far_percent": {
+       "counted": 118,
+       "median": 9.389737342431882,
+       "p25": 1.6532179157582048,
+       "p75": 32.56034786664196
+      },
+      "share_stretched": 0.8728813559322034,
+      "share_frequency_above_own_dipole": 0.1440677966101695,
+      "frequency_over_own_dipole": {
+       "counted": 118,
+       "median": 0.8168144668321816,
+       "p25": 0.7945315376780382,
+       "p75": 0.8760222484961638
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 118,
+       "median": 0.989079467583835,
+       "p25": 0.9070467308854471,
+       "p75": 1.002430731208318
+      },
+      "frequency_MHz": {
+       "counted": 118,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5084745762711864
+     },
+     "after_7_steps": {
+      "runs": 114,
+      "change_so_far_percent": {
+       "counted": 114,
+       "median": 12.428727714569801,
+       "p25": 1.908929742246326,
+       "p75": 37.06120485843306
+      },
+      "share_stretched": 0.8771929824561403,
+      "share_frequency_above_own_dipole": 0.17543859649122806,
+      "frequency_over_own_dipole": {
+       "counted": 114,
+       "median": 0.8185879834051513,
+       "p25": 0.7947517053789888,
+       "p75": 0.8958683569659753
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 114,
+       "median": 0.9870861526812156,
+       "p25": 0.8800514863638668,
+       "p75": 1.0025129149042544
+      },
+      "frequency_MHz": {
+       "counted": 114,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.543859649122807
+     },
+     "after_8_steps": {
+      "runs": 113,
+      "change_so_far_percent": {
+       "counted": 113,
+       "median": 12.81409263379093,
+       "p25": 2.163240151845843,
+       "p75": 43.4639565509798
+      },
+      "share_stretched": 0.8849557522123894,
+      "share_frequency_above_own_dipole": 0.18584070796460178,
+      "frequency_over_own_dipole": {
+       "counted": 113,
+       "median": 0.8192394235025476,
+       "p25": 0.795109808350478,
+       "p75": 0.9073730435612316
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 113,
+       "median": 0.9838613438697349,
+       "p25": 0.8645285300617214,
+       "p75": 1.0012870899077546
+      },
+      "frequency_MHz": {
+       "counted": 113,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5398230088495575
+     },
+     "after_9_steps": {
+      "runs": 112,
+      "change_so_far_percent": {
+       "counted": 112,
+       "median": 14.448458359754063,
+       "p25": 2.3363803426605667,
+       "p75": 48.15517228037541
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.17857142857142858,
+      "frequency_over_own_dipole": {
+       "counted": 112,
+       "median": 0.8179264003977633,
+       "p25": 0.7950319199187499,
+       "p75": 0.9122492687044146
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 112,
+       "median": 0.9907692470456338,
+       "p25": 0.8552323225624494,
+       "p75": 1.005892863107261
+      },
+      "frequency_MHz": {
+       "counted": 112,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5446428571428571
+     },
+     "after_10_steps": {
+      "runs": 112,
+      "change_so_far_percent": {
+       "counted": 112,
+       "median": 13.723520090063303,
+       "p25": 2.0858461132755415,
+       "p75": 50.05730410912497
+      },
+      "share_stretched": 0.8660714285714286,
+      "share_frequency_above_own_dipole": 0.21428571428571427,
+      "frequency_over_own_dipole": {
+       "counted": 112,
+       "median": 0.818925680358007,
+       "p25": 0.7951856169989613,
+       "p75": 0.9900445616219177
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 112,
+       "median": 0.9866896573324972,
+       "p25": 0.803591283634078,
+       "p75": 1.0052639453295764
+      },
+      "frequency_MHz": {
+       "counted": 112,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5267857142857143
+     }
+    }
+   },
+   "follow": {
+    "runs": 120,
+    "finished": 112,
+    "end_change_percent": {
+     "counted": 112,
+     "median": 15.390544240775318,
+     "p25": 4.395287701884596,
+     "p75": 41.6846543384494
+    },
+    "share_stretched_at_end": 0.9821428571428571,
+    "share_stretched_more_than_30_percent_at_end": 0.35714285714285715,
+    "largest_change_during_the_run_percent": {
+     "counted": 112,
+     "median": 17.199996700724547,
+     "p25": 5.1272920988356585,
+     "p75": 41.6846543384494
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.03571428571428571,
+    "pieces_at_end": {
+     "counted": 112,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.08035714285714286,
+    "along_axis_change_at_end_percent": {
+     "counted": 112,
+     "median": 9.693227866975779,
+     "p25": 1.6169222448424672,
+     "p75": 26.006450671911395
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 112,
+     "median": 10.260274625135015,
+     "p25": 1.0226558385162632,
+     "p75": 28.622134536814624
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 112,
+     "median": 6.056495859891404,
+     "p25": 0.44769488291358855,
+     "p75": 27.42446955573888
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 112,
+     "median": 1.0,
+     "p25": 0.8806654589951534,
+     "p75": 1.1064051881135342
+    },
+    "share_two_halves_pulled_apart_at_end": 0.07142857142857142,
+    "below_or_above": {
+     "below": {
+      "steps": 1158,
+      "share_force_along_outward": 0.5656303972366149,
+      "share_stretches_along_pair_axis": 0.9058721934369602,
+      "change_along_minus_across_percent": {
+       "counted": 1158,
+       "median": 1.1110443838738204,
+       "p25": 0.1935821515253523,
+       "p75": 4.14249835826328
+      }
+     },
+     "above": {
+      "steps": 10,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.3,
+      "change_along_minus_across_percent": {
+       "counted": 10,
+       "median": -1.5859838318736488,
+       "p25": -3.5144605856784863,
+       "p75": 0.7621381428228662
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.796510129129558,
+       "p25": 0.7803720234591657,
+       "p75": 0.8186184716130789
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.525
+     },
+     "after_1_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 2.488367861644077,
+       "p25": 0.430464756167444,
+       "p75": 6.6919605325684905
+      },
+      "share_stretched": 0.9416666666666667,
+      "share_frequency_above_own_dipole": 0.008333333333333333,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.7934198705171477,
+       "p25": 0.7780014838420749,
+       "p75": 0.8158399345526819
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9984498472063179,
+       "p25": 0.9921705302918283,
+       "p75": 1.000889924691088
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.5,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5333333333333333
+     },
+     "after_2_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 5.155798329335962,
+       "p25": 0.7604418045170646,
+       "p75": 12.216121728560342
+      },
+      "share_stretched": 0.9416666666666667,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.7932137390152381,
+       "p25": 0.7736076948987218,
+       "p75": 0.8123429609687076
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9966104395837223,
+       "p25": 0.9850959239142696,
+       "p75": 1.0015617058804547
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.45,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5416666666666666
+     },
+     "after_3_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 6.845072739136957,
+       "p25": 1.1894855107964297,
+       "p75": 18.661641573463264
+      },
+      "share_stretched": 0.9666666666666667,
+      "share_frequency_above_own_dipole": 0.016666666666666666,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.7947708138196093,
+       "p25": 0.7734725701621463,
+       "p75": 0.8143918275786495
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9942715225248211,
+       "p25": 0.9780774993196274,
+       "p75": 1.0019484841099715
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.45,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5166666666666667
+     },
+     "after_4_steps": {
+      "runs": 120,
+      "change_so_far_percent": {
+       "counted": 120,
+       "median": 8.535392439209868,
+       "p25": 1.5266775128424652,
+       "p75": 21.279378718434028
+      },
+      "share_stretched": 0.9583333333333334,
+      "share_frequency_above_own_dipole": 0.025,
+      "frequency_over_own_dipole": {
+       "counted": 120,
+       "median": 0.7933756767881469,
+       "p25": 0.7718848328632284,
+       "p75": 0.8103578947627676
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 120,
+       "median": 0.9931951456529289,
+       "p25": 0.9585204781880852,
+       "p75": 1.000645564453547
+      },
+      "frequency_MHz": {
+       "counted": 120,
+       "median": 0.45,
+       "p25": 0.4,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5416666666666666
+     },
+     "after_5_steps": {
+      "runs": 119,
+      "change_so_far_percent": {
+       "counted": 119,
+       "median": 10.004872542400665,
+       "p25": 1.930959392459656,
+       "p75": 24.2973155893863
+      },
+      "share_stretched": 0.9663865546218487,
+      "share_frequency_above_own_dipole": 0.01680672268907563,
+      "frequency_over_own_dipole": {
+       "counted": 119,
+       "median": 0.7943855460286663,
+       "p25": 0.7712477369247275,
+       "p75": 0.8098747961544386
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 119,
+       "median": 0.9898686172943147,
+       "p25": 0.9328642034873741,
+       "p75": 0.9995916841955906
+      },
+      "frequency_MHz": {
+       "counted": 119,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5798319327731093
+     },
+     "after_6_steps": {
+      "runs": 118,
+      "change_so_far_percent": {
+       "counted": 118,
+       "median": 11.629094844059171,
+       "p25": 2.375035475707574,
+       "p75": 28.044844699313934
+      },
+      "share_stretched": 0.9576271186440678,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 118,
+       "median": 0.7918966216854243,
+       "p25": 0.7676384716546357,
+       "p75": 0.8115257392686103
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 118,
+       "median": 0.9884142063631964,
+       "p25": 0.9241211180725772,
+       "p75": 0.9992376697365001
+      },
+      "frequency_MHz": {
+       "counted": 118,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.576271186440678
+     },
+     "after_7_steps": {
+      "runs": 114,
+      "change_so_far_percent": {
+       "counted": 114,
+       "median": 13.567546562876903,
+       "p25": 2.726576232487521,
+       "p75": 31.776218948096442
+      },
+      "share_stretched": 0.9649122807017544,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 114,
+       "median": 0.7901460047778186,
+       "p25": 0.7667502500195712,
+       "p75": 0.8097488124087628
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 114,
+       "median": 0.9870771186637234,
+       "p25": 0.912117933172119,
+       "p75": 0.9991000079925949
+      },
+      "frequency_MHz": {
+       "counted": 114,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.6140350877192983
+     },
+     "after_8_steps": {
+      "runs": 113,
+      "change_so_far_percent": {
+       "counted": 113,
+       "median": 14.332445173380478,
+       "p25": 3.1319922495115256,
+       "p75": 38.739642621437724
+      },
+      "share_stretched": 0.9734513274336283,
+      "share_frequency_above_own_dipole": 0.008849557522123894,
+      "frequency_over_own_dipole": {
+       "counted": 113,
+       "median": 0.7882925823437464,
+       "p25": 0.7628099165562386,
+       "p75": 0.8028219271670127
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 113,
+       "median": 0.9841910676789904,
+       "p25": 0.9011046345062146,
+       "p75": 0.9991546158552685
+      },
+      "frequency_MHz": {
+       "counted": 113,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5929203539823009
+     },
+     "after_9_steps": {
+      "runs": 112,
+      "change_so_far_percent": {
+       "counted": 112,
+       "median": 15.147304588448623,
+       "p25": 3.5024076204003696,
+       "p75": 40.05792229884179
+      },
+      "share_stretched": 0.9732142857142857,
+      "share_frequency_above_own_dipole": 0.008928571428571428,
+      "frequency_over_own_dipole": {
+       "counted": 112,
+       "median": 0.7914208409628142,
+       "p25": 0.7652574646893524,
+       "p75": 0.8055112949139162
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 112,
+       "median": 0.983211954088736,
+       "p25": 0.8956542668312212,
+       "p75": 0.9979234304701574
+      },
+      "frequency_MHz": {
+       "counted": 112,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5892857142857143
+     },
+     "after_10_steps": {
+      "runs": 112,
+      "change_so_far_percent": {
+       "counted": 112,
+       "median": 15.390544240775318,
+       "p25": 4.395287701884596,
+       "p75": 41.6846543384494
+      },
+      "share_stretched": 0.9821428571428571,
+      "share_frequency_above_own_dipole": 0.017857142857142856,
+      "frequency_over_own_dipole": {
+       "counted": 112,
+       "median": 0.7902705520779383,
+       "p25": 0.7639502490169406,
+       "p75": 0.803318011455058
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 112,
+       "median": 0.9845460747831152,
+       "p25": 0.8953856726079603,
+       "p75": 0.9991751861116481
+      },
+      "frequency_MHz": {
+       "counted": 112,
+       "median": 0.45,
+       "p25": 0.35,
+       "p75": 0.8
+      },
+      "share_force_along_outward": 0.5803571428571429
+     }
+    }
+   },
+   "follow_minus_fixed": {
+    "pairs_finished_in_both": 112,
+    "end_change_difference_percent": {
+     "counted": 112,
+     "median": 0.0,
+     "p25": -12.062692636474356,
+     "p75": 0.0
+    },
+    "share_follow_stretched_more": 0.19642857142857142,
+    "share_follow_more_by_10_percent": 0.14285714285714285,
+    "share_follow_less_by_10_percent": 0.26785714285714285
+   },
+   "frequency_changes_in_follow": {
+    "runs": 120,
+    "share_runs_where_the_frequency_changed": 0.5333333333333333,
+    "changes_per_run": {
+     "counted": 120,
+     "median": 1.0,
+     "p25": 0.0,
+     "p75": 1.0
+    },
+    "last_frequency_over_first": {
+     "counted": 112,
+     "median": 1.0,
+     "p25": 0.875,
+     "p75": 1.0
+    },
+    "end_change_difference_percent_where_it_changed": {
+     "counted": 62,
+     "median": -5.799889064185312,
+     "p25": -52.98756147201814,
+     "p75": 25.569810204526682
+    },
+    "end_change_difference_percent_where_it_did_not": {
+     "counted": 50,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.0
+    }
+   },
+   "where_fixed_ended_shorter_along_the_pair_axis": {
+    "pairs": 15,
+    "fixed_end_change_percent": {
+     "counted": 15,
+     "median": -35.48287506501386,
+     "p25": -49.42358560134832,
+     "p75": -14.36263924274343
+    },
+    "follow_end_change_percent": {
+     "counted": 15,
+     "median": 70.79770342559924,
+     "p25": 48.73652181168961,
+     "p75": 101.33084131364103
+    },
+    "share_follow_stretched_at_end": 0.8666666666666667
+   },
+   "fixed_frequency_getting_above": {
+    "runs": 120,
+    "runs_where_the_frequency_got_above": 37,
+    "first_above_after_steps": {
+     "counted": 37,
+     "median": 4.0,
+     "p25": 3.0,
+     "p75": 7.0
+    },
+    "ratio_at_start_of_those_runs": {
+     "counted": 37,
+     "median": 0.8206876551532917,
+     "p25": 0.794402422023393,
+     "p75": 0.8350285514420095
+    },
+    "ratio_one_step_before": {
+     "counted": 37,
+     "median": 0.8971020962786305,
+     "p25": 0.8679624506753055,
+     "p75": 0.9197670694685783
+    },
+    "ratio_at_start_of_finished_runs_that_never_got_above": {
+     "counted": 75,
+     "median": 0.7904123689788211,
+     "p25": 0.7772581341174987,
+     "p75": 0.8084858363687604
+    }
+   },
+   "change_in_a_step_by_frequency_over_own_dipole": [
+    {
+     "ratio_from": 0.7,
+     "ratio_to": 0.78,
+     "steps": 584,
+     "steps_fixed": 214,
+     "steps_follow": 370,
+     "ratio_median": 0.76320665054907,
+     "change_in_the_step_percent": {
+      "counted": 584,
+      "median": 0.23758416043620934,
+      "p25": 0.03862212724479474,
+      "p75": 1.7718166691590538
+     },
+     "share_stretches_along_pair_axis": 0.8133561643835616,
+     "share_frequency_above_own_dipole": 0.003424657534246575,
+     "along_axis_change_percent": {
+      "counted": 584,
+      "median": 0.04604233155979287,
+      "p25": -0.04066135641968671,
+      "p75": 0.5638252360350602
+     },
+     "two_halves_apart_percent": {
+      "counted": 584,
+      "median": 0.06939901304035612,
+      "p25": -0.11939310646228084,
+      "p75": 0.5828700787333644
+     },
+     "each_half_own_length_percent": {
+      "counted": 584,
+      "median": 0.04321452314921447,
+      "p25": -0.1949503545382274,
+      "p75": 0.6046220014418029
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 584,
+      "median": 0.0,
+      "p25": -0.013238993710691788,
+      "p75": 0.006430868167202397
+     }
+    },
+    {
+     "ratio_from": 0.78,
+     "ratio_to": 0.82,
+     "steps": 1100,
+     "steps_fixed": 481,
+     "steps_follow": 619,
+     "ratio_median": 0.7995401981688246,
+     "change_in_the_step_percent": {
+      "counted": 1100,
+      "median": 1.144593654560631,
+      "p25": 0.24814124948449734,
+      "p75": 3.5538921913191848
+     },
+     "share_stretches_along_pair_axis": 0.9354545454545454,
+     "share_frequency_above_own_dipole": 0.0027272727272727275,
+     "along_axis_change_percent": {
+      "counted": 1100,
+      "median": 0.8058684167658452,
+      "p25": 0.13223102503840223,
+      "p75": 2.3253027413599785
+     },
+     "two_halves_apart_percent": {
+      "counted": 1100,
+      "median": 0.8553508901037077,
+      "p25": 0.039749973949507744,
+      "p75": 2.5770812195171793
+     },
+     "each_half_own_length_percent": {
+      "counted": 1100,
+      "median": 0.44972830073494563,
+      "p25": -0.11613541905100667,
+      "p75": 3.0426754049648403
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 1100,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.82,
+     "ratio_to": 0.86,
+     "steps": 389,
+     "steps_fixed": 211,
+     "steps_follow": 178,
+     "ratio_median": 0.8356695975497054,
+     "change_in_the_step_percent": {
+      "counted": 389,
+      "median": 1.7115053820156607,
+      "p25": 0.4453799429847418,
+      "p75": 7.288388888935213
+     },
+     "share_stretches_along_pair_axis": 0.9383033419023136,
+     "share_frequency_above_own_dipole": 0.033419023136246784,
+     "along_axis_change_percent": {
+      "counted": 389,
+      "median": 1.4195855854117347,
+      "p25": 0.39364933886628073,
+      "p75": 5.878507217560292
+     },
+     "two_halves_apart_percent": {
+      "counted": 389,
+      "median": 1.3924672041310657,
+      "p25": 0.47090203630035615,
+      "p75": 6.408365728330761
+     },
+     "each_half_own_length_percent": {
+      "counted": 389,
+      "median": 1.0343345415688052,
+      "p25": 0.23737581191872156,
+      "p75": 4.594161728848461
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 389,
+      "median": 0.0,
+      "p25": -0.03234152652005173,
+      "p75": 0.023285899094437346
+     }
+    },
+    {
+     "ratio_from": 0.86,
+     "ratio_to": 0.9,
+     "steps": 60,
+     "steps_fixed": 59,
+     "steps_follow": 1,
+     "ratio_median": 0.8814556516467493,
+     "change_in_the_step_percent": {
+      "counted": 60,
+      "median": 18.144986120940896,
+      "p25": 8.348936363078188,
+      "p75": 27.179941175688818
+     },
+     "share_stretches_along_pair_axis": 0.9666666666666667,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 60,
+      "median": 14.823539677103936,
+      "p25": 8.149960044453014,
+      "p75": 24.242983343481242
+     },
+     "two_halves_apart_percent": {
+      "counted": 60,
+      "median": 17.840503939976468,
+      "p25": 7.5554967081225595,
+      "p75": 31.534912649097265
+     },
+     "each_half_own_length_percent": {
+      "counted": 60,
+      "median": 7.237783543811421,
+      "p25": 3.5916613320520514,
+      "p75": 12.104939166475443
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 60,
+      "median": -0.049003503414807026,
+      "p25": -0.15045546558704448,
+      "p75": 0.009480101583282358
+     }
+    },
+    {
+     "ratio_from": 0.9,
+     "ratio_to": 0.95,
+     "steps": 39,
+     "steps_fixed": 39,
+     "steps_follow": 0,
+     "ratio_median": 0.910677209613007,
+     "change_in_the_step_percent": {
+      "counted": 39,
+      "median": 7.812140080801061,
+      "p25": 5.591525939017341,
+      "p75": 27.509514697231836
+     },
+     "share_stretches_along_pair_axis": 0.9743589743589743,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 39,
+      "median": 5.406012924851074,
+      "p25": 3.3330020320963527,
+      "p75": 24.654865580012665
+     },
+     "two_halves_apart_percent": {
+      "counted": 39,
+      "median": 7.235057847290758,
+      "p25": 1.7699039393364844,
+      "p75": 28.798672705674356
+     },
+     "each_half_own_length_percent": {
+      "counted": 39,
+      "median": 5.997825347952471,
+      "p25": -0.8305981131975386,
+      "p75": 16.31608306801547
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 39,
+      "median": 0.0,
+      "p25": -0.38395437428846657,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.95,
+     "ratio_to": 1.0,
+     "steps": 11,
+     "steps_fixed": 11,
+     "steps_follow": 0,
+     "ratio_median": 0.9922778521201465,
+     "change_in_the_step_percent": {
+      "counted": 11,
+      "median": 21.15387706358652,
+      "p25": 5.866197718497176,
+      "p75": 27.082309920758846
+     },
+     "share_stretches_along_pair_axis": 0.8181818181818182,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 11,
+      "median": 17.52631994754921,
+      "p25": 10.514780082177575,
+      "p75": 27.97148837637651
+     },
+     "two_halves_apart_percent": {
+      "counted": 11,
+      "median": 19.300796062062037,
+      "p25": 11.455421285584093,
+      "p75": 32.17179723586442
+     },
+     "each_half_own_length_percent": {
+      "counted": 11,
+      "median": 0.23056454713273666,
+      "p25": -1.4969775474367744,
+      "p75": 8.639217896349443
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 11,
+      "median": -0.18220338983050843,
+      "p25": -0.3205098403843173,
+      "p75": -0.014545454545454528
+     }
+    },
+    {
+     "ratio_from": 1.0,
+     "ratio_to": 1.1,
+     "steps": 46,
+     "steps_fixed": 46,
+     "steps_follow": 0,
+     "ratio_median": 1.0538426852221499,
+     "change_in_the_step_percent": {
+      "counted": 46,
+      "median": -17.341103175257338,
+      "p25": -23.744525181025452,
+      "p75": 1.7359891592276782
+     },
+     "share_stretches_along_pair_axis": 0.2826086956521739,
+     "share_frequency_above_own_dipole": 0.8043478260869565,
+     "along_axis_change_percent": {
+      "counted": 46,
+      "median": -8.097162529255659,
+      "p25": -15.683751429637216,
+      "p75": 5.626432350820959
+     },
+     "two_halves_apart_percent": {
+      "counted": 46,
+      "median": -7.600653835241478,
+      "p25": -17.717029265422937,
+      "p75": 5.982570216246952
+     },
+     "each_half_own_length_percent": {
+      "counted": 46,
+      "median": -4.044119512883885,
+      "p25": -12.554539212007128,
+      "p75": 0.1683714836523551
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 46,
+      "median": 0.015847980327340194,
+      "p25": -0.06212339654726265,
+      "p75": 0.08117141262452868
+     }
+    },
+    {
+     "ratio_from": 1.1,
+     "ratio_to": 2.0,
+     "steps": 103,
+     "steps_fixed": 103,
+     "steps_follow": 0,
+     "ratio_median": 1.1180023607753589,
+     "change_in_the_step_percent": {
+      "counted": 103,
+      "median": -6.851118723474528,
+      "p25": -12.035132965184724,
+      "p75": -1.1339052096579856
+     },
+     "share_stretches_along_pair_axis": 0.13592233009708737,
+     "share_frequency_above_own_dipole": 0.8446601941747572,
+     "along_axis_change_percent": {
+      "counted": 103,
+      "median": -3.280993250727974,
+      "p25": -7.030316882124902,
+      "p75": 0.08023070236793473
+     },
+     "two_halves_apart_percent": {
+      "counted": 103,
+      "median": -3.8781200436214647,
+      "p25": -8.06615045506911,
+      "p75": 0.3753038144019154
+     },
+     "each_half_own_length_percent": {
+      "counted": 103,
+      "median": -0.7165842061523477,
+      "p25": -3.8683263233790006,
+      "p75": 0.0436260687469634
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 103,
+      "median": 0.0015037593984963404,
+      "p25": -0.010830610308843677,
+      "p75": 0.05355293891015911
+     }
+    }
+   ],
+   "change_in_a_step_even_or_two_halves_apart": [
+    {
+     "along_from_percent": 1.0,
+     "along_to_percent": 3.0,
+     "steps": 430,
+     "along_axis_change_percent": {
+      "counted": 430,
+      "median": 1.8366181134314754,
+      "p25": 1.4097806388034748,
+      "p75": 2.2346135540466467
+     },
+     "two_halves_apart_percent": {
+      "counted": 430,
+      "median": 1.6558186820913825,
+      "p25": 1.1225364504168391,
+      "p75": 2.4724922082197107
+     },
+     "each_half_own_length_percent": {
+      "counted": 430,
+      "median": 1.8061916671823757,
+      "p25": 0.6200869220765037,
+      "p75": 3.363266560824986
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 430,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "along_from_percent": 3.0,
+     "along_to_percent": 6.0,
+     "steps": 233,
+     "along_axis_change_percent": {
+      "counted": 233,
+      "median": 4.158234540695473,
+      "p25": 3.6557339613559847,
+      "p75": 5.112036922358342
+     },
+     "two_halves_apart_percent": {
+      "counted": 233,
+      "median": 4.583478507258301,
+      "p25": 3.418006034636406,
+      "p75": 5.8847193584418775
+     },
+     "each_half_own_length_percent": {
+      "counted": 233,
+      "median": 3.6732587060651163,
+      "p25": 2.2117633918619357,
+      "p75": 5.314137038652077
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 233,
+      "median": 0.0,
+      "p25": -0.04509283819628651,
+      "p75": 0.020217729393467998
+     }
+    },
+    {
+     "along_from_percent": 6.0,
+     "along_to_percent": 12.0,
+     "steps": 156,
+     "along_axis_change_percent": {
+      "counted": 156,
+      "median": 8.178158680001477,
+      "p25": 6.966731871552483,
+      "p75": 9.603433684259008
+     },
+     "two_halves_apart_percent": {
+      "counted": 156,
+      "median": 8.663209336312832,
+      "p25": 7.297364045720924,
+      "p75": 10.636118939764776
+     },
+     "each_half_own_length_percent": {
+      "counted": 156,
+      "median": 6.706504059193626,
+      "p25": 4.594161728848461,
+      "p75": 8.666294376570375
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 156,
+      "median": -0.008999569343402625,
+      "p25": -0.05932203389830515,
+      "p75": 0.019314719324973695
+     }
+    },
+    {
+     "along_from_percent": 12.0,
+     "along_to_percent": 25.0,
+     "steps": 102,
+     "along_axis_change_percent": {
+      "counted": 102,
+      "median": 15.543469598326006,
+      "p25": 13.435761109528972,
+      "p75": 18.913256757147913
+     },
+     "two_halves_apart_percent": {
+      "counted": 102,
+      "median": 17.42519797192007,
+      "p25": 14.48347916769987,
+      "p75": 23.579780784513787
+     },
+     "each_half_own_length_percent": {
+      "counted": 102,
+      "median": 10.9196500807316,
+      "p25": 5.960377671035876,
+      "p75": 15.797084904434506
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 102,
+      "median": -0.023886557465818248,
+      "p25": -0.08604268622399155,
+      "p75": 0.044633757961783455
+     }
+    },
+    {
+     "along_from_percent": 25.0,
+     "along_to_percent": 400.0,
+     "steps": 45,
+     "along_axis_change_percent": {
+      "counted": 45,
+      "median": 38.85032457504701,
+      "p25": 31.699600962483625,
+      "p75": 54.629463658623806
+     },
+     "two_halves_apart_percent": {
+      "counted": 45,
+      "median": 46.33487702902662,
+      "p25": 38.770743547780825,
+      "p75": 64.62619417080211
+     },
+     "each_half_own_length_percent": {
+      "counted": 45,
+      "median": 16.386706116082784,
+      "p25": 8.338522628129354,
+      "p75": 26.945803306708534
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 45,
+      "median": -0.2620967741935484,
+      "p25": -0.4110169491525423,
+      "p75": -0.129746835443038
+     }
+    }
+   ]
+  },
+  "small": {
+   "fixed": {
+    "runs": 40,
+    "finished": 40,
+    "end_change_percent": {
+     "counted": 40,
+     "median": 13.447912817146587,
+     "p25": 3.453008208895562,
+     "p75": 26.613316099426743
+    },
+    "share_stretched_at_end": 0.975,
+    "share_stretched_more_than_30_percent_at_end": 0.2,
+    "largest_change_during_the_run_percent": {
+     "counted": 40,
+     "median": 13.723520090063303,
+     "p25": 5.044554839645925,
+     "p75": 28.63077065748355
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.025,
+    "pieces_at_end": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.0,
+    "along_axis_change_at_end_percent": {
+     "counted": 40,
+     "median": 10.006901026995557,
+     "p25": 2.071109330176748,
+     "p75": 18.02653153901529
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 40,
+     "median": 10.502250646780801,
+     "p25": 1.8544569178477208,
+     "p75": 19.506015322333315
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 40,
+     "median": 6.107606433778148,
+     "p25": 0.1449593745408488,
+     "p75": 24.17984146846878
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 0.855617088607595,
+     "p75": 1.1781914893617023
+    },
+    "share_two_halves_pulled_apart_at_end": 0.1,
+    "below_or_above": {
+     "below": {
+      "steps": 399,
+      "share_force_along_outward": 0.7844611528822055,
+      "share_stretches_along_pair_axis": 0.9523809523809523,
+      "change_along_minus_across_percent": {
+       "counted": 399,
+       "median": 1.0860786965485523,
+       "p25": 0.2798614910316112,
+       "p75": 2.6760289533775623
+      }
+     },
+     "above": {
+      "steps": 1,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.0,
+      "change_along_minus_across_percent": {
+       "counted": 1,
+       "median": -35.73482233601923,
+       "p25": -35.73482233601923,
+       "p75": -35.73482233601923
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8044764181433959,
+       "p25": 0.7907471650199639,
+       "p75": 0.8127303994756513
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.675
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 2.488367861644077,
+       "p25": 0.48643291509503095,
+       "p75": 4.056221729165251
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8061932867931201,
+       "p25": 0.792986994342586,
+       "p75": 0.8153673703144495
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9999895585071452,
+       "p25": 0.9990007716566549,
+       "p75": 1.000940846583307
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.725
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 4.684477283841424,
+       "p25": 1.0390303399118377,
+       "p75": 7.793904750223383
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8072743814957861,
+       "p25": 0.7944131537840522,
+       "p75": 0.8153712411955667
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0000511191884023,
+       "p25": 0.9971695427751794,
+       "p75": 1.0019915940792619
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.725
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 6.822995537631716,
+       "p25": 1.7673007771714488,
+       "p75": 10.679540749968211
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8052896431964819,
+       "p25": 0.7933478065602586,
+       "p75": 0.8143918275786495
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0003222881919427,
+       "p25": 0.9963927731853769,
+       "p75": 1.0037181966628248
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.675
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 7.890166649278951,
+       "p25": 2.31708748654611,
+       "p75": 13.889335250537341
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.025,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8058004548471764,
+       "p25": 0.7946819282291957,
+       "p75": 0.8166072405413687
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9992779815916644,
+       "p25": 0.9928103124681869,
+       "p75": 1.0047818595786968
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.675
+     },
+     "after_5_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 8.174931152865238,
+       "p25": 2.252668490026039,
+       "p75": 16.84504362530773
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8062922285679432,
+       "p25": 0.7950171934113045,
+       "p75": 0.818099744676497
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9982983292956202,
+       "p25": 0.9891309067398086,
+       "p75": 1.005431541158319
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.725
+     },
+     "after_6_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 9.326359472325816,
+       "p25": 2.4897321934388397,
+       "p75": 19.18998528111662
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8050048787727383,
+       "p25": 0.7948728475926591,
+       "p75": 0.817069423352937
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9990216381869271,
+       "p25": 0.9875606005546935,
+       "p75": 1.007810264851844
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.85
+     },
+     "after_7_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 10.390375758362072,
+       "p25": 2.652494436414415,
+       "p75": 20.922237617306116
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8051364211434822,
+       "p25": 0.7950615884526611,
+       "p75": 0.818251362880449
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.998972461216453,
+       "p25": 0.9851694223740581,
+       "p75": 1.0082340132423933
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.925
+     },
+     "after_8_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 11.318137970913522,
+       "p25": 3.1990851158541265,
+       "p75": 23.576517115771296
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8041541817353905,
+       "p25": 0.7952833913391252,
+       "p75": 0.8226765045085095
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9987848739692478,
+       "p25": 0.9807895079008083,
+       "p75": 1.007806599985337
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.925
+     },
+     "after_9_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 12.794313420912864,
+       "p25": 3.2100180581238287,
+       "p75": 25.473241169721955
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8024160852320414,
+       "p25": 0.7951750631561378,
+       "p75": 0.8185666016717736
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9988152357560811,
+       "p25": 0.9790469111229219,
+       "p75": 1.0094537977863456
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.925
+     },
+     "after_10_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 13.447912817146587,
+       "p25": 3.453008208895562,
+       "p75": 26.613316099426743
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.802492469038615,
+       "p25": 0.7951856169989613,
+       "p75": 0.8193803530642261
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9983894293340412,
+       "p25": 0.9747584608317916,
+       "p75": 1.0093241111170888
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.95
+     }
+    }
+   },
+   "follow": {
+    "runs": 40,
+    "finished": 40,
+    "end_change_percent": {
+     "counted": 40,
+     "median": 13.904493352597637,
+     "p25": 4.395287701884596,
+     "p75": 28.63077065748355
+    },
+    "share_stretched_at_end": 1.0,
+    "share_stretched_more_than_30_percent_at_end": 0.225,
+    "largest_change_during_the_run_percent": {
+     "counted": 40,
+     "median": 13.904493352597637,
+     "p25": 4.395287701884596,
+     "p75": 28.63077065748355
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.0,
+    "pieces_at_end": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.0,
+    "along_axis_change_at_end_percent": {
+     "counted": 40,
+     "median": 10.850366364969135,
+     "p25": 2.2661647891563415,
+     "p75": 18.364132562484013
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 40,
+     "median": 11.020471016806656,
+     "p25": 2.236693256207545,
+     "p75": 18.48237522837901
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 40,
+     "median": 5.497759944475531,
+     "p25": 0.316386943940411,
+     "p75": 22.944897894518334
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 40,
+     "median": 1.0208333333333335,
+     "p25": 0.8907499999999999,
+     "p75": 1.215130023640662
+    },
+    "share_two_halves_pulled_apart_at_end": 0.1,
+    "below_or_above": {
+     "below": {
+      "steps": 400,
+      "share_force_along_outward": 0.7875,
+      "share_stretches_along_pair_axis": 0.9675,
+      "change_along_minus_across_percent": {
+       "counted": 400,
+       "median": 1.1230757832097842,
+       "p25": 0.2901450583547103,
+       "p75": 2.780951307342893
+      }
+     },
+     "above": {
+      "steps": 0,
+      "share_force_along_outward": null,
+      "share_stretches_along_pair_axis": null,
+      "change_along_minus_across_percent": {
+       "counted": 0
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8044764181433959,
+       "p25": 0.7907471650199639,
+       "p75": 0.8127303994756513
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.675
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 2.488367861644077,
+       "p25": 0.48643291509503095,
+       "p75": 4.056221729165251
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8010247075390302,
+       "p25": 0.7917101469350039,
+       "p75": 0.811176324118137
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9999895585071452,
+       "p25": 0.9990007716566549,
+       "p75": 1.0009408465833072
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.7
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 4.930931497276223,
+       "p25": 1.0390303399118377,
+       "p75": 7.769081039391138
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8030392549941932,
+       "p25": 0.7922882820099115,
+       "p75": 0.8100718829564476
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0000511191884023,
+       "p25": 0.9971695427751794,
+       "p75": 1.0019915940792619
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.7
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 7.245285719552294,
+       "p25": 1.7673007771714488,
+       "p75": 10.601064682549787
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8009966065536722,
+       "p25": 0.7914827159132196,
+       "p75": 0.8100951858513089
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0003222881919427,
+       "p25": 0.9963927731853769,
+       "p75": 1.0037181966628248
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.675
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 8.427639412347787,
+       "p25": 2.284466761186768,
+       "p75": 13.702704550179929
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8019808220722845,
+       "p25": 0.7906482376479285,
+       "p75": 0.8098978258555536
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9992779815916644,
+       "p25": 0.9930897672851151,
+       "p75": 1.0037945756569777
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.7
+     },
+     "after_5_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 9.415624930986851,
+       "p25": 2.729297050974475,
+       "p75": 16.84504362530773
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.802327256202273,
+       "p25": 0.7891569214661847,
+       "p75": 0.8081429295672972
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9982983292956202,
+       "p25": 0.9905717357647288,
+       "p75": 1.005431541158319
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.75
+     },
+     "after_6_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 10.39177273482893,
+       "p25": 2.973808616718046,
+       "p75": 20.36921579565726
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.799274657218703,
+       "p25": 0.7871598550901139,
+       "p75": 0.80753352047898
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9990216381869271,
+       "p25": 0.9885519636164353,
+       "p75": 1.0073938778575062
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.85
+     },
+     "after_7_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 11.070723011500979,
+       "p25": 3.2121554371852086,
+       "p75": 23.358823115918682
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8008561354794147,
+       "p25": 0.786943793065915,
+       "p75": 0.807645401085538
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9981414000253099,
+       "p25": 0.9852044362713555,
+       "p75": 1.007335804297338
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.925
+     },
+     "after_8_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 11.914771622955765,
+       "p25": 3.1980980885979102,
+       "p75": 24.907848753210878
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7981141647493203,
+       "p25": 0.788242820906029,
+       "p75": 0.8058544073524021
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9981605238537514,
+       "p25": 0.9837197744507099,
+       "p75": 1.0071671102105486
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.95
+     },
+     "after_9_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 12.794313420912864,
+       "p25": 3.5024076204003696,
+       "p75": 26.593800755076
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7980528962667712,
+       "p25": 0.7937969145400848,
+       "p75": 0.8055785303821283
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9969440991817368,
+       "p25": 0.9770237809730634,
+       "p75": 1.0084411006566862
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.95
+     },
+     "after_10_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 13.904493352597637,
+       "p25": 4.395287701884596,
+       "p75": 28.63077065748355
+      },
+      "share_stretched": 1.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7977418102795983,
+       "p25": 0.7948694862924068,
+       "p75": 0.8060965009937817
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.997624322864803,
+       "p25": 0.9784914600997912,
+       "p75": 1.008905224210138
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.85,
+       "p25": 0.8,
+       "p75": 0.95
+      },
+      "share_force_along_outward": 0.95
+     }
+    }
+   },
+   "follow_minus_fixed": {
+    "pairs_finished_in_both": 40,
+    "end_change_difference_percent": {
+     "counted": 40,
+     "median": 0.0,
+     "p25": -0.06141310484446638,
+     "p75": 0.0
+    },
+    "share_follow_stretched_more": 0.075,
+    "share_follow_more_by_10_percent": 0.025,
+    "share_follow_less_by_10_percent": 0.075
+   },
+   "frequency_changes_in_follow": {
+    "runs": 40,
+    "share_runs_where_the_frequency_changed": 0.325,
+    "changes_per_run": {
+     "counted": 40,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 1.0
+    },
+    "last_frequency_over_first": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 0.95,
+     "p75": 1.0
+    },
+    "end_change_difference_percent_where_it_changed": {
+     "counted": 13,
+     "median": -1.1531634660856422,
+     "p25": -6.908235968174118,
+     "p75": -0.24565241937786553
+    },
+    "end_change_difference_percent_where_it_did_not": {
+     "counted": 27,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.0
+    }
+   },
+   "where_fixed_ended_shorter_along_the_pair_axis": {
+    "pairs": 1,
+    "fixed_end_change_percent": {
+     "counted": 1,
+     "median": -32.39084110889672,
+     "p25": -32.39084110889672,
+     "p75": -32.39084110889672
+    },
+    "follow_end_change_percent": {
+     "counted": 1,
+     "median": 40.95606370616552,
+     "p25": 40.95606370616552,
+     "p75": 40.95606370616552
+    },
+    "share_follow_stretched_at_end": 1.0
+   },
+   "fixed_frequency_getting_above": {
+    "runs": 40,
+    "runs_where_the_frequency_got_above": 1,
+    "first_above_after_steps": {
+     "counted": 1,
+     "median": 4.0,
+     "p25": 4.0,
+     "p75": 4.0
+    },
+    "ratio_at_start_of_those_runs": {
+     "counted": 1,
+     "median": 0.8095158443199428,
+     "p25": 0.8095158443199428,
+     "p75": 0.8095158443199428
+    },
+    "ratio_one_step_before": {
+     "counted": 1,
+     "median": 0.9921529168772646,
+     "p25": 0.9921529168772646,
+     "p75": 0.9921529168772646
+    },
+    "ratio_at_start_of_finished_runs_that_never_got_above": {
+     "counted": 39,
+     "median": 0.8043937841362254,
+     "p25": 0.7906933337810038,
+     "p75": 0.8131479937615086
+    }
+   },
+   "change_in_a_step_by_frequency_over_own_dipole": [
+    {
+     "ratio_from": 0.7,
+     "ratio_to": 0.78,
+     "steps": 27,
+     "steps_fixed": 21,
+     "steps_follow": 6,
+     "ratio_median": 0.7776700185226649,
+     "change_in_the_step_percent": {
+      "counted": 27,
+      "median": 0.8298312021747059,
+      "p25": 0.355648306065959,
+      "p75": 1.3228632704186993
+     },
+     "share_stretches_along_pair_axis": 0.8518518518518519,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 27,
+      "median": 0.6587656846954921,
+      "p25": 0.17181693426090217,
+      "p75": 1.110379830972525
+     },
+     "two_halves_apart_percent": {
+      "counted": 27,
+      "median": 0.3996076128195263,
+      "p25": 0.09630229567300663,
+      "p75": 1.3901766621659422
+     },
+     "each_half_own_length_percent": {
+      "counted": 27,
+      "median": 1.7313082712976717,
+      "p25": 0.20492010251891046,
+      "p75": 2.4691113751741565
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 27,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.78,
+     "ratio_to": 0.82,
+     "steps": 695,
+     "steps_fixed": 310,
+     "steps_follow": 385,
+     "ratio_median": 0.8013271145515841,
+     "change_in_the_step_percent": {
+      "counted": 695,
+      "median": 1.021989276221154,
+      "p25": 0.2767123594358821,
+      "p75": 2.63142421443464
+     },
+     "share_stretches_along_pair_axis": 0.9683453237410072,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 695,
+      "median": 0.7295681563083924,
+      "p25": 0.16373947011571455,
+      "p75": 1.8519601858376282
+     },
+     "two_halves_apart_percent": {
+      "counted": 695,
+      "median": 0.6725985909182675,
+      "p25": 0.024912502128995935,
+      "p75": 1.7383981799043697
+     },
+     "each_half_own_length_percent": {
+      "counted": 695,
+      "median": 0.35953298202592376,
+      "p25": -0.26290641140754234,
+      "p75": 2.5999891347766235
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 695,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.82,
+     "ratio_to": 0.86,
+     "steps": 46,
+     "steps_fixed": 37,
+     "steps_follow": 9,
+     "ratio_median": 0.8271238103231888,
+     "change_in_the_step_percent": {
+      "counted": 46,
+      "median": 1.2340257904495169,
+      "p25": 0.5203441547015546,
+      "p75": 2.2608948035877074
+     },
+     "share_stretches_along_pair_axis": 0.9782608695652174,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 46,
+      "median": 1.2457524008531293,
+      "p25": 0.34847657465212833,
+      "p75": 2.2780907985919034
+     },
+     "two_halves_apart_percent": {
+      "counted": 46,
+      "median": 1.265310086214713,
+      "p25": 0.5713913134287012,
+      "p75": 3.284033341700355
+     },
+     "each_half_own_length_percent": {
+      "counted": 46,
+      "median": -0.22190838023015447,
+      "p25": -1.9256889877196608,
+      "p75": 1.3195420884725002
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 46,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.86,
+     "ratio_to": 0.9,
+     "steps": 5,
+     "steps_fixed": 5,
+     "steps_follow": 0,
+     "ratio_median": 0.8910971587224074,
+     "change_in_the_step_percent": {
+      "counted": 5,
+      "median": 6.367001118181122,
+      "p25": 5.622520025063444,
+      "p75": 6.786742306938496
+     },
+     "share_stretches_along_pair_axis": 1.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 5,
+      "median": 2.912553266919005,
+      "p25": 2.405954461260265,
+      "p75": 3.2461447823039578
+     },
+     "two_halves_apart_percent": {
+      "counted": 5,
+      "median": 1.8005478662560321,
+      "p25": 1.4822855146692273,
+      "p75": 2.2171052507672044
+     },
+     "each_half_own_length_percent": {
+      "counted": 5,
+      "median": 6.3531741893346485,
+      "p25": 6.119588529679673,
+      "p75": 7.401580531165048
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 5,
+      "median": 0.13333333333333333,
+      "p25": 0.0,
+      "p75": 0.23809523809523808
+     }
+    },
+    {
+     "ratio_from": 0.9,
+     "ratio_to": 0.95,
+     "steps": 19,
+     "steps_fixed": 19,
+     "steps_follow": 0,
+     "ratio_median": 0.911048499888123,
+     "change_in_the_step_percent": {
+      "counted": 19,
+      "median": 5.97447241506061,
+      "p25": 3.7539630028638236,
+      "p75": 7.373712926692532
+     },
+     "share_stretches_along_pair_axis": 1.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 19,
+      "median": 3.6333374308974804,
+      "p25": 1.8753022578572143,
+      "p75": 4.247514912116824
+     },
+     "two_halves_apart_percent": {
+      "counted": 19,
+      "median": 1.79083863507792,
+      "p25": 0.5036717314619583,
+      "p75": 3.754566564316459
+     },
+     "each_half_own_length_percent": {
+      "counted": 19,
+      "median": 1.77201464087765,
+      "p25": -0.06355532490754712,
+      "p75": 10.025524342893512
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 19,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 1.1,
+     "ratio_to": 2.0,
+     "steps": 5,
+     "steps_fixed": 5,
+     "steps_follow": 0,
+     "ratio_median": 1.2123394593323094,
+     "change_in_the_step_percent": {
+      "counted": 5,
+      "median": -1.2532897675682095,
+      "p25": -1.3128642271436624,
+      "p75": -1.004317849615639
+     },
+     "share_stretches_along_pair_axis": 0.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 5,
+      "median": -0.38003026398879136,
+      "p25": -0.40357550000790354,
+      "p75": -0.06654642499174646
+     },
+     "two_halves_apart_percent": {
+      "counted": 5,
+      "median": -0.1208256572880928,
+      "p25": -0.8785963217261479,
+      "p75": 0.6082584783523268
+     },
+     "each_half_own_length_percent": {
+      "counted": 5,
+      "median": -1.5616574937208014,
+      "p25": -1.8648400515409715,
+      "p75": 0.21665066875780603
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 5,
+      "median": 0.0,
+      "p25": -0.3066666666666668,
+      "p75": 0.0
+     }
+    }
+   ],
+   "change_in_a_step_even_or_two_halves_apart": [
+    {
+     "along_from_percent": 1.0,
+     "along_to_percent": 3.0,
+     "steps": 263,
+     "along_axis_change_percent": {
+      "counted": 263,
+      "median": 1.8766637206391699,
+      "p25": 1.437252044871955,
+      "p75": 2.2499217307844397
+     },
+     "two_halves_apart_percent": {
+      "counted": 263,
+      "median": 1.658958696985322,
+      "p25": 0.9342782047469085,
+      "p75": 2.583718075134361
+     },
+     "each_half_own_length_percent": {
+      "counted": 263,
+      "median": 2.1166820849865324,
+      "p25": -0.15235866793370612,
+      "p75": 4.732136187654519
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 263,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.0
+     }
+    },
+    {
+     "along_from_percent": 3.0,
+     "along_to_percent": 6.0,
+     "steps": 69,
+     "along_axis_change_percent": {
+      "counted": 69,
+      "median": 3.8258025571414973,
+      "p25": 3.4072680979758267,
+      "p75": 4.315330968411391
+     },
+     "two_halves_apart_percent": {
+      "counted": 69,
+      "median": 3.8883239933110034,
+      "p25": 2.704725357645266,
+      "p75": 5.027947039264719
+     },
+     "each_half_own_length_percent": {
+      "counted": 69,
+      "median": 4.384807443766034,
+      "p25": 2.221824504897776,
+      "p75": 9.888458246167682
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 69,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.1492537313432838
+     }
+    },
+    {
+     "along_from_percent": 6.0,
+     "along_to_percent": 12.0,
+     "steps": 9,
+     "along_axis_change_percent": {
+      "counted": 9,
+      "median": 6.755924547992962,
+      "p25": 6.349445041859971,
+      "p75": 6.758480578786587
+     },
+     "two_halves_apart_percent": {
+      "counted": 9,
+      "median": 6.752863081390219,
+      "p25": 6.021172988244123,
+      "p75": 7.297364045720924
+     },
+     "each_half_own_length_percent": {
+      "counted": 9,
+      "median": 6.748021975138082,
+      "p25": 3.8687156882512426,
+      "p75": 6.7631666845893115
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 9,
+      "median": 0.0,
+      "p25": 0.0,
+      "p75": 0.044117647058823595
+     }
+    }
+   ]
+  },
+  "medium": {
+   "fixed": {
+    "runs": 40,
+    "finished": 32,
+    "end_change_percent": {
+     "counted": 32,
+     "median": 16.107618347199608,
+     "p25": 0.343254456055233,
+     "p75": 60.728730005272816
+    },
+    "share_stretched_at_end": 0.875,
+    "share_stretched_more_than_30_percent_at_end": 0.4375,
+    "largest_change_during_the_run_percent": {
+     "counted": 32,
+     "median": 40.953117379134156,
+     "p25": 1.793632041118675,
+     "p75": 86.6971022907195
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.25,
+    "pieces_at_end": {
+     "counted": 32,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.0625,
+    "along_axis_change_at_end_percent": {
+     "counted": 32,
+     "median": 8.90516073105725,
+     "p25": 0.1598568745096396,
+     "p75": 63.24434900112548
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 32,
+     "median": 8.51391857079928,
+     "p25": -0.03061273320865933,
+     "p75": 73.71340790695308
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 32,
+     "median": 10.280991313346023,
+     "p25": 0.40624991222619034,
+     "p75": 23.226984231624243
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 32,
+     "median": 0.8924369238233868,
+     "p25": 0.5861561985415197,
+     "p75": 1.0145354282770571
+    },
+    "share_two_halves_pulled_apart_at_end": 0.25,
+    "below_or_above": {
+     "below": {
+      "steps": 308,
+      "share_force_along_outward": 0.6103896103896104,
+      "share_stretches_along_pair_axis": 0.9123376623376623,
+      "change_along_minus_across_percent": {
+       "counted": 308,
+       "median": 0.3885403804442398,
+       "p25": 0.04630255231032274,
+       "p75": 2.145765308814596
+      }
+     },
+     "above": {
+      "steps": 60,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.21666666666666667,
+      "change_along_minus_across_percent": {
+       "counted": 60,
+       "median": -5.056432161109072,
+       "p25": -11.817595885639658,
+       "p75": -0.04604939128690333
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7947248755660302,
+       "p25": 0.7727912987232558,
+       "p75": 0.8339288968028739
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.6
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.6228449499816366,
+       "p25": 0.17655782078612858,
+       "p75": 1.9190264951835432
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.075,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7979712450887646,
+       "p25": 0.7785707766176946,
+       "p75": 0.8406047079331913
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.996905986380767,
+       "p25": 0.9939139200724552,
+       "p75": 0.99874888894305
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.525
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 1.0174907116095686,
+       "p25": 0.21923532396167186,
+       "p75": 4.321257695787286
+      },
+      "share_stretched": 0.925,
+      "share_frequency_above_own_dipole": 0.075,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8144035669589411,
+       "p25": 0.7846924045482417,
+       "p75": 0.8439582806999902
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9956786668726618,
+       "p25": 0.9872252048591587,
+       "p75": 0.997115257972949
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.525
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 1.449836032273759,
+       "p25": 0.14578051791273217,
+       "p75": 13.319530749395797
+      },
+      "share_stretched": 0.9,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8196971826140234,
+       "p25": 0.7779154077967502,
+       "p75": 0.8441219715386714
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9937149536353259,
+       "p25": 0.9523954710441899,
+       "p75": 0.9961062157000888
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.55
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 1.956382059269156,
+       "p25": 0.19374901482507026,
+       "p75": 23.390831006593586
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.175,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8249012070393883,
+       "p25": 0.7871097659407214,
+       "p75": 0.8517284319969295
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.987600660803406,
+       "p25": 0.9400505863210938,
+       "p75": 0.9953674754083393
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.55
+     },
+     "after_5_steps": {
+      "runs": 39,
+      "change_so_far_percent": {
+       "counted": 39,
+       "median": 2.426619400133406,
+       "p25": 0.23590828183969695,
+       "p75": 29.549799517195815
+      },
+      "share_stretched": 0.8717948717948718,
+      "share_frequency_above_own_dipole": 0.15384615384615385,
+      "frequency_over_own_dipole": {
+       "counted": 39,
+       "median": 0.8290874574815205,
+       "p25": 0.7842459926385539,
+       "p75": 0.8708628479257217
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 39,
+       "median": 0.9898686172943147,
+       "p25": 0.9221044677008067,
+       "p75": 0.9949731179054819
+      },
+      "frequency_MHz": {
+       "counted": 39,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.5128205128205128
+     },
+     "after_6_steps": {
+      "runs": 38,
+      "change_so_far_percent": {
+       "counted": 38,
+       "median": 4.555054100056903,
+       "p25": 0.27961763946407336,
+       "p75": 36.784101543486145
+      },
+      "share_stretched": 0.8421052631578947,
+      "share_frequency_above_own_dipole": 0.21052631578947367,
+      "frequency_over_own_dipole": {
+       "counted": 38,
+       "median": 0.8327870283528565,
+       "p25": 0.7907076013361577,
+       "p75": 0.9525109164313488
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 38,
+       "median": 0.9813631573226909,
+       "p25": 0.8301699230742701,
+       "p75": 0.9943177707662342
+      },
+      "frequency_MHz": {
+       "counted": 38,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.5
+     },
+     "after_7_steps": {
+      "runs": 34,
+      "change_so_far_percent": {
+       "counted": 34,
+       "median": 4.12557290243037,
+       "p25": 0.3385762686522017,
+       "p75": 56.53578548733254
+      },
+      "share_stretched": 0.8529411764705882,
+      "share_frequency_above_own_dipole": 0.2647058823529412,
+      "frequency_over_own_dipole": {
+       "counted": 34,
+       "median": 0.8366371343216322,
+       "p25": 0.7909215615543786,
+       "p75": 1.077720537508462
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 34,
+       "median": 0.9724659274944001,
+       "p25": 0.7616552977360561,
+       "p75": 0.9941951675318386
+      },
+      "frequency_MHz": {
+       "counted": 34,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.5
+     },
+     "after_8_steps": {
+      "runs": 33,
+      "change_so_far_percent": {
+       "counted": 33,
+       "median": 6.0425480418249125,
+       "p25": 0.3552454617605005,
+       "p75": 70.6206024534778
+      },
+      "share_stretched": 0.8787878787878788,
+      "share_frequency_above_own_dipole": 0.3333333333333333,
+      "frequency_over_own_dipole": {
+       "counted": 33,
+       "median": 0.8404607683472683,
+       "p25": 0.7943568128713099,
+       "p75": 1.108213411649843
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 33,
+       "median": 0.9349835198832489,
+       "p25": 0.7543699776512262,
+       "p75": 0.9938541281298767
+      },
+      "frequency_MHz": {
+       "counted": 33,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.45454545454545453
+     },
+     "after_9_steps": {
+      "runs": 32,
+      "change_so_far_percent": {
+       "counted": 32,
+       "median": 16.815162041788263,
+       "p25": 0.3417037031744862,
+       "p75": 70.32978038097679
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.34375,
+      "frequency_over_own_dipole": {
+       "counted": 32,
+       "median": 0.8408612760558284,
+       "p25": 0.7936442709693114,
+       "p75": 1.1083651147072597
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 32,
+       "median": 0.9521412506928991,
+       "p25": 0.7525525894930348,
+       "p75": 0.9947921308915035
+      },
+      "frequency_MHz": {
+       "counted": 32,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.375
+     },
+     "after_10_steps": {
+      "runs": 32,
+      "change_so_far_percent": {
+       "counted": 32,
+       "median": 16.107618347199608,
+       "p25": 0.343254456055233,
+       "p75": 60.728730005272816
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.34375,
+      "frequency_over_own_dipole": {
+       "counted": 32,
+       "median": 0.8420247730137219,
+       "p25": 0.7942039504427791,
+       "p75": 1.1095609845686423
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 32,
+       "median": 0.9502157240834439,
+       "p25": 0.7523094605769389,
+       "p75": 0.9948018514202781
+      },
+      "frequency_MHz": {
+       "counted": 32,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.40625
+     }
+    }
+   },
+   "follow": {
+    "runs": 40,
+    "finished": 32,
+    "end_change_percent": {
+     "counted": 32,
+     "median": 5.460319194059281,
+     "p25": 1.0692487714907009,
+     "p75": 24.907379212140327
+    },
+    "share_stretched_at_end": 0.96875,
+    "share_stretched_more_than_30_percent_at_end": 0.21875,
+    "largest_change_during_the_run_percent": {
+     "counted": 32,
+     "median": 5.486750047612391,
+     "p25": 1.557998013587599,
+     "p75": 24.935076453519986
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.0,
+    "pieces_at_end": {
+     "counted": 32,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.09375,
+    "along_axis_change_at_end_percent": {
+     "counted": 32,
+     "median": 3.7498124055330315,
+     "p25": 0.7016127506238278,
+     "p75": 14.144016530994541
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 32,
+     "median": 4.707761136500832,
+     "p25": 0.8610179545844117,
+     "p75": 14.69672669266596
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 32,
+     "median": 3.4664835028671175,
+     "p25": 0.7110424385398386,
+     "p75": 16.001049967774318
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 32,
+     "median": 0.9515903127437768,
+     "p25": 0.8629188424717146,
+     "p75": 1.0316829647639307
+    },
+    "share_two_halves_pulled_apart_at_end": 0.0625,
+    "below_or_above": {
+     "below": {
+      "steps": 368,
+      "share_force_along_outward": 0.6059782608695652,
+      "share_stretches_along_pair_axis": 0.8940217391304348,
+      "change_along_minus_across_percent": {
+       "counted": 368,
+       "median": 0.24031416162023111,
+       "p25": 0.044183899406951284,
+       "p75": 1.595729510568546
+      }
+     },
+     "above": {
+      "steps": 0,
+      "share_force_along_outward": null,
+      "share_stretches_along_pair_axis": null,
+      "change_along_minus_across_percent": {
+       "counted": 0
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7947248755660302,
+       "p25": 0.7727912987232558,
+       "p75": 0.8339288968028739
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.6
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.6228449499816366,
+       "p25": 0.17655782078612858,
+       "p75": 1.9190264951835432
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7942394490643372,
+       "p25": 0.7726019199509057,
+       "p75": 0.8225568483047832
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.996905986380767,
+       "p25": 0.9939139200724552,
+       "p75": 0.99874888894305
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.5,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.575
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 1.0023886120761087,
+       "p25": 0.26693084295232306,
+       "p75": 4.647718269212477
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7886995568180656,
+       "p25": 0.7636756906441448,
+       "p75": 0.8174351043563989
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9956786668726618,
+       "p25": 0.9872252048591587,
+       "p75": 0.9972884593197553
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.6
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 1.4321554188425594,
+       "p25": 0.3403633437395761,
+       "p75": 5.793836043792751
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7795657771110907,
+       "p25": 0.7624339321461733,
+       "p75": 0.8184731658485773
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9934710668485056,
+       "p25": 0.9817943247416938,
+       "p75": 0.9963442078877875
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.6
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 2.0828958517336584,
+       "p25": 0.42013918553200197,
+       "p75": 6.3635226751292695
+      },
+      "share_stretched": 0.925,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7845372865036264,
+       "p25": 0.7637228879054287,
+       "p75": 0.8232448880852059
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9890358917869283,
+       "p25": 0.9618758935127157,
+       "p75": 0.9954207601848165
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.5
+      },
+      "share_force_along_outward": 0.65
+     },
+     "after_5_steps": {
+      "runs": 39,
+      "change_so_far_percent": {
+       "counted": 39,
+       "median": 2.426619400133406,
+       "p25": 0.7835658321564626,
+       "p75": 10.635286008501094
+      },
+      "share_stretched": 0.9230769230769231,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 39,
+       "median": 0.7823563375389023,
+       "p25": 0.7633531279449498,
+       "p75": 0.821661688048804
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 39,
+       "median": 0.9895362541338746,
+       "p25": 0.9488203099268064,
+       "p75": 0.9948797481358738
+      },
+      "frequency_MHz": {
+       "counted": 39,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.475
+      },
+      "share_force_along_outward": 0.6410256410256411
+     },
+     "after_6_steps": {
+      "runs": 38,
+      "change_so_far_percent": {
+       "counted": 38,
+       "median": 4.776709535019146,
+       "p25": 1.458713585913626,
+       "p75": 14.36866134616612
+      },
+      "share_stretched": 0.9210526315789473,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 38,
+       "median": 0.7868924605388721,
+       "p25": 0.7636451992899517,
+       "p75": 0.8166245185579606
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 38,
+       "median": 0.9884142063631964,
+       "p25": 0.9349774074267885,
+       "p75": 0.9945115886562266
+      },
+      "frequency_MHz": {
+       "counted": 38,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.45
+      },
+      "share_force_along_outward": 0.6052631578947368
+     },
+     "after_7_steps": {
+      "runs": 34,
+      "change_so_far_percent": {
+       "counted": 34,
+       "median": 4.851563745206079,
+       "p25": 1.5677613207317267,
+       "p75": 14.31973181924027
+      },
+      "share_stretched": 0.9411764705882353,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 34,
+       "median": 0.7866456593468283,
+       "p25": 0.7625939899374763,
+       "p75": 0.8025016535578071
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 34,
+       "median": 0.9884111936165415,
+       "p25": 0.9408860827404345,
+       "p75": 0.9943013469075591
+      },
+      "frequency_MHz": {
+       "counted": 34,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.45
+      },
+      "share_force_along_outward": 0.6176470588235294
+     },
+     "after_8_steps": {
+      "runs": 33,
+      "change_so_far_percent": {
+       "counted": 33,
+       "median": 5.068977787136824,
+       "p25": 1.58255341290417,
+       "p75": 16.37980939587471
+      },
+      "share_stretched": 0.9696969696969697,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 33,
+       "median": 0.7753539100175865,
+       "p25": 0.7624972998935763,
+       "p75": 0.8027896395944732
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 33,
+       "median": 0.9884302593196036,
+       "p25": 0.9349835198832489,
+       "p75": 0.994692134543261
+      },
+      "frequency_MHz": {
+       "counted": 33,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.45
+      },
+      "share_force_along_outward": 0.6060606060606061
+     },
+     "after_9_steps": {
+      "runs": 32,
+      "change_so_far_percent": {
+       "counted": 32,
+       "median": 5.398455695922814,
+       "p25": 1.3636542454970098,
+       "p75": 22.09182153180086
+      },
+      "share_stretched": 0.96875,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 32,
+       "median": 0.7837218313971963,
+       "p25": 0.7623153803607888,
+       "p75": 0.8055259167332515
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 32,
+       "median": 0.9860144751806557,
+       "p25": 0.9363296731622016,
+       "p75": 0.9947921308915035
+      },
+      "frequency_MHz": {
+       "counted": 32,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.45
+      },
+      "share_force_along_outward": 0.53125
+     },
+     "after_10_steps": {
+      "runs": 32,
+      "change_so_far_percent": {
+       "counted": 32,
+       "median": 5.460319194059281,
+       "p25": 1.0692487714907009,
+       "p75": 24.907379212140327
+      },
+      "share_stretched": 0.96875,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 32,
+       "median": 0.7758984048602504,
+       "p25": 0.7617751973238611,
+       "p75": 0.8047338892079169
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 32,
+       "median": 0.9861944084121875,
+       "p25": 0.9362222951658574,
+       "p75": 0.9953341689261042
+      },
+      "frequency_MHz": {
+       "counted": 32,
+       "median": 0.45,
+       "p25": 0.45,
+       "p75": 0.45
+      },
+      "share_force_along_outward": 0.53125
+     }
+    }
+   },
+   "follow_minus_fixed": {
+    "pairs_finished_in_both": 32,
+    "end_change_difference_percent": {
+     "counted": 32,
+     "median": 0.0,
+     "p25": -55.732141613049805,
+     "p75": 0.0
+    },
+    "share_follow_stretched_more": 0.09375,
+    "share_follow_more_by_10_percent": 0.09375,
+    "share_follow_less_by_10_percent": 0.375
+   },
+   "frequency_changes_in_follow": {
+    "runs": 40,
+    "share_runs_where_the_frequency_changed": 0.475,
+    "changes_per_run": {
+     "counted": 40,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 1.0
+    },
+    "last_frequency_over_first": {
+     "counted": 32,
+     "median": 0.9,
+     "p25": 0.9,
+     "p75": 1.0
+    },
+    "end_change_difference_percent_where_it_changed": {
+     "counted": 17,
+     "median": -50.284525504135274,
+     "p25": -77.19426480670104,
+     "p75": -1.788087504106361
+    },
+    "end_change_difference_percent_where_it_did_not": {
+     "counted": 15,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.0
+    }
+   },
+   "where_fixed_ended_shorter_along_the_pair_axis": {
+    "pairs": 4,
+    "fixed_end_change_percent": {
+     "counted": 4,
+     "median": -25.998873516840423,
+     "p25": -41.2295428822096,
+     "p75": -10.508153307408005
+    },
+    "follow_end_change_percent": {
+     "counted": 4,
+     "median": 91.35495870981686,
+     "p25": 55.38642654635612,
+     "p75": 115.71168198172607
+    },
+    "share_follow_stretched_at_end": 0.75
+   },
+   "fixed_frequency_getting_above": {
+    "runs": 40,
+    "runs_where_the_frequency_got_above": 14,
+    "first_above_after_steps": {
+     "counted": 14,
+     "median": 4.0,
+     "p25": 4.0,
+     "p75": 6.75
+    },
+    "ratio_at_start_of_those_runs": {
+     "counted": 14,
+     "median": 0.8342197345173838,
+     "p25": 0.8002480122827695,
+     "p75": 0.837016615928611
+    },
+    "ratio_one_step_before": {
+     "counted": 14,
+     "median": 0.89420557128738,
+     "p25": 0.8793945097287412,
+     "p75": 0.9065023177808653
+    },
+    "ratio_at_start_of_finished_runs_that_never_got_above": {
+     "counted": 18,
+     "median": 0.7739579334834039,
+     "p25": 0.7697864163837702,
+     "p75": 0.7960994808878424
+    }
+   },
+   "change_in_a_step_by_frequency_over_own_dipole": [
+    {
+     "ratio_from": 0.7,
+     "ratio_to": 0.78,
+     "steps": 258,
+     "steps_fixed": 91,
+     "steps_follow": 167,
+     "ratio_median": 0.7643397647967539,
+     "change_in_the_step_percent": {
+      "counted": 258,
+      "median": 0.07645113247478941,
+      "p25": 0.016903474718842154,
+      "p75": 0.23498223893285847
+     },
+     "share_stretches_along_pair_axis": 0.7945736434108527,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 258,
+      "median": 0.03845311713664379,
+      "p25": 0.003965067185486627,
+      "p75": 0.18491322830511875
+     },
+     "two_halves_apart_percent": {
+      "counted": 258,
+      "median": 0.03965436562810432,
+      "p25": -0.03186634011910317,
+      "p75": 0.2451383301061818
+     },
+     "each_half_own_length_percent": {
+      "counted": 258,
+      "median": 0.026525610208998796,
+      "p25": -0.032912703985772146,
+      "p75": 0.21924490319972553
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 258,
+      "median": 0.0,
+      "p25": -0.00917431192660545,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.78,
+     "ratio_to": 0.82,
+     "steps": 197,
+     "steps_fixed": 83,
+     "steps_follow": 114,
+     "ratio_median": 0.7966737690656263,
+     "change_in_the_step_percent": {
+      "counted": 197,
+      "median": 0.33993342613592603,
+      "p25": 0.02590724255034268,
+      "p75": 2.9471021514966607
+     },
+     "share_stretches_along_pair_axis": 0.9441624365482234,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 197,
+      "median": 0.2981276751190931,
+      "p25": 0.006462876242135762,
+      "p75": 1.263681973936177
+     },
+     "two_halves_apart_percent": {
+      "counted": 197,
+      "median": 0.3422507631472893,
+      "p25": 0.02758623041695274,
+      "p75": 1.3529175087432819
+     },
+     "each_half_own_length_percent": {
+      "counted": 197,
+      "median": 0.18191366597228656,
+      "p25": -0.0217720393165326,
+      "p75": 0.9167055973133027
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 197,
+      "median": 0.0,
+      "p25": -0.03981264637002346,
+      "p75": 0.0
+     }
+    },
+    {
+     "ratio_from": 0.82,
+     "ratio_to": 0.86,
+     "steps": 203,
+     "steps_fixed": 116,
+     "steps_follow": 87,
+     "ratio_median": 0.8358151175000933,
+     "change_in_the_step_percent": {
+      "counted": 203,
+      "median": 1.0786306106939705,
+      "p25": 0.35347967346711207,
+      "p75": 2.9953284411007415
+     },
+     "share_stretches_along_pair_axis": 0.9901477832512315,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 203,
+      "median": 0.7360117246830433,
+      "p25": 0.3631642138830202,
+      "p75": 2.1365530406254827
+     },
+     "two_halves_apart_percent": {
+      "counted": 203,
+      "median": 0.8979653317923061,
+      "p25": 0.4583996935656848,
+      "p75": 2.107444494100495
+     },
+     "each_half_own_length_percent": {
+      "counted": 203,
+      "median": 0.6561223294754939,
+      "p25": 0.24071581281705356,
+      "p75": 1.893684629167172
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 203,
+      "median": 0.0,
+      "p25": -0.014156761605741197,
+      "p75": 0.018204312477907436
+     }
+    },
+    {
+     "ratio_from": 0.86,
+     "ratio_to": 0.9,
+     "steps": 7,
+     "steps_fixed": 7,
+     "steps_follow": 0,
+     "ratio_median": 0.8848644359860204,
+     "change_in_the_step_percent": {
+      "counted": 7,
+      "median": 64.12858966782896,
+      "p25": 46.47954346660579,
+      "p75": 65.62921155219115
+     },
+     "share_stretches_along_pair_axis": 1.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 7,
+      "median": 55.2871779927893,
+      "p25": 39.33955256225712,
+      "p75": 56.39602221752078
+     },
+     "two_halves_apart_percent": {
+      "counted": 7,
+      "median": 65.05847672790232,
+      "p25": 45.989804484504184,
+      "p75": 66.6000008719468
+     },
+     "each_half_own_length_percent": {
+      "counted": 7,
+      "median": 15.08152109855379,
+      "p25": 13.710526300802682,
+      "p75": 19.01199705915723
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 7,
+      "median": -0.4383202099737532,
+      "p25": -0.5488429818240051,
+      "p75": -0.27150332660536747
+     }
+    },
+    {
+     "ratio_from": 0.9,
+     "ratio_to": 0.95,
+     "steps": 6,
+     "steps_fixed": 6,
+     "steps_follow": 0,
+     "ratio_median": 0.9069970370936009,
+     "change_in_the_step_percent": {
+      "counted": 6,
+      "median": 59.79476647834545,
+      "p25": 55.33772255220559,
+      "p75": 62.633427370569386
+     },
+     "share_stretches_along_pair_axis": 1.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 6,
+      "median": 54.14248812283786,
+      "p25": 50.39251667728597,
+      "p75": 56.25564084507361
+     },
+     "two_halves_apart_percent": {
+      "counted": 6,
+      "median": 64.14981876790677,
+      "p25": 60.11594784390479,
+      "p75": 67.47057369589156
+     },
+     "each_half_own_length_percent": {
+      "counted": 6,
+      "median": 15.566844443158928,
+      "p25": 13.933450491392682,
+      "p75": 16.356933339157134
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 6,
+      "median": -0.4397282040226444,
+      "p25": -0.50085626911315,
+      "p75": -0.350079261469601
+     }
+    },
+    {
+     "ratio_from": 0.95,
+     "ratio_to": 1.0,
+     "steps": 5,
+     "steps_fixed": 5,
+     "steps_follow": 0,
+     "ratio_median": 0.9952453199793218,
+     "change_in_the_step_percent": {
+      "counted": 5,
+      "median": 24.620215424944774,
+      "p25": 21.524481319586727,
+      "p75": 29.544404416572917
+     },
+     "share_stretches_along_pair_axis": 1.0,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 5,
+      "median": 26.23382049693501,
+      "p25": 20.779478969485837,
+      "p75": 38.29542387288669
+     },
+     "two_halves_apart_percent": {
+      "counted": 5,
+      "median": 26.399044056522854,
+      "p25": 20.860639980852227,
+      "p75": 38.770743547780825
+     },
+     "each_half_own_length_percent": {
+      "counted": 5,
+      "median": 0.22672599598413257,
+      "p25": -0.1905598767272565,
+      "p75": 0.23056454713273666
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 5,
+      "median": -0.18220338983050843,
+      "p25": -0.23728813559322026,
+      "p75": -0.12288135593220338
+     }
+    },
+    {
+     "ratio_from": 1.0,
+     "ratio_to": 1.1,
+     "steps": 9,
+     "steps_fixed": 9,
+     "steps_follow": 0,
+     "ratio_median": 1.0900247689891953,
+     "change_in_the_step_percent": {
+      "counted": 9,
+      "median": 1.7778528881424052,
+      "p25": -20.75603240402411,
+      "p75": 6.855706812361831
+     },
+     "share_stretches_along_pair_axis": 0.5555555555555556,
+     "share_frequency_above_own_dipole": 1.0,
+     "along_axis_change_percent": {
+      "counted": 9,
+      "median": 3.1895381219881216,
+      "p25": -13.085809095615522,
+      "p75": 8.667020268616767
+     },
+     "two_halves_apart_percent": {
+      "counted": 9,
+      "median": 4.353495239542511,
+      "p25": -13.175093309811253,
+      "p75": 10.57239216369932
+     },
+     "each_half_own_length_percent": {
+      "counted": 9,
+      "median": -4.188513527881668,
+      "p25": -6.854995471263642,
+      "p75": -1.3450740697681862
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 9,
+      "median": -0.06561679790026254,
+      "p25": -0.2218181818181818,
+      "p75": 0.04435483870967738
+     }
+    },
+    {
+     "ratio_from": 1.1,
+     "ratio_to": 2.0,
+     "steps": 51,
+     "steps_fixed": 51,
+     "steps_follow": 0,
+     "ratio_median": 1.1138997841983767,
+     "change_in_the_step_percent": {
+      "counted": 51,
+      "median": -5.385504239203982,
+      "p25": -11.32376964410097,
+      "p75": -0.2865007315338701
+     },
+     "share_stretches_along_pair_axis": 0.1568627450980392,
+     "share_frequency_above_own_dipole": 1.0,
+     "along_axis_change_percent": {
+      "counted": 51,
+      "median": -1.5965929448164786,
+      "p25": -5.566642372585221,
+      "p75": 0.6807657735537234
+     },
+     "two_halves_apart_percent": {
+      "counted": 51,
+      "median": -1.7890942364593343,
+      "p25": -6.636474222448779,
+      "p75": 0.6777592036016742
+     },
+     "each_half_own_length_percent": {
+      "counted": 51,
+      "median": -0.29590701287171584,
+      "p25": -0.7898527971246292,
+      "p75": 0.13478809351604326
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 51,
+      "median": 0.0,
+      "p25": -0.02586225048429215,
+      "p75": 0.05144842924659432
+     }
+    }
+   ],
+   "change_in_a_step_even_or_two_halves_apart": [
+    {
+     "along_from_percent": 1.0,
+     "along_to_percent": 3.0,
+     "steps": 91,
+     "along_axis_change_percent": {
+      "counted": 91,
+      "median": 1.7244706813487307,
+      "p25": 1.2407216729472546,
+      "p75": 2.2431004128862795
+     },
+     "two_halves_apart_percent": {
+      "counted": 91,
+      "median": 1.6897677468362566,
+      "p25": 1.2824500261733947,
+      "p75": 2.2769768324690522
+     },
+     "each_half_own_length_percent": {
+      "counted": 91,
+      "median": 1.5813171692717987,
+      "p25": 0.9150556049508243,
+      "p75": 2.3112809986297416
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 91,
+      "median": 0.0,
+      "p25": -0.03733333333333322,
+      "p75": 0.029028281535215583
+     }
+    },
+    {
+     "along_from_percent": 3.0,
+     "along_to_percent": 6.0,
+     "steps": 43,
+     "along_axis_change_percent": {
+      "counted": 43,
+      "median": 4.089597178599931,
+      "p25": 3.433789351171442,
+      "p75": 4.801852187115568
+     },
+     "two_halves_apart_percent": {
+      "counted": 43,
+      "median": 4.67377238779463,
+      "p25": 3.8708886547820605,
+      "p75": 5.076433298700103
+     },
+     "each_half_own_length_percent": {
+      "counted": 43,
+      "median": 2.85498728547563,
+      "p25": 0.8619826218602107,
+      "p75": 3.4982405737858873
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 43,
+      "median": 0.0,
+      "p25": -0.06086956521739145,
+      "p75": 0.0
+     }
+    },
+    {
+     "along_from_percent": 6.0,
+     "along_to_percent": 12.0,
+     "steps": 35,
+     "along_axis_change_percent": {
+      "counted": 35,
+      "median": 8.862854568052676,
+      "p25": 7.771170176989445,
+      "p75": 9.6537531873647
+     },
+     "two_halves_apart_percent": {
+      "counted": 35,
+      "median": 9.547633510660923,
+      "p25": 8.09394581143736,
+      "p75": 10.598989232901065
+     },
+     "each_half_own_length_percent": {
+      "counted": 35,
+      "median": 6.443511889334442,
+      "p25": 0.08813661369955383,
+      "p75": 8.648956203601022
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 35,
+      "median": -0.04545454545454547,
+      "p25": -0.10840707964601765,
+      "p75": 0.0
+     }
+    },
+    {
+     "along_from_percent": 12.0,
+     "along_to_percent": 25.0,
+     "steps": 16,
+     "along_axis_change_percent": {
+      "counted": 16,
+      "median": 16.801548188500327,
+      "p25": 14.339512782180345,
+      "p75": 17.859581108129674
+     },
+     "two_halves_apart_percent": {
+      "counted": 16,
+      "median": 19.21691540151923,
+      "p25": 16.168047541982364,
+      "p75": 23.360642467938845
+     },
+     "each_half_own_length_percent": {
+      "counted": 16,
+      "median": 10.559086342994624,
+      "p25": 1.6483656027310527,
+      "p75": 11.964261693876626
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 16,
+      "median": -0.060634468276586195,
+      "p25": -0.07300462249614798,
+      "p75": 0.0
+     }
+    },
+    {
+     "along_from_percent": 25.0,
+     "along_to_percent": 400.0,
+     "steps": 20,
+     "along_axis_change_percent": {
+      "counted": 20,
+      "median": 54.39149313915655,
+      "p25": 45.70885735947013,
+      "p75": 56.920231515573384
+     },
+     "two_halves_apart_percent": {
+      "counted": 20,
+      "median": 63.357291496829994,
+      "p25": 54.01376643854696,
+      "p75": 67.81806984934158
+     },
+     "each_half_own_length_percent": {
+      "counted": 20,
+      "median": 15.566844443158928,
+      "p25": 8.663768325837129,
+      "p75": 17.4113334378075
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 20,
+      "median": -0.366981182083223,
+      "p25": -0.4625688073394496,
+      "p75": -0.2620967741935484
+     }
+    }
+   ]
+  },
+  "large": {
+   "fixed": {
+    "runs": 40,
+    "finished": 40,
+    "end_change_percent": {
+     "counted": 40,
+     "median": 20.848635989601878,
+     "p25": -0.06103383740411106,
+     "p75": 95.58844947306869
+    },
+    "share_stretched_at_end": 0.75,
+    "share_stretched_more_than_30_percent_at_end": 0.475,
+    "largest_change_during_the_run_percent": {
+     "counted": 40,
+     "median": 56.62685359301214,
+     "p25": 22.32913049201077,
+     "p75": 99.94512216927205
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.45,
+    "pieces_at_end": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 2.0
+    },
+    "share_more_than_one_piece_at_end": 0.35,
+    "along_axis_change_at_end_percent": {
+     "counted": 40,
+     "median": 36.03706128178759,
+     "p25": -9.28012834471625,
+     "p75": 76.82853589759162
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 40,
+     "median": 38.71670934461443,
+     "p25": -10.425324026509877,
+     "p75": 84.63569019275968
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 40,
+     "median": 4.725943995645622,
+     "p25": -9.893716624473907,
+     "p75": 31.96401143828207
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 40,
+     "median": 0.9284165947016285,
+     "p25": 0.7867852288723849,
+     "p75": 1.0598228610360212
+    },
+    "share_two_halves_pulled_apart_at_end": 0.15,
+    "below_or_above": {
+     "below": {
+      "steps": 329,
+      "share_force_along_outward": 0.2948328267477204,
+      "share_stretches_along_pair_axis": 0.8237082066869301,
+      "change_along_minus_across_percent": {
+       "counted": 329,
+       "median": 5.459634205426733,
+       "p25": 0.23128991826720302,
+       "p75": 11.318639691637372
+      }
+     },
+     "above": {
+      "steps": 71,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.11267605633802817,
+      "change_along_minus_across_percent": {
+       "counted": 71,
+       "median": -9.110130960941039,
+       "p25": -16.412934153882574,
+       "p75": -3.5084344064379493
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7879267891313158,
+       "p25": 0.7763527627111456,
+       "p75": 0.8270277491635335
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.3
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 6.7543318984127225,
+       "p25": 4.994481169389061,
+       "p75": 8.923736922895582
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7941214092260069,
+       "p25": 0.7734229641069407,
+       "p75": 0.838438319706977
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9938839590194539,
+       "p25": 0.9782696500046607,
+       "p75": 1.0034658753330292
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.3
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 14.5973619785455,
+       "p25": 8.530733532524367,
+       "p75": 20.107832813530706
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.075,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8039361684509032,
+       "p25": 0.7757193386343484,
+       "p75": 0.8672142642748767
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9864839588839902,
+       "p25": 0.9435797880251364,
+       "p75": 1.004011451975828
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 18.32398048513715,
+       "p25": 5.386612554182949,
+       "p75": 31.87359170007864
+      },
+      "share_stretched": 0.925,
+      "share_frequency_above_own_dipole": 0.2,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8210465982884139,
+       "p25": 0.7784189265442247,
+       "p75": 0.9129513728237271
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9767983358923378,
+       "p25": 0.9004755600260329,
+       "p75": 0.9991464813127837
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.175
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 21.175291388783748,
+       "p25": 6.2491647043534675,
+       "p75": 34.623603876337135
+      },
+      "share_stretched": 0.9,
+      "share_frequency_above_own_dipole": 0.225,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8186101869074188,
+       "p25": 0.7838634377873258,
+       "p75": 1.0223988953182375
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9650426667592493,
+       "p25": 0.8080204484223845,
+       "p75": 0.9973835844469462
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.2
+     },
+     "after_5_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 19.0552550068036,
+       "p25": 8.195039684802484,
+       "p75": 38.041683076414934
+      },
+      "share_stretched": 0.9,
+      "share_frequency_above_own_dipole": 0.25,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8439061449267018,
+       "p25": 0.78817597775047,
+       "p75": 1.022350921671324
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.939977011368293,
+       "p25": 0.8002114596670024,
+       "p75": 0.9988394888507894
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_6_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 20.80386971662596,
+       "p25": 2.115666239506254,
+       "p75": 49.77701313157093
+      },
+      "share_stretched": 0.8,
+      "share_frequency_above_own_dipole": 0.225,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.84114707560678,
+       "p25": 0.7840687106749565,
+       "p75": 0.9260842808582876
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9277484131238425,
+       "p25": 0.8459579885892704,
+       "p75": 1.0163741572344245
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.175
+     },
+     "after_7_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 21.729212819156043,
+       "p25": 2.8428127180665745,
+       "p75": 67.6635459944897
+      },
+      "share_stretched": 0.8,
+      "share_frequency_above_own_dipole": 0.275,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.863853273840217,
+       "p25": 0.78497280968195,
+       "p75": 1.0372663543877574
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9039142655754868,
+       "p25": 0.7936991705970409,
+       "p75": 1.0144933190650174
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.2
+     },
+     "after_8_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 27.81346919390597,
+       "p25": 3.646090697816896,
+       "p75": 65.34532792123576
+      },
+      "share_stretched": 0.8,
+      "share_frequency_above_own_dipole": 0.25,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8768488045723118,
+       "p25": 0.7864023145660906,
+       "p75": 1.0425729259791425
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.8888640449459547,
+       "p25": 0.7892128804343448,
+       "p75": 1.0100300957949755
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.225
+     },
+     "after_9_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 27.81235753340364,
+       "p25": 2.1487046114383728,
+       "p75": 80.63146031682005
+      },
+      "share_stretched": 0.775,
+      "share_frequency_above_own_dipole": 0.225,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.8895293727344307,
+       "p25": 0.788825065059078,
+       "p75": 1.0383520807448403
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.8806069886119045,
+       "p25": 0.7970984899118825,
+       "p75": 1.0090670121730718
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.3
+     },
+     "after_10_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 20.848635989601878,
+       "p25": -0.06103383740411106,
+       "p75": 95.58844947306869
+      },
+      "share_stretched": 0.75,
+      "share_frequency_above_own_dipole": 0.325,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.923013509841368,
+       "p25": 0.7925832846736655,
+       "p75": 1.0516335188077466
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.8473401710137038,
+       "p25": 0.7519943763107204,
+       "p75": 1.0082978859232696
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.2
+     }
+    }
+   },
+   "follow": {
+    "runs": 40,
+    "finished": 40,
+    "end_change_percent": {
+     "counted": 40,
+     "median": 53.32768467530266,
+     "p25": 17.099064089324802,
+     "p75": 69.84304983800514
+    },
+    "share_stretched_at_end": 0.975,
+    "share_stretched_more_than_30_percent_at_end": 0.6,
+    "largest_change_during_the_run_percent": {
+     "counted": 40,
+     "median": 54.42688315610761,
+     "p25": 18.45169281112227,
+     "p75": 70.81444765070007
+    },
+    "share_ended_10_percent_below_the_largest_change": 0.1,
+    "pieces_at_end": {
+     "counted": 40,
+     "median": 1.0,
+     "p25": 1.0,
+     "p75": 1.0
+    },
+    "share_more_than_one_piece_at_end": 0.15,
+    "along_axis_change_at_end_percent": {
+     "counted": 40,
+     "median": 28.45873721466476,
+     "p25": -3.983770216780999,
+     "p75": 47.716914218342325
+    },
+    "two_halves_apart_at_end_percent": {
+     "counted": 40,
+     "median": 29.101521324648843,
+     "p25": -5.275929798823249,
+     "p75": 47.24859543459462
+    },
+    "each_half_own_length_at_end_percent": {
+     "counted": 40,
+     "median": 24.664264300028883,
+     "p25": -0.4224781379389845,
+     "p75": 38.658688976822305
+    },
+    "middle_share_at_end_over_start": {
+     "counted": 40,
+     "median": 0.9912375663294488,
+     "p25": 0.9066977877202188,
+     "p75": 1.1304900181488202
+    },
+    "share_two_halves_pulled_apart_at_end": 0.05,
+    "below_or_above": {
+     "below": {
+      "steps": 390,
+      "share_force_along_outward": 0.3,
+      "share_stretches_along_pair_axis": 0.8538461538461538,
+      "change_along_minus_across_percent": {
+       "counted": 390,
+       "median": 3.8337011991349357,
+       "p25": 0.4994362534544905,
+       "p75": 8.122072726037537
+      }
+     },
+     "above": {
+      "steps": 10,
+      "share_force_along_outward": 0.0,
+      "share_stretches_along_pair_axis": 0.3,
+      "change_along_minus_across_percent": {
+       "counted": 10,
+       "median": -1.5859838318736488,
+       "p25": -3.5144605856784863,
+       "p75": 0.7621381428228662
+      }
+     }
+    },
+    "over_time": {
+     "after_0_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 0.0,
+       "p25": 0.0,
+       "p75": 0.0
+      },
+      "share_stretched": 0.0,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7879267891313158,
+       "p25": 0.7763527627111456,
+       "p75": 0.8270277491635335
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 1.0,
+       "p25": 1.0,
+       "p75": 1.0
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.4,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.3
+     },
+     "after_1_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 6.7543318984127225,
+       "p25": 4.994481169389061,
+       "p75": 8.923736922895582
+      },
+      "share_stretched": 0.875,
+      "share_frequency_above_own_dipole": 0.025,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7804194355679228,
+       "p25": 0.7697987671753633,
+       "p75": 0.8037119812224697
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9938839590194539,
+       "p25": 0.9782696500046607,
+       "p75": 1.0034658753330294
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.325
+     },
+     "after_2_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 12.291235123526034,
+       "p25": 8.5224943819576,
+       "p75": 18.21871078950459
+      },
+      "share_stretched": 0.9,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.784263290441024,
+       "p25": 0.7702778356859658,
+       "p75": 0.8112841981970236
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9864839588839902,
+       "p25": 0.9597335266518431,
+       "p75": 1.0044493880370675
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.325
+     },
+     "after_3_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 18.719331798874236,
+       "p25": 7.6746350048836325,
+       "p75": 25.773311137081734
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7865604826167987,
+       "p25": 0.7643843433008946,
+       "p75": 0.8197774989155481
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9855960525708063,
+       "p25": 0.9405644228495686,
+       "p75": 1.0035151019511381
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_4_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 22.48919172744855,
+       "p25": 8.972683784392002,
+       "p75": 33.4765314652741
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.075,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7819978790916691,
+       "p25": 0.7577215651086799,
+       "p75": 0.8010390539277316
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9664406882424323,
+       "p25": 0.9246020958024792,
+       "p75": 0.9973835844469462
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.4
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_5_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 24.496535918502296,
+       "p25": 9.853716170641855,
+       "p75": 46.74173073164641
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7844473876213471,
+       "p25": 0.7593310260274991,
+       "p75": 0.8111280180839537
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.949107205688031,
+       "p25": 0.872080487336489,
+       "p75": 0.986600630900209
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.35
+     },
+     "after_6_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 29.363693962939443,
+       "p25": 10.34582471008755,
+       "p75": 55.3314965996215
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7784566202056237,
+       "p25": 0.7583901053117259,
+       "p75": 0.8144395706556179
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9270896136428092,
+       "p25": 0.8693689443068959,
+       "p75": 0.983046185611554
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_7_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 34.26770196975478,
+       "p25": 12.23754216126796,
+       "p75": 54.340284608736134
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.0,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7729149744175439,
+       "p25": 0.7567681853201581,
+       "p75": 0.8301221772854662
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9180604899296916,
+       "p25": 0.8710461774637891,
+       "p75": 0.9937081047005709
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.35,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.3
+     },
+     "after_8_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 43.892798333381045,
+       "p25": 15.303350047942628,
+       "p75": 64.1721765204727
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.025,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7636621894616056,
+       "p25": 0.7551606483779443,
+       "p75": 0.7934078677159732
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.903282789475617,
+       "p25": 0.8486950142114269,
+       "p75": 0.9869262149538145
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.3,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.225
+     },
+     "after_9_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 46.15551460769499,
+       "p25": 15.275875708357177,
+       "p75": 64.626579757681
+      },
+      "share_stretched": 0.95,
+      "share_frequency_above_own_dipole": 0.025,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7681490748275152,
+       "p25": 0.7543884783987984,
+       "p75": 0.7984732452390958
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.902503800274556,
+       "p25": 0.8440230021394748,
+       "p75": 0.9909661384126716
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.3,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.275
+     },
+     "after_10_steps": {
+      "runs": 40,
+      "change_so_far_percent": {
+       "counted": 40,
+       "median": 53.32768467530266,
+       "p25": 17.099064089324802,
+       "p75": 69.84304983800514
+      },
+      "share_stretched": 0.975,
+      "share_frequency_above_own_dipole": 0.05,
+      "frequency_over_own_dipole": {
+       "counted": 40,
+       "median": 0.7686920211753066,
+       "p25": 0.7537014925734605,
+       "p75": 0.7929652979255999
+      },
+      "own_dipole_relative_to_start": {
+       "counted": 40,
+       "median": 0.9000191980782168,
+       "p25": 0.843588624534918,
+       "p75": 0.9905810365175378
+      },
+      "frequency_MHz": {
+       "counted": 40,
+       "median": 0.35,
+       "p25": 0.3,
+       "p75": 0.35
+      },
+      "share_force_along_outward": 0.25
+     }
+    }
+   },
+   "follow_minus_fixed": {
+    "pairs_finished_in_both": 40,
+    "end_change_difference_percent": {
+     "counted": 40,
+     "median": 0.0,
+     "p25": -28.129766086512134,
+     "p75": 41.79628700251472
+    },
+    "share_follow_stretched_more": 0.4,
+    "share_follow_more_by_10_percent": 0.3,
+    "share_follow_less_by_10_percent": 0.375
+   },
+   "frequency_changes_in_follow": {
+    "runs": 40,
+    "share_runs_where_the_frequency_changed": 0.8,
+    "changes_per_run": {
+     "counted": 40,
+     "median": 1.5,
+     "p25": 1.0,
+     "p75": 2.0
+    },
+    "last_frequency_over_first": {
+     "counted": 40,
+     "median": 0.875,
+     "p25": 0.8373015873015872,
+     "p75": 1.0
+    },
+    "end_change_difference_percent_where_it_changed": {
+     "counted": 32,
+     "median": -1.0439424158197221,
+     "p25": -49.47565456210763,
+     "p75": 78.88399641423516
+    },
+    "end_change_difference_percent_where_it_did_not": {
+     "counted": 8,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.0
+    }
+   },
+   "where_fixed_ended_shorter_along_the_pair_axis": {
+    "pairs": 10,
+    "fixed_end_change_percent": {
+     "counted": 10,
+     "median": -37.187911942307835,
+     "p25": -50.953083413392974,
+     "p75": -14.931050237245493
+    },
+    "follow_end_change_percent": {
+     "counted": 10,
+     "median": 68.28728873985945,
+     "p25": 57.92633579472713,
+     "p75": 92.88130295351468
+    },
+    "share_follow_stretched_at_end": 0.9
+   },
+   "fixed_frequency_getting_above": {
+    "runs": 40,
+    "runs_where_the_frequency_got_above": 22,
+    "first_above_after_steps": {
+     "counted": 22,
+     "median": 3.5,
+     "p25": 3.0,
+     "p75": 6.75
+    },
+    "ratio_at_start_of_those_runs": {
+     "counted": 22,
+     "median": 0.819509321433558,
+     "p25": 0.7913305965855785,
+     "p75": 0.8323272396219157
+    },
+    "ratio_one_step_before": {
+     "counted": 22,
+     "median": 0.9036258345370746,
+     "p25": 0.8585968671937774,
+     "p75": 0.9233333212789845
+    },
+    "ratio_at_start_of_finished_runs_that_never_got_above": {
+     "counted": 18,
+     "median": 0.7780315246663749,
+     "p25": 0.7701653782080617,
+     "p75": 0.786438629691816
+    }
+   },
+   "change_in_a_step_by_frequency_over_own_dipole": [
+    {
+     "ratio_from": 0.7,
+     "ratio_to": 0.78,
+     "steps": 299,
+     "steps_fixed": 102,
+     "steps_follow": 197,
+     "ratio_median": 0.7591953167732614,
+     "change_in_the_step_percent": {
+      "counted": 299,
+      "median": 0.9644962496628153,
+      "p25": 0.13038108225920553,
+      "p75": 4.310865325611084
+     },
+     "share_stretches_along_pair_axis": 0.8260869565217391,
+     "share_frequency_above_own_dipole": 0.006688963210702341,
+     "along_axis_change_percent": {
+      "counted": 299,
+      "median": 0.09155268059683497,
+      "p25": -1.2163698331419397,
+      "p75": 1.2037605039891888
+     },
+     "two_halves_apart_percent": {
+      "counted": 299,
+      "median": 0.08789680929997346,
+      "p25": -1.3163866636722488,
+      "p75": 1.1148691719337673
+     },
+     "each_half_own_length_percent": {
+      "counted": 299,
+      "median": 0.053958032409790135,
+      "p25": -1.042286897887296,
+      "p75": 1.5242700214958904
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 299,
+      "median": 0.0,
+      "p25": -0.015803449538840553,
+      "p75": 0.01907706692720501
+     }
+    },
+    {
+     "ratio_from": 0.78,
+     "ratio_to": 0.82,
+     "steps": 208,
+     "steps_fixed": 88,
+     "steps_follow": 120,
+     "ratio_median": 0.7932995133292313,
+     "change_in_the_step_percent": {
+      "counted": 208,
+      "median": 5.809489920125629,
+      "p25": 1.1209868929780846,
+      "p75": 9.09396052037711
+     },
+     "share_stretches_along_pair_axis": 0.8173076923076923,
+     "share_frequency_above_own_dipole": 0.014423076923076924,
+     "along_axis_change_percent": {
+      "counted": 208,
+      "median": 4.428356789141172,
+      "p25": 0.9013296696682223,
+      "p75": 7.298165941752608
+     },
+     "two_halves_apart_percent": {
+      "counted": 208,
+      "median": 4.631589025558428,
+      "p25": 1.1510116623356201,
+      "p75": 7.451243619908161
+     },
+     "each_half_own_length_percent": {
+      "counted": 208,
+      "median": 3.341650957514296,
+      "p25": 0.3748626857037314,
+      "p75": 6.468315705613045
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 208,
+      "median": 0.0,
+      "p25": -0.028460543337645472,
+      "p75": 0.03501017055233935
+     }
+    },
+    {
+     "ratio_from": 0.82,
+     "ratio_to": 0.86,
+     "steps": 140,
+     "steps_fixed": 58,
+     "steps_follow": 82,
+     "ratio_median": 0.8383045714389903,
+     "change_in_the_step_percent": {
+      "counted": 140,
+      "median": 7.735168154551708,
+      "p25": 2.030374342712929,
+      "p75": 14.46113291007021
+     },
+     "share_stretches_along_pair_axis": 0.85,
+     "share_frequency_above_own_dipole": 0.09285714285714286,
+     "along_axis_change_percent": {
+      "counted": 140,
+      "median": 6.0158125800322395,
+      "p25": 0.9273571007669966,
+      "p75": 12.033183629774896
+     },
+     "two_halves_apart_percent": {
+      "counted": 140,
+      "median": 6.50670142558923,
+      "p25": 0.53501800636017,
+      "p75": 11.491208071179205
+     },
+     "each_half_own_length_percent": {
+      "counted": 140,
+      "median": 5.01763925757493,
+      "p25": 1.0007665356032405,
+      "p75": 8.963375370168507
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 140,
+      "median": 0.0,
+      "p25": -0.05794947994056465,
+      "p75": 0.04448910936252709
+     }
+    },
+    {
+     "ratio_from": 0.86,
+     "ratio_to": 0.9,
+     "steps": 48,
+     "steps_fixed": 47,
+     "steps_follow": 1,
+     "ratio_median": 0.8801401376978711,
+     "change_in_the_step_percent": {
+      "counted": 48,
+      "median": 17.93895569200783,
+      "p25": 10.872068512906218,
+      "p75": 23.409414364110955
+     },
+     "share_stretches_along_pair_axis": 0.9583333333333334,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 48,
+      "median": 14.568662536897376,
+      "p25": 8.932903003093568,
+      "p75": 21.957882940148938
+     },
+     "two_halves_apart_percent": {
+      "counted": 48,
+      "median": 17.139680673977022,
+      "p25": 9.529313739270238,
+      "p75": 28.78634292666873
+     },
+     "each_half_own_length_percent": {
+      "counted": 48,
+      "median": 6.036181510019068,
+      "p25": 3.176951771475832,
+      "p75": 9.992725024803935
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 48,
+      "median": -0.049003503414807026,
+      "p25": -0.12012564671101261,
+      "p75": 0.007788218858685109
+     }
+    },
+    {
+     "ratio_from": 0.9,
+     "ratio_to": 0.95,
+     "steps": 14,
+     "steps_fixed": 14,
+     "steps_follow": 0,
+     "ratio_median": 0.9130023012577622,
+     "change_in_the_step_percent": {
+      "counted": 14,
+      "median": 11.992001417947552,
+      "p25": 10.81726928503656,
+      "p75": 28.508810724089088
+     },
+     "share_stretches_along_pair_axis": 0.9285714285714286,
+     "share_frequency_above_own_dipole": 0.0,
+     "along_axis_change_percent": {
+      "counted": 14,
+      "median": 19.4390076064427,
+      "p25": 13.028703931124031,
+      "p75": 26.146616615074652
+     },
+     "two_halves_apart_percent": {
+      "counted": 14,
+      "median": 23.55143114754575,
+      "p25": 12.109788369573916,
+      "p75": 30.568363874690153
+     },
+     "each_half_own_length_percent": {
+      "counted": 14,
+      "median": 6.158627979821639,
+      "p25": -6.981635808237186,
+      "p75": 18.009319156851653
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 14,
+      "median": -0.0603040848216424,
+      "p25": -0.3473404870154889,
+      "p75": 0.046015141647671814
+     }
+    },
+    {
+     "ratio_from": 1.0,
+     "ratio_to": 1.1,
+     "steps": 36,
+     "steps_fixed": 36,
+     "steps_follow": 0,
+     "ratio_median": 1.043460049837717,
+     "change_in_the_step_percent": {
+      "counted": 36,
+      "median": -18.85175715124368,
+      "p25": -25.564449760196666,
+      "p75": -1.3765426054210206
+     },
+     "share_stretches_along_pair_axis": 0.2222222222222222,
+     "share_frequency_above_own_dipole": 0.75,
+     "along_axis_change_percent": {
+      "counted": 36,
+      "median": -8.097162529255659,
+      "p25": -16.950180372609378,
+      "p75": 4.625776078552379
+     },
+     "two_halves_apart_percent": {
+      "counted": 36,
+      "median": -7.600653835241478,
+      "p25": -19.561804220281847,
+      "p75": 3.5635426122149747
+     },
+     "each_half_own_length_percent": {
+      "counted": 36,
+      "median": -3.252849789414815,
+      "p25": -13.5234588379871,
+      "p75": 0.7599602147323887
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 36,
+      "median": 0.0246059421107796,
+      "p25": -0.011632676980778245,
+      "p75": 0.06714152572716356
+     }
+    },
+    {
+     "ratio_from": 1.1,
+     "ratio_to": 2.0,
+     "steps": 47,
+     "steps_fixed": 47,
+     "steps_follow": 0,
+     "ratio_median": 1.1294666487987755,
+     "change_in_the_step_percent": {
+      "counted": 47,
+      "median": -9.044528241186612,
+      "p25": -12.429053702939175,
+      "p75": -3.6803450484936384
+     },
+     "share_stretches_along_pair_axis": 0.1276595744680851,
+     "share_frequency_above_own_dipole": 0.7659574468085106,
+     "along_axis_change_percent": {
+      "counted": 47,
+      "median": -5.512302035954903,
+      "p25": -7.455370116518258,
+      "p75": -1.5914166342205363
+     },
+     "two_halves_apart_percent": {
+      "counted": 47,
+      "median": -6.157172109516264,
+      "p25": -8.702017919804412,
+      "p75": -0.3844153555572767
+     },
+     "each_half_own_length_percent": {
+      "counted": 47,
+      "median": -2.9703521715903944,
+      "p25": -5.409787319309016,
+      "p75": -0.7858886795731128
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 47,
+      "median": 0.024045261669023987,
+      "p25": -0.0006738544474393371,
+      "p75": 0.0645812921762679
+     }
+    }
+   ],
+   "change_in_a_step_even_or_two_halves_apart": [
+    {
+     "along_from_percent": 1.0,
+     "along_to_percent": 3.0,
+     "steps": 76,
+     "along_axis_change_percent": {
+      "counted": 76,
+      "median": 1.8251209918087778,
+      "p25": 1.3648183679377464,
+      "p75": 2.175530281881148
+     },
+     "two_halves_apart_percent": {
+      "counted": 76,
+      "median": 1.6377187465222356,
+      "p25": 1.2416821964275249,
+      "p75": 2.3149301999165735
+     },
+     "each_half_own_length_percent": {
+      "counted": 76,
+      "median": 1.833647649423559,
+      "p25": 1.1384435502544399,
+      "p75": 2.5559925543167026
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 76,
+      "median": 0.0,
+      "p25": -0.02744283672740261,
+      "p75": 0.024466804265565967
+     }
+    },
+    {
+     "along_from_percent": 3.0,
+     "along_to_percent": 6.0,
+     "steps": 121,
+     "along_axis_change_percent": {
+      "counted": 121,
+      "median": 4.742059343224382,
+      "p25": 3.858961563899676,
+      "p75": 5.5070143880995275
+     },
+     "two_halves_apart_percent": {
+      "counted": 121,
+      "median": 4.759308712867167,
+      "p25": 3.81498107085189,
+      "p75": 5.996031510533649
+     },
+     "each_half_own_length_percent": {
+      "counted": 121,
+      "median": 3.8307865013828155,
+      "p25": 2.6219718780979973,
+      "p75": 5.29859275683314
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 121,
+      "median": -0.008130081300812941,
+      "p25": -0.037617554858934144,
+      "p75": 0.020217729393467998
+     }
+    },
+    {
+     "along_from_percent": 6.0,
+     "along_to_percent": 12.0,
+     "steps": 112,
+     "along_axis_change_percent": {
+      "counted": 112,
+      "median": 8.13417716031355,
+      "p25": 6.9416651220584615,
+      "p75": 9.674501740842757
+     },
+     "two_halves_apart_percent": {
+      "counted": 112,
+      "median": 8.55093529169862,
+      "p25": 7.128810684708295,
+      "p75": 11.079595762576705
+     },
+     "each_half_own_length_percent": {
+      "counted": 112,
+      "median": 6.974377275806905,
+      "p25": 5.043536711560051,
+      "p75": 8.679117287730662
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 112,
+      "median": -0.010822169586415908,
+      "p25": -0.05337078651685401,
+      "p75": 0.02303523035230337
+     }
+    },
+    {
+     "along_from_percent": 12.0,
+     "along_to_percent": 25.0,
+     "steps": 85,
+     "along_axis_change_percent": {
+      "counted": 85,
+      "median": 15.307460055793923,
+      "p25": 13.370136937075351,
+      "p75": 19.048216366852472
+     },
+     "two_halves_apart_percent": {
+      "counted": 85,
+      "median": 17.20729286883247,
+      "p25": 13.905537141946354,
+      "p75": 23.833968354756323
+     },
+     "each_half_own_length_percent": {
+      "counted": 85,
+      "median": 11.099362751534535,
+      "p25": 6.682248649593767,
+      "p75": 16.58951101877326
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 85,
+      "median": -0.019553072625698276,
+      "p25": -0.08618127786032714,
+      "p75": 0.04729729729729737
+     }
+    },
+    {
+     "along_from_percent": 25.0,
+     "along_to_percent": 400.0,
+     "steps": 25,
+     "along_axis_change_percent": {
+      "counted": 25,
+      "median": 33.4855789283588,
+      "p25": 29.16810351883049,
+      "p75": 42.121080359811714
+     },
+     "two_halves_apart_percent": {
+      "counted": 25,
+      "median": 40.93230829782053,
+      "p25": 36.09627714553247,
+      "p75": 50.90034327560375
+     },
+     "each_half_own_length_percent": {
+      "counted": 25,
+      "median": 18.482588536211118,
+      "p25": 8.338522628129354,
+      "p75": 27.920196524682137
+     },
+     "middle_share_change_over_start_share": {
+      "counted": 25,
+      "median": -0.13090909090909086,
+      "p25": -0.35526315789473684,
+      "p75": 0.036363636363636376
+     }
+    }
+   ]
+  }
+ },
+ "change_during_the_run_median_percent": {
+  "fixed": {
+   "small": {
+    "102_ms": 2.488367861644077,
+    "204_ms": 4.684477283841424,
+    "306_ms": 6.822995537631716,
+    "408_ms": 7.890166649278951,
+    "510_ms": 8.174931152865238,
+    "612_ms": 9.326359472325816,
+    "714_ms": 10.390375758362072,
+    "816_ms": 11.318137970913522,
+    "918_ms": 12.794313420912864,
+    "1020_ms": 13.447912817146587
+   },
+   "medium": {
+    "102_ms": 0.6228449499816366,
+    "204_ms": 1.0174907116095686,
+    "306_ms": 1.449836032273759,
+    "408_ms": 1.956382059269156,
+    "510_ms": 2.426619400133406,
+    "612_ms": 4.555054100056903,
+    "714_ms": 4.12557290243037,
+    "816_ms": 6.0425480418249125,
+    "918_ms": 16.815162041788263,
+    "1020_ms": 16.107618347199608
+   },
+   "large": {
+    "102_ms": 6.7543318984127225,
+    "204_ms": 14.5973619785455,
+    "306_ms": 18.32398048513715,
+    "408_ms": 21.175291388783748,
+    "510_ms": 19.0552550068036,
+    "612_ms": 20.80386971662596,
+    "714_ms": 21.729212819156043,
+    "816_ms": 27.81346919390597,
+    "918_ms": 27.81235753340364,
+    "1020_ms": 20.848635989601878
+   }
+  },
+  "follow": {
+   "small": {
+    "102_ms": 2.488367861644077,
+    "204_ms": 4.930931497276223,
+    "306_ms": 7.245285719552294,
+    "408_ms": 8.427639412347787,
+    "510_ms": 9.415624930986851,
+    "612_ms": 10.39177273482893,
+    "714_ms": 11.070723011500979,
+    "816_ms": 11.914771622955765,
+    "918_ms": 12.794313420912864,
+    "1020_ms": 13.904493352597637
+   },
+   "medium": {
+    "102_ms": 0.6228449499816366,
+    "204_ms": 1.0023886120761087,
+    "306_ms": 1.4321554188425594,
+    "408_ms": 2.0828958517336584,
+    "510_ms": 2.426619400133406,
+    "612_ms": 4.776709535019146,
+    "714_ms": 4.851563745206079,
+    "816_ms": 5.068977787136824,
+    "918_ms": 5.398455695922814,
+    "1020_ms": 5.460319194059281
+   },
+   "large": {
+    "102_ms": 6.7543318984127225,
+    "204_ms": 12.291235123526034,
+    "306_ms": 18.719331798874236,
+    "408_ms": 22.48919172744855,
+    "510_ms": 24.496535918502296,
+    "612_ms": 29.363693962939443,
+    "714_ms": 34.26770196975478,
+    "816_ms": 43.892798333381045,
+    "918_ms": 46.15551460769499,
+    "1020_ms": 53.32768467530266
+   }
+  }
+ },
+ "rank_correlation_of_end_change_fixed_and_follow": 0.3407335907335907,
+ "points_outside_fig_follow_end": 0,
+ "frequency_over_own_dipole_in_follow": {
+  "smallest": 0.7394572780992766,
+  "largest": 0.8608228263986308
+ },
+ "fixed_against_the_hold_test": {
+  "runs_with_the_same_first_frequency": 74,
+  "of_runs": 120,
+  "compared_runs_finished_in_both": 69,
+  "runs_with_cluster_centre_within_um": {
+   "0.001": 53,
+   "0.1": 63,
+   "1": 68
+  },
+  "largest_difference_of_cluster_centre_um": 2.5909564708574635,
+  "largest_difference_of_cluster_size_um": 2.1933157640714
+ },
+ "use": "fixed：只用起点那一次读数定音调，10 步不变；follow：每一步开始前重新读团此刻的跷跷板频率，音调定在它的 ratio 倍（表里最近的音调）。change：团沿连线比垂直方向多变了多少（%，ln × 100，正 = 顺着连线被拉长）；own_dipole：团此刻自己的跷跷板频率；above：这一步用的音调在它上面（整团两半反着振比各振各的慢过 90°）；below_or_above 里一步 = 一次仿真的一步，按这一步开始那一刻音调在哪一边分；pieces：走完以后相机画面里由主要的团变来的团有几个。two_halves_apart、each_half_own_length：沿连线方向从中心把团分成两半，两半的中心相隔的距离、每一半自己的长短各变了多少（%，ln × 100；整团均匀变长时两样一样大）；middle_share：离中心不到半个标准差的泡占的份额是起点时的几成（一步里的那一项 = 这一步里它增减了多少）；pulled_apart：这个份额不到起点时的 0.5 倍。",
+ "follow_dir": "data/20261211_follow_test",
+ "hold_dir": "data/20261211_hold_test",
+ "movies": [
+  {
+   "file": "follow_small.mp4",
+   "chosen_among": "small cluster, frequency changed when following",
+   "pairs_to_choose_from": 13,
+   "size": "small",
+   "case": 4,
+   "seed": 437,
+   "step": 3,
+   "pair_axis_deg": 11.249999999999982,
+   "groups": [
+    "d3_fixed",
+    "d3_follow"
+   ],
+   "frequency_MHz_by_step": [
+    [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ],
+    [
+     0.9,
+     0.9,
+     0.9,
+     0.95,
+     0.95,
+     0.95,
+     0.95,
+     0.95,
+     0.95,
+     0.95
+    ]
+   ],
+   "own_dipole_MHz_by_step": [
+    [
+     1.147584610202157,
+     1.1517640515334464,
+     1.1541624471949319,
+     1.156308210747217,
+     1.1581412223406335,
+     1.1600343274104559,
+     1.161306178718875,
+     1.1621205338005702,
+     1.1603243655197641,
+     1.1603410461512138,
+     1.1602979625118581
+    ],
+    [
+     1.147584610202157,
+     1.1517640515334462,
+     1.1541624471949319,
+     1.156308210747217,
+     1.1582255192178619,
+     1.1599437287638639,
+     1.159163109231872,
+     1.1600956981351849,
+     1.160730962558189,
+     1.1608610884771957,
+     1.1605413020748094
+    ]
+   ],
+   "end_change_percent": [
+    13.454265533448906,
+    13.816212058517575
+   ]
+  },
+  {
+   "file": "follow_medium.mp4",
+   "chosen_among": "medium cluster, frequency changed when following",
+   "pairs_to_choose_from": 17,
+   "size": "medium",
+   "case": 9,
+   "seed": 48,
+   "step": 11,
+   "pair_axis_deg": 123.74999999999997,
+   "groups": [
+    "d6_fixed",
+    "d6_follow"
+   ],
+   "frequency_MHz_by_step": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ]
+   ],
+   "own_dipole_MHz_by_step": [
+    [
+     0.5970740158067038,
+     0.5943157037480413,
+     0.5907436258027446,
+     0.5695630439416096,
+     0.46177355669605824,
+     0.4502774442819784,
+     0.44919095257433966,
+     0.44877613567786134,
+     0.44804308892120276,
+     0.4477743880559056,
+     0.447898718548419
+    ],
+    [
+     0.5970740158067038,
+     0.5943157037480413,
+     0.5907436258027446,
+     0.5902726066105053,
+     0.5902672375972513,
+     0.5901096149925912,
+     0.5901454118414747,
+     0.5901526399138098,
+     0.5901660242768173,
+     0.5901856686543101,
+     0.5902113370131827
+    ]
+   ],
+   "end_change_percent": [
+    55.95109738428974,
+    5.666571880154468
+   ]
+  },
+  {
+   "file": "follow_large.mp4",
+   "chosen_among": "large cluster, frequency changed when following",
+   "pairs_to_choose_from": 32,
+   "size": "large",
+   "case": 13,
+   "seed": 304,
+   "step": 2,
+   "pair_axis_deg": 123.74999999999997,
+   "groups": [
+    "d6_fixed",
+    "d6_follow"
+   ],
+   "frequency_MHz_by_step": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.45,
+     0.45,
+     0.35,
+     0.35,
+     0.35,
+     0.25,
+     0.25
+    ]
+   ],
+   "own_dipole_MHz_by_step": [
+    [
+     0.6019501399733993,
+     0.6022460763915005,
+     0.5940601481401632,
+     0.5927335368867379,
+     0.5835810147968434,
+     0.555492745653125,
+     0.558083658006605,
+     0.44979753517331794,
+     0.4432591081087141,
+     0.5972681421240645,
+     0.5936031856328444
+    ],
+    [
+     0.6019501399733993,
+     0.6022460763915005,
+     0.5940601481401632,
+     0.5927335368867379,
+     0.5750478804858823,
+     0.4084643453406099,
+     0.40765019121897383,
+     0.40658773125739767,
+     0.3084681097958857,
+     0.30642171651440614,
+     0.442047038380817
+    ]
+   ],
+   "end_change_percent": [
+    62.06744224887634,
+    37.862634701625836
+   ]
+  },
+  {
+   "file": "follow_reversed.mp4",
+   "chosen_among": "fixed frequency ended with the cluster shorter along the pair axis",
+   "pairs_to_choose_from": 15,
+   "size": "large",
+   "case": 10,
+   "seed": 65,
+   "step": 13,
+   "pair_axis_deg": 123.74999999999997,
+   "groups": [
+    "d6_fixed",
+    "d6_follow"
+   ],
+   "frequency_MHz_by_step": [
+    [
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4
+    ],
+    [
+     0.4,
+     0.4,
+     0.35,
+     0.35,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ]
+   ],
+   "own_dipole_MHz_by_step": [
+    [
+     0.5175728843530099,
+     0.47630479483870686,
+     0.4326570363684908,
+     0.359477018637185,
+     0.35544731133093255,
+     0.3543394262421217,
+     0.35231593001848893,
+     0.3486746708331674,
+     0.3430360174488678,
+     0.33650944342070854,
+     0.33087567385172
+    ],
+    [
+     0.5175728843530099,
+     0.476304794838707,
+     0.4326570363684909,
+     0.4180774916830399,
+     0.3970865690297508,
+     0.3953875481296098,
+     0.3951896653265708,
+     0.395236500265139,
+     0.3964773897136692,
+     0.39868006210559825,
+     0.4025664952133487
+    ]
+   ],
+   "end_change_percent": [
+    -35.48287506501386,
+    70.79770342559924
+   ]
+  }
+ ]
+}

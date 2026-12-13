@@ -1,0 +1,811 @@
+{
+ "starts": [
+  {
+   "case": 0,
+   "seed": 192,
+   "step": 5,
+   "size": "small",
+   "particles": 12,
+   "bubbles": 199,
+   "radius_um": 11.189438638352422,
+   "breathing_MHz": 0.5,
+   "breathing_times_alone": 10.51092855429907,
+   "dipole_MHz": 1.05,
+   "dipole_MHz_range": [
+    1.05,
+    1.3
+   ],
+   "dipole_times_alone": 5.4526647718529375,
+   "formula_breathing_MHz": 0.4661980065844237,
+   "formula_dipole_MHz": 0.8988775898740996,
+   "strongest_stretch_MHz": 1.05,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 320.1493541557876,
+   "highest_tone_with_stretch_MHz": 1.85,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 1.0,
+   "most_pushed_outward_MHz": 2.0,
+   "most_pushed_outward_share": 0.64321608040201,
+   "most_pushed_outward_over_breathing": 4.0,
+   "smallest_check_value": 0.10410921991017216
+  },
+  {
+   "case": 1,
+   "seed": 307,
+   "step": 10,
+   "size": "small",
+   "particles": 12,
+   "bubbles": 195,
+   "radius_um": 12.98110598242421,
+   "breathing_MHz": 0.5,
+   "breathing_times_alone": 9.291321093121429,
+   "dipole_MHz": 1.025,
+   "dipole_MHz_range": [
+    1.0,
+    1.05
+   ],
+   "dipole_times_alone": 4.818063022181688,
+   "formula_breathing_MHz": 0.5060837084622009,
+   "formula_dipole_MHz": 0.9696922999356017,
+   "strongest_stretch_MHz": 1.0,
+   "strongest_stretch_over_dipole": 0.975609756097561,
+   "strongest_stretch_percent_per_step": 155.88707420198114,
+   "highest_tone_with_stretch_MHz": 1.2,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 1.0,
+   "most_pushed_outward_MHz": 1.4,
+   "most_pushed_outward_share": 0.482051282051282,
+   "most_pushed_outward_over_breathing": 2.8,
+   "smallest_check_value": 0.11423374502676242
+  },
+  {
+   "case": 2,
+   "seed": 316,
+   "step": 12,
+   "size": "small",
+   "particles": 23,
+   "bubbles": 370,
+   "radius_um": 14.78442802388148,
+   "breathing_MHz": 0.4,
+   "breathing_times_alone": 12.954459945701501,
+   "dipole_MHz": 0.85,
+   "dipole_MHz_range": [
+    0.85,
+    0.9
+   ],
+   "dipole_times_alone": 6.557681627408998,
+   "formula_breathing_MHz": 0.3944493232234047,
+   "formula_dipole_MHz": 0.7682837514378068,
+   "strongest_stretch_MHz": 0.85,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 397.7838141931423,
+   "highest_tone_with_stretch_MHz": 1.2,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 1.0,
+   "most_pushed_outward_MHz": 1.5,
+   "most_pushed_outward_share": 0.6320945945945946,
+   "most_pushed_outward_over_breathing": 3.75,
+   "smallest_check_value": 0.07889620569320875
+  },
+  {
+   "case": 3,
+   "seed": 5,
+   "step": 10,
+   "size": "small",
+   "particles": 9,
+   "bubbles": 141,
+   "radius_um": 10.117327984121061,
+   "breathing_MHz": 0.55,
+   "breathing_times_alone": 8.809321753327328,
+   "dipole_MHz": 1.2,
+   "dipole_MHz_range": [
+    1.2,
+    1.4
+   ],
+   "dipole_times_alone": 4.044169703570143,
+   "formula_breathing_MHz": 0.5248112202365467,
+   "formula_dipole_MHz": 1.0024757995685531,
+   "strongest_stretch_MHz": 1.4,
+   "strongest_stretch_over_dipole": 1.1666666666666667,
+   "strongest_stretch_percent_per_step": 357.45622410952575,
+   "highest_tone_with_stretch_MHz": 2.25,
+   "share_of_tones_below_dipole_with_stretch": 0.9565217391304348,
+   "share_of_tones_above_twice_dipole_with_squeeze": 1.0,
+   "most_pushed_outward_MHz": 1.5,
+   "most_pushed_outward_share": 0.17730496453900707,
+   "most_pushed_outward_over_breathing": 2.727272727272727,
+   "smallest_check_value": 0.11350735686332679
+  },
+  {
+   "case": 4,
+   "seed": 437,
+   "step": 3,
+   "size": "small",
+   "particles": 9,
+   "bubbles": 155,
+   "radius_um": 10.829104476212366,
+   "breathing_MHz": 0.55,
+   "breathing_times_alone": 10.901478456707338,
+   "dipole_MHz": 1.175,
+   "dipole_MHz_range": [
+    1.15,
+    1.25
+   ],
+   "dipole_times_alone": 4.58323154244192,
+   "formula_breathing_MHz": 0.5180762641499241,
+   "formula_dipole_MHz": 0.990720900511933,
+   "strongest_stretch_MHz": 1.15,
+   "strongest_stretch_over_dipole": 0.9787234042553191,
+   "strongest_stretch_percent_per_step": 343.5477071110864,
+   "highest_tone_with_stretch_MHz": 2.0,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 1.0,
+   "most_pushed_outward_MHz": 1.75,
+   "most_pushed_outward_share": 0.25806451612903225,
+   "most_pushed_outward_over_breathing": 3.1818181818181817,
+   "smallest_check_value": 0.10538541022979488
+  },
+  {
+   "case": 5,
+   "seed": 169,
+   "step": 15,
+   "size": "medium",
+   "particles": 70,
+   "bubbles": 1131,
+   "radius_um": 22.400291754840314,
+   "breathing_MHz": 0.3,
+   "breathing_times_alone": 6.494832319794461,
+   "dipole_MHz": 0.6,
+   "dipole_MHz_range": [
+    0.6,
+    0.6
+   ],
+   "dipole_times_alone": 9.019972128926156,
+   "formula_breathing_MHz": 0.2789843201239837,
+   "formula_dipole_MHz": 0.5505302058772318,
+   "strongest_stretch_MHz": 0.6,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 259.93243295909315,
+   "highest_tone_with_stretch_MHz": 1.7,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.65625,
+   "most_pushed_outward_MHz": 0.9,
+   "most_pushed_outward_share": 0.6251105216622458,
+   "most_pushed_outward_over_breathing": 3.0,
+   "smallest_check_value": 0.0989794575944376
+  },
+  {
+   "case": 6,
+   "seed": 423,
+   "step": 14,
+   "size": "medium",
+   "particles": 77,
+   "bubbles": 1230,
+   "radius_um": 21.789218411610822,
+   "breathing_MHz": 0.3,
+   "breathing_times_alone": 5.884350441844692,
+   "dipole_MHz": 0.575,
+   "dipole_MHz_range": [
+    0.55,
+    0.6
+   ],
+   "dipole_times_alone": 9.095060290328291,
+   "formula_breathing_MHz": 0.26397361567764094,
+   "formula_dipole_MHz": 0.5216328584630079,
+   "strongest_stretch_MHz": 0.6,
+   "strongest_stretch_over_dipole": 1.0434782608695652,
+   "strongest_stretch_percent_per_step": 217.96548399742483,
+   "highest_tone_with_stretch_MHz": 1.75,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.6060606060606061,
+   "most_pushed_outward_MHz": 1.0,
+   "most_pushed_outward_share": 0.6552845528455284,
+   "most_pushed_outward_over_breathing": 3.3333333333333335,
+   "smallest_check_value": 0.06885665084363773
+  },
+  {
+   "case": 7,
+   "seed": 7,
+   "step": 0,
+   "size": "medium",
+   "particles": 45,
+   "bubbles": 714,
+   "radius_um": 20.9811664035799,
+   "breathing_MHz": 0.35,
+   "breathing_times_alone": 11.750615651384807,
+   "dipole_MHz": 0.65,
+   "dipole_MHz_range": [
+    0.65,
+    0.75
+   ],
+   "dipole_times_alone": 6.558852088159345,
+   "formula_breathing_MHz": 0.339077984319155,
+   "formula_dipole_MHz": 0.6649266102125955,
+   "strongest_stretch_MHz": 0.75,
+   "strongest_stretch_over_dipole": 1.1538461538461537,
+   "strongest_stretch_percent_per_step": 210.85354633941387,
+   "highest_tone_with_stretch_MHz": 1.85,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.6,
+   "most_pushed_outward_MHz": 1.2,
+   "most_pushed_outward_share": 0.5756302521008403,
+   "most_pushed_outward_over_breathing": 3.4285714285714284,
+   "smallest_check_value": 0.08662629083913054
+  },
+  {
+   "case": 8,
+   "seed": 468,
+   "step": 4,
+   "size": "medium",
+   "particles": 66,
+   "bubbles": 1050,
+   "radius_um": 21.269574372175875,
+   "breathing_MHz": 0.3,
+   "breathing_times_alone": 10.277879572916458,
+   "dipole_MHz": 0.6,
+   "dipole_MHz_range": [
+    0.6,
+    0.65
+   ],
+   "dipole_times_alone": 9.283537363951593,
+   "formula_breathing_MHz": 0.28211369835812655,
+   "formula_dipole_MHz": 0.5565392851905118,
+   "strongest_stretch_MHz": 0.6,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 313.9202180655751,
+   "highest_tone_with_stretch_MHz": 1.85,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.5625,
+   "most_pushed_outward_MHz": 1.0,
+   "most_pushed_outward_share": 0.5619047619047619,
+   "most_pushed_outward_over_breathing": 3.3333333333333335,
+   "smallest_check_value": 0.09514985267363398
+  },
+  {
+   "case": 9,
+   "seed": 48,
+   "step": 11,
+   "size": "medium",
+   "particles": 63,
+   "bubbles": 1007,
+   "radius_um": 21.167412077956204,
+   "breathing_MHz": 0.3,
+   "breathing_times_alone": 11.325437632087008,
+   "dipole_MHz": 0.6,
+   "dipole_MHz_range": [
+    0.6,
+    0.6
+   ],
+   "dipole_times_alone": 10.4026521873441,
+   "formula_breathing_MHz": 0.28733113327249105,
+   "formula_dipole_MHz": 0.5665458279806749,
+   "strongest_stretch_MHz": 0.6,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 398.80580501494546,
+   "highest_tone_with_stretch_MHz": 1.8,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.59375,
+   "most_pushed_outward_MHz": 0.9,
+   "most_pushed_outward_share": 0.538232373386296,
+   "most_pushed_outward_over_breathing": 3.0,
+   "smallest_check_value": 0.08635839506925488
+  },
+  {
+   "case": 10,
+   "seed": 65,
+   "step": 13,
+   "size": "large",
+   "particles": 115,
+   "bubbles": 1839,
+   "radius_um": 38.98049010610246,
+   "breathing_MHz": 0.25,
+   "breathing_times_alone": 6.20771162600014,
+   "dipole_MHz": 0.45,
+   "dipole_MHz_range": [
+    0.45,
+    0.5
+   ],
+   "dipole_times_alone": 9.825185132843522,
+   "formula_breathing_MHz": 0.2885219134371505,
+   "formula_dipole_MHz": 0.5688274981300726,
+   "strongest_stretch_MHz": 0.45,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 114.5042619609967,
+   "highest_tone_with_stretch_MHz": 1.45,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.8421052631578947,
+   "most_pushed_outward_MHz": 0.6,
+   "most_pushed_outward_share": 0.539015769439913,
+   "most_pushed_outward_over_breathing": 2.4,
+   "smallest_check_value": 0.06383860494558113
+  },
+  {
+   "case": 11,
+   "seed": 480,
+   "step": 17,
+   "size": "large",
+   "particles": 117,
+   "bubbles": 1868,
+   "radius_um": 32.41506480961162,
+   "breathing_MHz": 0.25,
+   "breathing_times_alone": 17.09123587719425,
+   "dipole_MHz": 0.45,
+   "dipole_MHz_range": [
+    0.45,
+    0.5
+   ],
+   "dipole_times_alone": 11.672414447504138,
+   "formula_breathing_MHz": 0.2612842854810809,
+   "formula_dipole_MHz": 0.5164430097245349,
+   "strongest_stretch_MHz": 0.45,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 180.2670297026349,
+   "highest_tone_with_stretch_MHz": 1.05,
+   "share_of_tones_below_dipole_with_stretch": 0.875,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.8947368421052632,
+   "most_pushed_outward_MHz": 0.6,
+   "most_pushed_outward_share": 0.4680139186295503,
+   "most_pushed_outward_over_breathing": 2.4,
+   "smallest_check_value": 0.06024244256173903
+  },
+  {
+   "case": 12,
+   "seed": 470,
+   "step": 8,
+   "size": "large",
+   "particles": 122,
+   "bubbles": 1944,
+   "radius_um": 33.40874512744421,
+   "breathing_MHz": 0.25,
+   "breathing_times_alone": 14.611308874975121,
+   "dipole_MHz": 0.5,
+   "dipole_MHz_range": [
+    0.5,
+    0.55
+   ],
+   "dipole_times_alone": 9.64454350745663,
+   "formula_breathing_MHz": 0.26003204948419595,
+   "formula_dipole_MHz": 0.5140251773509334,
+   "strongest_stretch_MHz": 0.5,
+   "strongest_stretch_over_dipole": 1.0,
+   "strongest_stretch_percent_per_step": 193.56049612798523,
+   "highest_tone_with_stretch_MHz": 1.2,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.8611111111111112,
+   "most_pushed_outward_MHz": 0.65,
+   "most_pushed_outward_share": 0.4259259259259259,
+   "most_pushed_outward_over_breathing": 2.6,
+   "smallest_check_value": 0.06863278882604203
+  },
+  {
+   "case": 13,
+   "seed": 304,
+   "step": 2,
+   "size": "large",
+   "particles": 102,
+   "bubbles": 1640,
+   "radius_um": 34.44250395678278,
+   "breathing_MHz": 0.25,
+   "breathing_times_alone": 5.546778243191474,
+   "dipole_MHz": 0.525,
+   "dipole_MHz_range": [
+    0.45,
+    0.6
+   ],
+   "dipole_times_alone": 6.511014756361337,
+   "formula_breathing_MHz": 0.28720423250636257,
+   "formula_dipole_MHz": 0.5663026247154831,
+   "strongest_stretch_MHz": 0.45,
+   "strongest_stretch_over_dipole": 0.8571428571428571,
+   "strongest_stretch_percent_per_step": 35.99124058102794,
+   "highest_tone_with_stretch_MHz": 1.55,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.9714285714285714,
+   "most_pushed_outward_MHz": 0.65,
+   "most_pushed_outward_share": 0.5382621951219513,
+   "most_pushed_outward_over_breathing": 2.6,
+   "smallest_check_value": 0.09375417873668512
+  },
+  {
+   "case": 14,
+   "seed": 103,
+   "step": 7,
+   "size": "large",
+   "particles": 102,
+   "bubbles": 1625,
+   "radius_um": 32.77798417565441,
+   "breathing_MHz": 0.25,
+   "breathing_times_alone": 6.835248545744909,
+   "dipole_MHz": 0.475,
+   "dipole_MHz_range": [
+    0.45,
+    0.5
+   ],
+   "dipole_times_alone": 8.79392629908798,
+   "formula_breathing_MHz": 0.28152202542501614,
+   "formula_dipole_MHz": 0.555403559052028,
+   "strongest_stretch_MHz": 0.45,
+   "strongest_stretch_over_dipole": 0.9473684210526315,
+   "strongest_stretch_percent_per_step": 77.06877831184615,
+   "highest_tone_with_stretch_MHz": 1.05,
+   "share_of_tones_below_dipole_with_stretch": 1.0,
+   "share_of_tones_above_twice_dipole_with_squeeze": 0.918918918918919,
+   "most_pushed_outward_MHz": 0.75,
+   "most_pushed_outward_share": 0.4436923076923077,
+   "most_pushed_outward_over_breathing": 3.0,
+   "smallest_check_value": 0.07183837686511046
+  }
+ ],
+ "uniform_cloud_formula": {
+  "single_bubble_resonance_MHz": 2.929632766425942,
+  "breathing_simulator_over_formula": [
+   0.8664853113642551,
+   1.1364772165955923
+  ],
+  "dipole_simulator_over_formula": [
+   0.7911009954323611,
+   1.1970363778521713
+  ],
+  "dipole_over_breathing_simulator": [
+   1.8,
+   2.1818181818181817
+  ],
+  "use": "f = f0 / sqrt(1 + 3β/x²)，β = 泡数 × 泡半径 ÷ 团半径，x = π/2（呼吸）、π（跷跷板）；f0 = 中位大小的泡自己的共振频率（带壳、小振幅、不计阻尼）。式子取自用户整理的 PDF，系数没有对过原始文献。"
+ },
+ "tendency_vs_measured": {
+  "crest": {
+   "runs": 480,
+   "rank_correlation": 0.040832968025034826,
+   "share_same_sign": 0.48333333333333334,
+   "median_abs_tendency_percent": 40.90074065064135,
+   "median_abs_measured_percent": 2.995300220788722
+  },
+  "trough": {
+   "runs": 480,
+   "rank_correlation": 0.6191058771956475,
+   "share_same_sign": 0.8104166666666667,
+   "median_abs_tendency_percent": 4.565476640865148,
+   "median_abs_measured_percent": 1.0294123272386129
+  }
+ },
+ "crest_by_frequency_over_breathing": [
+  {
+   "frequency_over_breathing": [
+    0.0,
+    0.8
+   ],
+   "start_tone_pairs": 57,
+   "median_share_pushed_outward": 0.0,
+   "share_with_more_than_a_tenth_pushed_outward": 0.0,
+   "measured_runs": 0,
+   "measured_share_split": null
+  },
+  {
+   "frequency_over_breathing": [
+    0.8,
+    1.5
+   ],
+   "start_tone_pairs": 76,
+   "median_share_pushed_outward": 0.0,
+   "share_with_more_than_a_tenth_pushed_outward": 0.0,
+   "measured_runs": 48,
+   "measured_share_split": 0.0
+  },
+  {
+   "frequency_over_breathing": [
+    1.5,
+    2.5
+   ],
+   "start_tone_pairs": 106,
+   "median_share_pushed_outward": 0.0,
+   "share_with_more_than_a_tenth_pushed_outward": 0.32075471698113206,
+   "measured_runs": 104,
+   "measured_share_split": 0.25961538461538464
+  },
+  {
+   "frequency_over_breathing": [
+    2.5,
+    4.5
+   ],
+   "start_tone_pairs": 212,
+   "median_share_pushed_outward": 0.30501031928215383,
+   "share_with_more_than_a_tenth_pushed_outward": 0.8207547169811321,
+   "measured_runs": 120,
+   "measured_share_split": 0.275
+  },
+  {
+   "frequency_over_breathing": [
+    4.5,
+    20.0
+   ],
+   "start_tone_pairs": 359,
+   "median_share_pushed_outward": 0.00548780487804878,
+   "share_with_more_than_a_tenth_pushed_outward": 0.13370473537604458,
+   "measured_runs": 208,
+   "measured_share_split": 0.0
+  }
+ ],
+ "crest_share_of_force_evaluations_with_radius_tendency_positive": 0.007253086419753086,
+ "measured_trough_by_frequency_over_dipole": [
+  {
+   "frequency_over_dipole": [
+    0.0,
+    0.7
+   ],
+   "runs": 40,
+   "share_stretched_along": 0.825,
+   "median_percent": 0.24853277289679976,
+   "quartiles_percent": [
+    0.0496343926455147,
+    0.6347882134701186
+   ]
+  },
+  {
+   "frequency_over_dipole": [
+    0.7,
+    1.3
+   ],
+   "runs": 120,
+   "share_stretched_along": 0.8833333333333333,
+   "median_percent": 2.3429175626809657,
+   "quartiles_percent": [
+    0.37245730589056747,
+    7.580487239677875
+   ]
+  },
+  {
+   "frequency_over_dipole": [
+    1.3,
+    2.0
+   ],
+   "runs": 80,
+   "share_stretched_along": 0.4125,
+   "median_percent": -0.04904006986685739,
+   "quartiles_percent": [
+    -1.006223326935614,
+    0.03723264802211224
+   ]
+  },
+  {
+   "frequency_over_dipole": [
+    2.0,
+    3.0
+   ],
+   "runs": 72,
+   "share_stretched_along": 0.25,
+   "median_percent": -0.4964345410462708,
+   "quartiles_percent": [
+    -1.568586333262823,
+    -0.002756178051079517
+   ]
+  },
+  {
+   "frequency_over_dipole": [
+    3.0,
+    4.5
+   ],
+   "runs": 96,
+   "share_stretched_along": 0.09375,
+   "median_percent": -1.3688579207159017,
+   "quartiles_percent": [
+    -2.635648174722647,
+    -0.0423661733793729
+   ]
+  },
+  {
+   "frequency_over_dipole": [
+    4.5,
+    9.0
+   ],
+   "runs": 72,
+   "share_stretched_along": 0.041666666666666664,
+   "median_percent": -1.0978234682438046,
+   "quartiles_percent": [
+    -2.1016346088956754,
+    -0.0668213460949805
+   ]
+  }
+ ],
+ "rank_correlation_of_measured_trough_change": {
+  "with_tone": -0.7127279325680591,
+  "with_tone_over_dipole": -0.7629611949167485,
+  "with_tendency": 0.7791053070297306
+ },
+ "crest_on_the_cluster": [
+  {
+   "size": "small",
+   "tone_MHz": 0.5,
+   "tone_over_breathing": 1.0,
+   "radius_tendency_percent_per_step": -161101.83380475768,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "small",
+   "tone_MHz": 1.0,
+   "tone_over_breathing": 2.0,
+   "radius_tendency_percent_per_step": -3390.546498221721,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "small",
+   "tone_MHz": 2.0,
+   "tone_over_breathing": 4.0,
+   "radius_tendency_percent_per_step": -248.53020035991267,
+   "share_of_cluster_pushed_outward": 0.17730496453900707,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "small",
+   "tone_MHz": 2.75,
+   "tone_over_breathing": 5.5,
+   "radius_tendency_percent_per_step": -172.44303142451554,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "medium",
+   "tone_MHz": 0.5,
+   "tone_over_breathing": 1.6666666666666667,
+   "radius_tendency_percent_per_step": -1653.8668336723608,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "medium",
+   "tone_MHz": 1.0,
+   "tone_over_breathing": 3.3333333333333335,
+   "radius_tendency_percent_per_step": -532.8023802181783,
+   "share_of_cluster_pushed_outward": 0.4991158267020336,
+   "measured_share_split": 0.325
+  },
+  {
+   "size": "medium",
+   "tone_MHz": 2.0,
+   "tone_over_breathing": 6.666666666666667,
+   "radius_tendency_percent_per_step": -261.0188030206039,
+   "share_of_cluster_pushed_outward": 0.012260812964709222,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "medium",
+   "tone_MHz": 2.75,
+   "tone_over_breathing": 9.166666666666666,
+   "radius_tendency_percent_per_step": -214.36121191036355,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "large",
+   "tone_MHz": 0.5,
+   "tone_over_breathing": 2.0,
+   "radius_tendency_percent_per_step": -521.2793003363128,
+   "share_of_cluster_pushed_outward": 0.17926829268292688,
+   "measured_share_split": 0.675
+  },
+  {
+   "size": "large",
+   "tone_MHz": 1.0,
+   "tone_over_breathing": 4.0,
+   "radius_tendency_percent_per_step": -119.4957318570948,
+   "share_of_cluster_pushed_outward": 0.30806779240649595,
+   "measured_share_split": 0.5
+  },
+  {
+   "size": "large",
+   "tone_MHz": 2.0,
+   "tone_over_breathing": 8.0,
+   "radius_tendency_percent_per_step": -114.95432944583095,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  },
+  {
+   "size": "large",
+   "tone_MHz": 2.75,
+   "tone_over_breathing": 11.0,
+   "radius_tendency_percent_per_step": -53.59983850973043,
+   "share_of_cluster_pushed_outward": 0.0,
+   "measured_share_split": 0.0
+  }
+ ],
+ "use": "breathing / dipole：整团一起呼吸 / 两半反着振（跷跷板）最强的音调。tendency：照这一刻的声力、不管接触和粘力估的变形快慢，只当方向和相对大小看。measured：pairs 测试里仿真器真算出来的一步。",
+ "spectrum_dir": "data/20261211_collective_spectrum",
+ "test_dir": "data/20261211_pair_direction_test",
+ "typical_starts": [
+  4,
+  8,
+  14
+ ],
+ "vibration_inside_at_highest_tone": [
+  {
+   "size": "small",
+   "case": 4,
+   "tone_MHz": 2.75,
+   "particles": 9,
+   "inner_half_median": 0.016564035723215687,
+   "outer_half_median": 0.02605541635618399,
+   "rank_correlation_with_distance_from_centre": 0.26666666666666666
+  },
+  {
+   "size": "medium",
+   "case": 8,
+   "tone_MHz": 2.75,
+   "particles": 66,
+   "inner_half_median": 0.00676835431024025,
+   "outer_half_median": 0.015553892793768998,
+   "rank_correlation_with_distance_from_centre": 0.5309466652750235
+  },
+  {
+   "size": "large",
+   "case": 14,
+   "tone_MHz": 2.75,
+   "particles": 102,
+   "inner_half_median": 0.006406233495660802,
+   "outer_half_median": 0.013970373599928903,
+   "rank_correlation_with_distance_from_centre": 0.6288061701658458
+  }
+ ],
+ "movie": [
+  {
+   "size": "small",
+   "case": 4,
+   "mode": "Breathing mode",
+   "tone_Hz": 550000.0,
+   "timing": "crest",
+   "pair_axis_deg": 78.74999999999997,
+   "particles": 9,
+   "share_swelling_at_first_frame": 1.0
+  },
+  {
+   "size": "small",
+   "case": 4,
+   "mode": "Dipole mode",
+   "tone_Hz": 1150000.0,
+   "timing": "trough",
+   "pair_axis_deg": 146.25000000000003,
+   "particles": 9,
+   "share_swelling_at_first_frame": 0.6666666666666666
+  },
+  {
+   "size": "medium",
+   "case": 8,
+   "mode": "Breathing mode",
+   "tone_Hz": 300000.0,
+   "timing": "crest",
+   "pair_axis_deg": 78.74999999999997,
+   "particles": 66,
+   "share_swelling_at_first_frame": 1.0
+  },
+  {
+   "size": "medium",
+   "case": 8,
+   "mode": "Dipole mode",
+   "tone_Hz": 600000.0,
+   "timing": "trough",
+   "pair_axis_deg": 123.74999999999997,
+   "particles": 66,
+   "share_swelling_at_first_frame": 0.4696969696969697
+  },
+  {
+   "size": "large",
+   "case": 14,
+   "mode": "Breathing mode",
+   "tone_Hz": 250000.0,
+   "timing": "crest",
+   "pair_axis_deg": 78.74999999999997,
+   "particles": 102,
+   "share_swelling_at_first_frame": 1.0
+  },
+  {
+   "size": "large",
+   "case": 14,
+   "mode": "Dipole mode",
+   "tone_Hz": 500000.0,
+   "timing": "trough",
+   "pair_axis_deg": 101.25000000000003,
+   "particles": 102,
+   "share_swelling_at_first_frame": 0.5490196078431373
+  }
+ ]
+}

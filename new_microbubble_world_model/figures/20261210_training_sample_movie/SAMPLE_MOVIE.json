@@ -1,0 +1,62 @@
+{
+ "data_dir": "data/20261208_group_16_clumps_2000",
+ "run": {
+  "seed": 7,
+  "how": "picked by the rule in sample_movie.py",
+  "clear_change": 0.08,
+  "runs_followed_all_steps": 461,
+  "middle_half": {
+   "clumps_in_view": [
+    7.0,
+    28.0
+   ],
+   "area_um2": [
+    1281.4344482421875,
+    2814.30859375
+   ]
+  },
+  "runs_meeting_the_rule": 10,
+  "steps_with_clear_shape_change": 12,
+  "largest_length_over_width": 2.2227795124053955
+ },
+ "steps": 20,
+ "frames": 101,
+ "frames_per_second": 10,
+ "splits": 1,
+ "merges_with_a_neighbour": 1,
+ "tones_MHz": [
+  2.05,
+  2.7,
+  1.55,
+  2.45,
+  1.0,
+  0.7,
+  0.35,
+  2.05,
+  0.1,
+  1.15,
+  0.25,
+  2.25,
+  0.45,
+  2.75,
+  2.6,
+  1.2,
+  0.7,
+  2.55,
+  1.45,
+  2.65
+ ],
+ "zoom_centre_um": [
+  -237.07171630859375,
+  -196.51446533203125
+ ],
+ "zoom_half_width_um": 75.87835693359375,
+ "main_clump_area_um2": [
+  1448.0511937913213,
+  3192.9831762678923
+ ],
+ "main_clump_length_over_width": [
+  1.0045120592434007,
+  2.222779509347696
+ ]
+}
