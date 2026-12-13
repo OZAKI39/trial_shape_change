@@ -1,0 +1,342 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "runs": 509,
+ "quiet_clumps": 27228,
+ "elongated": 0.2,
+ "elongated_clumps": 3649,
+ "points_along_the_long_axis": 9,
+ "clear_turn_deg": 1.0,
+ "moved_um": 1.0,
+ "median_turn_deg": 3.2298126220703125,
+ "median_length_um": 55.37799072265625,
+ "by_pressure": [
+  {
+   "pressure_kPa": [
+    0.0,
+    1.0
+   ],
+   "clumps": 60,
+   "median_pressure_kPa": 0.7205825448718012,
+   "median_turn_deg": {
+    "value": 0.49156665802001953,
+    "low": 0.32419586181640625,
+    "high": 0.7317466735839844
+   },
+   "median_move_um": 0.3112191725156379
+  },
+  {
+   "pressure_kPa": [
+    1.0,
+    2.0
+   ],
+   "clumps": 191,
+   "median_pressure_kPa": 1.6093384420984116,
+   "median_turn_deg": {
+    "value": 0.9385604858398438,
+    "low": 0.7137908935546875,
+    "high": 1.5373916625976562
+   },
+   "median_move_um": 0.5546075064776356
+  },
+  {
+   "pressure_kPa": [
+    2.0,
+    4.0
+   ],
+   "clumps": 582,
+   "median_pressure_kPa": 3.1222940454062957,
+   "median_turn_deg": {
+    "value": 1.5475845336914062,
+    "low": 1.311431884765625,
+    "high": 1.8630662560462952
+   },
+   "median_move_um": 1.0701221215567203
+  },
+  {
+   "pressure_kPa": [
+    4.0,
+    8.0
+   ],
+   "clumps": 1405,
+   "median_pressure_kPa": 5.926751279777514,
+   "median_turn_deg": {
+    "value": 2.5102386474609375,
+    "low": 2.235957672446966,
+    "high": 2.974915170669555
+   },
+   "median_move_um": 2.1712238814400635
+  },
+  {
+   "pressure_kPa": [
+    8.0,
+    16.0
+   ],
+   "clumps": 1302,
+   "median_pressure_kPa": 10.368866538030634,
+   "median_turn_deg": {
+    "value": 5.716512203216553,
+    "low": 4.94633604362607,
+    "high": 6.654141616821288
+   },
+   "median_move_um": 4.190202101416606
+  },
+  {
+   "pressure_kPa": [
+    16.0,
+    40.0
+   ],
+   "clumps": 109,
+   "median_pressure_kPa": 17.86911274832707,
+   "median_turn_deg": {
+    "value": 15.748161315917969,
+    "low": 10.93798828125,
+    "high": 20.870435285568213
+   },
+   "median_move_um": 7.692144372127023
+  }
+ ],
+ "by_tone": [
+  {
+   "band_MHz": [
+    0.1,
+    0.3
+   ],
+   "clumps": 426,
+   "median_turn_deg": 1.82733154296875,
+   "rank_correlation": {
+    "value": 0.08498536387021709,
+    "low": -0.021373164187803727,
+    "high": 0.20592732176503106
+   }
+  },
+  {
+   "band_MHz": [
+    0.35,
+    0.55
+   ],
+   "clumps": 252,
+   "median_turn_deg": 4.278373718261719,
+   "rank_correlation": {
+    "value": 0.032558641773954435,
+    "low": -0.08410942936258556,
+    "high": 0.17159568702319922
+   }
+  },
+  {
+   "band_MHz": [
+    0.6,
+    0.95
+   ],
+   "clumps": 278,
+   "median_turn_deg": 4.935691833496094,
+   "rank_correlation": {
+    "value": -0.011611160588240715,
+    "low": -0.12293915681887431,
+    "high": 0.09666993763145958
+   }
+  },
+  {
+   "band_MHz": [
+    1.0,
+    1.45
+   ],
+   "clumps": 449,
+   "median_turn_deg": 5.919960021972656,
+   "rank_correlation": {
+    "value": -0.05124085268851415,
+    "low": -0.14017972045996582,
+    "high": 0.05499328319849322
+   }
+  },
+  {
+   "band_MHz": [
+    1.5,
+    1.95
+   ],
+   "clumps": 794,
+   "median_turn_deg": 4.328420639038086,
+   "rank_correlation": {
+    "value": -0.045269749872239466,
+    "low": -0.10781741447417106,
+    "high": 0.03608058989537107
+   }
+  },
+  {
+   "band_MHz": [
+    2.0,
+    2.75
+   ],
+   "clumps": 1450,
+   "median_turn_deg": 2.5324668884277344,
+   "rank_correlation": {
+    "value": -0.17097433184655514,
+    "low": -0.22142437057502168,
+    "high": -0.11966338515617078
+   }
+  }
+ ],
+ "way_the_field_says": {
+  "low": {
+   "band_MHz": [
+    0.1,
+    0.3
+   ],
+   "pull_sign": 1.0,
+   "moves": {
+    "clumps": 2433,
+    "value": 0.9543773119605425,
+    "low": 0.9440058206746298,
+    "high": 0.9638480992207108
+   },
+   "turns": {
+    "clumps": 273,
+    "value": 0.5128205128205128,
+    "low": 0.4549949526323963,
+    "high": 0.5747122122122121
+   }
+  },
+  "high": {
+   "band_MHz": [
+    1.0,
+    2.75
+   ],
+   "pull_sign": -1.0,
+   "moves": {
+    "clumps": 12620,
+    "value": 0.9354199683042789,
+    "low": 0.9300167891719422,
+    "high": 0.9400999134982178
+   },
+   "turns": {
+    "clumps": 2003,
+    "value": 0.5616575137294059,
+    "low": 0.5376556609418945,
+    "high": 0.5856718558537142
+   }
+  }
+ },
+ "by_turn": [
+  {
+   "turn_deg": [
+    0.0,
+    3.0
+   ],
+   "clumps": 1763,
+   "median_area_change_percent": {
+    "value": 2.1978918169547237,
+    "low": 1.9429947844548023,
+    "high": 2.3999088168364118
+   },
+   "flat_before_median": 0.26115797462095935,
+   "flat_after_median": 0.24270292063499568,
+   "round_after_share": 0.019285309132161088,
+   "median_pressure_kPa": 5.5363416636595755
+  },
+  {
+   "turn_deg": [
+    3.0,
+    10.0
+   ],
+   "clumps": 881,
+   "median_area_change_percent": {
+    "value": 9.107295536255329,
+    "low": 7.792067098346153,
+    "high": 10.027660652317236
+   },
+   "flat_before_median": 0.25391007288472767,
+   "flat_after_median": 0.20650454021921089,
+   "round_after_share": 0.07832009080590238,
+   "median_pressure_kPa": 7.4008189415340055
+  },
+  {
+   "turn_deg": [
+    10.0,
+    30.0
+   ],
+   "clumps": 541,
+   "median_area_change_percent": {
+    "value": 12.90570393979437,
+    "low": 11.464348802694268,
+    "high": 14.987277939210092
+   },
+   "flat_before_median": 0.24657210070083235,
+   "flat_after_median": 0.16815904389158903,
+   "round_after_share": 0.23105360443622922,
+   "median_pressure_kPa": 8.136661877172402
+  },
+  {
+   "turn_deg": [
+    30.0,
+    90.0
+   ],
+   "clumps": 464,
+   "median_area_change_percent": {
+    "value": 11.556365592267259,
+    "low": 9.147491988651444,
+    "high": 13.943221856597082
+   },
+   "flat_before_median": 0.235785296063215,
+   "flat_after_median": 0.1591879141957697,
+   "round_after_share": 0.3426724137931034,
+   "median_pressure_kPa": 9.40591884409476
+  }
+ ],
+ "high_tones_by_pressure": {
+  "band_MHz": [
+   1.0,
+   2.75
+  ],
+  "bins": [
+   {
+    "pressure_kPa": [
+     0.0,
+     4.0
+    ],
+    "clumps": 603,
+    "median_turn_deg": 1.19482421875,
+    "rank_correlation": {
+     "value": -0.32365144660470585,
+     "low": -0.38865105816992446,
+     "high": -0.25876988136496376
+    }
+   },
+   {
+    "pressure_kPa": [
+     4.0,
+     8.0
+    ],
+    "clumps": 1047,
+    "median_turn_deg": 2.5790557861328125,
+    "rank_correlation": {
+     "value": -0.19378816569101542,
+     "low": -0.23961146696946017,
+     "high": -0.1367072893614813
+    }
+   },
+   {
+    "pressure_kPa": [
+     8.0,
+     40.0
+    ],
+    "clumps": 1043,
+    "median_turn_deg": 7.630401611328125,
+    "rank_correlation": {
+     "value": 0.0003491196104514714,
+     "low": -0.061959415930164546,
+     "high": 0.05269283710919547
+    }
+   }
+  ]
+ },
+ "example": {
+  "seed": 357,
+  "step": 5,
+  "tone_MHz": 2.35,
+  "candidates": 564,
+  "flat_before": 0.3399919623520501,
+  "turn_deg": -3.732330322265625,
+  "twist": -792319489600.7483,
+  "turned_the_way_the_field_says": false,
+  "pressure_kPa": 8.527366416431807
+ }
+}

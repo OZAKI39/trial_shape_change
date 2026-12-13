@@ -1,0 +1,50 @@
+{
+ "model_dir": "models/20261209_mix_in/mix_in_seed0",
+ "parameters": 1081070,
+ "network": {
+  "width": 128,
+  "tone_width": 32,
+  "message_rounds": 2,
+  "readout_layers": 2,
+  "heads": 4,
+  "point_start": 8.0,
+  "sound_width": 256,
+  "sound_layers": 4,
+  "sound_note": 64
+ },
+ "example": {
+  "dataset_row": 33472,
+  "seed": 439,
+  "step": 2,
+  "candidates": 9,
+  "tone_MHz": 1.1,
+  "last_tone_MHz": 1.75,
+  "stem_peak_kPa": 20.854080340866087,
+  "neighbour_gap_um": [
+   8.592211723327637,
+   38.26532745361328,
+   69.37194061279297
+  ],
+  "mix_in_confidence": [
+   0.9586701989173889,
+   0.36841216683387756,
+   0.002391840098425746
+  ],
+  "mixed_in_simulator": [
+   true,
+   false,
+   false
+  ],
+  "slot_confidence": [
+   0.006926153786480427,
+   0.013436146080493927,
+   0.023121919482946396,
+   0.9973477125167847
+  ],
+  "main_clump_area_um2": 2656.780029296875,
+  "simulator_area_um2": 2990.013671875,
+  "answered_area_um2": [
+   3503.056884765625
+  ]
+ }
+}

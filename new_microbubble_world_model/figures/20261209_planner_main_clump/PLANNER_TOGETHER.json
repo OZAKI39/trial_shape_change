@@ -1,0 +1,1217 @@
+{
+ "cases": 123,
+ "runs": 63,
+ "kinds": {
+  "no outlet": {
+   "models": [
+    "main_clump_seed0",
+    "main_clump_seed1",
+    "main_clump_seed2"
+   ],
+   "knob_sets": [
+    "random",
+    "first model",
+    "original",
+    "main_clump_seed0",
+    "main_clump_seed1",
+    "main_clump_seed2"
+   ],
+   "own_pick": [
+    {
+     "model": "main_clump_seed0",
+     "believed_by_itself": {
+      "value": 0.37345147132873535,
+      "low": 0.29827908538281916,
+      "high": 0.4446819506585597,
+      "cases": 119
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.716012716293335,
+       "low": 0.5717933177947998,
+       "high": 0.940944556891918,
+       "cases": 119
+      },
+      {
+       "value": 0.726056694984436,
+       "low": 0.5806753605604171,
+       "high": 0.8770977556705475,
+       "cases": 119
+      }
+     ],
+     "simulator": {
+      "value": 0.9581366181373596,
+      "low": 0.7637746065855027,
+      "high": 1.1217248439788818,
+      "cases": 119
+     }
+    },
+    {
+     "model": "main_clump_seed1",
+     "believed_by_itself": {
+      "value": 0.37332554161548615,
+      "low": 0.3054701656103134,
+      "high": 0.480952829122543,
+      "cases": 120
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.7852471768856049,
+       "low": 0.686947762966156,
+       "high": 0.8811026781797409,
+       "cases": 120
+      },
+      {
+       "value": 0.75901198387146,
+       "low": 0.6262607641518116,
+       "high": 0.9262774497270576,
+       "cases": 120
+      }
+     ],
+     "simulator": {
+      "value": 0.8712152540683746,
+      "low": 0.6646299988031388,
+      "high": 1.086185336112976,
+      "cases": 120
+     }
+    },
+    {
+     "model": "main_clump_seed2",
+     "believed_by_itself": {
+      "value": 0.4074718952178955,
+      "low": 0.3495711088180542,
+      "high": 0.49925814941525454,
+      "cases": 118
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.7063546776771545,
+       "low": 0.639351412653923,
+       "high": 0.8830774426460266,
+       "cases": 118
+      },
+      {
+       "value": 0.7125784158706665,
+       "low": 0.6292282938957214,
+       "high": 0.8713286519050598,
+       "cases": 118
+      }
+     ],
+     "simulator": {
+      "value": 1.0415772795677185,
+      "low": 0.6733430624008179,
+      "high": 1.2481586217880236,
+      "cases": 118
+     }
+    }
+   ],
+   "pools": {
+    "picks": {
+     "main_clump_seed0": {
+      "closer_than_no_change": {
+       "value": 0.6638655462184874,
+       "low": 0.5695217917675545,
+       "high": 0.7468843469591226,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.7128427261768112,
+       "low": 0.6083870027977579,
+       "high": 0.850992560118558,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.9581366181373596,
+       "low": 0.7365766763687134,
+       "high": 1.1729944944381714,
+       "cases": 119
+      },
+      "picks": {
+       "main_clump_seed0": 121,
+       "main_clump_seed2": 2
+      }
+     },
+     "main_clump_seed1": {
+      "closer_than_no_change": {
+       "value": 0.625,
+       "low": 0.5491803278688525,
+       "high": 0.7046471846044191,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6726884554781736,
+       "low": 0.5400073492546505,
+       "high": 0.9529371603838798,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8712152540683746,
+       "low": 0.6652759984135628,
+       "high": 1.0789564654231067,
+       "cases": 120
+      },
+      "picks": {
+       "main_clump_seed0": 4,
+       "main_clump_seed1": 116,
+       "main_clump_seed2": 3
+      }
+     },
+     "main_clump_seed2": {
+      "closer_than_no_change": {
+       "value": 0.6694915254237288,
+       "low": 0.5854398012857978,
+       "high": 0.7511217948717949,
+       "cases": 118
+      },
+      "distance_left_over_needed": {
+       "value": 0.6455643721223527,
+       "low": 0.5483003944887587,
+       "high": 0.7394539011430664,
+       "cases": 118
+      },
+      "score": {
+       "value": 1.0415772795677185,
+       "low": 0.6733430624008179,
+       "high": 1.4193946421146386,
+       "cases": 118
+      },
+      "picks": {
+       "main_clump_seed0": 1,
+       "main_clump_seed1": 3,
+       "main_clump_seed2": 119
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7563025210084033,
+       "low": 0.6734938524590164,
+       "high": 0.8396934197407776,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.5180065333240916,
+       "low": 0.4588724129834984,
+       "high": 0.6037893943979479,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.7014641761779785,
+       "low": 0.500785768032074,
+       "high": 0.9708120226860046,
+       "cases": 119
+      },
+      "picks": {
+       "main_clump_seed0": 43,
+       "main_clump_seed1": 35,
+       "main_clump_seed2": 45
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.10351683046099802,
+       "low": 0.04414778232557484,
+       "high": 0.16033914266260085
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.7394957983193278,
+       "low": 0.6552685950413224,
+       "high": 0.8128024047515573,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.5254689507166063,
+       "low": 0.4588724129834984,
+       "high": 0.6006692644226075,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.7917989492416382,
+       "low": 0.501531720161438,
+       "high": 0.9658337235450745,
+       "cases": 119
+      },
+      "picks": {
+       "main_clump_seed0": 41,
+       "main_clump_seed1": 36,
+       "main_clump_seed2": 46
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.08671010777192245,
+       "low": 0.03314925262177253,
+       "high": 0.13812420209243428
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 0.8842975206611571,
+       "low": 0.8232561166059343,
+       "high": 0.9416666666666667,
+       "cases": 121
+      },
+      "distance_left_over_needed": {
+       "value": 0.4173781492023006,
+       "low": 0.33466058944155413,
+       "high": 0.4740664105178389,
+       "cases": 121
+      },
+      "score": {
+       "value": 0.6324613094329834,
+       "low": 0.4930987223982811,
+       "high": 0.8510113954544067,
+       "cases": 121
+      },
+      "picks": {
+       "main_clump_seed0": 41,
+       "main_clump_seed1": 43,
+       "main_clump_seed2": 39
+      }
+     }
+    },
+    "picks_random_first": {
+     "main_clump_seed0": {
+      "closer_than_no_change": {
+       "value": 0.6638655462184874,
+       "low": 0.5767245158933139,
+       "high": 0.7468843469591226,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.7128427261768112,
+       "low": 0.6029796184612197,
+       "high": 0.8502145027555101,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.9581366181373596,
+       "low": 0.7361932814121246,
+       "high": 1.1608179524540896,
+       "cases": 119
+      },
+      "picks": {
+       "main_clump_seed0": 121,
+       "main_clump_seed2": 2
+      }
+     },
+     "main_clump_seed1": {
+      "closer_than_no_change": {
+       "value": 0.625,
+       "low": 0.5523,
+       "high": 0.7198284313725489,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6726884554781736,
+       "low": 0.5507735032090437,
+       "high": 0.9250372318544343,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8712152540683746,
+       "low": 0.6902296543121338,
+       "high": 1.0717275947332374,
+       "cases": 120
+      },
+      "picks": {
+       "main_clump_seed0": 4,
+       "main_clump_seed1": 116,
+       "main_clump_seed2": 3
+      }
+     },
+     "main_clump_seed2": {
+      "closer_than_no_change": {
+       "value": 0.6694915254237288,
+       "low": 0.5931681034482759,
+       "high": 0.7523026315789473,
+       "cases": 118
+      },
+      "distance_left_over_needed": {
+       "value": 0.6455643721223527,
+       "low": 0.5568505539171984,
+       "high": 0.738769760412452,
+       "cases": 118
+      },
+      "score": {
+       "value": 1.0415772795677185,
+       "low": 0.6720003038644791,
+       "high": 1.3859374120831482,
+       "cases": 118
+      },
+      "picks": {
+       "main_clump_seed0": 1,
+       "main_clump_seed1": 3,
+       "main_clump_seed2": 119
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7647058823529411,
+       "low": 0.6845764462809918,
+       "high": 0.8451955424726662,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.5059370898158487,
+       "low": 0.4571144835497766,
+       "high": 0.6031921846446108,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.7014641761779785,
+       "low": 0.5035208404064179,
+       "high": 0.9038659334182739,
+       "cases": 119
+      },
+      "picks": {
+       "random": 1,
+       "first model": 2,
+       "main_clump_seed0": 42,
+       "main_clump_seed1": 33,
+       "main_clump_seed2": 45
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.1119201918055358,
+       "low": 0.049007981337230444,
+       "high": 0.17008909694797683
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.7563025210084033,
+       "low": 0.6782608695652174,
+       "high": 0.8189642324888227,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.5180065333240916,
+       "low": 0.4564032625540637,
+       "high": 0.6121094443130215,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.7014641761779785,
+       "low": 0.500785768032074,
+       "high": 0.97702556848526,
+       "cases": 119
+      },
+      "picks": {
+       "random": 3,
+       "first model": 10,
+       "main_clump_seed0": 35,
+       "main_clump_seed1": 33,
+       "main_clump_seed2": 42
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.10351683046099802,
+       "low": 0.050188156214341875,
+       "high": 0.15816123211561892
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 0.9754098360655737,
+       "low": 0.94330743509048,
+       "high": 0.9920634920634921,
+       "cases": 122
+      },
+      "distance_left_over_needed": {
+       "value": 0.35423330485908694,
+       "low": 0.274039177375866,
+       "high": 0.44460871803809465,
+       "cases": 122
+      },
+      "score": {
+       "value": 0.5647589266300201,
+       "low": 0.44753438234329224,
+       "high": 0.772419064491987,
+       "cases": 122
+      },
+      "picks": {
+       "random": 8,
+       "first model": 34,
+       "main_clump_seed0": 29,
+       "main_clump_seed1": 26,
+       "main_clump_seed2": 26
+      }
+     }
+    },
+    "picks_random_first_original": {
+     "main_clump_seed0": {
+      "closer_than_no_change": {
+       "value": 0.6638655462184874,
+       "low": 0.5791391763316897,
+       "high": 0.757519559547957,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.7128427261768112,
+       "low": 0.6055481260210753,
+       "high": 0.8710161627335195,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.9581366181373596,
+       "low": 0.7410454899072647,
+       "high": 1.1217248439788818,
+       "cases": 119
+      },
+      "picks": {
+       "main_clump_seed0": 121,
+       "main_clump_seed2": 2
+      }
+     },
+     "main_clump_seed1": {
+      "closer_than_no_change": {
+       "value": 0.625,
+       "low": 0.5378151260504201,
+       "high": 0.7071691176470588,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6726884554781736,
+       "low": 0.5496071617636838,
+       "high": 0.8893724265070037,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8471170663833618,
+       "low": 0.6430606842041016,
+       "high": 1.0717275947332374,
+       "cases": 120
+      },
+      "picks": {
+       "original": 2,
+       "main_clump_seed0": 3,
+       "main_clump_seed1": 115,
+       "main_clump_seed2": 3
+      }
+     },
+     "main_clump_seed2": {
+      "closer_than_no_change": {
+       "value": 0.6694915254237288,
+       "low": 0.5916157265907196,
+       "high": 0.7468459837877671,
+       "cases": 118
+      },
+      "distance_left_over_needed": {
+       "value": 0.6455643721223527,
+       "low": 0.5496139450965059,
+       "high": 0.7384105865288794,
+       "cases": 118
+      },
+      "score": {
+       "value": 1.0415772795677185,
+       "low": 0.6667767241597176,
+       "high": 1.3682886958122253,
+       "cases": 118
+      },
+      "picks": {
+       "main_clump_seed0": 1,
+       "main_clump_seed1": 3,
+       "main_clump_seed2": 119
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7815126050420168,
+       "low": 0.6916666666666667,
+       "high": 0.8666666666666667,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.4880592835979191,
+       "low": 0.42122265321533536,
+       "high": 0.573563869600751,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.6350388526916504,
+       "low": 0.48569831252098083,
+       "high": 0.8492387533187866,
+       "cases": 119
+      },
+      "picks": {
+       "random": 1,
+       "first model": 2,
+       "original": 4,
+       "main_clump_seed0": 39,
+       "main_clump_seed1": 33,
+       "main_clump_seed2": 44
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.1287269144946115,
+       "low": 0.07649801456816621,
+       "high": 0.18390917187076666
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.773109243697479,
+       "low": 0.6995731707317073,
+       "high": 0.8481306081754735,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.4880592835979191,
+       "low": 0.44075831935402254,
+       "high": 0.5496139450965059,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.623039960861206,
+       "low": 0.4644704759120941,
+       "high": 0.867623205482959,
+       "cases": 119
+      },
+      "picks": {
+       "random": 2,
+       "first model": 8,
+       "original": 10,
+       "main_clump_seed0": 34,
+       "main_clump_seed1": 31,
+       "main_clump_seed2": 38
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.1203235531500737,
+       "low": 0.05499706043601045,
+       "high": 0.18435870958552908
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "cases": 123
+      },
+      "distance_left_over_needed": {
+       "value": 1.2187686265462624e-07,
+       "low": 8.614686597661746e-08,
+       "high": 1.3835539974161018e-07,
+       "cases": 123
+      },
+      "score": {
+       "value": 1.0342507721361471e-06,
+       "low": 1.0311027835996356e-06,
+       "high": 1.0380574622104177e-06,
+       "cases": 123
+      },
+      "picks": {
+       "first model": 1,
+       "original": 119,
+       "main_clump_seed0": 1,
+       "main_clump_seed1": 2
+      }
+     }
+    }
+   }
+  },
+  "with outlet": {
+   "models": [
+    "mix_in_seed0",
+    "mix_in_seed1",
+    "mix_in_seed2"
+   ],
+   "knob_sets": [
+    "random",
+    "first model",
+    "original",
+    "mix_in_seed0",
+    "mix_in_seed1",
+    "mix_in_seed2"
+   ],
+   "own_pick": [
+    {
+     "model": "mix_in_seed0",
+     "believed_by_itself": {
+      "value": 0.4303489029407501,
+      "low": 0.3471454977989197,
+      "high": 0.5263338007032865,
+      "cases": 120
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.7214155793190002,
+       "low": 0.5749229677021503,
+       "high": 0.9700517512857912,
+       "cases": 120
+      },
+      {
+       "value": 0.7645556032657623,
+       "low": 0.6686580911278724,
+       "high": 0.922385036945343,
+       "cases": 120
+      }
+     ],
+     "simulator": {
+      "value": 0.9907919466495514,
+      "low": 0.7408741116523743,
+      "high": 1.1678569316864014,
+      "cases": 120
+     }
+    },
+    {
+     "model": "mix_in_seed1",
+     "believed_by_itself": {
+      "value": 0.38686150312423706,
+      "low": 0.32734173759818075,
+      "high": 0.4892691984772682,
+      "cases": 119
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.7217904329299927,
+       "low": 0.627834677696228,
+       "high": 0.8638723492622375,
+       "cases": 119
+      },
+      {
+       "value": 0.7278521656990051,
+       "low": 0.6395885348320007,
+       "high": 0.8689799033105373,
+       "cases": 119
+      }
+     ],
+     "simulator": {
+      "value": 1.0185937881469727,
+      "low": 0.7484892852604389,
+      "high": 1.3376200199127197,
+      "cases": 119
+     }
+    },
+    {
+     "model": "mix_in_seed2",
+     "believed_by_itself": {
+      "value": 0.41304318606853485,
+      "low": 0.3530137922614813,
+      "high": 0.5129027962684631,
+      "cases": 120
+     },
+     "believed_by_the_others": [
+      {
+       "value": 0.6937959790229797,
+       "low": 0.5671627998352051,
+       "high": 0.8385604918003082,
+       "cases": 120
+      },
+      {
+       "value": 0.7333072125911713,
+       "low": 0.5458414040505886,
+       "high": 0.8808476977050304,
+       "cases": 120
+      }
+     ],
+     "simulator": {
+      "value": 0.8451849222183228,
+      "low": 0.6840311452746392,
+      "high": 1.1084585189819336,
+      "cases": 120
+     }
+    }
+   ],
+   "pools": {
+    "picks": {
+     "mix_in_seed0": {
+      "closer_than_no_change": {
+       "value": 0.5833333333333334,
+       "low": 0.4893569292123629,
+       "high": 0.6739329942503317,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.8792315969352004,
+       "low": 0.5932439003188523,
+       "high": 0.9984590788839728,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.9907919466495514,
+       "low": 0.7300773285329342,
+       "high": 1.1627739310264587,
+       "cases": 120
+      },
+      "picks": {
+       "mix_in_seed0": 120,
+       "mix_in_seed1": 1,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed1": {
+      "closer_than_no_change": {
+       "value": 0.6890756302521008,
+       "low": 0.6032478632478632,
+       "high": 0.7741018907563025,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.6705993389373874,
+       "low": 0.5815147179036979,
+       "high": 0.8132998977888561,
+       "cases": 119
+      },
+      "score": {
+       "value": 1.0185937881469727,
+       "low": 0.7534227259457111,
+       "high": 1.2855298519134521,
+       "cases": 119
+      },
+      "picks": {
+       "mix_in_seed0": 2,
+       "mix_in_seed1": 119,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed2": {
+      "closer_than_no_change": {
+       "value": 0.7,
+       "low": 0.6117255376726962,
+       "high": 0.7890702891326021,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6432273810185092,
+       "low": 0.5575947698520969,
+       "high": 0.8117834109825847,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8451849222183228,
+       "low": 0.6790933690965175,
+       "high": 1.127792489528655,
+       "cases": 120
+      },
+      "picks": {
+       "mix_in_seed0": 1,
+       "mix_in_seed1": 2,
+       "mix_in_seed2": 120
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7166666666666667,
+       "low": 0.6207913744010001,
+       "high": 0.7901294388723231,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.645349265756046,
+       "low": 0.5383760366549041,
+       "high": 0.809522308766024,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8018852472305298,
+       "low": 0.5842011570930481,
+       "high": 1.2023370265960693,
+       "cases": 120
+      },
+      "picks": {
+       "mix_in_seed0": 36,
+       "mix_in_seed1": 39,
+       "mix_in_seed2": 48
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.05919701213818862,
+       "low": -0.0008804600795904972,
+       "high": 0.11206077796300105
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.6974789915966386,
+       "low": 0.6090856113583386,
+       "high": 0.7839292130794107,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.6411662022350607,
+       "low": 0.48946428159653677,
+       "high": 0.8231853045916558,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.7073262929916382,
+       "low": 0.5842739082872868,
+       "high": 1.0839646950364101,
+       "cases": 119
+      },
+      "picks": {
+       "mix_in_seed0": 39,
+       "mix_in_seed1": 34,
+       "mix_in_seed2": 50
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.040009337068160566,
+       "low": -0.01566571259466828,
+       "high": 0.1001285793628595
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 0.9180327868852459,
+       "low": 0.864193220338983,
+       "high": 0.9598577235772358,
+       "cases": 122
+      },
+      "distance_left_over_needed": {
+       "value": 0.361159480284337,
+       "low": 0.3039721951885733,
+       "high": 0.42723442898568853,
+       "cases": 122
+      },
+      "score": {
+       "value": 0.6648098528385162,
+       "low": 0.5137782096862793,
+       "high": 0.9265600442886353,
+       "cases": 122
+      },
+      "picks": {
+       "mix_in_seed0": 47,
+       "mix_in_seed1": 35,
+       "mix_in_seed2": 41
+      }
+     }
+    },
+    "picks_random_first": {
+     "mix_in_seed0": {
+      "closer_than_no_change": {
+       "value": 0.5916666666666667,
+       "low": 0.5085439801285797,
+       "high": 0.6873018561170573,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.845869128598207,
+       "low": 0.5693389698968455,
+       "high": 0.9988357157361091,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.9907919466495514,
+       "low": 0.7408741116523743,
+       "high": 1.1619236528873442,
+       "cases": 120
+      },
+      "picks": {
+       "first model": 1,
+       "mix_in_seed0": 119,
+       "mix_in_seed1": 1,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed1": {
+      "closer_than_no_change": {
+       "value": 0.6890756302521008,
+       "low": 0.6074775672981056,
+       "high": 0.7669683908045978,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.6705993389373874,
+       "low": 0.5685179234130282,
+       "high": 0.810191685095854,
+       "cases": 119
+      },
+      "score": {
+       "value": 1.0185937881469727,
+       "low": 0.7541831322014332,
+       "high": 1.2992035210132593,
+       "cases": 119
+      },
+      "picks": {
+       "mix_in_seed0": 2,
+       "mix_in_seed1": 119,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed2": {
+      "closer_than_no_change": {
+       "value": 0.7,
+       "low": 0.6092055084745762,
+       "high": 0.7897991893883566,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6432273810185092,
+       "low": 0.5687540226749993,
+       "high": 0.8046535893998151,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8451849222183228,
+       "low": 0.6949462294578552,
+       "high": 1.0693728923797607,
+       "cases": 120
+      },
+      "picks": {
+       "mix_in_seed0": 1,
+       "mix_in_seed1": 2,
+       "mix_in_seed2": 120
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7166666666666667,
+       "low": 0.6254827235772358,
+       "high": 0.8002249100359854,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.645349265756046,
+       "low": 0.5677575892328649,
+       "high": 0.8081393004427012,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8046787679195404,
+       "low": 0.5827233716845512,
+       "high": 1.2023370265960693,
+       "cases": 120
+      },
+      "picks": {
+       "random": 1,
+       "first model": 3,
+       "mix_in_seed0": 36,
+       "mix_in_seed1": 38,
+       "mix_in_seed2": 45
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.05641923436041085,
+       "low": 0.0019957456023030487,
+       "high": 0.11137903945818373
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.6974789915966386,
+       "low": 0.6218487394957983,
+       "high": 0.7666666666666667,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.6452885598019575,
+       "low": 0.4856438691737486,
+       "high": 0.8177775560528343,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.6940187811851501,
+       "low": 0.574620108306408,
+       "high": 1.0839646950364101,
+       "cases": 119
+      },
+      "picks": {
+       "random": 2,
+       "first model": 11,
+       "mix_in_seed0": 36,
+       "mix_in_seed1": 28,
+       "mix_in_seed2": 46
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.0372315592903828,
+       "low": -0.023298161926996554,
+       "high": 0.0943331732468867
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 0.9918032786885246,
+       "low": 0.9752066115702479,
+       "high": 1.0,
+       "cases": 122
+      },
+      "distance_left_over_needed": {
+       "value": 0.31001558064736434,
+       "low": 0.2636384420724399,
+       "high": 0.364047268947887,
+       "cases": 122
+      },
+      "score": {
+       "value": 0.5632608234882355,
+       "low": 0.4314567446708679,
+       "high": 0.8104812905192375,
+       "cases": 122
+      },
+      "picks": {
+       "random": 8,
+       "first model": 30,
+       "mix_in_seed0": 33,
+       "mix_in_seed1": 21,
+       "mix_in_seed2": 31
+      }
+     }
+    },
+    "picks_random_first_original": {
+     "mix_in_seed0": {
+      "closer_than_no_change": {
+       "value": 0.5916666666666667,
+       "low": 0.5082700036536353,
+       "high": 0.6751121794871795,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.845869128598207,
+       "low": 0.5512642437280744,
+       "high": 0.9984590788839728,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.9907919466495514,
+       "low": 0.7188060693442822,
+       "high": 1.1678569316864014,
+       "cases": 120
+      },
+      "picks": {
+       "first model": 1,
+       "original": 1,
+       "mix_in_seed0": 118,
+       "mix_in_seed1": 1,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed1": {
+      "closer_than_no_change": {
+       "value": 0.6890756302521008,
+       "low": 0.6017305384730763,
+       "high": 0.7731885593220339,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.6705993389373874,
+       "low": 0.5804163132693989,
+       "high": 0.8067562921193784,
+       "cases": 119
+      },
+      "score": {
+       "value": 1.0185937881469727,
+       "low": 0.7530615329742432,
+       "high": 1.3485393524169922,
+       "cases": 119
+      },
+      "picks": {
+       "mix_in_seed0": 2,
+       "mix_in_seed1": 119,
+       "mix_in_seed2": 2
+      }
+     },
+     "mix_in_seed2": {
+      "closer_than_no_change": {
+       "value": 0.7,
+       "low": 0.6150535939470366,
+       "high": 0.7746468926553671,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.6432273810185092,
+       "low": 0.5698553438478847,
+       "high": 0.8033713511009035,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.8451849222183228,
+       "low": 0.6673661716282367,
+       "high": 1.1257423162460327,
+       "cases": 120
+      },
+      "picks": {
+       "mix_in_seed0": 1,
+       "mix_in_seed1": 2,
+       "mix_in_seed2": 120
+      }
+     },
+     "mean": {
+      "closer_than_no_change": {
+       "value": 0.7416666666666667,
+       "low": 0.6694214876033058,
+       "high": 0.8174621212121213,
+       "cases": 120
+      },
+      "distance_left_over_needed": {
+       "value": 0.5952290161533583,
+       "low": 0.47623948672653804,
+       "high": 0.790133763646473,
+       "cases": 120
+      },
+      "score": {
+       "value": 0.747477799654007,
+       "low": 0.5785714983940125,
+       "high": 1.1618217557668684,
+       "cases": 120
+      },
+      "picks": {
+       "random": 1,
+       "first model": 3,
+       "original": 5,
+       "mix_in_seed0": 34,
+       "mix_in_seed1": 36,
+       "mix_in_seed2": 44
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.08141923436041087,
+       "low": 0.026476282616645964,
+       "high": 0.1418798437650078
+      }
+     },
+     "worst": {
+      "closer_than_no_change": {
+       "value": 0.7310924369747899,
+       "low": 0.6529388244702119,
+       "high": 0.8085235507246377,
+       "cases": 119
+      },
+      "distance_left_over_needed": {
+       "value": 0.5590748371170844,
+       "low": 0.3834372128401846,
+       "high": 0.7006119171831263,
+       "cases": 119
+      },
+      "score": {
+       "value": 0.6603752970695496,
+       "low": 0.5042188320308923,
+       "high": 0.8425873465836046,
+       "cases": 119
+      },
+      "picks": {
+       "random": 2,
+       "first model": 9,
+       "original": 11,
+       "mix_in_seed0": 33,
+       "mix_in_seed1": 27,
+       "mix_in_seed2": 41
+      },
+      "closer_than_no_change_minus_single_trainings": {
+       "value": 0.07084500466853405,
+       "low": 0.018326396906928527,
+       "high": 0.13931095881206748
+      }
+     },
+     "hindsight": {
+      "closer_than_no_change": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "cases": 123
+      },
+      "distance_left_over_needed": {
+       "value": 1.2187686265462624e-07,
+       "low": 8.76414529450576e-08,
+       "high": 1.3835539974161018e-07,
+       "cases": 123
+      },
+      "score": {
+       "value": 1.0342507721361471e-06,
+       "low": 1.031160991260549e-06,
+       "high": 1.0378742317129763e-06,
+       "cases": 123
+      },
+      "picks": {
+       "first model": 1,
+       "original": 119,
+       "mix_in_seed0": 2,
+       "mix_in_seed1": 1
+      }
+     }
+    }
+   }
+  }
+ }
+}

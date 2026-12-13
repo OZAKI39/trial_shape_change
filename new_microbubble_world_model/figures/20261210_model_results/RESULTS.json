@@ -1,0 +1,159 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "models": [
+  "models/20261209_mix_in/mix_in_seed0",
+  "models/20261209_mix_in/mix_in_seed1",
+  "models/20261209_mix_in/mix_in_seed2"
+ ],
+ "test_samples": 4979,
+ "test_runs": 64,
+ "frames_per_second": 10,
+ "hold_frames": {
+  "start": 8,
+  "middle": 3,
+  "end": 12
+ },
+ "loops": 3,
+ "fig_prediction_results": {
+  "a": {
+   "move_clear_um": [
+    10.0,
+    40.0
+   ],
+   "shape_clear": 0.15,
+   "split_clear": 0.2,
+   "percentile": 50,
+   "cases": [
+    {
+     "kind": "move",
+     "dataset_row": 20270,
+     "seed": 263,
+     "step": 9,
+     "tone_MHz": 1.85,
+     "true_clusters_after": 1,
+     "answered_clusters": 1,
+     "window_half_um": 35.0,
+     "clear_samples": 573,
+     "model_miss": 9.670187950134277
+    },
+    {
+     "kind": "shape",
+     "dataset_row": 13384,
+     "seed": 175,
+     "step": 3,
+     "tone_MHz": 1.5,
+     "true_clusters_after": 1,
+     "answered_clusters": 1,
+     "window_half_um": 48.399261474609375,
+     "clear_samples": 645,
+     "model_miss": 0.21234130859375
+    },
+    {
+     "kind": "join",
+     "dataset_row": 12234,
+     "seed": 159,
+     "step": 9,
+     "tone_MHz": 1.9,
+     "true_clusters_after": 1,
+     "answered_clusters": 1,
+     "window_half_um": 90.2690658569336,
+     "clear_samples": 235,
+     "model_miss": 0.15825259685516357
+    },
+    {
+     "kind": "split",
+     "dataset_row": 6202,
+     "seed": 79,
+     "step": 8,
+     "tone_MHz": 1.1,
+     "true_clusters_after": 2,
+     "answered_clusters": 1,
+     "window_half_um": 73.80928039550781,
+     "clear_samples": 86,
+     "model_miss": 1.2572393417358398
+    }
+   ]
+  },
+  "b": {
+   "direction_cosine_low": [
+    0.8397133946418762,
+    0.8425434827804565,
+    0.8412057161331177
+   ],
+   "direction_cosine_mid": [
+    0.6340261101722717,
+    0.6192783713340759,
+    0.6555958390235901
+   ],
+   "direction_cosine_high": [
+    0.6363779902458191,
+    0.62575364112854,
+    0.6237701773643494
+   ],
+   "direction_cosine": [
+    0.658692479133606,
+    0.6484689712524414,
+    0.6568416357040405
+   ]
+  }
+ },
+ "fig_planning_results": {
+  "a": {
+   "model": "mix_in_seed0",
+   "needed_move_um": [
+    10.0,
+    40.0
+   ],
+   "percentiles": [
+    25,
+    50,
+    75
+   ],
+   "cases": [
+    {
+     "case": 67,
+     "dataset_row": 5423,
+     "seed": 279,
+     "step": 9,
+     "chosen_tone_MHz": 0.35,
+     "percentile": 25,
+     "clear_cases": 38,
+     "needed_um": 18.534351348876953,
+     "left_um": 5.573330402374268
+    },
+    {
+     "case": 58,
+     "dataset_row": 4787,
+     "seed": 247,
+     "step": 9,
+     "chosen_tone_MHz": 0.8,
+     "percentile": 50,
+     "clear_cases": 38,
+     "needed_um": 21.90784454345703,
+     "left_um": 10.782732009887695
+    },
+    {
+     "case": 39,
+     "dataset_row": 3222,
+     "seed": 167,
+     "step": 4,
+     "chosen_tone_MHz": 0.95,
+     "percentile": 75,
+     "clear_cases": 38,
+     "needed_um": 11.757891654968262,
+     "left_um": 14.391931533813477
+    }
+   ]
+  },
+  "b": {
+   "random": 0.47107438016528924,
+   "four_cluster_model": 0.7295081967213115,
+   "this_model": [
+    0.6,
+    0.6890756302521008,
+    0.7
+   ],
+   "trainings_together": 0.7166666666666667
+  }
+ }
+}
