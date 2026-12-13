@@ -1,0 +1,150 @@
+{
+ "run": 2000,
+ "bubbles": 2000,
+ "diameter_um": 60.05793551787542,
+ "thickness_um": 60.08144458432544,
+ "standard_seconds": 17.53126834199975,
+ "settings": {
+  "purpose": "\u201c\u4e00\u7ec4\u653e\u51e0\u4e2a\u6ce1\u201d\u7684\u58f0\u529b\u6838\u5bf9\u7528\u5230\u7684\u5168\u90e8\u6570\uff08planner/size.py forces\uff09\uff1a\u540c\u4e00\u4e2a\u56e2\uff0c\u6bcf\u4e2a\u6ce1\u5355\u72ec\u7b97\u5f53\u6807\u51c6\uff0c\u548c 16\u300164\u3001128 \u4e2a\u6ce1\u4e00\u7ec4\u5404\u81ea\u7b97\u51fa\u6765\u7684\u58f0\u529b\u6bd4\u3002",
+  "batches": {
+   "16": "data/20261213_size_starts"
+  },
+  "strength": 1.0,
+  "trap_tone_Hz": 2750000.0,
+  "trap_fan": 1,
+  "loosen_product": 36.0,
+  "sweep_tones_Hz": [
+   250000.0,
+   500000.0,
+   1000000.0,
+   1500000.0,
+   2000000.0,
+   2750000.0
+  ],
+  "use": "batches\uff1a\u540d\u5b57\uff08\u4e00\u7ec4\u51e0\u4e2a\u6ce1\uff09\u2192 \u8fd9\u79cd\u5206\u7ec4\u7684\u8d77\u70b9\u6587\u4ef6\u5939\uff0c\u540c\u4e00\u4e2a\u8fd0\u884c\u7f16\u53f7\u5728\u5404\u4e2a\u6587\u4ef6\u5939\u91cc\u662f\u540c\u6837\u7684\u6ce1\u3002strength\uff1a\u6bcf\u7247\u5587\u53ed\u7684\u5f3a\u5f31\u3002trap_tone_Hz\u3001trap_fan\uff1a\u6d4b\u8bd5\u91cc\u538b\u56e2\u7528\u7684\u7ebf\u5f62\u58f0\u9631\uff08fan = \u5934\u4e00\u5bf9\u4e24\u8fb9\u5404\u518d\u5f00\u51e0\u5bf9\uff09\u3002loosen_product\uff1a\u6d4b\u8bd5\u91cc\u5f04\u677e\u7528\u7684\u201c\u97f3\u8c03 \u00d7 \u76f4\u5f84\u201d\u3002sweep_tones_Hz\uff1a\u53e6\u5916\u518d\u5404\u7b97\u4e00\u6b21\u53ea\u5f00\u4e00\u5bf9\u5587\u53ed\u3001\u6ce2\u8c37\u538b\u5728\u56e2\u4e0a\u7684\u97f3\u8c03\uff08\u53d6\u8868\u91cc\u6700\u8fd1\u7684\u97f3\u8c03\uff09\u3002"
+ },
+ "batches": {
+  "16": {
+   "particles": 125,
+   "same_bubbles": true,
+   "particle_diameter_um": 9.642767551890854,
+   "layers_across_thickness": 6.230726216411185,
+   "adhesion_force_pN": 92.37662337662339,
+   "seconds": 0.30172617199968954
+  }
+ },
+ "rows": [
+  {
+   "batch": "16",
+   "sound": "trap",
+   "tone_Hz": 2750000.0,
+   "centre_Pa": 2.0439616144330196e-11,
+   "unit_force_error": 0.7157487507486461,
+   "net_force_ratio": 0.6326791292759304,
+   "net_force_angle_deg": 19.886738061306087,
+   "net_force_standard_pN": 44.60809179580011,
+   "squeeze_ratio": 1.0330782867641273,
+   "stretch_ratio": 0.7585560041086826,
+   "squeeze_standard_pN_um": -36230.218771439344,
+   "stretch_standard_pN_um": -16249.96815088285
+  },
+  {
+   "batch": "16",
+   "sound": "loosen",
+   "tone_Hz": 600000.0,
+   "centre_Pa": 12005.3930921147,
+   "unit_force_error": 0.43168893565693517,
+   "net_force_ratio": 0.8177322672704075,
+   "net_force_angle_deg": 0.2590834199440313,
+   "net_force_standard_pN": 269.1144995161673,
+   "squeeze_ratio": 0.75033079367969,
+   "stretch_ratio": 0.6842116678511446,
+   "squeeze_standard_pN_um": -585467.7545228128,
+   "stretch_standard_pN_um": -568269.2958726165
+  },
+  {
+   "batch": "16",
+   "sound": "pair_0.25_MHz",
+   "tone_Hz": 250000.0,
+   "centre_Pa": 1.016845989170083e-12,
+   "unit_force_error": 0.10387981889823095,
+   "net_force_ratio": 1.548599905458141,
+   "net_force_angle_deg": 0.013247897470026712,
+   "net_force_standard_pN": 20.0898625116163,
+   "squeeze_ratio": 1.0054578275746178,
+   "stretch_ratio": 0.9663164509138469,
+   "squeeze_standard_pN_um": 2240.196992071876,
+   "stretch_standard_pN_um": -235.53368580438996
+  },
+  {
+   "batch": "16",
+   "sound": "pair_0.5_MHz",
+   "tone_Hz": 500000.0,
+   "centre_Pa": 6.821210263296962e-13,
+   "unit_force_error": 1.6794171849157407,
+   "net_force_ratio": 2.6060268542313616,
+   "net_force_angle_deg": 16.36233926291447,
+   "net_force_standard_pN": 29.315505720963014,
+   "squeeze_ratio": 11.430391615363634,
+   "stretch_ratio": 2.5598094163273006,
+   "squeeze_standard_pN_um": 13266.345576358235,
+   "stretch_standard_pN_um": -150466.8098246287
+  },
+  {
+   "batch": "16",
+   "sound": "pair_1_MHz",
+   "tone_Hz": 1000000.0,
+   "centre_Pa": 9.094947017729282e-13,
+   "unit_force_error": 0.8486885085373673,
+   "net_force_ratio": 0.8588664567255277,
+   "net_force_angle_deg": 42.73960721495524,
+   "net_force_standard_pN": 15.521773608483068,
+   "squeeze_ratio": -5.474030362085414,
+   "stretch_ratio": 0.616036755333352,
+   "squeeze_standard_pN_um": -2681.0596504747155,
+   "stretch_standard_pN_um": -19206.85282401317
+  },
+  {
+   "batch": "16",
+   "sound": "pair_1.5_MHz",
+   "tone_Hz": 1500000.0,
+   "centre_Pa": 4.547473508864641e-13,
+   "unit_force_error": 0.875534382005926,
+   "net_force_ratio": 0.9889254415261186,
+   "net_force_angle_deg": 47.08604528524069,
+   "net_force_standard_pN": 10.423025780352475,
+   "squeeze_ratio": 0.7655020185643864,
+   "stretch_ratio": 0.4679109332244908,
+   "squeeze_standard_pN_um": -5681.402299696466,
+   "stretch_standard_pN_um": -7248.681246867565
+  },
+  {
+   "batch": "16",
+   "sound": "pair_2_MHz",
+   "tone_Hz": 2000000.0,
+   "centre_Pa": 1.2862197421537486e-12,
+   "unit_force_error": 1.111715330751631,
+   "net_force_ratio": 0.9634994019483504,
+   "net_force_angle_deg": 16.50789454495499,
+   "net_force_standard_pN": 8.005758449925281,
+   "squeeze_ratio": 0.6756774649276737,
+   "stretch_ratio": 0.5041665773462923,
+   "squeeze_standard_pN_um": -5677.54387217004,
+   "stretch_standard_pN_um": -4000.246387394925
+  },
+  {
+   "batch": "16",
+   "sound": "pair_2.75_MHz",
+   "tone_Hz": 2750000.0,
+   "centre_Pa": 6.821210263296962e-13,
+   "unit_force_error": 0.7601490679831613,
+   "net_force_ratio": 0.6500567456051891,
+   "net_force_angle_deg": 21.46196709895036,
+   "net_force_standard_pN": 7.733005909986961,
+   "squeeze_ratio": 1.0348729100156353,
+   "stretch_ratio": 0.7412526033520536,
+   "squeeze_standard_pN_um": -5976.79606439561,
+   "stretch_standard_pN_um": -2591.294410163824
+  }
+ ]
+}

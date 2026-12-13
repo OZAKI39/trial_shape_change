@@ -1,0 +1,368 @@
+{
+ "settings": {
+  "purpose": "\u5927\u56e2\u7684\u8ba1\u65f6\u7528\u5230\u7684\u5168\u90e8\u6570\uff1a\u540c\u4e00\u4e2a\u8d77\u70b9\u3001\u540c\u6837\u7684\u7ebf\u5f62\u58f0\u9631\uff0c\u6362\u51e0\u79cd\u7b97\u6cd5\u8bbe\u7f6e\u5404\u7b97\u4e00\u5c0f\u6bb5\uff0c\u91cf\u4e00\u4e2a\u4eff\u771f\u5c0f\u6b65\u5404\u90e8\u5206\u7528\u591a\u4e45\uff08planner/size.py timing\uff09\u3002",
+  "runs": [
+   2000,
+   4000,
+   7000,
+   10000
+  ],
+  "copies": {
+   "10000": [
+    2,
+    4
+   ]
+  },
+  "gap_um": 0.5,
+  "substeps": 200,
+  "substeps_tiled": 60,
+  "warm_up_substeps": 5,
+  "tone_Hz": 2750000.0,
+  "strength": 1.0,
+  "fan": 1,
+  "variants": {
+   "one_thread": {
+    "full": {},
+    "reuse": {
+     "coupling_reuse": {
+      "tolerance": 1e-10,
+      "max_iterations": 30,
+      "factorisation_cost": 22
+     }
+    }
+   },
+   "four_threads": {
+    "full": {
+     "force_threads": 4
+    },
+    "reuse": {
+     "coupling_reuse": {
+      "tolerance": 1e-10,
+      "max_iterations": 30,
+      "factorisation_cost": 22
+     },
+     "force_threads": 4
+    }
+   }
+  },
+  "use": "runs\uff1a\u7528\u54ea\u51e0\u4e2a\u9020\u597d\u7684\u8d77\u70b9\uff08\u8fd0\u884c\u7684\u7f16\u53f7 = \u5706\u7403\u3001\u79cd\u5b50 0 \u7684\u90a3\u56db\u79cd\u6ce1\u6570\uff09\u3002copies\uff1a\u8fd9\u4e2a\u8d77\u70b9\u53e6\u5916\u518d\u62fc\u6210\u51e0\u4efd\u6328\u7740\u6446\uff08\u9694 gap_um\uff09\uff0c\u53ea\u4e3a\u4e86\u91cf\u7c92\u5b50\u66f4\u591a\u65f6\u7684\u7528\u65f6\u3002substeps\uff1a\u6bcf\u79cd\u8bbe\u7f6e\u7b97\u51e0\u4e2a\u4eff\u771f\u5c0f\u6b65\uff08200 \u4e2a = \u4e00\u6b65\u65cb\u94ae\uff09\uff1b\u62fc\u51fa\u6765\u7684\u7b97 substeps_tiled \u4e2a\u3002warm_up_substeps\uff1a\u6bcf\u4e2a\u8fdb\u7a0b\u5148\u7a7a\u7b97\u51e0\u4e2a\u5c0f\u6b65\u3002tone_Hz\u3001strength\u3001fan\uff1a\u7ebf\u5f62\u58f0\u9631\uff08fan = \u5934\u4e00\u5bf9\u4e24\u8fb9\u5404\u518d\u5f00\u51e0\u5bf9\uff09\u3002variants\uff1a\u5148\u6309\u542f\u52a8\u65f6\u5199\u7684 NAME \u53d6\u4e00\u5957\uff08one_thread\u3001four_threads\uff1a\u542f\u52a8\u65f6\u73af\u5883\u53d8\u91cf\u91cc\u7684\u7ebf\u7a0b\u6570\u5206\u522b\u8bbe\u6210 1 \u548c 4\uff09\uff0c\u4e00\u5957\u91cc\u662f \u540d\u5b57 \u2192 \u76d6\u5728 configs/generator.json \u7684 simulation \u4e0a\u7684\u8bbe\u7f6e\uff0c\u7b2c\u4e00\u79cd\u662f\u5bf9\u7167\uff08\u6bcf\u4e2a\u5c0f\u6b65\u90fd\u91cd\u65b0\u5206\u89e3\uff09\u3002force_threads = \u6ce1\u95f4\u8ddd\u79bb\u3001\u6ce1\u95f4\u529b\u3001\u8054\u7acb\u65b9\u7a0b\u7ec4\u88c5\u7528\u51e0\u4e2a\u7ebf\u7a0b\u3002coupling_reuse = \u4eff\u771f\u5668\u7684\u201c\u65e7\u5206\u89e3 + \u8fed\u4ee3\u4fee\u6b63\u201d\uff1atolerance \u662f\u89e3\u7684\u76f8\u5bf9\u6b8b\u5dee\u4e0a\u9650\uff0cmax_iterations \u662f\u6700\u591a\u8fed\u4ee3\u51e0\u6b21\uff0cfactorisation_cost \u662f\u201c\u91cd\u65b0\u5206\u89e3\u4e00\u6b21\uff08\u8fde\u540c\u68c0\u67e5\uff09\u62b5\u5f97\u4e0a\u8fed\u4ee3\u51e0\u6b21\u201d\uff08250 \u4e2a\u7c92\u5b50\u65f6\u5b9e\u6d4b\u7ea6 22 \u6b21\uff09\u3002"
+ },
+ "threads": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "rows": [
+  {
+   "run": 2000,
+   "copies": 1,
+   "bubbles": 2000,
+   "particles": 125,
+   "variant": "full",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 2.651149819997954,
+   "step_ms": {
+    "forces": 9.834921448564273,
+    "contact": 2.972967750392854,
+    "adhesion": 0.16851003470947035,
+    "assembly": 0.2236671346327057,
+    "check": 1.7551049250323558,
+    "coupling": 2.3129516799963312,
+    "distances": 0.08560944479540922,
+    "field": 1.7457035151892342,
+    "lu": 0.24697055989236105,
+    "pair_forces": 0.8157537748047616,
+    "primary": 0.03738621569937095,
+    "response": 3.744106330050272,
+    "solve": 0.05426828996860422
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14659422619852794,
+   "largest_move_um": 7.75654639232095,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 2000,
+   "copies": 1,
+   "bubbles": 2000,
+   "particles": 125,
+   "variant": "reuse",
+   "changes": {
+    "coupling_reuse": {
+     "tolerance": 1e-10,
+     "max_iterations": 30,
+     "factorisation_cost": 22
+    }
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 2.457906362003996,
+   "step_ms": {
+    "forces": 8.871485005511204,
+    "contact": 2.9693724799290067,
+    "adhesion": 0.16071417470811866,
+    "assembly": 0.22992110483755823,
+    "check": 0.10766332517960109,
+    "coupling": 1.2691296797856921,
+    "distances": 0.08289362049254123,
+    "field": 1.7497299107344588,
+    "lu": 0.012097994986106642,
+    "pair_forces": 0.8132153456972446,
+    "primary": 0.0313591646408895,
+    "response": 3.8055382644961355,
+    "solve": 0.8885677152284188
+   },
+   "coupling_reuse": {
+    "solves": 190,
+    "iterations": 954,
+    "factorisations": 10
+   },
+   "min_singular_value": 0.14662255401937527,
+   "largest_move_um": 7.756546392366236,
+   "largest_difference_from_first_variant_nm": 4.888396545194018e-08
+  },
+  {
+   "run": 4000,
+   "copies": 1,
+   "bubbles": 4000,
+   "particles": 250,
+   "variant": "full",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 7.567484897997929,
+   "step_ms": {
+    "forces": 28.006947839821805,
+    "contact": 9.174770784957218,
+    "adhesion": 0.3101298255933216,
+    "assembly": 0.6883293399732793,
+    "check": 7.5298839955212316,
+    "coupling": 9.824068429807085,
+    "distances": 0.18826965540938545,
+    "field": 5.101271504099714,
+    "lu": 1.3836298396199709,
+    "pair_forces": 3.1125121151126223,
+    "primary": 0.07134947503800504,
+    "response": 8.215012590226252,
+    "solve": 0.18079903013131116
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.1505322962785685,
+   "largest_move_um": 8.27520378834214,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 4000,
+   "copies": 1,
+   "bubbles": 4000,
+   "particles": 250,
+   "variant": "reuse",
+   "changes": {
+    "coupling_reuse": {
+     "tolerance": 1e-10,
+     "max_iterations": 30,
+     "factorisation_cost": 22
+    }
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 6.328382141000475,
+   "step_ms": {
+    "forces": 22.00060091963678,
+    "contact": 8.975854715026799,
+    "adhesion": 0.28898548051074613,
+    "assembly": 0.6776774445461342,
+    "check": 0.6306965398107423,
+    "coupling": 3.463289779247134,
+    "distances": 0.18564084006357007,
+    "field": 5.81863527520909,
+    "lu": 0.0847734349372331,
+    "pair_forces": 3.0808675106527517,
+    "primary": 0.06299077467701863,
+    "response": 7.932310234682518,
+    "solve": 2.0336206203501206
+   },
+   "coupling_reuse": {
+    "solves": 187,
+    "iterations": 1030,
+    "factorisations": 13
+   },
+   "min_singular_value": 0.1505322962785685,
+   "largest_move_um": 8.275203788345864,
+   "largest_difference_from_first_variant_nm": 4.610908551673509e-08
+  },
+  {
+   "run": 7000,
+   "copies": 1,
+   "bubbles": 7000,
+   "particles": 438,
+   "variant": "full",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 20.585566619003657,
+   "step_ms": {
+    "forces": 68.84484600988799,
+    "contact": 33.13934273995983,
+    "adhesion": 0.6077839293720899,
+    "assembly": 1.980084085225826,
+    "check": 18.882745785303996,
+    "coupling": 27.72864701524668,
+    "distances": 0.45106861551175825,
+    "field": 10.073477825062582,
+    "lu": 6.3353712200478185,
+    "pair_forces": 9.637090745090973,
+    "primary": 0.09400410992384423,
+    "response": 18.70011054445058,
+    "solve": 0.4824190351064317
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14379279122708993,
+   "largest_move_um": 10.54080813677364,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 7000,
+   "copies": 1,
+   "bubbles": 7000,
+   "particles": 438,
+   "variant": "reuse",
+   "changes": {
+    "coupling_reuse": {
+     "tolerance": 1e-10,
+     "max_iterations": 30,
+     "factorisation_cost": 22
+    }
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 16.32348641299177,
+   "step_ms": {
+    "forces": 48.084406214475166,
+    "contact": 32.623441530085984,
+    "adhesion": 0.5904601005022414,
+    "assembly": 1.9071472998621175,
+    "check": 1.5517731749423547,
+    "coupling": 8.765908904533717,
+    "distances": 0.43639333605824504,
+    "field": 8.787107659954927,
+    "lu": 0.43792219999886584,
+    "pair_forces": 9.467511174807441,
+    "primary": 0.08832229483232368,
+    "response": 18.411079724537558,
+    "solve": 4.822593664503074
+   },
+   "coupling_reuse": {
+    "solves": 186,
+    "iterations": 1115,
+    "factorisations": 14
+   },
+   "min_singular_value": 0.14379279122708993,
+   "largest_move_um": 10.540808136728707,
+   "largest_difference_from_first_variant_nm": 1.3543006505741667e-06
+  },
+  {
+   "run": 10000,
+   "copies": 1,
+   "bubbles": 10000,
+   "particles": 625,
+   "variant": "full",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 36.205215290989145,
+   "step_ms": {
+    "forces": 120.4899583394581,
+    "contact": 59.28876862992183,
+    "adhesion": 1.0036319045320852,
+    "assembly": 4.330381770123495,
+    "check": 42.74131612997735,
+    "coupling": 65.10652187018422,
+    "distances": 0.8315454144758405,
+    "field": 9.059019355408964,
+    "lu": 16.89817202015547,
+    "pair_forces": 20.003168225230183,
+    "primary": 0.09908110041578766,
+    "response": 22.608151289387024,
+    "solve": 1.0849318499094807
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14114536546467904,
+   "largest_move_um": 13.955344301841652,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 10000,
+   "copies": 1,
+   "bubbles": 10000,
+   "particles": 625,
+   "variant": "reuse",
+   "changes": {
+    "coupling_reuse": {
+     "tolerance": 1e-10,
+     "max_iterations": 30,
+     "factorisation_cost": 22
+    }
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 27.568792527992628,
+   "step_ms": {
+    "forces": 77.0259091097978,
+    "contact": 59.55172193011094,
+    "adhesion": 0.9713434097648133,
+    "assembly": 4.34425262035802,
+    "check": 3.4027879799396032,
+    "coupling": 20.599942710105097,
+    "distances": 0.8153775200480595,
+    "field": 10.346703690447612,
+    "lu": 1.104764360061381,
+    "pair_forces": 20.105549595100456,
+    "primary": 0.1009227196482243,
+    "response": 22.24948172508448,
+    "solve": 11.695731289873947
+   },
+   "coupling_reuse": {
+    "solves": 187,
+    "iterations": 1101,
+    "factorisations": 13
+   },
+   "min_singular_value": 0.1412409049362935,
+   "largest_move_um": 13.955344301870129,
+   "largest_difference_from_first_variant_nm": 1.2218958483911635e-07
+  },
+  {
+   "run": 10000,
+   "copies": 2,
+   "bubbles": 20000,
+   "particles": 1250,
+   "variant": "full",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 60,
+   "wall_s": 1140.2350726680015,
+   "step_ms": {
+    "forces": 590.4954978832393,
+    "contact": 18405.72027896851,
+    "adhesion": 2.8868315826305966,
+    "assembly": 28.261476250675816,
+    "check": 261.595624849239,
+    "coupling": 416.50908588320215,
+    "distances": 3.200677984568756,
+    "field": 22.693708498506265,
+    "lu": 122.43253519967159,
+    "pair_forces": 95.81792945003448,
+    "primary": 0.11036531650461257,
+    "response": 46.69647678189601,
+    "solve": 4.150341983768158
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.1406810679468673,
+   "largest_move_um": 302.0266532119913,
+   "largest_difference_from_first_variant_nm": 0.0
+  }
+ ]
+}

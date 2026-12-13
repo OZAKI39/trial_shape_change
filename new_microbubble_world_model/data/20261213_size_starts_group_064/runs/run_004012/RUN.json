@@ -1,0 +1,204 @@
+{
+ "seed": 4012,
+ "view_centre_y_m": 0.0,
+ "start": {
+  "large_clumps": 1,
+  "small_clumps": 0,
+  "sigma_g": 1.3116977108865258,
+  "large_bubbles": [
+   4000
+  ],
+  "small_bubbles": [],
+  "shape": "flat",
+  "aspect": 0.5,
+  "cluster_seed": 646818752,
+  "bubbles": 4000,
+  "particles": 62,
+  "adhesion_force_N": 3.733220338983051e-10,
+  "bubble_pairs_between_groups": 3671,
+  "touching_particle_pairs": 59
+ },
+ "steps_requested": 1,
+ "steps_done": 1,
+ "frames": 6,
+ "simulation": {
+  "status": "PASS",
+  "reason": null,
+  "completed_s": 0.10200000000000001,
+  "requested_s": 0.102,
+  "accepted_steps": 200,
+  "wall_s": 3.2387429929985956,
+  "step_ms": {
+   "forces": 13.216455694955584,
+   "contact": 0.5364301300778607,
+   "adhesion": 0.09720611496959464,
+   "assembly": 0.7909908099918539,
+   "check": 0.2993898050044663,
+   "coupling": 1.1875914649863262,
+   "distances": 0.04799224495400267,
+   "field": 0.6098373549957614,
+   "lu": 0.058815745023821364,
+   "pair_forces": 0.21492586999556806,
+   "primary": 0.015834435071155895,
+   "response": 10.43623282005683,
+   "solve": 0.017006560028676176
+  },
+  "min_collective_singular_value": 0.14614014685799526,
+  "steps_failing_gates": {
+   "CANDIDATE_COVERAGE": 0,
+   "CONTACT_CORRECTION": 0,
+   "CONTACT_REACTION_BALANCE_PASS": 199,
+   "LOCAL_QP_PASS": 0,
+   "TRUE_GAP_COMPLEMENTARITY_PASS": 0,
+   "TRUE_GEOMETRY_PASS": 0
+  },
+  "response": {
+   "bubbles": 4000,
+   "frequency_Hz": 2750000.0,
+   "frequency_switches": 0,
+   "lookups": 201,
+   "seconds_in_lookup": 0.2405196580075426,
+   "groups": 62,
+   "members": 4000,
+   "apecss_bubbles": 4000
+  },
+  "coupling_reuse": null
+ },
+ "events": {
+  "merge": 0,
+  "split": 0,
+  "appear": 1,
+  "lost": 0,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 12.44727137299924,
+  "simulate": 3.3617850450009428,
+  "camera_and_samples": 0.6798944379988825
+ },
+ "site": {
+  "simulator_root": "/workspace/new_microbubble_aggregation",
+  "table_dir": "/workspace/new_microbubble_world_model/data/vibration_table",
+  "field": "direct_gpu",
+  "device": "cuda:0",
+  "daqp_dir": "/workspace/third_party/daqp",
+  "qpalm_dir": "/workspace/third_party/qpalm-install",
+  "apecss_dir": "/workspace/third_party/apecss",
+  "apecss_threads": 12
+ },
+ "config": {
+  "purpose": "\u9020\u6837\u672c\u7684\u7a0b\u5e8f\u7528\u5230\u7684\u5168\u90e8\u6570\u3002\u4e00\u6761\u8fd0\u884c = \u4e00\u4e2a\u8d77\u59cb\u72b6\u6001 + 20 \u6b65\u65cb\u94ae\uff1b\u4e00\u6b65 = \u4e00\u6761\u6837\u672c\uff08\u65cb\u94ae + \u4e4b\u524d\u7684\u6ce1\u6ce1\u56e2 \u2192 \u4e4b\u540e\u7684\u6ce1\u6ce1\u56e2\uff09\u3002",
+  "chip": {
+   "apparatus": "inputs/apparatus_t_channel_16x11x6.json",
+   "apparatus_in": "\u4eff\u771f\u5668\u5de5\u7a0b\uff08\u76f8\u5bf9\u5b83\u7684\u6839\u76ee\u5f55\uff09",
+   "premises": "helmet \u82af\u7247\u7684\u901a\u9053 = \u73b0\u5728\u7684 T \u5f62\u901a\u9053\uff1b\u5bf9\u51c6\u70b9 = \u8be5\u6587\u4ef6\u7684\u53c2\u8003\u70b9\uff08\u7ad6\u901a\u9053\u4e2d\u70b9\uff09\uff1b\u753b\u9762\u957f\u8fb9\u6cbf\u7ad6\u901a\u9053\u3002\u4e09\u6761\u7531\u7528\u6237\u786e\u8ba4\u3002"
+  },
+  "helmet": {
+   "file": "inputs/helmet_v7A.json",
+   "single_disc_pressure_at_aim_Pa": 6000.0,
+   "largest_pressure_in_stem_Pa": 30000.0,
+   "cap_grid_step_m": 5e-05,
+   "cap_grid_heights_m": [
+    -7e-05,
+    0.0,
+    7e-05
+   ],
+   "use": "\u65cb\u94ae\u7684\u5f3a\u5f31\u662f 0 \u5230 1\u3002\u5f3a\u5f31 1 = \u53ea\u5f00\u8fd9\u4e00\u7247\u65f6\uff0c\u5bf9\u51c6\u70b9\u5904\u7684\u58f0\u538b\u662f single_disc_pressure_at_aim_Pa\uff08\u6bcf\u4e2a\u97f3\u8c03\u90fd\u4e00\u6837\uff09\u3002\u4e00\u6b65\u7684\u65cb\u94ae\u62bd\u597d\u4ee5\u540e\uff0c\u5728\u7ad6\u901a\u9053\u91cc\u6309 cap_grid \u7b97\u4e00\u904d\u58f0\u538b\uff1b\u6700\u5927\u5904\u8d85\u8fc7 largest_pressure_in_stem_Pa \u65f6\uff0c\u8fd9\u4e00\u6b65\u6240\u6709\u5587\u53ed\u7684\u5f3a\u5f31\u4e00\u8d77\u6309\u6bd4\u4f8b\u8c03\u5c0f\u5230\u521a\u597d\u7b49\u4e8e\u5b83\uff08\u62bd 4000 \u6b21\u7684\u7edf\u8ba1\uff1a\u7ea6 1% \u7684\u6b65\u4f1a\u88ab\u8c03\u5c0f\uff09\u3002\u4e24\u4e2a\u6570\u7531\u7528\u6237\u786e\u8ba4\u3002"
+  },
+  "knobs": {
+   "tones_Hz": {
+    "first": 100000,
+    "last": 2750000,
+    "step": 50000
+   },
+   "on_probability": 0.5,
+   "step_s": 0.102,
+   "steps_per_run": 1,
+   "use": "\u6bcf\u4e00\u6b65\u5168\u90e8\u91cd\u65b0\u968f\u673a\u62bd\uff1a\u97f3\u8c03\u4ece 54 \u4e2a\u91cc\u7b49\u6982\u7387\u53d6\u4e00\u4e2a\uff1b16 \u4e2a\u5587\u53ed\u5404\u4ee5 on_probability \u7684\u6982\u7387\u6253\u5f00\uff1b\u5f00\u7740\u7684\u5587\u53ed\u5f3a\u5f31\u5728 0 \u5230 1 \u5747\u5300\uff0c\u5148\u540e\u5728 0 \u5230 360\u00b0 \u5747\u5300\uff1b\u4e00\u6b65\u65f6\u957f\u56fa\u5b9a step_s\uff08= 200 \u4e2a\u4eff\u771f\u5c0f\u6b65\uff09\u3002"
+  },
+  "start": {
+   "large_clump_count": [
+    1,
+    4
+   ],
+   "large_clump_bubbles": [
+    64,
+    2000
+   ],
+   "large_clump_draw": "log_uniform",
+   "small_clump_count": [
+    2,
+    64
+   ],
+   "small_relative_area": [
+    0.1,
+    0.65
+   ],
+   "seen_area_law": {
+    "c_um2": 18.159905769831408,
+    "p": 0.6868978949442366
+   },
+   "seen_area_law_source": "\u4eff\u771f\u5668\u5de5\u7a0b results/20261207_small_clumps/SIMULATED.json\uff08\u76f8\u673a\u770b\u5230\u7684\u9762\u79ef = c \u00d7 \u6ce1\u6570^p\uff09",
+   "gap_between_clumps_m": 1e-05,
+   "side_wall_margin_m": 5e-06,
+   "stem_end_margin_m": 5e-05,
+   "ceiling_gap_m": 1e-08,
+   "radius_step_m": 1e-08,
+   "bubbles_per_group": 64,
+   "group_cap_m": 1.2001e-05,
+   "group_scale_m": 1.2001e-05,
+   "phase_weight": 3.0,
+   "trial_sound": {
+    "local_field": "inputs/local_field_tchip_20261119.json",
+    "frequency_Hz": 2750000.0,
+    "pressure_Pa": 15000.0,
+    "place_deg": -45.0
+   },
+   "adhesion_per_bubble_pair_N": 6e-12,
+   "use": "1 \u5230 4 \u4e2a\u5927\u56e2\uff08\u5927\u5c0f\u5206\u5e03\u3001\u957f\u5bbd\u6bd4\u6309\u4eff\u771f\u5668\u7b56\u7565\u6587\u4ef6 random_state\uff1b\u6bcf\u4e2a\u5927\u56e2\u7684\u6ce1\u6570\u8303\u56f4 large_clump_bubbles\uff0cnull = \u7528\u7b56\u7565\u6587\u4ef6\u7684 64\u2013255\uff1blarge_clump_draw\uff1auniform \u5747\u5300\u53d6\uff0clog_uniform \u6309\u5bf9\u6570\u5747\u5300\u53d6\uff09+ 2 \u5230 64 \u4e2a\u5c0f\u56e2\uff08\u4e2a\u6570\u3001\u9762\u79ef\u90fd\u6309\u5bf9\u6570\u5747\u5300\uff09\uff1b\u5168\u90e8\u968f\u673a\u653e\u5728\u76f8\u673a\u770b\u5f97\u5230\u3001\u4e14\u4eff\u771f\u5668\u6709\u58c1\u7684\u90a3\u6bb5\u7ad6\u901a\u9053\u91cc\uff0c\u8d34\u7740\u901a\u9053\u9876\u3002\u6bcf\u4e2a\u56e2\u81ea\u5df1\u5206\u7ec4\uff1a\u7ec4\u6570 = \u6ce1\u6570 / bubbles_per_group\uff0c\u7528 2.75 MHz \u8bd5\u63a2\u58f0\u6392\u201c\u540c\u62cd + \u7d27\u51d1\u201d\u7684\u7ec4\uff1b\u4e00\u7ec4\u53d8\u6210\u4e00\u4e2a\u7c92\u5b50\u3002\u7c92\u5b50\u4e4b\u95f4\u7684\u7c98\u529b\u6309\u201c\u6bcf\u5355\u4f4d\u5207\u5f00\u7684\u9762\u4e0a\u62c9\u529b\u76f8\u540c\u201d\u7531\u6bcf\u5bf9\u6ce1 adhesion_per_bubble_pair_N \u6362\u7b97\u3002"
+  },
+  "simulation": {
+   "fixed_step_s": 0.00051,
+   "save_every_steps": 40,
+   "coupling": "collective",
+   "propagation_delay": true,
+   "buoyancy": true,
+   "walls": "trunk",
+   "contact_qp_solver": "qpalm",
+   "cluster_drag": "body",
+   "budget_s": 14400.0,
+   "use": "\u4eff\u771f\u5668\u9884\u8bad\u7ec3\u6863\uff0c\u53e6\u5f00\u4e00\u4e2a\u8fd0\u884c\u5f00\u5173\u201c\u6574\u56e2\u963b\u529b\u201d\uff08cluster_drag = body\uff0c2026-12-13 \u7528\u6237\u540c\u610f\uff09\uff1a\u8fde\u5728\u4e00\u8d77\u7684\u4e00\u56e2\u6574\u4f53\u5e73\u79fb\u65f6\u6309\u4e00\u4e2a\u5dee\u4e0d\u591a\u5927\u7684\u5b9e\u5fc3\u7403\u7b97\u963b\u529b\uff0c\u56e2\u91cc\u7c92\u5b50\u4e4b\u95f4\u7684\u76f8\u5bf9\u8fd0\u52a8\u7167\u65e7\uff1b\u53bb\u6389\u8fd9\u4e00\u9879 = \u6bcf\u4e2a\u7c92\u5b50\u5404\u53d7\u5404\u7684\u963b\u529b\uff082026-12-13 \u4ee5\u524d\u9020\u7684\u6837\u672c\u90fd\u662f\u8fd9\u6837\uff09\u3002\u901a\u9053\u58c1\u5bf9\u6574\u56e2\u7684\u989d\u5916\u963b\u529b\u4e0d\u7b97\uff0c\u7559\u5230\u8fc1\u79fb\u5230\u771f\u5b9e\u82af\u7247\u65f6\u518d\u8c03\uff08\u7528\u6237 2026-12-13 \u7684\u5b89\u6392\uff09\u3002\u5176\u4f59\u65b9\u7a0b\u548c\u7b97\u6cd5\u4e0d\u53d8\u3002\u5c0f\u6b65 0.51 \u6beb\u79d2\uff08\u4eff\u771f\u5668\u7684\u666e\u901a\u6b65\u957f\uff1b2026-12-08 \u7528\u6237\u540c\u610f\u7531 63.75 \u5fae\u79d2\u6539\u6210\u5b83\uff09\uff1b\u6bcf 40 \u5c0f\u6b65\uff0820.4 \u6beb\u79d2\uff09\u5b58\u4e00\u6b21\u4f4d\u7f6e\uff0c\u4e00\u6b65\u65cb\u94ae\u91cc\u6709 5 \u5f20\u753b\u9762\u3002"
+  },
+  "table": {
+   "top_pressure_Pa": 35000.0,
+   "use": "\u632f\u52a8\u67e5\u8868\uff08\u4e00\u6b21\u5efa\u597d\uff0c\u6240\u6709\u8fd0\u884c\u5171\u7528\uff09\uff1a\u534a\u5f84\u4ece 0.80 \u5230 3.00 \u5fae\u7c73\u6bcf radius_step_m \u4e00\u4e2a\uff0c54 \u4e2a\u97f3\u8c03\uff0c\u58f0\u538b\u6bcf 500 Pa \u4e00\u6863\u5230 top_pressure_Pa\u3002"
+  },
+  "camera": {
+   "um_per_px": 1.740515958821037,
+   "shape_px": [
+    720,
+    1280
+   ],
+   "background_grey": 195.0,
+   "swarm_over_background": 0.5,
+   "blur_sigma_px": 1.1990864189308206,
+   "noise_sd": 1.34,
+   "noise_frame_correlation": 0.92,
+   "supersample": 4,
+   "view_centre_range_m": 0.0019,
+   "source": "\u5b9e\u9a8c\u5de5\u7a0b experiment/validation/20261121_local_motion_sim_camera/CAMERA.json\uff084 \u500d\u7269\u955c\u5b9e\u6d4b\uff09",
+   "use": "\u753b\u9762 1280 \u00d7 720 \u50cf\u7d20\uff082228 \u00d7 1253 \u5fae\u7c73\uff09\uff0c\u957f\u8fb9\u6cbf\u7ad6\u901a\u9053\u3002\u4e00\u6761\u8fd0\u884c\u91cc\u753b\u9762\u4e0d\u52a8\uff1b\u6bcf\u6761\u8fd0\u884c\u7684\u753b\u9762\u4e2d\u5fc3\u5728\u901a\u9053\u4e2d\u7ebf\u4e0a\u3001\u79bb\u5bf9\u51c6\u70b9 \u00b11.9 \u6beb\u7c73\u5185\u968f\u673a\u53d6\u3002"
+  },
+  "samples": {
+   "clumps_in": 4,
+   "slots_out": 8
+  },
+  "main_clump_samples": {
+   "mains": 4,
+   "neighbours": 3,
+   "slots_out": 4,
+   "use": "\u201c\u4e3b\u8981\u7684\u56e2 + \u8fd1\u90bb\u201d\u7684\u53d6\u6cd5\uff08generate retake\uff0c\u4ece\u8dd1\u5b8c\u7684\u8fd0\u884c\u91cd\u65b0\u53d6\uff0c\u4e0d\u91cd\u8dd1\u4eff\u771f\uff09\uff1a\u6bcf\u4e00\u6b65\u91cc\u9762\u79ef\u6700\u5927\u7684 mains \u4e2a\u56e2\u5404\u5f53\u4e00\u6b21\u4e3b\u8981\u7684\u56e2\uff1b\u4ea4\u7ed9\u6a21\u578b\u7684\u662f\u4e3b\u8981\u7684\u56e2\u548c\u79bb\u5b83\u6700\u8fd1\u7684 neighbours \u4e2a\u56e2\uff0c\u4e0d\u8bba\u5927\u5c0f\uff08\u4e00\u4e2a\u56e2\u8fb9\u5230\u8fb9 160 \u5fae\u7c73\u4ee5\u5185\u522b\u7684\u56e2\u4e0d\u8d85\u8fc7 3 \u4e2a\u7684\u5360 96 %\uff09\uff1b\u8981\u7b54\u7684\u662f\u4e3b\u8981\u7684\u56e2\u53d8\u6210\u7684\u56e2\uff0c\u6700\u591a slots_out \u4e2a\uff08\u4e00\u4e2a\u56e2\u4e00\u6b65\u4ee5\u540e\u53d8\u6210\u4e0d\u8d85\u8fc7 4 \u4e2a\u56e2\u7684\u5360 99.99 %\uff09\u3002"
+  }
+ }
+}

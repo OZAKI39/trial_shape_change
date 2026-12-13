@@ -1,0 +1,214 @@
+{
+ "test": "whole-cluster drag",
+ "cycle_dir": "data/20261212_cycle_extend",
+ "settings": {
+  "purpose": "“整团阻力”的验证测试用到的全部数。仿真器里每个粒子各受各的阻力，一团粒子被声阱拖着走时，阻力是全部粒子的阻力加起来；另一种算法是把连在一起的一团当成一个实心球，整团平移只受这个球的阻力（仿真器的运行开关 cluster_drag = body，默认关）。这里先不走时间步，把两种阻力和第三种独立的算法（把团当成一堆粘死的球，算球和球之间隔着水的相互影响）比一比，再算声阱对整团的拉力；然后走时间步，看声阱挪开一段、或者匀速走的时候，团在两种阻力下各跟得怎么样。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "per_size": 3,
+   "use": "用“弄松 → 压”第二轮扫描的中团、大团起点（15 个中团、12 个大团）。不走时间步的那部分 27 个都算；走时间步的那部分每一档按起点时的直径取最小、中间、最大的各一个，共 6 个。团都是原样（压实的，不弄松），头一对喇叭的方向同第二轮。"
+  },
+  "trap": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "fan": 1,
+   "use": "三对喇叭合成的线形声阱（pairs.pair_commands 的 fan = 1：头一对和它两边各一对，都是波谷），音调 2.75 MHz，每片的强弱是 strength（单片上限）；竖通道里的声压超过上限时整组按比例调小，同以前。声压为零的线垂直于头一对的连线；“声阱在哪儿”指这条线离团起点时的中心沿连线方向多远。"
+  },
+  "laws": {
+   "each": {},
+   "body": {
+    "cluster_drag": "body"
+   },
+   "body_fine": {
+    "cluster_drag": "body",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 8
+   },
+   "use": "每一种算法另外改的仿真设置（盖在那条运行自己的仿真设置上）。each = 仿真器现在的算法；body = 整团阻力；body_fine = 整团阻力、仿真小步减半（0.255 毫秒），存位置的时刻不变，用来看 0.51 毫秒的小步对整团阻力够不够细。"
+  },
+  "weigh": {
+   "offsets_um": [
+    -120.0,
+    120.0,
+    10.0
+   ],
+   "use": "不走时间步：声阱依次放在离团的中心 −120 到 120 微米（每 10 微米一个）的地方，各算一次力，把团里各粒子受的力加起来，取沿连线方向的那一份。2.75 MHz 相邻两条零线相隔 273 微米，所以声阱离团超过 136 微米时团归下一条零线管。"
+  },
+  "step": {
+   "offsets_um": [
+    20.0,
+    40.0,
+    80.0
+   ],
+   "laws": {
+    "each": 20,
+    "body": 3,
+    "body_fine": 3
+   },
+   "use": "声阱挪一下：声阱一开始就放在离团的中心这么远的地方，然后不动。laws：每一种算法各算几步（一步 0.102 秒）；整团阻力下团几十毫秒就到了，不用算那么久。"
+  },
+  "move": {
+   "speeds_um_s": [
+    50.0,
+    100.0,
+    200.0,
+    400.0,
+    800.0
+   ],
+   "steps": [
+    32,
+    16,
+    8,
+    4,
+    2
+   ],
+   "hold_steps": 2,
+   "laws": [
+    "each",
+    "body"
+   ],
+   "use": "声阱匀速走：旋钮每一步（0.102 秒）换一次，所以声阱是一步一跳，第 n 步（从 0 数）开始时跳到 speed × 0.102 × (n + 1) 微米处；各个速度都一共走 163.2 微米（steps 步），再停 hold_steps 步。"
+  },
+  "save_every_steps": 4,
+  "save_use": "仿真器每 4 个小步（2.04 毫秒）存一次粒子位置，量团的位置用。"
+ },
+ "laws": [
+  "each",
+  "body",
+  "body_fine"
+ ],
+ "kinds": [
+  "step",
+  "move"
+ ],
+ "jobs": [
+  "case_018_each_step_0020",
+  "case_018_each_step_0040",
+  "case_018_each_step_0080",
+  "case_018_body_step_0020",
+  "case_018_body_step_0040",
+  "case_018_body_step_0080",
+  "case_018_body_fine_step_0020",
+  "case_018_body_fine_step_0040",
+  "case_018_body_fine_step_0080",
+  "case_018_each_move_0050",
+  "case_018_each_move_0100",
+  "case_018_each_move_0200",
+  "case_018_each_move_0400",
+  "case_018_each_move_0800",
+  "case_018_body_move_0050",
+  "case_018_body_move_0100",
+  "case_018_body_move_0200",
+  "case_018_body_move_0400",
+  "case_018_body_move_0800",
+  "case_004_each_step_0020",
+  "case_004_each_step_0040",
+  "case_004_each_step_0080",
+  "case_004_body_step_0020",
+  "case_004_body_step_0040",
+  "case_004_body_step_0080",
+  "case_004_body_fine_step_0020",
+  "case_004_body_fine_step_0040",
+  "case_004_body_fine_step_0080",
+  "case_004_each_move_0050",
+  "case_004_each_move_0100",
+  "case_004_each_move_0200",
+  "case_004_each_move_0400",
+  "case_004_each_move_0800",
+  "case_004_body_move_0050",
+  "case_004_body_move_0100",
+  "case_004_body_move_0200",
+  "case_004_body_move_0400",
+  "case_004_body_move_0800",
+  "case_013_each_step_0020",
+  "case_013_each_step_0040",
+  "case_013_each_step_0080",
+  "case_013_body_step_0020",
+  "case_013_body_step_0040",
+  "case_013_body_step_0080",
+  "case_013_body_fine_step_0020",
+  "case_013_body_fine_step_0040",
+  "case_013_body_fine_step_0080",
+  "case_013_each_move_0050",
+  "case_013_each_move_0100",
+  "case_013_each_move_0200",
+  "case_013_each_move_0400",
+  "case_013_each_move_0800",
+  "case_013_body_move_0050",
+  "case_013_body_move_0100",
+  "case_013_body_move_0200",
+  "case_013_body_move_0400",
+  "case_013_body_move_0800",
+  "case_022_each_step_0020",
+  "case_022_each_step_0040",
+  "case_022_each_step_0080",
+  "case_022_body_step_0020",
+  "case_022_body_step_0040",
+  "case_022_body_step_0080",
+  "case_022_body_fine_step_0020",
+  "case_022_body_fine_step_0040",
+  "case_022_body_fine_step_0080",
+  "case_022_each_move_0050",
+  "case_022_each_move_0100",
+  "case_022_each_move_0200",
+  "case_022_each_move_0400",
+  "case_022_each_move_0800",
+  "case_022_body_move_0050",
+  "case_022_body_move_0100",
+  "case_022_body_move_0200",
+  "case_022_body_move_0400",
+  "case_022_body_move_0800",
+  "case_006_each_step_0020",
+  "case_006_each_step_0040",
+  "case_006_each_step_0080",
+  "case_006_body_step_0020",
+  "case_006_body_step_0040",
+  "case_006_body_step_0080",
+  "case_006_body_fine_step_0020",
+  "case_006_body_fine_step_0040",
+  "case_006_body_fine_step_0080",
+  "case_006_each_move_0050",
+  "case_006_each_move_0100",
+  "case_006_each_move_0200",
+  "case_006_each_move_0400",
+  "case_006_each_move_0800",
+  "case_006_body_move_0050",
+  "case_006_body_move_0100",
+  "case_006_body_move_0200",
+  "case_006_body_move_0400",
+  "case_006_body_move_0800",
+  "case_005_each_step_0020",
+  "case_005_each_step_0040",
+  "case_005_each_step_0080",
+  "case_005_body_step_0020",
+  "case_005_body_step_0040",
+  "case_005_body_step_0080",
+  "case_005_body_fine_step_0020",
+  "case_005_body_fine_step_0040",
+  "case_005_body_fine_step_0080",
+  "case_005_each_move_0050",
+  "case_005_each_move_0100",
+  "case_005_each_move_0200",
+  "case_005_each_move_0400",
+  "case_005_each_move_0800",
+  "case_005_body_move_0050",
+  "case_005_body_move_0100",
+  "case_005_body_move_0200",
+  "case_005_body_move_0400",
+  "case_005_body_move_0800"
+ ],
+ "chosen_starts": [
+  18,
+  4,
+  13,
+  22,
+  6,
+  5
+ ],
+ "step_s": 0.102,
+ "viscosity_Pa_s": 0.001,
+ "seconds_weighing": 32.7
+}
