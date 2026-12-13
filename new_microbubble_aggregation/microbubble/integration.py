@@ -1,0 +1,356 @@
+"""
+Time integration of the pretraining tier (integrate_pretrain).
+"""
+
+import time, traceback, resource, json
+from pathlib import Path
+import numpy as np, h5py
+from .analysis import endpoint
+from .contact import sparse_sequential_step
+from .hydrodynamics import sparse_resistance, body_drag_force
+from .io import write, sha, clean
+
+
+PRETRAIN_LABELS = [
+    "PRETRAIN_TIER",
+    "NUMERICAL_TOLERANCES_RELAXED_TO_OBSERVATION_SCALE",
+    "NO_WALL_CONTACT_MODEL",
+]
+
+
+def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, drag_radii_m=None):
+    """
+    在给定气泡初始位置、每个泡的半径 radii_m（2026-11-07 起泡大小不一）、分段控制序列（segments，每一段有振幅、相位）、物理上下文 c、策略 policy 下，
+    自适应时间步推进气泡位置，计算声场作用力、气泡耦合、接触约束，保存轨迹，输出运行摘要
+    预训练层特点：力的计算默认在 CPU；用稀疏接触求解；
+    步长是固定步长 dt，每个控制段切成整数个等长小步，每步都接受，不再作废、减半、记忆失败步长，也不再在一步内重新线性化
+    drag_radii_m（2026-12-06 起，分组前后对比）：一个粒子代表一组泡时，决定它阻力的半径（组内各泡半径之和；
+    逐泡模型里每个泡各有自己的阻力，一组泡一起动时阻力是它们的和），radii_m 仍是接触用的半径。None：阻力按 radii_m，与以前相同。
+    整团阻力（2026-12-13 起，验证测试用的运行开关，任务里写 "cluster_drag": "body" 才开，不写与以前相同）：连在一起的每一块粒子，
+    整块的平移按一个实心球受的阻力算（hydrodynamics.body_drag_force），块内粒子之间的相对运动照旧。
+    旧分解 + 迭代修正（2026-12-13 起，给大团加速用的运行开关，任务里写 "coupling_reuse": {"tolerance": …, "max_iterations": …, "factorisation_cost": …}
+    才开，不写与以前逐位相同）：集体耦合的联立方程不每步重新分解（forces.KeptFactorisation）；运行摘要里多一项 coupling_reuse
+    （用旧分解解出来的步数、迭代次数、重新分解的次数）。
+    """
+    from scipy.spatial import cKDTree
+    from .forces import CPUForces
+    from .acoustics import WaterSquares
+
+    # 入口参数、导入、声场模式分支选择
+    begin = time.perf_counter()
+    field = t["field"]
+    discs, field_device = c.discs, "cpu"        # 默认值先设成 CPU，用 GPU 时再改
+
+    # field 声场计算模式
+    # direct：      CPU 上用 FNM 实时积分圆盘声源声场；
+    # direct_gpu：  GPU 上 GPUWaterDiscs + FNM 实时积分，就是你最早看到的那套 Warp FNM 内核。
+    # 注意：不管 direct 还是 direct_gpu，都只是声场计算设备；
+    # 预训练的主体动力学循环、接触求解依然跑在 CPU 上，注释写了 CPU forces。
+    if field not in ("direct", "direct_gpu"):
+        raise ValueError("PRETRAIN field must be 'direct' or 'direct_gpu'")
+    if field == "direct_gpu":
+        from .gpu import GPUWaterDiscs, GPUWaterSquares
+
+        # 声源形状随芯片：旧芯片是圆片（WaterDiscs），Y 形通道芯片是方片（WaterSquares）；GPU 版本对应
+        gpu_sources = GPUWaterSquares if isinstance(c.discs, WaterSquares) else GPUWaterDiscs
+
+        # 按当前频率选积分点数。声场的算法（FNM）是把每枚 PZT 圆片表面分成许多点做数值积分，
+        # 频率越高，波长越短，需要的点越多才算得准
+        # 5 MHz 以下用 96；10 MHz 以下用 192；超过 10 MHz 报错，因为那里没检查过精度
+        order = c.discs.quadrature_order(c.discs.frequency)
+        discs = gpu_sources(c.discs, order, t.get("device", "cuda:0"))
+
+        # 在显卡上建一个 GPU 版的圆片声场模型
+        field_device = f"{discs.device.alias} ({discs.device.name})"
+
+    def disc_model(frequency_Hz):
+        # 换频率时，按新频率重新建一个圆片声场模型，而且放在和原来相同的设备上（CPU 或 GPU）
+        # 圆片声场模型里只有频率会改变"声场长什么样"，其他参数只是改变"每枚圆片推得多大力、相位差多少"
+        sound_speed = 2 * np.pi * c.discs.frequency / c.discs.k
+        host = type(c.discs)(c.discs.elements, frequency_Hz, sound_speed)
+        if field == "direct_gpu":
+            order = host.quadrature_order(frequency_Hz)
+            return gpu_sources(host, order, t.get("device", "cuda:0"))
+        return host
+
+    from .contact import CompiledContactStep, DaqpQP
+    # "compiled"（C++ 版）或 "python"（Python 版）
+    contact = t["contact"]
+    # 有约束的二次规划用哪个求解器："daqp"、"osqp"、"proxqp"（2026-11-12 起）或 "qpalm"（2026-11-14 起，2026-11-15 起是策略默认），
+    # 后三个只用于 C++ 版；任务里没写时用策略默认值
+    qp_solver = t.get("contact_qp_solver", policy["contact_qp_solver"])
+    if contact == "compiled":
+        # 通道壁（2026-11-13 起）：walls 为 "trunk" 时主干四面壁作为硬接触
+        walls = c.cavity.lumen.trunk_walls() if t.get("walls") == "trunk" else None
+        solver = compiled_contact = CompiledContactStep(t["contact_library"], policy, qp_solver, walls)
+    else:
+        compiled_contact = walls = None
+        solver = qp = DaqpQP(t["contact_library"], policy["daqp"]["iteration_limit"])
+
+    # 初始化气泡状态、物理常数
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=False)
+    cfg = policy["stepping"]
+    # R：参考半径（中位半径 1.78 µm），接触步里位移和阻力的单位；radii：每个泡自己的半径
+    R = c.physics.radius_m
+    radii = np.asarray(radii_m, dtype=float)
+    drag_radii = None if drag_radii_m is None else np.asarray(drag_radii_m, dtype=float)
+    zeta = 6 * np.pi * c.physics.viscosity_Pa_s * R
+    x = np.asarray(initial, dtype=float).copy()
+    start = x.copy()
+
+    # 初始化 CPUForces（力计算器）
+    forces = CPUForces(
+        c.response,
+        c.physics,
+        discs,
+        t["coupling"],
+        policy["singular_guard"],
+        wavenumber_rad_m=c.discs.k if t.get("propagation_delay") else 0.0,
+        adhesion_force_N=t.get("adhesion_force_N", 0.0),
+        adhesion_range_m=t.get("adhesion_range_m", 0.0),
+        pair_library=t["pair_library"],
+        radii_m=radii,
+        gravity_m_s2=policy["gravity_m_s2"] if t.get("buoyancy") else 0.0,  # 浮力（2026-11-13 起）
+        threads=t["force_threads"],  # 泡间距离、F2、M 组装的线程数（2026-11-15 起）
+        coupling_reuse=t.get("coupling_reuse"),  # 集体耦合的“旧分解 + 迭代修正”（2026-12-13 起；不写 = 每步重新分解）
+    )
+
+    # 保存时刻、边界、步长控制参数
+    labels = ident["labels"] + PRETRAIN_LABELS
+    if t.get("adhesion_force_N", 0.0) > 0:
+        labels = labels + ["PHENOMENOLOGICAL_ADHESION"]
+    body_drag = t.get("cluster_drag") == "body"
+    if body_drag:
+        labels = labels + ["CLUSTER_BODY_DRAG"]
+    T = t["duration"]
+    save = t["save_interval_s"]
+    dt = cfg["fixed_step_s"]
+
+    def steps_in(span, what):
+        # 把一段时间换算成"等于几个固定步长"，并且要求必须正好是整数个步长
+        n = round(span / dt)
+        if n < 1 or abs(n * dt - span) > 1e-9 * span:
+            raise ValueError(f"PRETRAIN {what} ({span} s) must be a whole number of fixed steps ({dt} s)")
+        return n
+
+    # 积分循环开始前的准备
+    total = steps_in(T, "duration")                     # 整条运行一共多少步
+    save_every = steps_in(save, "save_interval_s")      # 每隔几步存一帧
+    ends = np.cumsum([steps_in(s["duration_s"], "segment duration") for s in segments])
+    boundaries = [s["start_s"] + s["duration_s"] for s in segments]
+    clock = 0.0
+    times, states = [0.0], [x.copy()]
+    records = []
+    switches = taken = 0
+    reason = None
+    guard = policy["wall_guard_over_R"] * R
+    solved = ("no_candidates", "unconstrained_verified", "daqp_solved", "osqp_solved", "proxqp_solved", "qpalm_solved")
+
+    def clearance(z):
+        # 计算气泡表面到腔体壁、腔体两端的最小间隙（各泡按自己的半径）
+        # 由腔体自己算：旧芯片的直圆通道（PDMSCavity）或 Y 形通道（YChannelCavity）
+        # 主干四面壁是接触时（2026-11-13 起），保护只管有壁那一段的两端（端口、通往支路的开口）
+        if t.get("walls") == "trunk":
+            return c.cavity.walled_clearance(z, radii)
+        return c.cavity.clearance(z, radii)
+
+    try:
+        if clearance(x) <= guard:
+            raise RuntimeError("PRETRAIN_WALL_GUARD")
+        
+        # 主循环（仿真步进核心，固定步长，第 n 步从 n·dt 走到 (n+1)·dt）
+        for n in range(total):
+            # 超时预算保护
+            if time.perf_counter() - begin > cfg["budget_s"]:
+                raise RuntimeError("PRETRAIN_WALL_BUDGET")
+            clock = n * dt
+            
+            # 找到当前属于哪一个激励段
+            k = int(np.searchsorted(ends, n, side="right"))
+            seg = segments[k]
+            
+            # 给forces设置当前段的振幅、相位
+            # 换频率：每个泡的振动状态连续带入新频率，声场计算器按新频率重建
+            if seg["frequency_Hz"] != forces.physics.frequency_Hz:
+                forces.set_frequency(disc_model(seg["frequency_Hz"]))
+                switches += 1
+            forces.control(seg["amplitude_Pa_equivalent"], seg["phase_rad"])
+
+            # ============== 1. 力评估：输入气泡位置，得到合力 ===================================
+            # 声场 + 耦合 + 响应，算出每个气泡合力（耗时记入每步记录，2026-11-12 起）
+            forces_start = time.perf_counter()
+            f = forces(x)
+            # 交给接触步的合力。整团阻力开着时，每一块粒子再加一份让整块按实心球的阻力平移的力（块内相对运动不变）
+            total_force = f["total_force_N"]
+            if body_drag:
+                total_force = total_force + body_drag_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls)
+            forces_s = time.perf_counter() - forces_start
+
+            # ============== 2. 稀疏接触约束求解步进：sparse_sequential_step ====================
+            # 带气泡之间排斥约束的位移更新，每个有约束的步都直接用 DAQP 求解，热启动
+            # 根据合力算出泡在这一步之后的新位置，并保证泡和泡不互相穿透
+            if compiled_contact is None:
+                # Python 版
+                r = sparse_sequential_step(
+                    x, total_force, R, radii, zeta, dt,
+                    sparse_resistance(x, R, radii, drag_radii_m=drag_radii)["A"], policy, qp
+                )
+            else:
+                # C++ 版；接触步的总耗时（含阻力矩阵、候选对、二次规划和各项检查）记入每步记录
+                contact_start = time.perf_counter()
+                r = compiled_contact(x, total_force, R, radii, zeta, dt, drag_radii)
+                r["contact_s"] = time.perf_counter() - contact_start
+
+            # 取联立求解的最小奇异值检查结果（2026-11-07 起放在接触步之后；11-12 起检查在力计算里算完）。紧接在接触步之后、
+            # 记录和其余检查之前：不通过时停在这里，这一步不记录、不接受，停止原因与以前在力计算里检查时相同
+            # （接触步只在力不是有限数或位置不合法时自己报错，被这项检查拦下的力仍是有限数）
+            check_start = time.perf_counter()
+            forces.wait_for_singular_value_check()
+            check_wait_s = time.perf_counter() - check_start
+
+            row = dict(
+                time_s=clock,
+                dt_s=dt,
+                segment=k,
+                solver_status=r["solver_status"],
+                qp_iterations=r["qp_iterations"],
+                active_count=r["active_count"],
+                candidate_count=r["candidate_count"],
+                wall_active_count=r.get("wall_active_count", 0),  # 带接触力的壁接触数（2026-11-13 起）
+                gates=r["gates"],
+                forces_s=forces_s,              # 力计算（声场、响应、联立求解、F2、F1、粘附）
+                force_parts=dict(forces.timings),  # 力计算各部分耗时（CPUForces.timings，2026-11-12 起）
+                check_wait_s=check_wait_s,      # 接触步之后取最小奇异值检查结果用了多久（11-12 起检查在力计算里，约为 0）
+            )
+            if compiled_contact is not None:
+                # 接触步耗时和求解器信息（2026-11-12 起，用于比较 DAQP 与 OSQP）
+                for key in ("contact_s", "solver_iterations", "qp_build_s", "qp_setup_s", "qp_update_s",
+                            "qp_solve_s", "qp_rebuilt", "osqp_status", "osqp_polish"):
+                    row[key] = r[key]
+            records.append(row)
+
+            # ================= 只有下面三种情况停止整条运行 =====================================
+            # 约束问题没解出来
+            if r["solver_status"] not in solved:
+                raise RuntimeError("PRETRAIN_CONTACT_UNSOLVED:" + r["solver_status"])
+            
+            # 出现真实重叠
+            if not r["gates"].get("TRUE_GEOMETRY_PASS", True):
+                raise RuntimeError("PRETRAIN_OVERLAP")
+            
+            # 出现了候选名单之外的接触
+            if not r["gates"].get("CANDIDATE_COVERAGE", True):
+                raise RuntimeError("PRETRAIN_CONTACT_OUTSIDE_CANDIDATES")
+            
+            # ============= 步接受，更新位置、时钟 ===============================================
+            # 算出所有泡里，泡表面离管壁或两个端面最近的那个距离。小于等于保护距离（2R = 3.56 µm）就停止运行
+            y = r["positions_m"]
+            if clearance(y) <= guard:
+                raise RuntimeError("PRETRAIN_WALL_GUARD")
+
+            # 算出每个泡这一步走了多远，取最大的那个
+            row["max_displacement_m"] = float(np.linalg.norm(y - x, axis=1).max())
+
+            x = y
+            taken = n + 1
+            clock = taken * dt
+            if taken % save_every == 0 or taken == total:
+                times.append(clock)
+                states.append(x.copy())
+
+    except Exception as ex:
+        reason = repr(ex)
+        (out / "exception.txt").write_text(traceback.format_exc())
+
+    # 运行中途停下时，把最后一个已接受的状态也存进轨迹
+    if times[-1] < clock:
+        times.append(clock)
+        states.append(x.copy())
+
+    # 把整条运行的轨迹写进 trajectory.h5 文件
+    complete = reason is None
+    path = out / "trajectory.h5"
+    with h5py.File(path, "w") as h5:
+        h5["time_s"] = times
+        h5.create_dataset("positions_m", data=np.asarray(states), compression="gzip")
+        h5["particle_id"] = np.arange(len(x))
+        h5["radii_m"] = radii
+        if drag_radii is not None:
+            h5["drag_radii_m"] = drag_radii
+        active = [
+            next((i for i, b in enumerate(boundaries) if ts < b - 1e-15), len(segments) - 1)
+            for ts in times
+        ]
+        h5["action_segment"] = np.array(active)
+        h5["action_amplitude_Pa_equivalent"] = np.array(
+            [segments[i]["amplitude_Pa_equivalent"] for i in active], float
+        )
+        h5["action_phase_rad"] = np.array([segments[i]["phase_rad"] for i in active], float)
+        h5["action_frequency_Hz"] = np.array([segments[i]["frequency_Hz"] for i in active], float)
+        h5.attrs.update(
+            scope="PRETRAIN_TIER",
+            coupling=t["coupling"],
+            field=field,
+            field_device=field_device,
+            contact=contact,
+            propagation_delay=bool(t.get("propagation_delay")),
+            sampling="Positions at the requested save times; fixed steps land exactly there",
+            labels=json.dumps(labels),
+            adhesion_force_N=float(t.get("adhesion_force_N", 0.0)),
+            adhesion_range_m=float(t.get("adhesion_range_m", 0.0)),
+            training_ready=False,
+        )
+
+    # 记录运行日志
+    r = dict(
+        id=t["id"],
+        task=t,
+        status="PASS" if complete else "FAIL",
+        reason=reason,
+        completed_s=clock,
+        requested_s=T,
+        N=len(x),
+        scope="PRETRAIN_TIER",
+        coupling=t["coupling"],
+        field=field,
+        field_device=field_device,
+        frequencies_Hz=sorted({s["frequency_Hz"] for s in segments}),
+        frequency_switches=switches,
+        contact=contact,
+        contact_qp_solver=qp_solver,
+        buoyancy=bool(t.get("buoyancy")),
+        walls=t.get("walls"),
+        # DAQP 的迭代次数（每次换一个工作集）或 OSQP 的 ADMM 迭代次数，整条运行合计
+        **{f"{qp_solver}_iterations": solver.iterations},
+        contact_s=sum(row.get("contact_s", 0.0) for row in records),
+        labels=labels,
+        training_ready=False,
+        trajectory_path=path.name,
+        trajectory_sha256=sha(path),
+        initial=endpoint(start, start),
+        final=endpoint(start, x),
+        contacts_final=int(np.count_nonzero(
+            [np.linalg.norm(x[j] - x[i]) <= 2.01 * (0.5 * (radii[i] + radii[j]))
+             for i, j in cKDTree(x).query_pairs(2.01 * radii.max())]
+        )),
+        accepted_steps=taken,
+        fixed_step_s=dt,
+        force_evaluations=forces.calls,
+        # Gates are recorded, not enforced: steps that did not pass each one (diagnostic only).
+        steps_failing_gates={
+            g: sum(1 for row in records if not row["gates"].get(g, True))
+            for g in sorted({g for row in records for g in row["gates"]})
+        },
+        min_collective_singular_value=forces.min_singular_value,
+        # 旧分解 + 迭代修正的记数（没开这个开关时是 None）
+        coupling_reuse=None if forces.reuse is None else dict(
+            solves=forces.reuse.solves, iterations=forces.reuse.iterations, factorisations=forces.reuse.factorisations),
+        wall_s=time.perf_counter() - begin,
+        rss_peak_MiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+        identity=ident,
+    )
+    write(out / "STEP_RECORDS.json", records)
+    write(out / "SUMMARY.json", r)
+    print("PRETRAIN", t["id"], r["status"], clock, "steps", taken, flush=True)
+    return clean(r)

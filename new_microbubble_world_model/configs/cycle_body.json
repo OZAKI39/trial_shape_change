@@ -1,0 +1,32 @@
+{
+ "purpose": "“弄松 → 压”在“整团阻力”下重算用到的全部数。第二轮扫描（configs/cycle_extend.json）里“三对喇叭合成的声阱”那一行（弄松的“音调 × 直径”7 种和不弄松的对照，共 8 组），在同样的中团、大团起点上原样再算一遍，只多开仿真器的“整团阻力”开关。和第二轮扫描里同一行（每个粒子各受各的阻力）的结果一一对照，看换了阻力的算法以后变形是更容易还是更难。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": ["medium", "large"],
+  "touching_min": 0.0,
+  "use": "第二轮扫描的 15 个中团、12 个大团起点（STARTS_DIR 用 data/20261212_cycle_extend_starts），头一对喇叭的方向也同第二轮。"
+ },
+ "sequences": {
+  "line_point_cross": [["loosen", 1], ["line", 10], ["loosen", 1], ["point", 10], ["loosen", 1], ["cross", 10]]
+ },
+ "sequences_use": "同第二轮扫描：弄松 1 步 → 线形声阱 10 步 → 弄松 1 步 → 点形声阱 10 步 → 弄松 1 步 → 转过 90° 的线形声阱 10 步，共 33 步。",
+ "blocks": [
+  {
+   "pairs": [0],
+   "loosen_product": [24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 0.0],
+   "loosen_strength": [1.0],
+   "loosen_plates": ["pair"],
+   "loosen_tone": ["now"],
+   "trap_tone_Hz": [2750000.0],
+   "trap_strength": [1.0],
+   "trap_plates": ["fan3"],
+   "sequence": ["line_point_cross"]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_extend.json 的第二块，数也一样：弄松时团上约 12 kPa，“音调 × 直径”24–60 七种，另加不弄松的对照；声阱 2.75 MHz、三对喇叭、每片的强弱 1。组名 g0000–g0007 依次对应第二轮扫描的 g0060–g0067。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。",
+ "simulation": {"cluster_drag": "body"},
+ "simulation_use": "这一轮另外改的仿真设置，盖在起点那条运行自己的仿真设置上（execute.one_step 的 simulation）。cluster_drag = body：整团阻力。起点那些运行是 2026-12-08 造的，它们自己的设置里没有这一项。"
+}

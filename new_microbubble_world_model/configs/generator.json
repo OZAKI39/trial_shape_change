@@ -1,0 +1,91 @@
+{
+ "purpose": "造样本的程序用到的全部数。一条运行 = 一个起始状态 + 20 步旋钮；一步 = 一条样本（旋钮 + 之前的泡泡团 → 之后的泡泡团）。",
+ "chip": {
+  "apparatus": "inputs/apparatus_t_channel_16x11x6.json",
+  "apparatus_in": "仿真器工程（相对它的根目录）",
+  "premises": "helmet 芯片的通道 = 现在的 T 形通道；对准点 = 该文件的参考点（竖通道中点）；画面长边沿竖通道。三条由用户确认。"
+ },
+ "helmet": {
+  "file": "inputs/helmet_v7A.json",
+  "single_disc_pressure_at_aim_Pa": 6000.0,
+  "largest_pressure_in_stem_Pa": 30000.0,
+  "cap_grid_step_m": 5e-05,
+  "cap_grid_heights_m": [-7e-05, 0.0, 7e-05],
+  "use": "旋钮的强弱是 0 到 1。强弱 1 = 只开这一片时，对准点处的声压是 single_disc_pressure_at_aim_Pa（每个音调都一样）。一步的旋钮抽好以后，在竖通道里按 cap_grid 算一遍声压；最大处超过 largest_pressure_in_stem_Pa 时，这一步所有喇叭的强弱一起按比例调小到刚好等于它（抽 4000 次的统计：约 1% 的步会被调小）。两个数由用户确认。"
+ },
+ "knobs": {
+  "tones_Hz": {"first": 100000, "last": 2750000, "step": 50000},
+  "on_probability": 0.5,
+  "step_s": 0.102,
+  "steps_per_run": 20,
+  "use": "每一步全部重新随机抽：音调从 54 个里等概率取一个；16 个喇叭各以 on_probability 的概率打开；开着的喇叭强弱在 0 到 1 均匀，先后在 0 到 360° 均匀；一步时长固定 step_s（= 200 个仿真小步）。"
+ },
+ "start": {
+  "large_clump_count": [1, 4],
+  "large_clump_bubbles": [
+   64,
+   2000
+  ],
+  "large_clump_draw": "log_uniform",
+  "small_clump_count": [2, 64],
+  "small_relative_area": [0.1, 0.65],
+  "seen_area_law": {"c_um2": 18.159905769831408, "p": 0.6868978949442366},
+  "seen_area_law_source": "仿真器工程 results/20261207_small_clumps/SIMULATED.json（相机看到的面积 = c × 泡数^p）",
+  "gap_between_clumps_m": 1e-05,
+  "side_wall_margin_m": 5e-06,
+  "stem_end_margin_m": 5e-05,
+  "ceiling_gap_m": 1e-08,
+  "radius_step_m": 1e-08,
+  "bubbles_per_group": 16,
+  "group_cap_m": 7.56e-06,
+  "group_scale_m": 7.56e-06,
+  "phase_weight": 3.0,
+  "trial_sound": {
+   "local_field": "inputs/local_field_tchip_20261119.json",
+   "frequency_Hz": 2750000.0,
+   "pressure_Pa": 15000.0,
+   "place_deg": -45.0
+  },
+  "adhesion_per_bubble_pair_N": 6e-12,
+  "use": "1 到 4 个大团（大小分布、长宽比按仿真器策略文件 random_state；每个大团的泡数范围 large_clump_bubbles，null = 用策略文件的 64–255；large_clump_draw：uniform 均匀取，log_uniform 按对数均匀取）+ 2 到 64 个小团（个数、面积都按对数均匀）；全部随机放在相机看得到、且仿真器有壁的那段竖通道里，贴着通道顶。每个团自己分组：组数 = 泡数 / bubbles_per_group，用 2.75 MHz 试探声排“同拍 + 紧凑”的组；一组变成一个粒子。粒子之间的粘力按“每单位切开的面上拉力相同”由每对泡 adhesion_per_bubble_pair_N 换算。"
+ },
+ "simulation": {
+  "fixed_step_s": 0.00051,
+  "save_every_steps": 40,
+  "coupling": "collective",
+  "propagation_delay": true,
+  "buoyancy": true,
+  "walls": "trunk",
+  "contact_qp_solver": "qpalm",
+  "cluster_drag": "body",
+  "budget_s": 14400.0,
+  "use": "仿真器预训练档，另开一个运行开关“整团阻力”（cluster_drag = body，2026-12-13 用户同意）：连在一起的一团整体平移时按一个差不多大的实心球算阻力，团里粒子之间的相对运动照旧；去掉这一项 = 每个粒子各受各的阻力（2026-12-13 以前造的样本都是这样）。通道壁对整团的额外阻力不算，留到迁移到真实芯片时再调（用户 2026-12-13 的安排）。其余方程和算法不变。小步 0.51 毫秒（仿真器的普通步长；2026-12-08 用户同意由 63.75 微秒改成它）；每 40 小步（20.4 毫秒）存一次位置，一步旋钮里有 5 张画面。"
+ },
+ "table": {
+  "top_pressure_Pa": 35000.0,
+  "use": "振动查表（一次建好，所有运行共用）：半径从 0.80 到 3.00 微米每 radius_step_m 一个，54 个音调，声压每 500 Pa 一档到 top_pressure_Pa。"
+ },
+ "camera": {
+  "um_per_px": 1.740515958821037,
+  "shape_px": [720, 1280],
+  "background_grey": 195.0,
+  "swarm_over_background": 0.5,
+  "blur_sigma_px": 1.1990864189308206,
+  "noise_sd": 1.34,
+  "noise_frame_correlation": 0.92,
+  "supersample": 4,
+  "view_centre_range_m": 0.0019,
+  "source": "实验工程 experiment/validation/20261121_local_motion_sim_camera/CAMERA.json（4 倍物镜实测）",
+  "use": "画面 1280 × 720 像素（2228 × 1253 微米），长边沿竖通道。一条运行里画面不动；每条运行的画面中心在通道中线上、离对准点 ±1.9 毫米内随机取。"
+ },
+ "samples": {
+  "clumps_in": 4,
+  "slots_out": 8
+ },
+ "main_clump_samples": {
+  "mains": 4,
+  "neighbours": 3,
+  "slots_out": 4,
+  "use": "“主要的团 + 近邻”的取法（generate retake，从跑完的运行重新取，不重跑仿真）：每一步里面积最大的 mains 个团各当一次主要的团；交给模型的是主要的团和离它最近的 neighbours 个团，不论大小（一个团边到边 160 微米以内别的团不超过 3 个的占 96 %）；要答的是主要的团变成的团，最多 slots_out 个（一个团一步以后变成不超过 4 个团的占 99.99 %）。"
+ }
+}

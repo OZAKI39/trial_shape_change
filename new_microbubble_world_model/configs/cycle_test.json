@@ -1,0 +1,80 @@
+{
+ "purpose": "“弄松 → 压”循环测试用到的全部数：压实的中团，弄松一步 → 线形声阱 → 弄松一步 → 点形声阱 → 弄松一步 → 换成垂直方向的线形声阱；另算一份不弄松的对照。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "medium"
+  ],
+  "touching_min": 5.5,
+  "use": "用“音调跟着团走”测试里这几档大小的起点，只要起点时每个粒子挨着不少于 touching_min 个邻居的（压实的）。中等的 5 个里有 4 个是压实的。"
+ },
+ "sequences": {
+  "line_point_cross": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    10
+   ]
+  ]
+ },
+ "sequences_use": "每一种顺序 = 依次做什么、各几步（一步 0.102 秒）。loosen 弄松，line 线形声阱（头一对），point 点形声阱（两对），cross 线形声阱（垂直那一对），off 不出声。见 planner/cycle.py 开头。",
+ "blocks": [
+  {
+   "pairs": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loosen_product": [
+    42.0,
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  }
+ ],
+ "blocks_use": "每一块里各项的每一种取法互相配一遍，每一种配法是一组。pairs 头一对是第几对喇叭（8 个方向）；loosen_product 弄松时“音调（MHz）× 团的直径（µm）”取多少（0 = 不弄松的对照）；loosen_strength 弄松的强弱（1 = 团上约 12 kPa）；loosen_plates 弄松时开哪几片；loosen_tone 弄松的音调按团此刻的直径取（now）还是一直按起点时的直径取（start）；trap_tone_Hz、trap_strength 声阱的音调和强弱（同“声阱的形状”测试）。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍（同“声阱的形状”测试）。",
+ "save_every_steps": 8,
+ "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，做动画用；量形状用每 40 个小步的那些画面。"
+}

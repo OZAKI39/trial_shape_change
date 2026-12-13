@@ -1,0 +1,111 @@
+"""把本工程运行要用的代码、关键数据、日志列成清单，做成一次 git 提交（给 GitHub 上的 trial_shape_change 仓库用）。
+
+用法（系统自带的 python3 就行）：
+    python3 tools/sync_to_github.py list                      # 只列清单：各部分多少个文件、多少 MB，最大的 15 个文件
+    python3 tools/sync_to_github.py commit GIT_DIR MESSAGE    # 把清单里的文件做成一次提交，接在 GIT_DIR 里 main 分支的后面
+GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init --bare 或 git clone --bare 得到的）。推送另外用 git push 做。
+仓库里的路径 = 在 /home/lzy/projects 下面的路径，三个工程各占一个文件夹；仓库首页的 README.md 取自 tools/sync_to_github_README.md。
+不复制任何源文件；仿真器、实验工程各自的 git 记录不动。
+
+带什么（清单就是下面 chosen() 这一段）：
+    本工程     AGENTS*.md、README.md、configs/、worldmodel/、tools/、inputs/ 全部
+               figures/  只带 .png、.json、.mp4（.pdf 和 .png 是同一张图）
+               models/   只带训练好的参数（.pt）、设置和记录（.json、.log、.txt、.sh、.py、DONE）；.npz 是能重算的预测结果
+               data/     只带汇总表、清单、日志：不带每次仿真的原始输出（sim/、step_*/、*_interrupted/、SUMMARY.json、
+                         outcome.npz、trajectory.h5、measured.npz、positions_*.npz）、每条运行各自的文件（PER_RUN，
+                         汇总后的在 dataset*.npz 里）、能重算的大表（practice.npz、per_pascal.npy）。
+                         例外：“团的大小”测试的起点（data/20261213_size_starts*）除 sim/ 以外全带，重算时不用再造起点
+    仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
+               docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
+               inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
+    跟踪程序   实验工程里本工程用到的那一个文件 bubble_tracker.py，和它的说明、依赖清单
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+PROJECTS = Path("/home/lzy/projects")
+WORLD, SIMULATOR, TRACKER = "new_microbubble_world_model", "new_microbubble_aggregation", "new_microbubble_experiment/experiment/microbubble_tracking"
+FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
+
+CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
+RAW_FOLDERS = ("sim", "step_")                      # 每次仿真的原始输出所在的文件夹（名字以它们开头）
+RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy"}
+PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
+FIGURE_KINDS = {".png", ".json", ".mp4"}
+MODEL_KINDS = {".pt", ".json", ".log", ".txt", ".sh", ".py", ""}
+NOT_FOR_RUNNING = ("SERVER_CLEANUP_", "TASK_DEFINITION", "TECHNICAL_ROUTE")   # 仿真器 docs/ 里不带的：服务器清理记录（写着服务器地址）、两份规划草稿
+
+
+def files(folder):
+    """folder（相对 PROJECTS 的路径）下面的全部文件，不进缓存文件夹；返回相对 PROJECTS 的路径。"""
+    found = []
+    for here, folders, names in os.walk(PROJECTS / folder):
+        folders[:] = sorted(f for f in folders if f not in CACHES)
+        found += [str((Path(here) / n).relative_to(PROJECTS)) for n in sorted(names) if not n.endswith(".pyc")]
+    return found
+
+
+def key_data(path):
+    """data/ 里的一个文件带不带。"""
+    parts = Path(path).parts[2:]                    # data/ 后面的各段
+    name = parts[-1]
+    if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith("positions_"):
+        return False
+    return name not in PER_RUN or parts[0].startswith("20261213_size_starts")
+
+
+def chosen():
+    """清单：相对 PROJECTS 的路径，排好序。"""
+    paths = [f"{WORLD}/{n}" for n in ("AGENTS.md", "AGENTS_CODING.md", "README.md")]
+    for folder in ("configs", "worldmodel", "tools", "inputs"):
+        paths += files(f"{WORLD}/{folder}")
+    paths += [p for p in files(f"{WORLD}/figures") if Path(p).suffix in FIGURE_KINDS]
+    paths += [p for p in files(f"{WORLD}/models") if Path(p).suffix in MODEL_KINDS]
+    paths += [p for p in files(f"{WORLD}/data") if key_data(p)]
+    paths += [f"{SIMULATOR}/{n}" for n in ("AGENTS.md", "AGENTS_CODING.md", "README.md", "TODO.md", "main.py", "pyproject.toml", "requirements-lock.txt", ".gitignore")]
+    for folder in ("microbubble", "workflows", "configs", "native", "tests"):
+        paths += files(f"{SIMULATOR}/{folder}")
+    paths += [p for p in files(f"{SIMULATOR}/docs") if p.endswith(".md") and not Path(p).name.startswith(NOT_FOR_RUNNING)]
+    paths += [p for p in files(f"{SIMULATOR}/inputs") if Path(p).name != "coarse.h5"]
+    paths += [p for p in files(f"{SIMULATOR}/visualization") if p.endswith(".py")]
+    paths += [f"{TRACKER}/{n}" for n in ("bubble_tracker.py", "README.md", "requirements.txt")]
+    return sorted(paths)
+
+
+def listing():
+    paths = chosen()
+    sizes = {p: (PROJECTS / p).stat().st_size for p in paths}
+    parts = {}
+    for p in paths:
+        seg = Path(p).parts
+        part = "/".join(seg[:2]) if len(seg) > 2 else seg[0]
+        count, total = parts.get(part, (0, 0))
+        parts[part] = (count + 1, total + sizes[p])
+    for part, (count, total) in sorted(parts.items()):
+        print(f"{total / 1e6:9.1f} MB {count:6d}  {part}")
+    print(f"{sum(sizes.values()) / 1e6:9.1f} MB {len(paths):6d}  in all")
+    for p in sorted(paths, key=sizes.get, reverse=True)[:15]:
+        print(f"{sizes[p] / 1e6:9.1f} MB  {p}")
+
+
+def commit(git_dir, message):
+    paths = chosen()
+    env = dict(os.environ, GIT_DIR=git_dir, GIT_INDEX_FILE=str(Path(git_dir) / "sync.index"))
+    git = lambda *words, text=None: subprocess.run(["git", *words], cwd=PROJECTS, env=env, input=text, capture_output=True, text=True, check=True).stdout
+    sources = paths + [FRONT_PAGE]
+    hashes = git("hash-object", "-w", "--no-filters", "--stdin-paths", text="\n".join(sources) + "\n").split()
+    names = paths + ["README.md"]
+    mode = lambda p: "100755" if os.access(PROJECTS / p, os.X_OK) else "100644"
+    Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)
+    git("update-index", "-z", "--add", "--index-info", text="".join(f"{mode(s)} {h}\t{n}\0" for s, h, n in zip(sources, hashes, names)))
+    tree = git("write-tree").strip()
+    earlier = subprocess.run(["git", "rev-parse", "--verify", "-q", "refs/heads/main"], env=env, capture_output=True, text=True).stdout.strip()
+    made = git("commit-tree", tree, *(["-p", earlier] if earlier else []), "-m", message).strip()
+    git("update-ref", "refs/heads/main", made)
+    print(made, len(names), "files")
+
+
+if __name__ == "__main__":
+    dict(list=listing, commit=commit)[sys.argv[1]](*sys.argv[2:])

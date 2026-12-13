@@ -1,0 +1,10 @@
+{
+ "simulator_root": "/workspace/new_microbubble_aggregation",
+ "table_dir": "/workspace/new_microbubble_world_model/data/vibration_table",
+ "field": "direct_gpu",
+ "device": "cuda:0",
+ "daqp_dir": "/workspace/third_party/daqp",
+ "qpalm_dir": "/workspace/third_party/qpalm-install",
+ "apecss_dir": "/workspace/third_party/apecss",
+ "apecss_threads": 12
+}

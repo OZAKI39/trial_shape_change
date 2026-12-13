@@ -1,0 +1,105 @@
+"""helmet 的 16 片圆片，和每一步的旋钮。
+
+旋钮（一步一组，每一步全部重新随机抽）：
+    音调        从等间隔的一组音调里取一个
+    开关        16 片各自开或关
+    强弱        0 到 1；1 = 只开这一片时对准点处的声压是 single_disc_pressure_at_aim_Pa
+    先后        0 到 2π（相位）
+    时长        固定
+交给仿真器的是每片的"声源幅值"（Pa-eq，仿真器 acoustics.WaterDiscs 的单位）和相位。声源幅值 = 强弱 ×
+single_disc_pressure_at_aim_Pa ÷（这个音调下一片圆片每单位幅值在对准点产生的声压）。
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from microbubble.acoustics import WaterDiscs
+
+
+def load_discs(path):
+    """声源清单（inputs/helmet_v7A.json 的 discs）。"""
+    return json.loads(Path(path).read_text())["discs"]
+
+
+def tones_Hz(knob_cfg):
+    """全部音调（Hz）：100 kHz 到 2.75 MHz 每 50 kHz 一个，共 54 个。"""
+    t = knob_cfg["tones_Hz"]
+    return np.arange(t["first"], t["last"] + 1, t["step"], dtype=float)
+
+
+def sound_source(discs, frequency_Hz, field, device):
+    """这个音调下的声场计算器：field 为 "direct_gpu" 时在显卡上算，否则在 CPU 上算（同一个公式）。"""
+    host = WaterDiscs(discs, frequency_Hz)
+    if field == "direct_gpu":
+        from microbubble.gpu import GPUWaterDiscs
+
+        return GPUWaterDiscs(host, host.quadrature_order(frequency_Hz), device)
+    return host
+
+
+def stem_grid(stem, helmet_cfg):
+    """竖通道有壁那一段里的一张点网（N × 3，米），用来找一步旋钮下声压最大的地方。"""
+    step = helmet_cfg["cap_grid_step_m"]
+    across = np.arange(-stem["half_width_m"], stem["half_width_m"] + step / 2, step)
+    along = np.arange(stem["y_low_m"], stem["y_high_m"] + step / 2, step)
+    x, y, z = np.meshgrid(across, along, np.array(helmet_cfg["cap_grid_heights_m"]), indexing="ij")
+    return np.column_stack([x.ravel(), y.ravel(), z.ravel()])
+
+
+def unit_sound(discs, tone_Hz, stem, helmet_cfg, field, device):
+    """这个音调下每片圆片每单位声源幅值产生的声压：在对准点的大小（片），和在竖通道点网各点的值（片 × 点，复数）。"""
+    points = np.vstack([np.zeros((1, 3)), stem_grid(stem, helmet_cfg)])  # 第 0 个点是对准点
+    source = sound_source(discs, tone_Hz, field, device)
+    pressure = source.evaluate(points, source.quadrature_order(tone_Hz))[0]
+    return np.abs(pressure[:, 0]), pressure[:, 1:]
+
+
+def within_cap(strength, timing_rad, at_aim, in_stem, helmet_cfg):
+    """同一个音调下的一步或几步旋钮（强弱、先后：（…, 片））→ 不超过上限的旋钮。at_aim、in_stem：unit_sound 给的这个音调的数。
+
+    返回 (strength, amplitude, peak, scale)：按上限调小以后的强弱，交给仿真器的声源幅值（Pa-eq），竖通道里声压最大处的值，
+    为了不超过上限强弱被乘了多少（1 = 没动）。
+    """
+    single, cap = helmet_cfg["single_disc_pressure_at_aim_Pa"], helmet_cfg["largest_pressure_in_stem_Pa"]
+    amplitude = strength * single / at_aim
+    peak = np.abs((amplitude * np.exp(1j * timing_rad)) @ in_stem).max(axis=-1)
+    over = peak > cap
+    scale = np.where(over, cap / np.where(over, peak, 1.0), 1.0)
+    return strength * scale[..., None], amplitude * scale[..., None], np.where(over, cap, peak), scale
+
+
+def draw_knobs(seed, cfg, discs, stem, field, device):
+    """一条运行全部步的旋钮。同一个 seed 得到同一串旋钮。
+
+    返回的每个数组第一维是步：
+        tone_Hz, duration_s, on（开关）, strength（强弱 0–1，已按上限调小）, timing_rad（先后）,
+        amplitude_Pa_eq（交给仿真器的声源幅值）, stem_peak_Pa（这一步竖通道里声压最大处的值）,
+        scale（为了不超过上限，这一步的强弱被乘了多少；1 = 没动）。
+    """
+    knob_cfg, helmet_cfg = cfg["knobs"], cfg["helmet"]
+    rng = np.random.default_rng([seed, 3])
+    steps, count = knob_cfg["steps_per_run"], len(discs)
+    tone = rng.choice(tones_Hz(knob_cfg), size=steps)
+    on = rng.random((steps, count)) < knob_cfg["on_probability"]
+    strength = on * rng.random((steps, count))
+    timing = on * rng.uniform(0.0, 2 * np.pi, (steps, count))
+
+    per_tone = {}
+    amplitude, peak, scale = np.zeros((steps, count)), np.zeros(steps), np.ones(steps)
+    for i, f in enumerate(tone):
+        if f not in per_tone:
+            per_tone[f] = unit_sound(discs, f, stem, helmet_cfg, field, device)
+        strength[i], amplitude[i], peak[i], scale[i] = within_cap(strength[i], timing[i], *per_tone[f], helmet_cfg)
+    return dict(tone_Hz=tone, duration_s=np.full(steps, knob_cfg["step_s"]), on=on, strength=strength,
+                timing_rad=timing, amplitude_Pa_eq=amplitude, stem_peak_Pa=peak, scale=scale)
+
+
+def segments(knobs):
+    """旋钮 → 仿真器积分循环要的"指令段"清单（integration.integrate_pretrain 的 segments）。"""
+    starts = np.concatenate([[0.0], np.cumsum(knobs["duration_s"])[:-1]])
+    return [dict(start_s=float(start), duration_s=float(duration), frequency_Hz=float(tone),
+                 amplitude_Pa_equivalent=amplitude.tolist(), phase_rad=timing.tolist())
+            for start, duration, tone, amplitude, timing
+            in zip(starts, knobs["duration_s"], knobs["tone_Hz"], knobs["amplitude_Pa_eq"], knobs["timing_rad"])]

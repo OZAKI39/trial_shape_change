@@ -1,0 +1,165 @@
+"""响应模型：旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团，写在固定个数的格子里。
+
+三段（和已定的方案一一对应）：
+  1. 图网络：每个泡泡团是一个点，每两个团之间有连线。每个点先按"自己的数 + 旋钮"写一条笔记，
+     再和别的点互相传几轮消息（消息里带着两个团的相对位置和间隙），笔记里就有了"周围有谁"。
+  2. 读出：固定个数的格子，每个格子把所有的笔记都看一遍，各有各的侧重（注意力），看几遍。
+  3. 作答：每个格子先指出"我写的是由哪个团变来的"（对 4 个团各指几成，加起来是 1），
+     再写出"这一格有没有泡泡团"和这个泡泡团一步以后的 9 个数。
+     这 9 个数 = 原样 + 改动量：原样是被指的那几个团现在的数按指的成数平均（只指一个团时就是那个团现在的数），
+     网络只写改动量。泡泡团一步只挪几微米，而位置本身有几千微米，所以让网络写改动量。
+
+泡泡团的数直接进、直接出，中间没有"压成隐藏的数"的那一层；笔记只在这一步里用，不传到下一步。
+
+配置里有 practice（练习题）时，网络里多一小块"听声音"：看这一步的旋钮和一个团的位置，写出"这个位置的声音是什么样"
+的一串数（声音笔记），和别的数一起写进这个团的笔记。训练时另有一个小出口让它回答练习题（这个位置的声音朝哪边变大、
+变大得多快，标准答案由声场公式算）；模型用的时候仍然只吃旋钮和泡泡团。
+配置里 loss.spread 为真时，每个格子多答一个数：位置的"把握范围"（以这个团的等效直径为单位）。
+
+配置里有 mix_in 时（只用于"主要的团 + 近邻"的样本），多一个出口和一道前提：
+  出口：消息传完以后，每个近邻的笔记和主要的团的笔记一起交给一个两层的小网络，写出"这个近邻的泡会混进主要的团变成的团里"的把握。
+  前提：格子读笔记之前，"混进来了"的近邻的笔记上加一串学出来的数。哪些近邻算"混进来了"由 batch 里的 mixed 给
+        （训练时给真实的；想看"如果它混进来了"就给假设的）；没给就按模型自己的把握过半算。
+"""
+
+import math
+
+import torch
+from torch import nn
+
+from . import clumps
+from .data import KNOB_NUMBERS
+
+
+def layers(inputs, width, outputs):
+    """两层的小网络。"""
+    return nn.Sequential(nn.Linear(inputs, width), nn.GELU(), nn.Linear(width, outputs))
+
+
+class Readout(nn.Module):
+    """格子读一遍笔记：格子之间先互相看一眼（免得两个格子写同一个团），再各自去看笔记，再各自想一想。"""
+
+    def __init__(self, width, heads):
+        super().__init__()
+        self.among = nn.MultiheadAttention(width, heads, batch_first=True)
+        self.look = nn.MultiheadAttention(width, heads, batch_first=True)
+        self.think = layers(width, 4 * width, width)
+        self.norm_among, self.norm_look, self.norm_think = nn.LayerNorm(width), nn.LayerNorm(width), nn.LayerNorm(width)
+
+    def forward(self, slots, notes, absent):
+        """返回新的格子；absent：哪些位置没有泡泡团。"""
+        a = self.norm_among(slots)
+        slots = slots + self.among(a, a, a, need_weights=False)[0]
+        slots = slots + self.look(self.norm_look(slots), notes, notes, key_padding_mask=absent, need_weights=False)[0]
+        return slots + self.think(self.norm_think(slots))
+
+
+class ResponseModel(nn.Module):
+    def __init__(self, cfg, tones):
+        """cfg：configs/model.json 的内容；tones：音调表里有几个音调。"""
+        super().__init__()
+        f, n, d = cfg["features"], cfg["network"], cfg["data"]
+        width = n["width"]
+        # 9 个数各自减去多少、除以多少再进网络；位置的改动量以 move_scale_um 为单位
+        self.register_buffer("shift", torch.tensor([0.0, 0.0, math.log(f["area_scale_um2"]), math.log(f["length_scale_um"]),
+                                                    math.log(f["width_scale_um"]), 0.0, 0.0, 0.0, 0.0]))
+        self.register_buffer("scale", torch.tensor([f["along_scale_um"], f["across_scale_um"]] + [1.0] * 7))
+        self.register_buffer("change_unit", torch.tensor([f["move_scale_um"]] * 2 + [1.0] * 7))
+        self.move_scale_um, self.gap_scale_um = f["move_scale_um"], f["gap_scale_um"]
+        self.tone = nn.Embedding(tones + 1, n["tone_width"])  # 最后一个 = "没有上一步"
+        self.knobs = layers(2 * (n["tone_width"] + KNOB_NUMBERS) + 1, width, width)
+        self.practice, self.spread = bool(cfg.get("practice")), bool(cfg.get("loss", {}).get("spread"))
+        sound_note = n["sound_note"] if self.practice else 0
+        if self.practice:
+            sizes = [n["tone_width"] + KNOB_NUMBERS - 1 + 2] + [n["sound_width"]] * n["sound_layers"]
+            self.sound = nn.Sequential(*(part for a, b in zip(sizes, sizes[1:]) for part in (nn.Linear(a, b), nn.GELU())),
+                                       nn.Linear(n["sound_width"], sound_note))
+            self.sound_answer = nn.Linear(sound_note, 3)  # 练习题的答案：斜率的方向（2 个数）和大小（1 个数）
+        self.note = layers(len(clumps.INSIDE) + 3 + width + sound_note, width, width)
+        self.message = nn.ModuleList(layers(2 * width + 3, width, width) for _ in range(n["message_rounds"]))
+        self.update = nn.ModuleList(layers(2 * width, width, width) for _ in range(n["message_rounds"]))
+        self.main_clump = bool(d.get("main_clump"))  # "主要的团 + 近邻"的样本：第 0 个团是主要的团，只答它
+        self.rank = nn.Parameter(torch.zeros(d["clumps_in"], width))   # 第几个团（面积从大到小；main_clump 时第 0 个是主要的团，其余从近到远）
+        self.slots = nn.Parameter(torch.randn(d["slots_out"], width) * 0.5)
+        self.readout = nn.ModuleList(Readout(width, n["heads"]) for _ in range(n["readout_layers"]))
+        self.norm = nn.LayerNorm(width)
+        if not self.main_clump:
+            self.point_slot, self.point_note = nn.Linear(width, width), nn.Linear(width, width)  # 格子指向哪个团
+            # 一开始第 k 个格子指着第 k 个团（格子比团多，后面的格子从头再轮一遍），所以没训练时的答案就是"每个团都不动"
+            lean = torch.zeros(d["slots_out"], d["clumps_in"])
+            lean[torch.arange(d["slots_out"]), torch.arange(d["slots_out"]) % d["clumps_in"]] = n["point_start"]
+            self.point_lean = nn.Parameter(lean)
+        self.answer = nn.Linear(width, 1 + len(clumps.INSIDE) + self.spread)
+        nn.init.zeros_(self.answer.weight)  # 一开始改动量是 0，答案就是"原样"
+        nn.init.zeros_(self.answer.bias)
+        self.mix_in = bool(cfg.get("mix_in"))
+        if self.mix_in:
+            self.mix = layers(2 * width, width, 1)           # 这个近邻的泡会不会混进来
+            self.mixed = nn.Parameter(torch.zeros(width))    # "混进来了"加在近邻笔记上的一串数；一开始是 0，加了等于没加
+
+    def listen(self, tone, knobs, place):
+        """"听声音"：tone（批）音调序号，knobs（批, KNOB_NUMBERS）这一步旋钮的一串数，
+        place（批, 个数, 2）位置（沿、横，已除以 along_scale_um、across_scale_um）→ 每个位置的声音笔记（批, 个数, sound_note）。"""
+        seen = torch.cat([self.tone(tone), knobs[:, :1], knobs[:, 2:]], dim=-1)  # 时长和"声音朝哪边变大"无关，不给
+        return self.sound(torch.cat([seen[:, None].expand(-1, place.shape[1], -1), place], dim=-1))
+
+    def forward(self, batch):
+        """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history）。
+
+        返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
+        reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
+        main_clump 时：只有主要的团（第 0 个）和每个近邻之间有连线，每个格子都指着主要的团（答案 = 主要的团原样 + 改动量）。
+        有练习题时另有 sound（批, 团, 3）：每个团所在位置练习题的答案；loss.spread 为真时另有 spread（批, 格子）：位置的把握范围。
+        有 mix_in 时另有 mix（批, 近邻）：每个近邻"泡会混进来"的把握（没过 sigmoid 的数）；这时 batch 里可以有
+        mixed（批, 近邻；1 = 这个近邻混进来了），没有就按 mix 过半算。
+        """
+        inside, there = batch["before_inside"], batch["before_mask"]
+        knobs = self.knobs(torch.cat([self.tone(batch["tone"]), batch["knobs"], self.tone(batch["last_tone"]), batch["last_knobs"],
+                                      batch["has_history"][:, None].float()], dim=-1))
+        moved = batch["before_has_move"][..., None].float()
+        seen = [(inside - self.shift) / self.scale, batch["before_move"] / self.move_scale_um * moved, moved,
+                knobs[:, None].expand(-1, inside.shape[1], -1)]
+        if self.practice:
+            sound = self.listen(batch["tone"], batch["knobs"], seen[0][..., :2])
+            seen.append(sound)
+        notes = self.note(torch.cat(seen, dim=-1))
+        # 连线上的数：从这个团看另一个团在哪（沿、横），两个团的边缘隔多远（中心距 ÷ 两个半径之和，取对数）
+        apart = inside[:, None, :, :2] - inside[:, :, None, :2]                      # [批, 收, 发, 2]
+        radius = clumps.diameter_um(inside) / 2
+        gap = ((apart ** 2).sum(-1) + 1e-6).sqrt() / (radius[:, :, None] + radius[:, None, :])
+        link = torch.cat([apart / self.gap_scale_um, gap.log()[..., None]], dim=-1)
+        linked = (there[:, :, None] & there[:, None, :] & ~torch.eye(inside.shape[1], dtype=torch.bool, device=inside.device))[..., None]
+        if self.main_clump:  # 中心节点：两头里有一头是主要的团的连线才留
+            centre = torch.arange(inside.shape[1], device=inside.device) == 0
+            linked = linked & (centre[:, None] | centre[None, :])[None, :, :, None]
+        for message, update in zip(self.message, self.update):
+            pairs = torch.cat([notes[:, :, None].expand(-1, -1, inside.shape[1], -1),
+                               notes[:, None].expand(-1, inside.shape[1], -1, -1), link], dim=-1)
+            heard = (message(pairs) * linked).sum(dim=2)
+            notes = notes + update(torch.cat([notes, heard], dim=-1))
+        notes = notes + self.rank
+        if self.mix_in:
+            mix = self.mix(torch.cat([notes[:, 1:], notes[:, :1].expand(-1, notes.shape[1] - 1, -1)], dim=-1))[..., 0]
+            mixed = batch["mixed"] if "mixed" in batch else ((mix > 0) & there[:, 1:]).float()
+            notes = torch.cat([notes[:, :1], notes[:, 1:] + mixed[..., None] * self.mixed], dim=1)
+        slots = self.slots[None].expand(len(inside), -1, -1)
+        for readout in self.readout:
+            slots = readout(slots, notes, ~there)
+        slots = self.norm(slots)
+        if self.main_clump:
+            points = torch.zeros(*slots.shape[:2], inside.shape[1], dtype=inside.dtype, device=inside.device)
+            points[..., 0] = 1.0
+        else:
+            aim = self.point_slot(slots) @ self.point_note(notes).transpose(1, 2) / math.sqrt(slots.shape[-1]) + self.point_lean
+            points = aim.masked_fill(~there[:, None, :], -torch.inf).softmax(dim=-1)
+        reference = points @ (inside * there[..., None])
+        answer = self.answer(slots)
+        numbers = 1 + len(clumps.INSIDE)
+        out = dict(presence=answer[..., 0], inside=reference + answer[..., 1:numbers] * self.change_unit, reference=reference, points=points)
+        if self.practice:
+            out["sound"] = self.sound_answer(sound)
+        if self.spread:
+            out["spread"] = answer[..., numbers].exp()
+        if self.mix_in:
+            out["mix"] = mix
+        return out

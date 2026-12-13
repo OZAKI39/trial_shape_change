@@ -1,0 +1,21 @@
+{
+  "description": "Local field in the T-channel chip as measured on 2026-11-17 (2.75 MHz, PZT1 + PZT2): straight stripes across the stem, neighbouring nodes 205 um apart. Read by acoustics.MeasuredStandingWaves through the run config key \"local_field\" (workflows.f10ag.run_pretrain). Drive amplitudes on these four channels are peak pressures in Pa.",
+  "measured": {
+    "frequency_Hz": 2750000.0,
+    "stripe_spacing_m": 0.000205,
+    "pattern_speed_m_s": 1127.5,
+    "evidence": "new_microbubble_experiment/customer_workspace/validation/tchip_trial_20261117/LR_RESULTS.json: 2D spectrum 210 um (left-right1) and 205 um (left-right2), half-power range 193-230 um; stripe-by-stripe fit 207 and 200 um; 11 stripes in each 2.2 mm view, perpendicular to the stem within one spectral bin (7 deg)",
+    "pattern_speed_note": "pattern_speed_m_s = 2 x stripe spacing x frequency. At other frequencies the spacing is extrapolated with the same speed; not checked by experiment."
+  },
+  "frame": "Chip frame of inputs/apparatus_t_channel.json: block centre (0, 0, 0); the stem runs along y (PZT1 at y < 0, PZT2 at y > 0), across the channel is x, z is up. origin y = 0 is the PZT1-PZT2 midplane, where opposite phase puts a node (the experiment could not locate it; the view was near the middle of the stem).",
+  "modes": [
+    {"label": "stem_node", "axis": [0.0, 1.0, 0.0], "origin_m": [0.0, 0.0, 0.0], "shape": "sin", "pattern_speed_m_s": 1127.5,
+     "meaning": "stripes across the stem with a node at y = 0 (PZT1 + PZT2 opposite phase)"},
+    {"label": "stem_peak", "axis": [0.0, 1.0, 0.0], "origin_m": [0.0, 0.0, 0.0], "shape": "cos", "pattern_speed_m_s": 1127.5,
+     "meaning": "the same stripes with the pressure peak at y = 0 (PZT1 + PZT2 in phase); with stem_node it moves the nodes along the stem"},
+    {"label": "across_node", "axis": [1.0, 0.0, 0.0], "origin_m": [0.0, 0.0, 0.0], "shape": "sin", "pattern_speed_m_s": 1127.5,
+     "meaning": "stripes along the stem with a node at x = 0 (PZT3 + PZT4 opposite phase); spacing assumed equal to the measured one, not measured"},
+    {"label": "across_peak", "axis": [1.0, 0.0, 0.0], "origin_m": [0.0, 0.0, 0.0], "shape": "cos", "pattern_speed_m_s": 1127.5,
+     "meaning": "stripes along the stem with the pressure peak at x = 0; spacing assumed, not measured"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+ "geometry": {
+  "status": "USER_CONFIRMED_GEOMETRY_2026-11-17_T_CHANNEL",
+  "sources": [
+   "User 2026-11-17: outline 15.6 (L) x 10.15 (W) x 8 (H) mm (later corrected, see below); T-shaped channel parallel to the table, at the block's geometric centre; crossbar 1035 um wide and 9.25 mm long; stem 1035 um wide and 5.3 mm long (distance from the crossbar centreline); channel height 0.15 mm; round ports at the three ends of the T, on the channel centrelines, 0.45 mm, open to the top; four STEMINC SMPL7W8T02412WL plates at the geometric centres of the four side faces; each opposite pair on one AFG.",
+   "PZT: STEMINC SMPL7W8T02412WL, 7 x 8 x 0.2 mm, material SM412 (PZT-5A class), catalogue resonance 240 kHz +-5 kHz (width mode). Thickness resonance about 10.4 MHz, estimated from the catalogue frequency constant Nt = 2080 Hz m over 0.2 mm (not measured).",
+   "Camera: 1.7405 um/px (/home/lzy/projects/scalebar_calibration/calibration.json); channel width 1032-1041 um between the centres of the dark wall lines in three frames (channel_width.json), consistent with 1035 um. Frame frame_000004086_0002 shows an arm ending in a half-circle about its port.",
+   "User 2026-11-17 (later answers): the PDMS block is 14.5 mm long and 8.3 mm wide (8 mm high), replacing the first 15.6 x 10.15 mm (an outline over the plates) and the intermediate 15.2 x 9.75 mm (that outline less one plate thickness per side face); the plates sit on the block's side faces, their radiating faces at x = +-7.25 mm and y = +-4.15 mm. The channel stays centred.",
+   "Layout confirmed by the user on 2026-11-17: the crossbar runs along the block length; the lengths are measured to the port centres, each arm ending in a half-circle of radius 517.5 um about its port; the gap from the stem's rounded end to the block face equals the gap from the crossbar's outer edge to the opposite face (0.9825 mm each in the 8.3 mm wide block); the plates stand with their short 7 mm side vertical and the 8 mm side along the face. The first version assumed the 8 mm side vertical.",
+   "PZTs and wiring, user 2026-11-17: PZT1 faces the stem's end, PZT2 is opposite PZT1, PZT1 and PZT2 on AFG B CH1 and CH2; PZT3 faces the left end of the crossbar, PZT4 is opposite PZT3, PZT3 and PZT4 on AFG A CH1 and CH2. Axes chosen to match the T drawn upright and seen from above (crossbar at the top, stem pointing down, left = -x), so the stem points to -y: PZT1 = Y-, PZT2 = Y+, PZT3 = X-, PZT4 = X+. The chip is mirror-symmetric, so the axes only fix the labels.",
+   "Walls, user 2026-11-17: as for the Y-channel chip. The stem plays the Y chip's trunk (segment id 'trunk'): with the run option walls = 'trunk' its two side walls, ceiling and floor are hard contacts and the wall guard covers its walled section (geometry.YChannel.trunk_walls, walled_section_gaps)."
+  ],
+  "frame": "origin at the block centre = channel mid-plane; x along the block length and the crossbar (left = -x), y along the width (crossbar at +y, the stem points to -y), z up (the chip lies flat); seen from above the T stands upright",
+  "block_dimensions_m": [0.0145, 0.0083, 0.008],
+  "center_m": [0, 0, 0],
+  "t_channel": {
+   "plane_z_m": 0.0,
+   "branch_point_m": [0.0, 0.00265],
+   "reference_point_m": [0.0, 0.0, 0.0],
+   "reference_point_use": "block centre, on the stem 2.65 mm from the junction and 2.65 mm from the stem port; the pattern-action reference (as for the earlier chips)",
+   "cross_section": "rectangle: 1035 um wide, 150 um deep",
+   "port_ends": "each arm ends in a half-circle of radius 517.5 um about its port centre; the wall guard (geometry.YChannel) closes each arm at the port-centre plane, half a width short of the real end",
+   "segments": [
+    {"id": "trunk", "port_m": [0.0, -0.00265], "width_m": 0.001035, "depth_m": 0.00015},
+    {"id": "arm_x_minus", "port_m": [-0.004625, 0.00265], "width_m": 0.001035, "depth_m": 0.00015},
+    {"id": "arm_x_plus", "port_m": [0.004625, 0.00265], "width_m": 0.001035, "depth_m": 0.00015}
+   ],
+   "segment_note": "trunk = the stem (the Y chip's trunk role: the walled segment); arm_x_minus / arm_x_plus = the crossbar's left / right arms"
+  },
+  "top_ports": [
+   {"id": "port_trunk", "center_xy_m": [0.0, -0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004]},
+   {"id": "port_arm_x_minus", "center_xy_m": [-0.004625, 0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004]},
+   {"id": "port_arm_x_plus", "center_xy_m": [0.004625, 0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004]}
+  ],
+  "pzt_model": "STEMINC SMPL7W8T02412WL rectangular plate, 7 x 8 x 0.2 mm",
+  "pzt": [
+   {"id": "side_y_minus", "label": "PZT1", "afg_channel": "B CH1", "center_local_m": [0, -0.00415, 0], "normal_local": [0, 1, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "side_y_plus", "label": "PZT2", "afg_channel": "B CH2", "center_local_m": [0, 0.00415, 0], "normal_local": [0, -1, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "end_x_minus", "label": "PZT3", "afg_channel": "A CH1", "center_local_m": [-0.00725, 0, 0], "normal_local": [1, 0, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "end_x_plus", "label": "PZT4", "afg_channel": "A CH2", "center_local_m": [0.00725, 0, 0], "normal_local": [-1, 0, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]}
+  ],
+  "pzt_size_note": "side_m = [along edge_axis_local (vertical), along the face (horizontal)]",
+  "pzt_order_note": "Same order and ids as the earlier chips (Y-, Y+, X-, X+), so the four action channels keep their meaning; on this chip they are PZT1-PZT4 in order",
+  "wiring_note": "User 2026-11-17: PZT1 (Y-, faces the stem end) and PZT2 (Y+) on AFG B CH1 / CH2; PZT3 (X-, left end of the crossbar) and PZT4 (X+) on AFG A CH1 / CH2. Each opposite pair is on one AFG. (The earlier chips had PZT1 = Y-, PZT2 = X-, PZT3 = Y+, PZT4 = X+ with each pair split across the two AFGs.)",
+  "acoustic_model": "Free-field water sources, as for the earlier chips: Rayleigh integral of each plate (acoustics.WaterSquares), no PDMS, walls or reflections"
+ }
+}

@@ -1,0 +1,3926 @@
+# 微泡响应模型工程（new_microbubble_world_model）
+
+这个工程放"预训练模型"这条线上的程序。现在有四部分：
+
+- `worldmodel/datagen`：**造样本的程序**。在仿真器里生成带小团的起始状态，按随机旋钮跑仿真，换成相机看到的泡泡团，写成样本。设置 `configs/generator.json` 现在让仿真器按"整团阻力"算（第 31、32 节）；12-08 造好的那批样本是按以前的算法算的，按新设置重新生成一批还没有做。
+- `worldmodel/model`：**响应模型**和它的训练、检验程序。两种：旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团（第 13 节）；旋钮 + 主要的团 + 离它最近的 3 个团 → 主要的团一步以后变成的团（第 15 节），后一种可以给每个近邻再加一个出口：几成把握它的泡会混进来（第 16 节）。
+- `worldmodel/planner`：**规划程序**和它的测试。给定此刻的泡泡团和想要的泡泡团，在模型里试很多组旋钮，挑出模型认为结果最接近目标的一组。第一次测试用答 4 个团的模型（第 14 节）；接上"主要的团 + 近邻"的模型、只给主要的团打分以后在同样的案例上重做了一遍（第 17 节）。这里还有一个不用模型的测试："只开一对相对的喇叭"，看泡泡团的变形跟不跟着喇叭的方向走（第 19 节）；和一个不走时间步的计算：每个团自己偏爱哪两个音调（"一起呼吸"和"跷跷板"），变形是不是按它排的（集体响应谱，第 20 节）。接着的"保持"测试把音调定在团自己跷跷板频率的 0.8、0.9、1.0 倍，同一组旋钮连着保持 10 步，看团能不能一直顺着连线被拉长（第 21 节）；再用它存下的粒子位置把变形以后的团的跷跷板频率重算一遍：团一被拉长这个频率就往下掉，音调落到它上面以后团就不再被拉长（第 22 节）。按这个结果做了"音调跟着团走"的测试：每一步开始前重新读团此刻的跷跷板频率，把音调定在它的 0.8 倍，和音调不变的做法比（第 23 节）。第 20–23 节这一段（声音怎么压在团上、整团怎么振、声力往哪边使、团怎么变、变了以后又怎样）用同一个团从头到尾走了一遍，画成一张流程图和两段动画（第 24 节）。流程图上声力是"顺着连线拉长、两边往里收"，按这个试了"拉 + 四面压"：拉的那一对之外再开垂直的那一对、让它的波峰压在团上，看团是不是被压长而不是被扯开（第 25 节）。再换一种做法，不拉，改成用外面的声阱压：只开一对喇叭时声阱是一条线，再开垂直的那一对时是一个点，按"线 → 点 → 线"切换，团原样（紧）和摊开（松）各走一遍（第 26 节）。这个办法缺一组把压实的团重新弄松的旋钮，先不算新的仿真，在已有的数据里找了一遍：有，是"波峰压在团上、音调按团的大小取"（第 27 节）。把这组旋钮和声阱接起来真算了一遍：弄松一步、压十步，依次换线形、点形、转过 90° 的线形声阱，压实的中团能先朝一个方向变窄、再朝垂直的方向变窄，不散；不弄松的一点不动（第 28 节）。再把别的配法全面扫了一遍（70 种配法 × 小、中、大的团 15 个起点）：声阱要开强，弄松的音调要按团的大小取，每一档大小都找到了比第 28 节更好的配法，可是最好的都落在扫的范围的边上（第 29 节）。第二轮扫描把声阱加强、把范围往边外延，又挑了 27 个没用过的起点，标准改成"一眼看得出"（长宽比变到 1.5 倍以上）：中团用"弄松一步 + 三对喇叭合成的声阱"做到了明显的形变（15 个起点里 11 个两个方向都明显，每片喇叭不超过单片的上限），大团还没有可靠的配法，小团还没算（第 30 节）。另有一个不在这条线上的验证测试：仿真器里一团粒子被拖着走时，阻力是全部泡泡的阻力加起来；换成把连在一起的一团当成一个实心球来算（"整团阻力"，仿真器里一个默认关着的开关），两种算法各算一遍，看团跟不跟得上挪动的声阱（第 31 节）。用户看完决定预训练改用整团阻力：样本生成器的设置改了，并把第 30 节里"三对喇叭合成的声阱"那一行在整团阻力下原样重算了一遍。结果是只用声阱压时形变和以前一样，弄松的那一步却把团整个甩走、扯散，第 30 节的配法基本不管用了（中团最好的那一种从 15 个起点里 11 个掉到 1 个）；整团阻力下的配法要重新找（第 32 节）。用户接着提出这是因为团不够大：单独长出 2000–16000 个泡（直径 59–155 µm）的团重算，团大了长宽比只多约 0.1，弄松照样把团甩走，大团还会沿零线漂出声阱，这个想法没有被证实；同时试了两种把大团算快的办法（解联立方程时留着旧分解每步只迭代修正；一组放 64 或 128 个泡），加速有限，不建议改正式的分组（第 33 节）。
+- `worldmodel/figures`：给一批样本、给模型的检验结果、给规划程序的测试画图、做动画。
+
+仿真器（`new_microbubble_aggregation`）和设备上用的跟踪程序（`new_microbubble_experiment/experiment/microbubble_tracking/bubble_tracker.py`）是外部依赖，靠 `PYTHONPATH` 找到，这里不复制它们的源码。
+
+## 1. 一条样本是什么
+
+一条**运行** = 一个起始状态 + 20 步旋钮（共 2.04 秒）。一步旋钮 = 一条**样本**：
+
+| | 内容 |
+|---|---|
+| 旋钮 | 音调（54 个里取一个）、16 片各自的强弱（0 到 1，关着 = 0）、先后（相位）、时长（固定 0.102 秒） |
+| 之前的泡泡团 | 这一步开始那张画面里面积最大的 4 个；每个 8 个数（位置 2、面积、长、宽、方向、腰、实心度）+ 上一步挪了多少（2 个数） |
+| 之后的泡泡团 | 这一步结束那张画面里，由这 4 个变来的团，最多 8 个格子，面积大的在前；每个 8 个数 |
+| 另外存着、不喂给模型 | 圆度、等效直径、弯、是否碰到画面边、4 个之外的暗区面积、画面里一共几个团 |
+
+位置都从 helmet 的对准点量起，单位微米：`along` 沿竖通道，`across` 横跨通道。
+
+**谁由谁变来**按泡的去向定：仿真里知道每个粒子在每张画面里落在哪个团的轮廓里，之后的某个团里只要有泡原来在之前的某个团里，就算由它变来。泡泡团的位置和形状仍然是跟踪程序量的。不用跟踪程序记的"合并、分裂"事件，是因为两个团在一帧（20.4 毫秒）之内并到一起时，跟踪程序的编号接不上（例子见 `figures/20261208_first_batch/fig_lineage.png`）。
+
+**第二种取法：主要的团 + 近邻**（第 15 节的模型用；从跑完的运行重新取，不重跑仿真）。每一步里面积最大的 4 个团各当一次"主要的团"，一个主要的团一条样本：
+
+| | 内容 |
+|---|---|
+| 旋钮 | 同上 |
+| 交给模型的团 | 4 个：第 0 个是主要的团，后面是离它最近的 3 个团，不论大小，从近到远；每个团的数同上。远近量边到边：中心距 − 两个团的等效半径 |
+| 要答的团 | 这一步结束那张画面里由主要的团变来的团，最多 4 个格子，面积大的在前；每个 8 个数 |
+
+## 2. 一条运行是怎么造出来的
+
+1. **画面位置**：画面（4 倍物镜，1280 × 720 像素 = 2228 × 1253 微米，长边沿竖通道）的中心在通道中线上、离对准点 ±1.9 毫米内随机取，一条运行里不动。
+2. **起始状态**（`starts.py`）：1–4 个大团（每个 64–2000 个泡，按对数均匀取：64–128、128–256……每翻一倍的那一段抽到的机会一样多；范围和抽法都是配置里的数）+ 2–64 个小团（面积是大团平均面积的 10–65 %），随机放在"相机看得到"和"仿真器有壁"两段重叠的那部分竖通道里，贴着通道顶。每个团自己分组（组数 = 泡数 / 16；"同拍 + 紧凑"，用 2.75 MHz 的试探声排），一组泡变成一个粒子。
+3. **旋钮**（`helmet.py`）：每一步全部重新随机抽。
+4. **仿真**（`simulate.py`）：原样调用仿真器预训练档的积分循环（集体耦合带时延、编译的接触步、浮力、竖通道四面壁）。声源是 helmet 的 16 片圆片（每片的声束形状由仿真器的 `WaterDiscs` 算，在显卡上算）；每个成员泡的振动查一张一次建好的大表（`vibration.py`），再由仿真器的 `GroupedResponse` 合成每个粒子的振动。
+5. **相机画面和跟踪**（`camera.py`）：每 20.4 毫秒把粒子画成一张相机画面（模糊、噪声按 4 倍物镜实测），用设备上那个跟踪程序找出泡泡团。
+6. **取样本**（`samples.py`）：每 5 张画面是一步，按第 1 节的定义取样本。
+
+一条运行在仿真器喊停时就结束（最常见的原因：有粒子走到了有壁那段竖通道的尽头，仿真器的保护规则 `PRETRAIN_WALL_GUARD`）。已经跑完的整步照常取样本，没跑完的那一步不要。
+
+## 3. 用到的数
+
+全部写在 `configs/generator.json`，每一块都有一句用途说明。想让某一批只改其中几个数，不用动这个文件：另写一个小的改动文件交给 `batch`（见第 4 节），格式是"哪一块 → 哪几个数"，例如 `{"start": {"bubbles_per_group": 16}}`；每条运行的 `RUN.json` 里记着它实际用的整份配置。
+
+和泡泡团大小、分组有关的数都在 `start` 这一块：
+
+| 数 | 现在的值 | 含义 |
+|---|---|---|
+| `large_clump_bubbles` | `[64, 2000]` | 每个大团的泡数范围；写 `null` = 用仿真器策略文件的 64–255 |
+| `large_clump_draw` | `log_uniform` | 在这个范围里怎么取：`log_uniform` 按对数均匀取（每翻一倍的那一段抽到的机会一样多，大的团少一些）；`uniform` 均匀取 |
+| `bubbles_per_group` | 16 | 一组几个泡（一组变成一个粒子） |
+| `group_cap_m`、`group_scale_m` | 7.56 微米、7.56 微米 | 分组时一组最多伸多远、"紧凑"按多大的尺度算；一组的泡数变了，这两个数按泡数的立方根跟着变（8 个：6 微米；32 个：9.52 微米） |
+
+这四个数原来是 8 个泡一组、6 微米、大团 64–255 个泡均匀取；第 7–10 节的样本和测试都是那时做的。第 11 节的对比之后改成现在的值，第 12 节是用它们跑的正式一批。早先两次测试（小步长对照、大团计时）的程序里写着当时的起始规则，重跑它们仍是当时的条件。
+
+**用户定过的**：helmet 芯片的通道 = 现在的 T 形通道（`inputs/apparatus_t_channel_16x11x6.json`），对准点 = 竖通道中点，画面长边沿竖通道；helmet v7 的 A 方案（16 片，直径 10 毫米，`inputs/helmet_v7A.json`）；音调 100 kHz–2.75 MHz 每 50 kHz 一个；每一步旋钮全部重抽；大团 1–4 个、每个 64–2000 个泡按对数均匀取，小团 2–64 个、小团面积 10–65 %；分组 = 泡数 / 16、同拍 + 紧凑、2.75 MHz 试探声、每个成员泡都查表；4 倍物镜画面、画面中心 ±1.9 毫米；最多 4 个团交给模型、8 个格子作答；仿真小步 0.51 毫秒（一步旋钮 = 200 个小步，一条运行 = 4000 个小步）；旋钮的两个声压数：`single_disc_pressure_at_aim_Pa` = 6 kPa（强弱 = 1 时，只开这一片在对准点产生的声压，每个音调都一样）、`largest_pressure_in_stem_Pa` = 30 kPa（一步里竖通道内声压最大处超过它时，这一步所有圆片的强弱一起按比例调小）。
+
+**我定的假设值**（没有经过确认）：
+
+| 数 | 取值 | 含义 |
+|---|---|---|
+| `on_probability` | 0.5 | 每片圆片这一步开着的概率 |
+| `step_s`、`steps_per_run` | 0.102 秒、20 步 | 一步多长、一条运行几步 |
+| `save_every_steps` | 40 | 每 20.4 毫秒存一次位置（一步 5 张画面） |
+| `radius_step_m` | 0.01 微米 | 泡的半径只取清单上的值（0.80–3.00 微米共 221 个），大表才能所有运行共用 |
+| `top_pressure_Pa` | 35 kPa | 大表填到多高的声压 |
+| `adhesion_per_bubble_pair_N` | 6 pN | 每对相碰的泡之间的粘力；粒子之间的粘力按"每单位切开的面上拉力相同"换算 |
+| `stem_end_margin_m` 等 | 50 微米等 | 起始时泡泡团离有壁段两端、侧壁、彼此之间留的距离 |
+
+两个声压数的来由（都不是从真 helmet 上量出来的）：
+
+- 和真实芯片挂钩的数只有一个：15–20 kPa，第一块 T 形通道芯片上（2.75 MHz，只开一片）条纹最强处的声压。它是这样得到的：仿真里取 15 kPa 时，散开的泡聚到条纹上的快慢和录像一致，录像落在 15 和 20 kPa 之间；不是用探头量的。
+- 30 kPa 是 15 kPa 的两倍，给"比那块芯片更响"留的余量（两倍是我取的，没有更硬的依据）。12-06 的旋钮表对比取的是 7.5、15、30 kPa 三档，查表和现算也只对比到 30 kPa（7 个音调），所以 30 kPa 同时是对比过的范围的上沿；大表填到 35 kPa，声压超出大表时程序报错停下。上限管的是竖通道里声压最大的那一处，泡不管走到通道里哪里都在这个范围里。
+- 6 kPa 是让"通道里最响的那一处"落在那块芯片的水平上、同时上限几乎不起作用的取值。16 片随机开关、强弱和先后随机时，最响处约是"一片的声压"的 3 倍（中位数，随音调 1.9–3.2 倍），最大的 1 % 才到约 5 倍（4.2–5.3 倍）。取 6 kPa：最响处中位数 17.8 kPa，1.3 % 的步被上限调小。取 3 kPa：中位数 8.9 kPa，98.7 % 的步比那块芯片轻；取 9 kPa：34 % 的步被调小；取 12 kPa：70 %（`fig_loudness_choice`）。5–7 kPa 都符合同样的理由，6 是取的整数。
+- 这两个数合起来决定泡实际处在多大的声压里：泡所在位置的声压是竖通道里最大声压的 0.44 倍（中位数；10 %–90 %：0.17–0.80 倍）。第一批样本里泡所在位置的声压中位数 7.4 kPa，90 % 在 14.0 kPa 以下，超过 15 kPa 的占 7.3 %（`fig_loudness`）。
+
+仿真小步 0.51 毫秒的来由：仿真器每个小步做一件事——按粒子此刻的位置算出力，假设这一小步里力不变，把粒子挪过去，再重新算力。小步越细算得越准，用时和小步数成正比。0.51 毫秒是仿真器的普通步长。第一批样本用的是 63.75 微秒（它的 1/8，2026-11-10 为"每个泡单独算、要看清泡团怎么裂"的运行定的：规矩是有泡一步挪超过半径三成的小步不超过 5 %）。预训练要的是趋势和算得快，所以做了两次对照，之后改成 0.51 毫秒：
+
+- 小对照（`data/20261208_step_size/`，图 `figures/20261208_step_size/fig_step_size`）：7 个起始状态 × 前 3 步旋钮 = 21 条样本，小步 31.875–510 微秒，以最细的为参照。样本说的事（有没有分裂、合并，用了几个格子）和参照一样的条数：63.75 微秒 17 条，127.5、255、510 微秒各 16 条；0.1 秒后粒子位置和参照相差（各起始状态的中位数）0.2 微米和 2.2–2.5 微米（相机一个像素 1.74 微米）。有粒子一步挪超过自身半径三成的小步，63.75 微秒时占 0–2.9 %，510 微秒时占 2.7–92 %。
+- 整批对照（第 8 节）：同样的 512 个种子用 0.51 毫秒重跑，整批的规律和第一批一致，用时是第一批的 21 %。
+
+## 4. 怎么跑
+
+环境：仿真器的 Python 环境，另加 `opencv-python-headless==4.10.0.84`（跟踪程序要用；和实验工程跟踪环境同一个版本）。
+
+```bash
+cd /home/lzy/projects/new_microbubble_world_model
+export PYTHONPATH=.:/home/lzy/projects/new_microbubble_aggregation:/home/lzy/projects/new_microbubble_experiment/experiment/microbubble_tracking
+PY=/home/lzy/projects/new_microbubble_aggregation/.venv/bin/python
+
+$PY -m worldmodel.datagen.generate table   configs/site_laptop.json                    # 建振动大表（只需一次）
+$PY -m worldmodel.datagen.generate run     configs/site_laptop.json OUT_DIR SEED [STEPS [CHANGES_JSON]]  # 跑一条（STEPS：只跑前几步）
+$PY -m worldmodel.datagen.generate batch   configs/site_laptop.json OUT_DIR FIRST LAST WORKERS [CHANGES_JSON]  # 成批跑种子 FIRST … LAST−1
+$PY -m worldmodel.datagen.generate collect OUT_DIR                                     # 汇总成 dataset.npz
+$PY -m worldmodel.datagen.generate retake  OUT_DIR WORKERS                             # 从跑完的运行按"主要的团 + 近邻"重新取样本（写 dataset_main_clump.npz；不重跑仿真）
+
+$PY -m worldmodel.figures.batch configs/site_laptop.json DATA_DIR FIG_DIR              # 四张图
+$PY -m worldmodel.figures.timing DATA_DIR FIG_DIR                                      # 计算时间花在哪里（fig_time）
+$PY -m worldmodel.figures.loudness configs/site_laptop.json DATA_DIR FIG_DIR           # 两个声压数（fig_loudness、fig_loudness_choice）
+$PY -m worldmodel.figures.movie configs/site_laptop.json DATA_DIR FIG_DIR SEED [SEED …]   # 每条运行一个 mp4
+$PY -m worldmodel.figures.compare DATA_A DATA_B [DATA_C …] FIG_DIR                     # 几批样本（同样的种子、只有一个设置不同）的规律对比，都和第一批比（fig_compare）
+$PY -m worldmodel.figures.groups  DATA_A DATA_B [DATA_C …] FIG_DIR                     # 一组几个泡不同的几批放在一起看（fig_group_size）
+$PY -m worldmodel.figures.sizes DATA_DIR REAL_NPZ FIG_DIR                              # 泡泡团的大小和真实录像对比（fig_sizes）
+
+$PY -m worldmodel.datagen.practice configs/model.json DATA_DIR PRACTICE_DIR             # 给响应模型出练习题（第 13 节；PRACTICE_DIR 必须是新文件夹；给哪个样本文件出题看配置的 data.file）
+```
+
+响应模型的训练和检验用带 PyTorch 的环境（实验工程里已有的 `experiment/.venv_baseline312`：Python 3.12、torch 2.5.1 CPU 版；没有新装任何包），只需要本工程在 `PYTHONPATH` 里；画图仍用仿真器的环境：
+
+```bash
+TORCH_PY=/home/lzy/projects/new_microbubble_experiment/experiment/.venv_baseline312/bin/python
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.train configs/model.json DATA_DIR MODEL_DIR     # 训练（MODEL_DIR 必须是新文件夹）；换成 configs/model_main_clump.json 就是"主要的团 + 近邻"的模型（第 15 节），configs/model_mix_in.json 是再加上"混进来"出口的（第 16 节）
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.check MODEL_DIR DATA_DIR                        # 在测试运行上检验
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.speed MODEL_DIR DATA_DIR                        # 量模型算一步要多久（写 MODEL_DIR/SPEED.json）
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.neighbours MODEL_DIR DATA_DIR                   # 把另外三个团换掉，模型给这个团的答案变多少（写 MODEL_DIR/NEIGHBOURS.npz）
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.wiring MODEL_DIR DATA_DIR                       # 连线上传的话换成不带邻居内容的平均，答案差多少（写 MODEL_DIR/WIRING.json）
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.neighbour_use MODEL_DIR DATA_DIR                # "主要的团 + 近邻"的模型：把近邻换掉、把最近的近邻挪近挪远，答案（和"混进来"的把握）变多少（写 MODEL_DIR/NEIGHBOUR_USE.npz）
+
+$PY -m worldmodel.figures.model configs/site_laptop.json DATA_DIR MODEL_DIR FIG_DIR      # 检验的图（fig_model_check、fig_model_examples）
+$PY -m worldmodel.figures.slope DATA_DIR MODEL_DIR FIG_DIR                               # 挪动方向和所在位置声压斜率的关系（fig_slope）
+$PY -m worldmodel.figures.practice DATA_DIR MODEL_DIR FIG_DIR                            # 练习题长什么样、模型答得怎样（fig_practice；模型要带练习题）
+$PY -m worldmodel.figures.variants FIG_DIR "名字=MODEL_DIR[,MODEL_DIR…]" ["名字=…" …]    # 几种训练办法的模型放在一起比（fig_variants）
+$PY -m worldmodel.figures.deformation DATA_DIR FIG_DIR MODEL_DIR [MODEL_DIR …]           # 各种变形抓住了多少（fig_deformation；同一种办法的一次或几次训练）
+$PY -m worldmodel.figures.turning DATA_DIR FIG_DIR                                       # 扁的团往哪边转是不是由声场决定（fig_turning；不用模型）
+$PY -m worldmodel.figures.performance configs/site_laptop.json DATA_DIR FIG_DIR DEFORMATION_JSON FIRST_DEFORMATION_JSON SLOPE_JSON
+                                                                                         # 各种表现放在一起看（fig_performance_overview、fig_performance_examples）；
+                                                                                         # 三个 JSON 是 deformation（现在的办法、第一版）和 slope 写的记录
+$PY -m worldmodel.figures.model_movie configs/site_laptop.json DATA_DIR MODEL_DIR FIG_DIR [SEED …]   # 模型的答卷动画，每条测试运行一个 mp4（不给 SEED 时按规则挑两条）
+```
+
+规划程序的测试分四步，前三步写进同一个文件夹 `TEST_DIR`（第一步时必须是新文件夹）；第一、三步用带 PyTorch 的环境，第二、四步用仿真器的环境。`MODEL_DIR` 是哪一种模型，目标就是哪一种（第 13 节的模型：4 个团变成的全部的团；第 15、16 节的模型：主要的团该变成的团，第 16 节的另按把握加权）：
+
+```bash
+PYTHONPATH=.:/home/lzy/projects/new_microbubble_aggregation $TORCH_PY -m worldmodel.planner.plan configs/planner.json configs/site_laptop.json MODEL_DIR DATA_DIR TEST_DIR   # 挑案例，给每个案例挑旋钮
+$PY -m worldmodel.planner.execute configs/site_laptop.json DATA_DIR TEST_DIR WORKERS [GROUPS]                                    # 仿真器照每一组旋钮各算一步（GROUPS：只算这几组，逗号隔开，比如 planner）
+PYTHONPATH=.:/home/lzy/projects/new_microbubble_aggregation $TORCH_PY -m worldmodel.planner.judge MODEL_DIR DATA_DIR TEST_DIR [OUT_DIR]   # 算出来的结果和目标比（所有的团、只看主要的团两种比法；OUT_DIR：JUDGED.npz 写到别的文件夹）
+$PY -m worldmodel.figures.planner configs/site_laptop.json DATA_DIR TEST_DIR FIG_DIR                                             # 第一次测试的图（fig_planner_test、fig_planner_case）
+$PY -m worldmodel.figures.planner_main_clump configs/site_laptop.json DATA_DIR FIRST_DIR TEST_DIR FIG_DIR PLAIN[,PLAIN…] MIX[,MIX…]   # 接上"主要的团 + 近邻"的模型以后和第一次测试对比（fig_planner_main_clump；第 17 节；整套命令在 data/20261209_planner_main_clump/run_test.sh）
+PYTHONPATH=.:/home/lzy/projects/new_microbubble_aggregation $TORCH_PY -m worldmodel.planner.together configs/planner.json DATA_DIR FIRST_DIR TEST_DIR OUT_NPZ MODEL_DIR [MODEL_DIR …]   # 同一种模型的几次训练各给已经算过仿真的几组旋钮打一遍分（不再算仿真；第 17 节）
+$PY -m worldmodel.figures.planner_together FIRST_DIR TEST_DIR FIG_DIR "名字=TOGETHER_NPZ" ["名字=TOGETHER_NPZ" …]                  # 几次训练一起打分，挑得会不会更好（fig_planner_together）
+$PY -m worldmodel.figures.spacing configs/site_laptop.json DATA_DIR MODEL_DIR TEST_DIR FIG_DIR                                   # 四个团离得多远，和结果有没有关系（fig_clump_spacing；先跑 model.neighbours）
+$PY -m worldmodel.figures.centre configs/site_laptop.json DATA_DIR TEST_DIR PLANNER_TEST_JSON FIG_DIR MODEL_DIR [MODEL_DIR …]    # 只看主要的团、中心节点的图：几项依据（fig_centre_node；每个 MODEL_DIR 先跑 model.neighbours）
+$PY -m worldmodel.figures.nearby configs/site_laptop.json DATA_DIR FIG_DIR MODEL_DIR [MODEL_DIR …]                               # 近处的团有没有影响（fig_nearby_clumps）
+$PY -m worldmodel.figures.main_clump configs/site_laptop.json DATA_DIR FIG_DIR OLD_DIR[,OLD_DIR…] NEW_DIR[,NEW_DIR…]             # "主要的团 + 近邻"的模型和原来的模型在同样的团上对比（fig_main_clump_model；第 15 节）
+$PY -m worldmodel.figures.neighbour_use configs/site_laptop.json DATA_DIR FIG_DIR MODEL_DIR [MODEL_DIR …]                        # 新模型里图网络起没起作用（fig_neighbour_use、fig_neighbour_split；每个 MODEL_DIR 先跑 model.neighbour_use）
+$PY -m worldmodel.figures.mix_in configs/site_laptop.json DATA_DIR FIG_DIR                                                          # "近邻的泡会不会混进来"这个标签长什么样（fig_mix_in；只读样本，不用模型）
+$PY -m worldmodel.figures.mix_in_model configs/site_laptop.json DATA_DIR FIG_DIR BASE_DIR[,BASE_DIR…] NEW_DIR[,NEW_DIR…]         # 带"混进来"出口的模型（NEW）和没有出口的（BASE）在同样的测试样本上对比（fig_mix_in_model；第 16 节；NEW_DIR 先跑 model.neighbour_use）
+$PY -m worldmodel.figures.architecture configs/site_laptop.json DATA_DIR MODEL_DIR FIG_DIR                                        # 带出口的模型的架构图（fig_model_architecture；第 16 节；MODEL_DIR 是一次训练，要有 check 写的 PREDICTIONS.npz）
+$PY -m worldmodel.figures.sample_movie configs/site_laptop.json DATA_DIR FIG_DIR [SEED]                                               # 训练数据的动画：一条典型的变形运行，带局部放大（第 16 节；不给 SEED 时按规则挑）
+$PY -m worldmodel.figures.objective configs/site_laptop.json DATA_DIR FIG_DIR MODEL_DIR [MODEL_DIR …]                              # 训练的目标（损失函数）画成图（fig_training_objective；第 16 节；第一个 MODEL_DIR 要有 check 写的 PREDICTIONS.npz）
+$PY -m worldmodel.figures.results configs/site_laptop.json DATA_DIR FIG_DIR PLANNER_JSON TOGETHER_JSON PLANNER_TEST_DIR MODEL_DIR [MODEL_DIR …]  # 汇报用的两张图，第一行的画面会动（fig_prediction_results、fig_planning_results，各有 mp4、PNG、PDF；第 18 节；第一个 MODEL_DIR 要有 check 写的 PREDICTIONS.npz）
+$PY -m worldmodel.figures.answer_movie configs/site_laptop.json DATA_DIR MODEL_DIR FIG_DIR [SEED …]                                # 模型的答卷动画（answer_run_XXXXXX.mp4；第 18 节；不给 SEED 时按规则挑两条测试运行）
+```
+
+"只开一对相对的喇叭"的测试（第 19 节）分四步，都用仿真器的环境，前三步写进同一个文件夹 `TEST_DIR`（第一步时必须是新文件夹）：
+
+```bash
+$PY -m worldmodel.planner.pairs plan configs/pair_test.json configs/site_laptop.json DATA_DIR TEST_DIR   # 出题：挑起点，定每一组旋钮（PLANS.npz、PLANS.json）
+$PY -m worldmodel.planner.execute configs/site_laptop.json DATA_DIR TEST_DIR WORKERS                      # 仿真器照每一组旋钮各算一步（和规划程序的测试是同一个执行程序）
+$PY -m worldmodel.planner.pairs measure DATA_DIR TEST_DIR                                                 # 量主要的团每一个时刻的位置和形状（MEASURED.npz）
+$PY -m worldmodel.figures.pairs configs/site_laptop.json DATA_DIR TEST_DIR FIG_DIR [all]                  # 数据图、动画、PAIR_TEST.json（写 all = 小、中、大的团都做动画，不写只做中等的）
+```
+
+集体响应谱（第 20 节）分两步，都用仿真器的环境；`TEST_DIR` 是上面那个测试的文件夹（起点从那里取），`SPECTRUM_DIR` 是新文件夹：
+
+```bash
+$PY -m worldmodel.planner.spectrum configs/site_laptop.json DATA_DIR TEST_DIR SPECTRUM_DIR WORKERS      # 每个起点 × 54 个音调 × 8 对喇叭 × 两种先后各算一次力（SPECTRUM.npz、SPECTRUM.json）
+$PY -m worldmodel.figures.spectrum configs/site_laptop.json DATA_DIR TEST_DIR SPECTRUM_DIR FIG_DIR      # 五张数据图、一段动画、COLLECTIVE_SPECTRUM.json
+```
+
+"保持"测试（第 21 节）分四步，都用仿真器的环境；`TEST_DIR`、`SPECTRUM_DIR` 是上面两个文件夹（起点和每个团的跷跷板频率从那里取），`HOLD_DIR` 是新文件夹。第二步这次在服务器上跑（`configs/site_server.json`），别的在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.pairs hold configs/hold_test.json configs/site_laptop.json DATA_DIR TEST_DIR SPECTRUM_DIR HOLD_DIR   # 出题：每个起点 8 个方向 × 3 个音调 + 声音全关（PLANS.npz、PLANS.json）
+$PY -m worldmodel.planner.execute SITE_JSON DATA_DIR HOLD_DIR WORKERS                                     # 仿真器照每一组旋钮连着保持 10 步
+$PY -m worldmodel.planner.pairs measure DATA_DIR HOLD_DIR                                                 # 量主要的团每一个时刻的位置和形状（MEASURED.npz）
+$PY -m worldmodel.figures.hold configs/site_laptop.json DATA_DIR HOLD_DIR FIG_DIR [no]                    # 四张数据图、九段动画、HOLD_TEST.json（写 no = 不做动画）
+```
+
+变形以后的团的跷跷板频率（第 22 节）分两步，都用仿真器的环境；`HOLD_DIR` 是上面"保持"测试的文件夹（粒子位置从那里取，不再算仿真），`DEFORMED_DIR` 是新文件夹。第一步这次在服务器上跑（`configs/site_server.json`），第二步在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.spectrum deformed SITE_JSON DATA_DIR HOLD_DIR DEFORMED_DIR WORKERS               # 每一次、每一步结束那一刻把 54 个音调扫一遍，再用原样的旋钮算一次力（DEFORMED.npz、DEFORMED.json）
+$PY -m worldmodel.figures.hold_modes DATA_DIR HOLD_DIR DEFORMED_DIR FIG_DIR [no]                           # 三张数据图、三段动画、HOLD_MODES.json（写 no = 不做动画）
+```
+
+"音调跟着团走"的测试（第 23 节）分四步，都用仿真器的环境；`HOLD_DIR` 是"保持"测试的文件夹（起点和方向从那里取），`FOLLOW_DIR` 是新文件夹。第二步这次在服务器上跑（`configs/site_server.json`），别的在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.follow plan configs/follow_test.json HOLD_DIR FOLLOW_DIR                         # 出题：每个起点 8 个方向 × 两种做法（PLANS.npz、PLANS.json）
+$PY -m worldmodel.planner.follow run SITE_JSON DATA_DIR FOLLOW_DIR WORKERS                                 # 算一步、读团此刻的跷跷板频率、定下一步的音调，连着 10 步（FOLLOWED.npz、FOLLOWED.json、EXECUTED.npz）
+$PY -m worldmodel.planner.pairs measure DATA_DIR FOLLOW_DIR                                                # 量主要的团每一个时刻的位置和形状（MEASURED.npz）
+$PY -m worldmodel.figures.follow DATA_DIR FOLLOW_DIR HOLD_DIR FIG_DIR [no]                                 # 五张数据图、四段动画、FOLLOW_TEST.json（写 no = 不做动画）
+```
+
+集体模态这一段的流程图和动画（第 24 节）分两步，都用仿真器的环境，这次都在笔记本上跑；`FOLLOW_DIR` 是上面"音调跟着团走"的文件夹（起点、方向和粒子位置从那里取，不再算仿真），`FLOW_DIR` 是新文件夹：
+
+```bash
+$PY -m worldmodel.planner.spectrum halves SITE_JSON DATA_DIR FOLLOW_DIR FLOW_DIR WORKERS                   # 每个起点 8 个方向 × 54 个音调各算一次力，把"沿连线变长"拆成"两半被推开"和"每一半自己变长"（HALVES.npz、HALVES.json）
+$PY -m worldmodel.figures.modes_flow SITE_JSON DATA_DIR FOLLOW_DIR FLOW_DIR FIG_DIR [no]                   # 流程图、一张数据图、两段动画、MODES_FLOW.json（写 no = 不做动画）
+```
+
+"拉 + 四面压"的测试（第 25 节）分四步，都用仿真器的环境；`FOLLOW_DIR` 是上面"音调跟着团走"的文件夹（起点和方向从那里取），`SQUEEZE_DIR` 是新文件夹。第二步这次在服务器上跑（`configs/site_server.json`），别的在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.follow squeeze configs/squeeze_test.json FOLLOW_DIR SQUEEZE_DIR                  # 出题：中等的团的每个起点 8 个方向 × 4 档强弱（PLANS.npz、PLANS.json）
+$PY -m worldmodel.planner.follow run SITE_JSON DATA_DIR SQUEEZE_DIR WORKERS                                # 同"音调跟着团走"的第二步（FOLLOWED.npz、FOLLOWED.json、EXECUTED.npz）
+$PY -m worldmodel.planner.pairs measure DATA_DIR SQUEEZE_DIR                                               # 量主要的团每一个时刻的位置和形状（MEASURED.npz）
+$PY -m worldmodel.figures.squeeze DATA_DIR SQUEEZE_DIR FOLLOW_DIR FIG_DIR [no]                             # 一张数据图、三段动画、SQUEEZE_TEST.json（写 no = 不做动画）
+```
+
+"声阱的形状"测试（第 26 节）分四步，都用仿真器的环境；`FOLLOW_DIR` 是上面"音调跟着团走"的文件夹（起点从那里取），`TRAP_DIR` 是新文件夹。这次四步都在笔记本上跑（`configs/site_laptop.json`）；第二步又在服务器上重跑了一遍（`configs/site_server.json`），两边比过：
+
+```bash
+$PY -m worldmodel.planner.trap plan configs/trap_test.json SITE_JSON DATA_DIR FOLLOW_DIR TRAP_DIR          # 出题：中等的、大的团的每个起点 2 个方向 × 原样、摊开（PLANS.npz、PLANS.json）
+$PY -m worldmodel.planner.trap run SITE_JSON DATA_DIR TRAP_DIR WORKERS                                     # 线形声阱 10 步、点形声阱 10 步、线形声阱 10 步，一步一步算（TRAPPED.npz、TRAPPED.json、EXECUTED.npz）
+$PY -m worldmodel.planner.pairs measure DATA_DIR TRAP_DIR                                                  # 量主要的团每一个时刻的位置和形状（MEASURED.npz）
+$PY -m worldmodel.figures.trap DATA_DIR TRAP_DIR FIG_DIR [no]                                              # 一张数据图、三段动画、TRAP_TEST.json（写 no = 不做动画）
+```
+
+在已有的数据里找"弄松的旋钮"（第 27 节）分三步，都用仿真器的环境，不算新的仿真；`SEARCH_DIR` 是新文件夹，后面跟的是上面那几个测试的文件夹（"只开一对喇叭""保持""音调跟着团走""拉 + 四面压""声阱的形状"）。头两步这次在服务器上跑，第三步在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.loosen measure DATA_DIR SEARCH_DIR WORKERS PAIR_DIR HOLD_DIR FOLLOW_DIR SQUEEZE_DIR TRAP_DIR   # 量：每一步、每个够大的团有多紧、多大、相机看它还是不是一个团（LOOSEN.npz、LOOSEN.json）
+$PY -m worldmodel.planner.loosen search SEARCH_DIR                                                         # 找：按音调、团的直径分格子，数"变松了又没散""散了"各占几成（FOUND.json）
+$PY -m worldmodel.figures.loosen DATA_DIR SEARCH_DIR FIG_DIR [no]                                          # 一张数据图、一段动画、LOOSEN_FIGURES.json（写 no = 不做动画）
+```
+
+"弄松 → 压"的循环测试（第 28 节）和它的参数扫描（第 29 节）用同一个程序，都用仿真器的环境；`FOLLOW_DIR` 是上面"音调跟着团走"的文件夹（起点从那里取），`CYCLE_DIR` 是新文件夹。头两步这次在服务器上跑（`configs/site_server.json`），画图在笔记本上：
+
+```bash
+$PY -m worldmodel.planner.cycle plan configs/cycle_test.json DATA_DIR FOLLOW_DIR CYCLE_DIR                 # 出题：每个起点 × 每一种参数组合（PLANS.npz、PLANS.json）；扫描换成 configs/cycle_scan.json
+$PY -m worldmodel.planner.cycle run SITE_JSON DATA_DIR CYCLE_DIR WORKERS                                   # 一次一次算，每张画面量一次（CYCLED.npz、CYCLED.json）；中途断了再跑一遍这一句就接着算
+$PY -m worldmodel.figures.cycle case DATA_DIR CYCLE_DIR FIG_DIR [no]                                       # 循环测试：一张数据图、一段动画、CYCLE_TEST.json（写 no = 不做动画）
+$PY -m worldmodel.figures.cycle scan DATA_DIR CYCLE_DIR FIG_DIR [no]                                       # 参数扫描：一张数据图、一段动画、CYCLE_SCAN.json（写 no = 不做动画）
+$PY -m worldmodel.planner.cycle starts configs/cycle_extend.json SITE_JSON DATA_DIR FOLLOW_DIR STARTS_DIR  # 第二轮扫描（第 30 节）：再挑一批没用过的起点；之后 plan 的 FOLLOW_DIR 写这个 STARTS_DIR
+$PY -m worldmodel.planner.cycle run SITE_JSON DATA_DIR CYCLE_DIR WORKERS 8:g0062,40:g0061                  # 只算写出来的那几次（起点:组）
+$PY -m worldmodel.planner.cycle gather DATA_DIR CYCLE_DIR                                                  # 只汇总：中途停下、还有没算的时候，把已经量完的写成 CYCLED.npz
+$PY -m worldmodel.figures.cycle extend DATA_DIR CYCLE_DIR FIG_DIR [no|yes [MOVIE_DIR]]                     # 第二轮扫描：两张数据图、一段动画、CYCLE_EXTEND.json；MOVIE_DIR = 另算了一遍的那些次（动画用它的数）
+$PY -m worldmodel.planner.cycle plan configs/cycle_large.json DATA_DIR STARTS_DIR CYCLE_DIR                 # 大团"多弄松几步、每步轻一点"的试算：出题（49 种配法 × 12 个大团起点，data/20261213_cycle_large/；出了题，还没算）
+$PY -m worldmodel.figures.cycle gentle DATA_DIR CYCLE_DIR FIG_DIR [no]                                     # 这个试算的图：一张数据图、一段动画、CYCLE_GENTLE.json
+$PY -m worldmodel.planner.drag plan configs/drag_test.json SITE_JSON DATA_DIR CYCLE_DIR DRAG_DIR             # "整团阻力"的验证测试（第 31 节）：出题，并把不走时间步的那部分算完（PLANS.npz、PLANS.json）；CYCLE_DIR = 第二轮扫描的文件夹
+$PY -m worldmodel.planner.drag run SITE_JSON DATA_DIR DRAG_DIR WORKERS                                     # 走时间步：声阱挪一下、声阱匀速走，两种阻力各算一遍（FOLLOWED.npz、FOLLOWED.json）；中途断了再跑一遍这一句就接着算
+$PY -m worldmodel.figures.drag SITE_JSON DATA_DIR DRAG_DIR FIG_DIR [SPEED]                                 # 这个测试的图：一张数据图、一段动画（声阱以 SPEED 微米每秒走，不写 = 200）、DRAG.json
+$PY -m worldmodel.planner.cycle plan configs/cycle_body.json DATA_DIR STARTS_DIR CYCLE_DIR                  # "弄松 → 压"在整团阻力下重算（第 32 节）：出题，第二轮扫描里三对喇叭的声阱那一行（8 种弄松 × 27 个中团、大团起点）；之后 run 同上
+$PY -m worldmodel.figures.cycle body DATA_DIR CYCLE_DIR FIG_DIR yes|no SCAN_DIR [MOVIE_DIR]                # 这个对照的图：一张数据图、一段动画、CYCLE_BODY.json；SCAN_DIR = 第二轮扫描（以前的算法），MOVIE_DIR = 它另算了一遍、存着粒子位置的那些次
+$PY -m worldmodel.planner.size starts configs/size_starts.json SITE_JSON STARTS_DIR WORKERS [BUBBLES] [CHANGES_JSON]   # "团的大小"测试（第 33 节）：单独长一个大团当起点；BUBBLES = 只造这几种泡数（逗号隔开）；CHANGES_JSON = configs/size_group_064.json 或 size_group_128.json（一组放 64、128 个泡）
+$PY -m worldmodel.planner.size list configs/size_starts.json STARTS_DIR                                    # 把造好的起点列成清单（PLANS.npz、PLANS.json）；之后 planner.cycle plan configs/size_cycle.json STARTS_DIR STARTS_DIR TEST_DIR 出题，run 同上
+$PY -m worldmodel.planner.size timing configs/size_timing.json SITE_JSON STARTS_DIR TIMING_DIR NAME        # 计时：同一个起点，"每步重新分解"和"旧分解 + 迭代修正"各算一小段，量一个仿真小步各部分用多久（TIMING_DIR/NAME.json）
+$PY -m worldmodel.planner.size forces configs/size_forces.json SITE_JSON FORCES_DIR NUMBER [THREADS]       # 声力核对：NUMBER 号起点，每个泡单独算当标准，和几种分组算出来的声力比（FORCES_NUMBER.json）
+$PY -m worldmodel.figures.size test STARTS_DIR TEST_DIR TIMING_DIR EARLIER_DIR FIG_DIR [no]                # 这个测试的图：一张数据图、三段动画、SIZE_TEST.json；EARLIER_DIR = data/20261213_cycle_body（以前那一轮，当背景）
+$PY -m worldmodel.figures.size groups configs/size_forces.json FORCES_DIR FIG_DIR [no]                     # 一组放 16、64、128 个泡的对比：一张数据图、一段动画、SIZE_GROUPS.json
+```
+
+配置里有练习题（`practice` 一块）时，训练前要先出题：练习题文件的位置写在 `practice.file` 里（`configs/model.json` 的是 `data/20261208_practice/practice.npz`，`configs/model_main_clump.json` 和 `configs/model_mix_in.json` 的是 `data/20261209_practice_main_clump/practice.npz`）。
+
+`configs/site_*.json` 写这台机器上的路径和算力设置（仿真器在哪、大表放哪、声场用显卡还是 CPU）。`CHANGES_JSON` 是第 3 节说的改动文件，不给就全用 `configs/generator.json`。
+
+服务器上（路径换成 `/workspace/...`，用 `configs/site_server.json`，Python 是 `/workspace/envs/microbubble/bin/python`）：
+
+```bash
+cd /workspace/new_microbubble_world_model
+export PYTHONPATH=/workspace/new_microbubble_world_model:/workspace/new_microbubble_aggregation:/workspace/new_microbubble_experiment/experiment/microbubble_tracking
+setsid nohup /workspace/envs/microbubble/bin/python -m worldmodel.datagen.generate batch \
+  /workspace/new_microbubble_world_model/configs/site_server.json \
+  /workspace/new_microbubble_world_model/data/<日期_名字> FIRST LAST 15 < /dev/null > <记录文件> 2>&1 &
+```
+
+同一个种子得到同一个起始状态和同一串旋钮（笔记本和服务器对比过种子 1：旋钮逐位相同，起始位置只差最后一位小数）。之后的运动在两台机器上不保证相同：种子 1 的前 1.04 秒两边一样，之后走岔了（原因没有查）。成批跑时已经有 `RUN.json` 的运行会跳过，所以中断后用同一条命令接着跑；想要更多样本，把 `LAST` 改大再跑一次。每条运行只用一个线程，`WORKERS` 是同时跑几条（服务器配额 15.36 核，用 15）。
+
+同步到 GitHub（仓库 `OZAKI39/trial_shape_change`，2026-12-13 用户要求）：只带运行要用的代码、关键数据和日志，带什么、不带什么写在 `tools/sync_to_github.py` 开头；仓库首页的说明取自 `tools/sync_to_github_README.md`。`GIT_DIR` 是一个只有 git 记录、没有工作文件的文件夹（`git clone --bare` 得到）；不复制源文件，仿真器和实验工程各自的 git 记录不动。
+
+```bash
+python3 tools/sync_to_github.py list                       # 只列清单：各部分多少个文件、多少 MB
+python3 tools/sync_to_github.py commit GIT_DIR MESSAGE     # 把清单里的文件做成一次提交，接在 main 分支后面
+git --git-dir=GIT_DIR push origin main
+```
+
+## 5. 写出来的文件
+
+```
+OUT_DIR/
+  runs/run_<种子>/
+    RUN.json         这条运行的全部说明：画面位置、起始状态、是否跑完、停下的原因、用时、所用配置
+    start.npz        起始状态（粒子，和它们代表的泡）
+    knobs.npz        每一步的旋钮
+    trajectory.npz   每 20.4 毫秒一次的粒子位置
+    objects.npz      跟踪程序找到的泡泡团（每帧每个一行）、事件、轮廓
+    samples.npz      按步取好的样本
+    sim/             仿真器自己的输出（SUMMARY.json、trajectory.h5）
+  dataset.npz        所有运行的样本拼在一起，一行一条样本
+  DATASET.json       统计和每条运行的一行摘要
+  dataset_main_clump.npz    "主要的团 + 近邻"的样本（generate retake 写的），一行 = 一步里的一个主要的团
+  DATASET_MAIN_CLUMP.json   它的统计
+```
+
+`dataset.npz` 里的数组（N = 样本数）：
+
+| 数组 | 形状 | 内容 |
+|---|---|---|
+| `tone_Hz`, `duration_s`, `strength`, `timing_rad` | N, N, N×16, N×16 | 这一步的旋钮 |
+| `last_tone_Hz` 等 | 同上 | 上一步的旋钮（第一步为 0，`has_history` 为假） |
+| `before`, `before_mask` | N×4×10, N×4 | 之前的泡泡团（8 个数 + 上一步挪了多少），和哪几个位置真的有团 |
+| `after`, `after_mask` | N×8×8, N×8 | 之后的泡泡团，和哪几个格子用上了 |
+| `after_from` | N×8×4 | 之后的每个团里，来自 4 个之中每一个的泡占这个团的几成 |
+| `split`, `merge`, `merge_with_other` | N | 这一步有没有分裂、4 个之间的合并、和 4 个之外的团合并 |
+| `lost`, `unseen_fraction` | N×4 | 4 个之中哪个已经找不到由它变来的团；每个的泡有几成不在任何认出来的团里 |
+| `before_extra`, `after_extra`, `outside_area_um2`, `objects_in_view` | | 只存不喂的数 |
+| `seed`, `step`, `view_centre_y_um`, `stem_peak_Pa` | N | 哪条运行的第几步、画面位置、这一步竖通道里最大的声压 |
+
+`dataset_main_clump.npz` 里和上面不一样的数组（M = 样本数；旋钮、`seed`、`step` 等同上）：
+
+| 数组 | 形状 | 内容 |
+|---|---|---|
+| `row`, `clump` | M | 这条样本出自 `dataset.npz` 的第几行、主要的团是那一步里第几大的团（从 0 数） |
+| `before`, `before_mask`, `before_id` | M×4×10, M×4, M×4 | 交给模型的团：第 0 个是主要的团，后面是离它最近的 3 个，从近到远；哪几个位置真的有团；跟踪程序的编号 |
+| `before_gap_um` | M×4 | 每个团和主要的团边到边隔多远（主要的团自己记 0） |
+| `after`, `after_mask`, `after_id` | M×4×8, M×4, M×4 | 主要的团变成的团，面积大的在前 |
+| `after_from` | M×4×4 | 要答的每个团里，来自交给模型的每一个团的泡占这个团的几成 |
+| `split`, `merge`, `merge_with_other` | M | 主要的团变成了不止一个团；要答的团里有来自近邻的泡；要答的团里有来自没交给模型的团的泡 |
+| `lost`, `unseen_fraction` | M | 主要的团已经找不到由它变来的团；它的泡有几成不在任何认出来的团里 |
+
+## 6. 仿真器那边为此改了什么
+
+只改了一处，方程和算法没有动：`microbubble/forces.py` 里检查指令的地方原来写死"4 路"，现在按声源个数来（4 片的芯片仍是 4，helmet 是 16）；`microbubble/gpu.py` 的两个显卡声场类补了一个同名属性 `elements` 供它读。
+
+## 7. 第一批样本（2026-12-08，服务器，小步 63.75 微秒）
+
+`data/20261208_first_batch/`（种子 0–511，8 个泡一组、大团 64–255 个泡均匀取，服务器上 15 条同时跑），图和动画在 `figures/20261208_first_batch/`，全部数字在 `DATASET.json`。
+
+| | |
+|---|---|
+| 运行 | 512 条；434 条跑满 20 步，78 条提前结束（全部是有粒子走到了有壁段的尽头） |
+| 样本 | 9332 条（跑满时是 10240 条的 91 %） |
+| 用时 | 服务器 108 分钟：每小时 285 条运行、约 5200 条样本；一条跑满的运行 45–1032 秒（中位数 150 秒），随粒子数增加 |
+| 每个仿真小步 | 平均：声场 0.62 毫秒、查表 1.16、耦合求解 1.29、接触 1.42 |
+| 计算时间的去向（整批 26.1 个核时，`fig_time`） | 一条运行 = 32000 个小步，一步接一步，只用一个核。接触步 22.6 %、查表 18.5 %、粒子两两之间的力 15.9 %、耦合求解 10.3 %、耦合的检查 10.2 %、声场（显卡）9.9 %、画面和跟踪 6.0 %、其余 6.7 %。粒子 200 个以上的运行占条数的 15 %、占时间的 37 % |
+| 每个音调的样本数 | 148–192 条 |
+| 竖通道里最大的声压 | 中位数 17.8 kPa（5 %–95 %：9.1–26.5 kPa）；1.1 % 的步被 30 kPa 上限调小 |
+| 泡所在位置的声压（每一步开始时，`fig_loudness`） | 中位数 7.4 kPa（10 %–90 %：2.8–14.0 kPa），最大的 1 % 在 20.3 kPa 以上；各音调的中位数 6.2–8.5 kPa |
+| 交给模型的泡泡团里这一步分裂的 | 37122 个里 7.5 %；1.0–1.5 MHz：所在位置声压 3 kPa 以下 3.5 %，12 kPa 以上约 32 %；0.65 MHz 及以下、2.5 MHz 及以上在各档声压下都不超过 3.3 % |
+| 有分裂的样本 | 22.1 %（1.0–1.5 MHz 一段 52 %，1.15 MHz 最多：58 %；0.65 MHz 及以下 1.7 %，2.5 MHz 及以上 2.3 %） |
+| 4 个之间合并 / 和 4 个之外的团合并 | 2.9 % / 18.2 % |
+| 找不到去向的团 | 0.56 % 的样本里有 |
+| 8 个格子不够用 | 23 条样本（0.25 %） |
+| 泡泡团挪动的快慢（没有分裂合并的样本，中位数） | 0.1–0.2 MHz：21 微米/秒；0.55–0.65 MHz：191 微米/秒；2.65–2.75 MHz：18 微米/秒 |
+
+提前结束的 78 条运行，画面中心都在 +0.3 毫米以上（222 条里的 68 条）或 −1.4 毫米以下（60 条里的 10 条）：这些画面里包含了有壁段的尽头。画面中心在两者之间的 230 条全部跑满。
+
+图：`fig_run`（一条运行的全貌）、`fig_samples`（三条样本）、`fig_lineage`（一帧之内的合并）、`fig_dataset`（整批统计）、`fig_time`（计算时间的去向，数在 `TIME.json`）、`fig_loudness`、`fig_loudness_choice`（两个声压数，数在 `LOUDNESS.json`）；动画：`run_000012.mp4`、`run_000161.mp4`、`run_000487.mp4`。画图时挑了哪条运行、哪一步记在 `FIGURES.json`。
+
+服务器上的原件在 `/workspace/new_microbubble_world_model/data/20261208_first_batch/`（含每条运行的 `sim/trajectory.h5`；本机这份没有取这个文件，其余相同）。
+
+## 8. 同样的种子、小步 0.51 毫秒的一批（2026-12-08，服务器）
+
+`data/20261208_step_0p51ms/`（种子 0–511，和第一批是同样的起始状态和旋钮，只有小步长不同；服务器上 15 条同时跑），图和动画在 `figures/20261208_step_0p51ms/`，两批对比的全部数字在那里的 `COMPARE.json`。对比图是 `fig_compare`，带状范围 = 把 512 个种子有放回地重抽 300 次的 2.5 %–97.5 % 范围。
+
+| | 第一批（63.75 微秒） | 这一批（0.51 毫秒） |
+|---|---|---|
+| 运行 | 512 条；434 条跑满，78 条提前结束 | 512 条；435 条跑满，77 条提前结束（原因同样全部是有粒子走到了有壁段的尽头） |
+| 样本 | 9332 条 | 9279 条 |
+| 服务器用时 | 108 分钟（每小时约 5200 条样本） | 22.6 分钟（每小时约 24600 条样本） |
+| 一条跑满的运行 | 中位数 150 秒 | 中位数 34 秒 |
+| 计算量 | 26.1 个核时 | 5.4 个核时 |
+| 有分裂的样本 | 22.1 % | 23.4 % |
+| 　其中 0.65 MHz 及以下 / 0.7–0.95 / 1.0–1.5 / 1.55–2.45 / 2.5 MHz 及以上 | 1.7 / 30.9 / 52.0 / 22.0 / 2.3 % | 1.2 / 32.1 / 52.7 / 25.1 / 2.8 % |
+| 4 个之间合并 / 和 4 个之外的团合并 | 2.9 % / 18.2 % | 2.9 % / 18.3 % |
+| 找不到去向的团 | 0.56 % 的样本里有 | 0.61 % |
+| 8 个格子不够用 | 23 条样本 | 25 条 |
+| 挪动的快慢（中位数，0.1–0.2 / 0.55–0.65 / 1.0–1.1 / 1.9–2.0 / 2.65–2.75 MHz） | 21 / 191 / 89 / 30 / 18 微米/秒 | 21 / 199 / 88 / 31 / 19 微米/秒 |
+
+两批之间看得出的差别只有一处：1.55–2.45 MHz 这一段有分裂的样本多了 3.2 个百分点（重抽范围 +1.5 到 +4.7），整批合计多 1.3 个百分点（+0.6 到 +2.2）。其余各项的差都落在重抽范围之内。第一步旋钮（两批起始状态相同）里同一个团挪的距离，1303 对里排序相关 0.994，这一批 ÷ 第一批的中位数 1.00（10 %–90 %：0.97–1.04）。每条运行跑完的步数，479 条相同，18 条这一批少，15 条这一批多。
+
+小步放大以后，每个小步本身贵了约两成（中位数 4.3 → 5.1 毫秒，主要是接触步），而画相机画面和跟踪的用时不随小步数变，所以整批用时是第一批的 21 %，不是 1/8；现在占用时最多的是画面和跟踪（29 %，`fig_time`）。
+
+图：`fig_compare`（两批对比）、`fig_run`、`fig_samples`、`fig_lineage`、`fig_dataset`、`fig_time`；动画：`run_000012.mp4`（和第一批的 `run_000012.mp4` 是同一个起始状态和旋钮）。
+
+服务器上的原件在 `/workspace/new_microbubble_world_model/data/20261208_step_0p51ms/`（含每条运行的 `sim/trajectory.h5`；本机这份没有取这个文件，其余相同）。
+
+## 9. 泡泡团的大小和真实录像对比
+
+仿真样本里的泡泡团是设备上那个跟踪程序从仿真画面里找出来的。把同一个程序、同样的参数用到真实录像的画面上（实验工程 `experiment/validation/20261208_clump_sizes_tracker/`，录像只读），两边就是同一把尺子；画面的比例也相同（4 倍物镜，每像素 1.74 微米）。真实录像都来自现用芯片、2.75 MHz、0.35 Vpp，分三组：11-30 第一次充液（从散开的泡开始，响着的 10 秒里每 0.5 秒一张）、11-30 连响三次（共 30 秒，同样每 0.5 秒一张）、12-01 十次按计划的运行开声前 0.1 秒那一张（泡泡团已经聚好、停着）。仿真一侧是第 8 节那批的 9279 条样本。图 `figures/20261208_clump_sizes/fig_sizes`，数字在同一文件夹的 `SIZES.json`。
+
+| | 画面 | 最大 4 个，每个的面积（平方微米；中位数，10 %–90 %） | 折成圆的直径（微米） | 中位数是仿真的几倍 | 不超过仿真最大那 1 %（1533 平方微米）的占 | 4 个之外的团的面积（平方微米） |
+|---|---|---|---|---|---|---|
+| 仿真样本（交给模型的团） | 9279 条样本 | 621（276–1030） | 28（19–36） | 1 | — | 194（85–403） |
+| 11-30 第一次充液，响着 | 19 张 | 1236（915–1654） | 40（34–46） | 2.0 | 83 % | 100（45–467） |
+| 11-30 连响三次，响着 | 57 张 | 2945（1826–5009） | 61（48–80） | 4.7 | 1.8 % | 94（45–945） |
+| 12-01 聚好的团，开声前 | 10 张 | 5386（2023–13091） | 83（51–129） | 8.7 | 10 % | 112（45–363） |
+
+- **交给模型的大团，仿真里的比真实的小。** 和刚开始聚的头 10 秒比，小一半；和聚了 10–30 秒的、以及已经聚好停着的比，面积小到 1/5–1/9（直径小到 1/2–1/3），两边的范围几乎不重叠。原因是那一批的起始状态里一个大团最多 255 个泡：这样的团在画面里约 1000 平方微米，样本里合并以后最大的 1 % 也只到 1533 平方微米。
+- **4 个之外的小团，大小相当。** 真实画面里多出来的是比 85 平方微米还小的碎屑（单个泡、几个泡），碎屑按已定的做法不放进仿真；连响三次那段另有一成的"小团"比仿真里的大（到 945 平方微米）。
+- **真实的大团相当于多少个泡（估计）。** 仿真起始状态里 9661 个团（3–255 个泡）的泡数和画面里的面积符合"面积 = 29.4 × 泡数^0.655"。把这条线往大处延伸，三组真实录像的"最大 4 个"相当于 301（190–470）、1134（547–2551）、2850（639–11058）个泡。这是延伸出去的估计：它假定真实的团和仿真的团一样越大越厚，真实的团有多厚没有量过；量过的只有面积。
+- **大小在仿真样本里是管用的数。** 按面积分成 300 以下、300–600、600–900、900 以上四档：1.0–1.5 MHz 时一个团分裂的比例是 0.2 %、10.6 %、31.1 %、29.1 %；没有分裂合并时挪动的中位速度是 91、42、29、23 微米/秒。所以真实画面里那些更大的团，落在样本没有覆盖的范围里。
+
+真实录像只有一块芯片、一组旋钮下的两天；12-01 的十张画面拍的是同一个位置上连着跑的同一批团，不是十批互不相干的团。
+
+这一节量的是当时那一批（大团最多 255 个泡）。大团改成 64–2000 个泡以后，同一种对比见第 12 节。
+
+## 10. 大团加大以后要算多久（计时测试，2026-12-08，服务器）
+
+第 9 节说明交给模型的大团比真实的小，原因是一个大团最多 255 个泡。加大之前先量用时：把"每个大团多少个泡"定在 255、500、1000、2000、4000 五档，每档三种起始状态各跑一条，共 15 条，在服务器上 15 条同时跑（和成批造样本时一样，每条一个线程）。三种起始状态是 200 个种子按粒子数排在第 10、50、90 百分位的那三个：团少（2 个大团 + 3 个小团）、中等（4 + 4）、团多（4 + 45）；同一个种子在各档里团的个数相同，每个团的泡数按规则跟着变多。其余全部照造样本的规则（小团面积是大团的 10–65 %、8 个泡一个粒子、同样的旋钮、小步 0.51 毫秒）。每条运行的仿真最多算 1200 秒，到时停下，没跑完的用已经算完的小步推出整条的用时。程序和原始结果在 `data/20261208_large_clump_timing/`（`RESULTS.json`、`timing.log`），图 `figures/20261208_large_clump_timing/fig_large_clumps`，汇总和估算在同一文件夹的 `SUMMARY.json`。
+
+一条完整运行（20 步旋钮）的用时，括号里是粒子数；带 * 的是推出来的：
+
+| 每个大团的泡数 | 团少 | 中等 | 团多 | 起始时最大那个团在画面里的面积（平方微米） |
+|---|---|---|---|---|
+| 255（当时的上限） | 25 秒（71） | 55 秒（161） | 2.9 分（359） | 1033–1112 |
+| 500 | 47 秒（136） | 2.9 分（314） | 8.8 分（703） | 1484–1645 |
+| 1000 | 2.2 分（275） | 10 分（632） | 71 分*（1402） | 2199–2466 |
+| 2000 | 9.2 分（549） | 41 分*（1264） | 3.0 小时*（2808） | 3405–3872 |
+| 4000 | 43 分*（1102） | 3.3 小时*（2526） | 15 小时*（5618） | 6183–6262（团多那条只算出 4 张画面，没有量到） |
+
+- **程序在每一档都能跑。** 15 条都没有出错，停下的原因全部是到了 1200 秒；耦合求解的检查值最小 0.042（警戒线 0.001）；内存最多 4.7 GB。造起始状态要 0.4–114 秒，画面和跟踪每条约 12 秒，都不随大小明显变贵。
+- **用时跟着粒子数的平方走。** 15 条运行符合"一个小步的毫秒数 = 0.00051 × 粒子数^1.97"（偏得最多的一条差 1.6 倍）：粒子数翻一倍，用时约 4 倍。粒子多了以后时间花在耦合求解和它的检查上（5618 个粒子时一个小步 13.4 秒，其中 9.2 秒），其次是接触步（2.6 秒）；声场和查表可以不计（8 毫秒、60 毫秒）。
+- **和真实录像比**（第 9 节，"最大 4 个"面积的中位数：第一次充液 1236、连响三次 2945、聚好的团 5386 平方微米）：500 个泡盖住第一次充液；1000 个泡还不到连响三次的中位数；2000 个泡超过连响三次的中位数；4000 个泡超过聚好的团的中位数（那一组最大的一成在 13000 以上，仍然够不着）。
+
+**一批 512 条要多久（估算，没有跑）。** 用上面那条用时规律，按造样本的规则抽出 512 个种子各有多少粒子，每条运行 = 小步用时 × 4000 + 画面和跟踪 12 秒，服务器上平均 14.5 条同时算。两种抽法：当时的抽法是大团的泡数在 64 到上限之间均匀取；另一种是按对数均匀取（64–128、128–256……每翻一倍的那一段抽到的机会一样多，和小团个数的抽法一样），大的团少一些。
+
+| 上限 | 均匀取：一批用时 | 每小时样本 | 按对数均匀取：一批用时 | 每小时样本 | 最长的一条运行 | 有超过 1000 个泡的团的运行占 |
+|---|---|---|---|---|---|---|
+| 255 | 0.43 小时 | 约 21600 | — | — | — | — |
+| 500 | 1.1 小时 | 约 8400 | 0.70 小时 | 约 13200 | 0.2 小时 | 0 |
+| 1000 | 3.6 小时 | 约 2570 | 1.7 小时 | 约 5500 | 0.7 小时 | 0 |
+| 2000 | 13.1 小时 | 约 710 | 4.6 小时 | 约 2030 | 2.2 小时 | 46 % |
+| 4000 | 49.7 小时 | 约 190 | 13.4 小时 | 约 690 | 7.5 小时 | 62 % |
+
+后两列是按对数均匀取时的数。对这个估算的检查：上限 255 那一行就是第 8 节那批样本，估出来 0.43 小时，实际跑了 22.6 分钟（0.38 小时）；只算仿真的部分，估 3.7 个核时，实测 3.26 个核时。估算比实际高一成多。上限 1000 以上的行靠的是 15 条计时运行，其中 7 条没有跑完整条。"按对数均匀取"这一栏是把按均匀抽出的数换算过去算的。第 11 节用这种抽法、上限 2000 实际跑了 128 条（8 个泡一组）：15.1 个核时，折成 512 条是 4.2 小时的算力（这里估的是 4.6 小时）。
+
+怎么跑（服务器；本机把路径和 `site_*.json` 换掉）：
+
+```bash
+cd /workspace/new_microbubble_world_model
+export PYTHONPATH=/workspace/new_microbubble_world_model:/workspace/new_microbubble_aggregation:/workspace/new_microbubble_experiment/experiment/microbubble_tracking
+/workspace/envs/microbubble/bin/python data/20261208_large_clump_timing/large_clump_timing.py configs/site_server.json SCRATCH_DIR data/20261208_large_clump_timing 15 [BUDGET_S]
+/workspace/envs/microbubble/bin/python data/20261208_large_clump_timing/large_clump_figure.py configs/site_server.json data/20261208_large_clump_timing \
+    data/20261208_step_0p51ms figures/20261208_clump_sizes/SIZES.json figures/20261208_large_clump_timing
+```
+
+15 条运行的仿真器原始输出在服务器的 `/workspace/scratch/large_clump_timing_20261208/`（16 MB，本机没有取）。
+
+## 11. 一组放几个泡：8、16、32 的对比（2026-12-08，服务器）
+
+第 10 节说明：大团加到 2000 个泡、仍然 8 个泡一组，一批 512 条要 4 小时以上。用时跟着粒子数的平方走，一组放的泡多一倍，粒子就少一半，所以这一节量两件事：省多少时间，整批的规律变了多少。
+
+做法：同样的 128 个种子（0–127）跑三批，只有"一组几个泡"不同（8、16、32；分组时的两个长度按立方根跟着变，见第 3 节）。三批都是大团 64–2000 个泡、按对数均匀取，其余全部照造样本的规则，服务器上 15 条同时跑。同一个种子在三批里是同样的团、同样的泡、同样的位置（核对过：128 个种子的每团泡数、泡的半径都相同，团心位置相差 0.000 微米）和同一串旋钮。每批的改动文件是 `data/20261208_group_size/group_08.json`、`group_16.json`、`group_32.json`，启动脚本是同一文件夹的 `run_comparison.sh`。图 `figures/20261208_group_size/fig_group_size`（数在 `GROUP_SIZE.json`）和 `fig_compare`（数在 `COMPARE.json`）；图里的带状范围和竖线、下面方括号里的范围 = 把 128 个种子有放回地重抽 300 次的 2.5 %–97.5 % 范围。
+
+**用时**
+
+| | 8 个一组 | 16 个一组 | 32 个一组 |
+|---|---|---|---|
+| 128 条运行，服务器用时 | 81.5 分钟 | 19.3 分钟 | 12.6 分钟 |
+| 计算量 | 15.1 个核时 | 4.1 个核时 | 2.9 个核时 |
+| 每小时样本 | 约 1740 | 约 7710 | 约 11790 |
+| 折成 512 条（用时乘 4；按核时算） | 5.4 小时；4.2 小时 | 1.3 小时；1.1 小时 | 0.84 小时；0.80 小时 |
+| 一条跑满的运行（中位数；最长） | 218 秒；61 分钟 | 78 秒；12.8 分钟 | 69 秒；6.3 分钟 |
+| 一条运行的粒子数（第 10、50、90 百分位） | 63、345、833 | 33、172、413 | 18、88、211 |
+| 一个大团分成几个粒子（同上） | 10、46、165 | 5、23、82 | 3、12、41 |
+| 粒子的直径（中位数） | 7.3 微米 | 9.2 微米 | 11.5 微米 |
+
+16 个一组比 8 个一组快 4.2 倍；32 个一组只比 16 个一组再快 1.5 倍。粒子少到这个程度以后，时间不再花在粒子两两之间：16 个一组时，接触步 26 %、耦合求解 21 %、查表 19 %、两两之间的力 13 %、小步之外（造起始状态、画面、跟踪）16 %；32 个一组时，查表占 49 %，小步之外占 23 %。查表是每个泡查一次，和分成几组没有关系。32 个一组那批的查表用了 1.40 个核时，另两批是 0.78 和 0.71 个核时，原因没有查。
+
+**整批的规律**（样本数 2363、2481、2482 条；三批都没有程序出错的运行；提前结束的 17、10、8 条，原因全部是有粒子走到了有壁段的尽头）
+
+| | 8 个一组 | 16 个一组 | 32 个一组 | 16 − 8 | 32 − 8 |
+|---|---|---|---|---|---|
+| 有分裂的样本 | 23.9 % | 17.2 % | 11.4 % | −6.7 [−8.5, −4.8] | −12.5 [−14.6, −10.2] |
+| 　0.65 MHz 及以下 | 14.1 % | 13.7 % | 11.3 % | −0.4 [−3.5, +2.5] | −2.9 [−5.7, +0.1] |
+| 　0.7–0.95 MHz | 48.0 % | 47.5 % | 41.3 % | −0.5 [−8.0, +6.6] | −6.7 [−13.9, +0.8] |
+| 　1.0–1.5 MHz | 47.9 % | 36.4 % | 21.2 % | −11.5 [−17.7, −5.9] | −26.7 [−33.6, −20.8] |
+| 　1.55–2.45 MHz | 17.3 % | 5.5 % | 0.8 % | −11.8 [−14.8, −9.3] | −16.5 [−19.3, −13.9] |
+| 　2.5 MHz 及以上 | 1.5 % | 1.1 % | 1.1 % | 在范围内 | 在范围内 |
+| 4 个之间合并 | 2.67 % | 2.62 % | 2.34 % | 在范围内 | 在范围内 |
+| 和 4 个之外的团合并 | 21.4 % | 18.4 % | 14.2 % | −3.0 [−5.2, −1.2] | −7.2 [−9.1, −5.3] |
+| 找不到去向的团 | 0.51 % | 0.24 % | 0.16 % | | |
+| 8 个格子不够用 | 10 条 | 13 条 | 1 条 | | |
+| 挪动的快慢（中位数，微米/秒）：0.1–0.2 / 0.55–0.65 / 1.0–1.1 / 1.9–2.0 / 2.65–2.75 MHz | 21 / 76 / 42 / 16 / 12 | 是 8 个一组的 0.90 / 0.97 / 1.09 / 1.08 / 0.89 倍 | 0.99 / 1.14 / 0.88 / 0.99 / 0.88 倍 | | |
+| 挪动的快慢按团的面积分：300 以下 / 600–1000 / 2500 平方微米以上 | 97 / 26 / 8.7 | 100 / 25 / 9.0 | 90 / 23 / 8.7 | | |
+
+- **保住的**：泡泡团往哪挪、挪多快（各音调、各种大小的团，中位数相差一成左右），4 个之间的合并，0.95 MHz 及以下的分裂。
+- **变少的**：1 MHz 以上的分裂。16 个一组时 1.0–1.5 MHz 一段从 48 % 降到 36 %，1.55–2.45 MHz 一段从 17 % 降到 5.5 %；32 个一组时是 21 % 和 0.8 %。和 4 个之外的团合并也少一些（21.4 → 18.4 → 14.2 %）。1.55–2.45 MHz 一段分裂的减少在各种大小的团上都有（按团算、按面积分六档，分裂的比例 8 个一组 1.5–9.0 %，16 个一组 0.5–3.2 %，32 个一组 0–0.6 %），不是只出在分得太少块的小团上。
+- **参照**：第 8 节那次只改小步长的对照里（512 个种子），同样这些比例最多差 3.2 个百分点。这里 16 个一组差到 11–12 个百分点，是分组大小带来的差别，不是重跑一遍就有的起伏。
+- **同一个团、同样的旋钮**，第一步挪的距离：16 个一组和 8 个一组比，336 对里排序相关 0.877，比值的中位数 0.99（10 %–90 %：0.53–1.91）；32 个一组 360 对，0.852，0.99（0.48–1.90）。合起来看一样多，单看一个团会差到两倍（只改小步长那次是 0.994 和 0.97–1.04）。
+- **画面里的样子**：同一个起始的团，在画面里的面积是 8 个一组时的 0.95 倍（16 个一组，10 %–90 %：0.82–1.04；500 个泡以上的团 0.99 倍）和 0.87 倍（32 个一组，0.72–0.98；500 个泡以上 0.95 倍）；粒子大了，团的边缘更粗（`fig_group_size` a–c，同一个 1502 个泡的团：2763、2799、2654 平方微米）。
+
+**大团加到 2000 个泡以后，和真实录像比到哪了**（16 个一组那批，量法同第 9 节；图和数在 `figures/20261208_group_size/sizes_group_16/`）
+
+| | 最大 4 个，每个的面积（平方微米；中位数，10 %–90 %） | 中位数是仿真的几倍（原来，上限 255 时） | 不超过仿真最大那 1 %（4256 平方微米）的占（原来） |
+|---|---|---|---|
+| 仿真样本（交给模型的团） | 1157（385–2608） | 1 | — |
+| 11-30 第一次充液，响着 | 1236（915–1654） | 1.07（2.0） | 100 %（83 %） |
+| 11-30 连响三次，响着 | 2945（1826–5009） | 2.5（4.7） | 79 %（1.8 %） |
+| 12-01 聚好的团，开声前 | 5386（2023–13091） | 4.7（8.7） | 25 %（10 %） |
+
+4 个之外的团在这批里是 364（133–879）平方微米。这批起始状态里 2721 个团（3–1917 个泡）的泡数和面积符合"面积 = 28.2 × 泡数^0.645"。
+
+三批的同一条运行（种子 71：四个大团 1561、352、232、414 个泡，两个小团）的动画在 `figures/20261208_group_size/movie_group_08/`、`movie_group_16/`、`movie_group_32/` 的 `run_000071.mp4`。
+
+这次对比之后，`configs/generator.json` 的默认值改成了 16 个泡一组、大团 64–2000 个泡按对数均匀取，和这里 16 个一组那批是同一套设置。服务器上的原件在 `/workspace/new_microbubble_world_model/data/20261208_group_size/`（含每条运行的 `sim/trajectory.h5`；本机这份没有取这个文件，其余相同）。
+
+## 12. 正式的一批：16 个泡一组、大团 64–2000 个泡（2026-12-08，服务器）
+
+`data/20261208_group_16_clumps_2000/`（种子 0–511，全部用 `configs/generator.json` 现在的默认值，服务器上 15 条同时跑，启动脚本是同一文件夹的 `run_batch.sh`），图和动画在 `figures/20261208_group_16_clumps_2000/`，数字在 `DATASET.json` 和图文件夹里的 `TIME.json`、`SIZES.json`。
+
+| | |
+|---|---|
+| 运行 | 512 条；471 条跑满 20 步，41 条提前结束（全部是有粒子走到了有壁段的尽头）；没有程序出错的运行 |
+| 样本 | 9839 条（跑满时是 10240 条的 96 %） |
+| 用时 | 服务器 81.1 分钟（18.5 个核时）：每小时约 7280 条样本。一条跑满的运行中位数 76 秒（5 %–95 %：23–435 秒）；最长的一条 64.5 分钟（种子 132：一个 1691 个泡的大团 + 61 个小团，共 22102 个泡、1382 个粒子） |
+| 起始状态 | 大团的泡数中位数 354（10 %–90 %：90–1387，最大 1988）；41 % 的运行里有超过 1000 个泡的团；一条运行的粒子数 36、154、426（第 10、50、90 百分位） |
+| 计算时间的去向（`fig_time`） | 接触步 29.4 %、查表 16.9 %、粒子两两之间的力 12.8 %、耦合求解 11.9 %、画面和跟踪 10.7 %、耦合的检查 9.0 %、声场 2.8 %、其余 6.6 %。粒子 300 个以上的运行占条数的 21 %、占时间的 60 % |
+| 每个音调的样本数 | 156–207 条 |
+| 竖通道里最大的声压 | 中位数 17.8 kPa（5 %–95 %：9.1–26.6 kPa）；1.2 % 的步被 30 kPa 上限调小 |
+| 有分裂的样本 | 16.8 %（0.65 MHz 及以下 11.8 %，0.7–0.95 MHz 42.8 %，1.0–1.5 MHz 37.9 %，1.55–2.45 MHz 5.3 %，2.5 MHz 及以上 0.6 %；1.0 MHz 最多：51 %） |
+| 4 个之间合并 / 和 4 个之外的团合并 | 2.4 % / 17.2 % |
+| 找不到去向的团 | 0.35 % 的样本里有 |
+| 8 个格子不够用 | 30 条样本（0.30 %） |
+| 泡泡团挪动的快慢（没有分裂合并的样本，中位数） | 0.1–0.2 MHz：22 微米/秒；0.55–0.65 MHz：80；1.0–1.1 MHz：34；1.9–2.0 MHz：17；2.65–2.75 MHz：11 微米/秒 |
+
+提前结束的 41 条运行，画面中心都在 +0.28 毫米以上（33 条）或 −1.4 毫米以下（8 条）：这些画面里包含了有壁段的尽头。
+
+**重跑是否得到同样的结果。** 这一批的种子 0–127 和第 11 节里 16 个一组那批是同一台机器、同一套设置各跑了一遍。逐条比过：起始状态、旋钮、每张画面的粒子位置、样本，128 条全部逐位相同。所以在服务器上，同一个种子重跑得到完全一样的运行。
+
+**大小和真实录像比**（量法同第 9 节，图 `fig_sizes`）
+
+| | 最大 4 个，每个的面积（平方微米；中位数，10 %–90 %） | 折成圆的直径（微米） | 中位数是仿真的几倍（第 9 节那批） | 不超过仿真最大那 1 %（4190 平方微米）的占（第 9 节那批） | 4 个之外的团的面积（平方微米） |
+|---|---|---|---|---|---|
+| 仿真样本（交给模型的团） | 1115（397–2648） | 38（22–58） | 1 | — | 354（130–888） |
+| 11-30 第一次充液，响着 | 1236（915–1654） | 40（34–46） | 1.1（2.0） | 100 %（83 %） | 100（45–467） |
+| 11-30 连响三次，响着 | 2945（1826–5009） | 61（48–80） | 2.6（4.7） | 79 %（1.8 %） | 94（45–945） |
+| 12-01 聚好的团，开声前 | 5386（2023–13091） | 83（51–129） | 4.8（8.7） | 25 %（10 %） | 112（45–363） |
+
+- 刚开始聚的头 10 秒现在整段盖住了；聚了 10–30 秒的那一段盖住约八成；已经聚好停着的团盖住四分之一，它们的中位数仍是仿真的 4.8 倍。
+- 4 个之外的小团，仿真里的中位数（354 平方微米）是真实画面的三倍多：小团的面积按大团平均面积的 10–65 % 取，大团加大以后它们跟着变大了。真实画面里的小团没有跟着大团变大（三组都在 100 平方微米上下）。
+- 这批起始状态里 9803 个团（2–1988 个泡）的泡数和面积符合"面积 = 28.3 × 泡数^0.644"。按这条线，三组真实录像的"最大 4 个"相当于 354（222–557）、1365（650–3117）、3489（762–13865）个泡；前两组的中位数现在落在抽样范围（64–2000）之内，不再靠延伸。
+- 按面积分成 300 以下、300–600、600–900、900 平方微米以上四档：1.0–1.5 MHz 时一个团分裂的比例是 0.0 %、3.0 %、18.8 %、14.2 %；没有分裂合并时挪动的中位速度是 98、39、26、14 微米/秒。
+
+这一批和第 8 节那批（8 个泡一组、大团最多 255 个泡）相比，团变大了，分组也变粗了，两样同时变，所以两批的数不能直接比出哪一样的影响；只看分组的影响见第 11 节。
+
+图：`fig_run`（一条运行的全貌，种子 106）、`fig_samples`（三条样本：挪动、分裂、合并）、`fig_lineage`（一帧之内的合并）、`fig_dataset`（整批统计）、`fig_time`（计算时间的去向）、`fig_sizes`（大小和真实录像对比）；动画：`run_000012.mp4`（两个 1100 个泡上下的大团，有分裂有合并）、`run_000487.mp4`（三个 500–600 个泡的团）、`run_000132.mp4`（最长的那条：一个大团 + 61 个小团）。画图时挑了哪条运行、哪一步记在 `FIGURES.json`。
+
+服务器上的原件在 `/workspace/new_microbubble_world_model/data/20261208_group_16_clumps_2000/`（含每条运行的 `sim/trajectory.h5`；本机这份没有取这个文件，其余相同）。
+
+## 13. 响应模型（2026-12-08 至 12-09，笔记本）
+
+程序在 `worldmodel/model/`，全部设置在 `configs/model.json`（每一块有 `use` 说明）。样本用第 12 节那一批。
+
+| | 模型 | 图 |
+|---|---|---|
+| 第一版 | `models/20261208_first_model/` | `figures/20261208_first_model/` |
+| 现在的默认设置（练习题做 8 万次 + 挪动项） | `models/20261208_variants/practice80k_move_term_seed0/` | `figures/20261208_practice_model/` |
+| 七种训练办法各训 3 次的对比 | `models/20261208_variants/` | `figures/20261208_variants/` |
+| 各种变形抓住了多少（默认设置的 3 次训练；第一版的 3 次训练作对照） | `models/20261208_variants/practice80k_move_term_seed0`–`2`、`first_seed0`–`2` | `figures/20261209_deformation/`、`figures/20261209_deformation_first_version/` |
+| 扁的团往哪边转是不是由声场决定（只用样本和声场公式） | 不用模型 | `figures/20261209_turning/` |
+| 各种表现放在一起看：总览图、真实画面的例子图、两段动画 | 默认设置的 3 次训练（例子和动画用种子 0 那次）；第一版的 3 次训练作对照 | `figures/20261209_performance/` |
+| "主要的团 + 近邻"的模型（第 15 节） | `models/20261209_main_clump/main_clump_seed0`–`2` | `figures/20261209_main_clump/` |
+| 再加上"近邻的泡会不会混进来"的出口（第 16 节） | `models/20261209_mix_in/mix_in_seed0`–`2` | `figures/20261209_mix_in/` |
+
+**结论。**
+
+1. 训练和检验的程序都跑通了。
+2. 第一版学到了"哪些音调容易把团打散"，没有学到"团往哪边挪"（方向对了几成：0.02；1 = 全对，0 = 瞎猜），合起来看不比"猜它不动"好。原因查过：团往哪边挪，由它所在位置的声压斜率决定；模型直接吃旋钮，没有从 7338 条训练样本里把这个斜率学出来。
+3. 输入不变，训练时加一道"练习题"（这个位置的声音朝哪边变大）并把它做足（8 万次），再在误差里加一项只管挪动的"挪动项"：三次训练方向都是 0.65–0.66（只按斜率定方向的简单规则是 0.70），一步以后位置差的中位数 1.9 微米（猜它不动 2.8），连着两步 4.1 微米（不动 5.9）。练习题只做 2 万次时是 0.45–0.49；只加练习题、不加挪动项不稳（三次训练 0.40 / 0.24 / 0.06）；只换误差里的项、不加练习题没有用（0.01–0.04）。
+4. 各种变形分开量（默认设置的 3 次训练）：
+   - 随音调的规律抓住了：哪些音调下团会裂、会并、会压紧、会散开、腰会变细，模型说的曲线和相机看到的曲线同起同落。
+   - 裂开、合并是按"几成把握"抓住的。按把握排序，裂开 0.87（1 = 全对，0.5 = 瞎猜；第一版 0.81–0.83，只查音调表 0.85），合并 0.86–0.87（只有 27 条）。模型说的把握和真实发生的比例大体对得上。用"把握过半才算说中"来量，裂开只有 23–33 %：裂开在最容易裂的音调下也只有四到六成的样本会发生，老实的把握很少过半，所以这把尺子把模型量低了。
+   - 具体到一个团：大小、长、腰的变化抓住一半（和相机的排序相关 0.46–0.50，误差比"猜它不动"少 9–14 %）；宽、扁的程度抓得弱（0.24–0.29，少 1–3 %）；长轴往哪边转没有抓住（0.01–0.05）。
+5. 长轴转向查过：转多少由团所在位置的声压决定（不到 1 kPa 时每步转 0.5°，16 kPa 以上转 16°），往哪边转基本不由声场决定（按声场的拉力猜，猜对 51–56 %，瞎猜是 50 %；同样的猜法用在挪动上是 94–95 %）。转得多的团同一步里面积也变得多，大的"转向"多半是团变了形、长轴换了方向。所以没有给转向出练习题；模型几乎不说转，是方向定不下来时误差最小的答法。
+6. 还没解决的：模型说的挪动偏小（中位数 1.1–1.2 微米，真实 2.0），腰、宽、扁的程度的变化也说得偏小；个数答对的样本仍比"猜它不动"少 1–2 个百分点。
+
+### 模型（`net.py`）
+
+| | |
+|---|---|
+| 进 | 此刻最大的 4 个泡泡团（不足 4 个时空着）+ 这一步的旋钮 + 上一步的旋钮 |
+| 出 | 8 个格子；每个格子 = "这一格有没有泡泡团"（0 到 1 的把握）+ 这个团一步以后的数。把握过半的格子算作模型的答案 |
+| 泡泡团的数 | 样本里的 8 个数换成 9 个再用（`clumps.py`）：位置 2 个不变；面积、长、宽取对数（比"差了几倍"）；方向换成两个数（扁的程度 × cos 2θ、扁的程度 × sin 2θ，扁的程度 = (长 − 宽) / (长 + 宽)），这样 179° 和 1° 是挨着的，圆的团方向自动不起作用；腰、实心度不变。另有上一步挪了多少（2 个数）|
+| 旋钮 | 音调查表变成 32 个数（54 个音调各一行，另有一行表示"没有上一步"）；再加音调、时长、16 片各自的强弱、强弱 × cos(先后)、强弱 × sin(先后)。这一步和上一步各一份 |
+| "听声音"（配置里有练习题时才有） | 一小块网络（4 层、每层 256 个数）：看这一步的旋钮（不含时长）和一个团的位置，写出 64 个数（"声音笔记"），和这个团别的数一起写进它的笔记。训练时另接一个小出口回答练习题（见下面"训练"）；模型用的时候没有这个出口，也不用声场公式 |
+| 第 1 段：图网络 | 每个团是一个点，两两有连线。每个点按"自己的数 + 旋钮（+ 声音笔记）"写一条笔记（128 个数），再互相传 2 轮消息（消息里带两个团的相对位置和间隙） |
+| 第 2 段：读出 | 8 个格子各自把所有笔记看 2 遍（注意力，每遍 4 路），格子之间也互相看，免得两个格子写同一个团 |
+| 第 3 段：作答 | 每个格子先指出"我写的是由哪个团变来的"（对 4 个团各指几成），答案 = 被指的团现在的数 + 网络写的改动量。训练开始时第 k 个格子指着第 k 个团（后 4 个格子再轮一遍），所以没训练时的答案就是"每个团都不动" |
+| 大小 | 第一版 83.8 万个可调的数；带"听声音"108.1 万 |
+
+泡泡团的数直接进、直接出，中间没有压成隐藏数的那一层；笔记只在这一步里用。
+
+### 一对泡泡团差多少（`clumps.py`，训练、检验、以后给候选打分共用）
+
+七项相加，每项的权重都取 1：
+
+| 项 | 怎么算 |
+|---|---|
+| 位置 | 两个中心相距 ÷ 真实那个团的等效直径（差了几个团身） |
+| 面积、长、宽 | 各自对数之差的绝对值（差了几倍） |
+| 方向 | 那两个方向数相差多少 |
+| 腰、实心度 | 各差多少 |
+
+**配对**：8 个格子和真实的泡泡团一一配对，让配上的各对"差多少"加起来最小（匈牙利算法），配对时有把握的格子优先。**一步的误差** = 配上的各对"差多少"的平均 + 每个格子"有没有泡泡团"答得对不对（配上的格子该答有，其余该答没有）。
+
+### 训练（`train.py`）
+
+- **按运行划分**：种子除以 8 余 6 的运行用来挑模型（验证），余 7 的留到最后检验（测试），其余训练。有样本的运行 509 条：381 / 64 / 64 条，样本 7338 / 1243 / 1258 条。
+- **连着算两步**：同一条运行里紧挨着的两条样本，如果后一条交给模型的团正好是前一条结束时最大的几个，就把模型第一步的答案当作第二步的起点再答一步，和真实的第二步结果比；两步的误差相加。能这样连上的占紧挨着的样本对的 70.6 %（训练 4886 条）。连不上的是有别的团挤进了最大的 4 个。
+- **训练的数**：AdamW，每次改 0.0005（头 5 遍从小升上来，之后按余弦降到 0），收缩量 0.0001，每批 128 条，改动幅度封顶 1，过 60 遍，留下验证误差最小的那一遍。
+- **训练用的误差里可以换的几项**（配置的 `loss` 一块；配对和"一对团差多少"的算式不变）：
+  - `presence: "focal"`："有没有泡泡团"从普通交叉熵改成 focal loss（答对了而且有把握的格子少算，答错的多算）。
+  - `move_term`：加一项只管挪动的，"位置差 ÷（这个团真实挪了多远 + 1 微米）"，也就是挪动答错了几成。"位置"那一项除的是团的大小，大团挪一两微米几乎不算数；这一项里每个团的挪动一样重要。
+  - `spread`：每个格子多答一个数"位置我有多大把握"（一个范围 s，以团身为单位），"位置"这一项从 d 改成 d / s + 2 ln s。
+  - 不管训练用的是哪几项，每一遍都另外按第一版的算法在验证运行上算一次误差，用它挑留下哪一遍；所以各种办法是用同一把尺子挑出来的。
+- **练习题**（配置的 `practice` 一块，写成 `null` 就是不用）：
+  - 题目：看到一步旋钮和一个位置，回答这个位置的声压平方 |p|² 朝哪边变大（方向，2 个数）、变大得多快（大小，取对数，1 个数）。
+  - 标准答案由造样本时同一个声场公式算（`datagen/practice.py`），不用跑仿真。出了两种题：每条样本里交给模型的每个团所在的位置；另外 120 万道（每道一组按造样本的抽法新抽的旋钮 + 一个训练运行里泡泡团真实出现过的位置；笔记本 171 秒出完）。
+  - 正式训练前先只做另外出的题 8 万次（每次 1024 道，只改"听声音"那一小块；下面的对比里也有只做 2 万次的）；正式训练时总误差里再加上"这一批样本自己的团的练习题误差 + 另外抽的 1024 道题的误差"。
+  - 练习题的误差 = 方向（和标准答案那两个数差多少的平方）+ 大小（差多少）。
+- **现在的默认设置** = 练习题（先做 8 万次）+ `move_term`，其余两项不开。
+
+网络大小、七项的权重、划分办法、训练的数、练习题的几个数（120 万道、分量 1、"听声音"4 层 × 256、声音笔记 64 个数）、挪动项里的 1 微米、focal loss 的两个数（2 和 0.5）、把握范围的修正数 0.5，都是按这类模型的通常做法取的，没有经过用户确认。试跑时得到的两条经验已写进默认设置：不让格子一开始各指一个团时，验证误差在第 35 遍前后突然变大；验证误差在 30–40 遍以后不再下降，所以过 60 遍。
+
+第一版在笔记本 CPU（12 线程）上训练用了 297 秒。线程多少对速度影响很小（默认设置下实测 2 / 4 / 6 / 12 线程每次改网络 121 / 94 / 87 / 90 毫秒），所以对比用的 21 次训练每次只用 2 线程、3–6 次一起跑：不带练习题的每次 12–15 分钟，练习题做 2 万次的 16–28 分钟，做 8 万次的 32 分钟（其中只做练习题那一段 15 分钟上下）。
+
+### 写出来的文件
+
+```
+MODEL_DIR/
+  model.pt          留下的那一遍的网络、所用配置、音调表
+  TRAINING.json     每一遍的误差、用时、样本数；带练习题时还有"只做练习题"那一段的误差
+  CHECK.json        测试运行上的各项总数（都带区间）
+  PREDICTIONS.npz   每条测试样本的答案、配对，画图用；带"混进来"出口的模型另有：每个近邻的把握（mix_sure）和标准答案（mixed_true）、
+                    知道真相时的答案（told_*）、每一种"哪几个近邻混进来了"各自的答案（if_flags 8 种 × 3 个近邻，if_sure、if_numbers）
+  SPEED.json        算一次要多久（speed.py 写的；每种线程数、一次算几条样本各一行）
+  NEIGHBOURS.npz    把另外三个团换掉以后，模型给这个团的答案变了多少、换之前和换之后答的位置（neighbours.py 写的；第 14 节用）
+  WIRING.json       连线上传的话换成平均以后，各项总数差多少（wiring.py 写的；第 14 节用）
+  NEIGHBOUR_USE.npz "主要的团 + 近邻"的模型：近邻换掉、最近的近邻挪到几个距离以后，模型给主要的团的答案（neighbour_use.py 写的；第 15 节用）；
+                    带"混进来"出口的模型另有这几种情况下的把握（*_mix）和"假设最近的近邻混进来了"时的答案（*_if）、最近的近邻的面积和间隙（*_near），
+                    以及连线上传的话换成平均时的把握和答案（blank_*）（第 16 节用）
+PRACTICE_DIR/
+  practice.npz      练习题：sample_slope（每条样本每个团所在位置的标准答案），另外出的题（tone、strength、timing_rad、place_um、slope）
+  PRACTICE.json     出了多少道、用时、所用设置
+```
+
+`CHECK.json` 里除了下面表里的数，还有：方向对了几成按音调分三段（0.1–0.3、0.35–0.95、1.0–2.75 MHz）；带练习题的模型有 `sound`（练习题答得怎样）；带把握范围的模型有 `spread`。
+
+### 第一个模型在测试运行上的检验（`check.py`；64 条运行，1258 条样本）
+
+对照是"猜它不动"：把之前的那几个团原样当作答案，用同样的配对、同样的"差多少"。"差多少"和位置差只在两种答法都配上了的那些真实的团上比。括号里是把测试运行整条重抽 300 次得到的 95 % 范围。图：`fig_model_check`、`fig_model_examples`。
+
+| | 模型 | 猜它不动 | 模型 − 不动 |
+|---|---|---|---|
+| 之后有几个团，答对的样本 | 78.4 %（76.1–80.5） | 81.0 %（78.7–83.1） | −2.6（−3.9 到 −1.5） |
+| 一对团差多少（七项相加） | 0.844（0.765–0.923） | 0.781（0.718–0.852） | +0.063（0.014–0.113） |
+| 其中位置这一项 | 0.418 | 0.325 | +0.093（0.044–0.138） |
+| 其中腰这一项 | 0.104 | 0.125 | −0.021（−0.023 到 −0.019） |
+| 位置差的中位数 | 2.80 微米（2.48–3.20） | 2.81 微米（2.46–3.15） | −0.01（−0.05 到 0.06） |
+| 每条样本漏答 / 多答的团 | 0.19 / 0.14 | 0.25 / 0.02 | |
+| 连着两步以后位置差的中位数（893 条能连上的样本） | 5.91 微米（5.20–6.97） | 5.84 微米（5.07–6.88） | +0.06（−0.05 到 0.19） |
+
+**泡泡团变多了（之后比之前多）的样本。** 相机看到的占 16.9 %，模型答的占 9.3 %；真变多的那些，模型说中了 28.8 %（23.7–34.5）；没变多的，模型误报 5.4 %（4.0–6.7）。随音调的起伏模型跟上了（18 个音调档上两条曲线的相关 0.97），高度是真实的五到六成：
+
+| 音调 | 0.1–0.65 MHz | 0.7–0.95 MHz | 1.0–1.5 MHz | 1.55–2.45 MHz | 2.5–2.75 MHz |
+|---|---|---|---|---|---|
+| 相机看到的 | 12.4 % | 49.1 % | 37.5 % | 4.2 % | 0.7 % |
+| 模型答的 | 6.2 % | 31.9 % | 21.5 % | 1.2 % | 0 % |
+
+**只是挪动的团（没有分裂合并的样本，3445 个团）。** 真实一步挪动的中位数是 2.04 微米，模型说的挪动中位数是 0.25 微米：模型基本上说"不动"。真实挪动超过 1 微米的 2401 个团里，模型说的方向和真实方向的夹角余弦平均 0.02（−0.01 到 0.05；1 = 全对，0 = 瞎猜）。
+
+### 为什么没学到往哪边挪（`figures/slope.py`，图 `fig_slope`）
+
+先看样本本身（整批 27228 个只是挪动的团）：挪动的方向和团在画面里的位置无关（相关 0.005、−0.01），和上一步的挪动无关（0.002、−0.008；每一步旋钮全部重抽），平均挪动向量是（−0.04, −0.10）微米。所以方向的全部信息都在这一步的旋钮里。
+
+再按造样本时同一个声场公式（16 片圆片各自的声压，乘上旋钮的强弱和先后再相加），算每个团中心处（通道中面上）声压的平方 |p|² 朝哪边增大、增大得多快（下面叫"斜率"）：
+
+| 音调 | 0.1–0.3 MHz | 0.35–0.95 MHz | 1.0–2.75 MHz |
+|---|---|---|---|
+| 挪动方向和斜率方向的夹角余弦，平均（挪动超过 1 微米的团） | +0.87 | −0.16 | −0.81 |
+
+低音调的团朝声压大的地方去，1 MHz 以上朝声压小的地方去，0.45 MHz 上下是两种去向的交界。在测试运行上、和模型同一批团比：只按斜率定方向（每个音调只从训练运行定一个带正负号的数），方向的夹角余弦平均 0.70（0.65–0.74），模型是 0.02。这条简单规则说不准挪多远（只说中挪动平方和的 4.9 %，0.6–10.4），它只用来说明"知道了所在位置的斜率，方向就基本定了"，不是模型的一部分。
+
+这个斜率是 16 路波在团所在位置叠加的结果，要由 16 个强弱、16 个先后、音调和团的位置一起算出。现在的模型直接吃旋钮，这一步要它自己从样本里学；第一版没有学出来。
+
+**用户的决定（2026-12-08）。**
+
+- 我建议过把"每个团所在位置的声压大小和斜率"（3 个数，由旋钮按理想 helmet 的公式算出）也交给模型；用户决定先不加（容易导致过拟合）。模型的输入保持现在这样。
+- 用户同意训练时给模型加一道"练习题"（输入不变），并要求试一试改损失函数里的项（不只是改权重），参考别人有效的做法。
+
+### 加样本、加大权重能不能让模型学会方向（`models/20261208_direction_test/`，图 `figures/20261208_direction_test/fig_direction_test`）
+
+**加大"位置"这一项的权重：不能。** 把这一项的权重从 1 改成 10，其余不变，重新训练、同样检验：方向的夹角余弦 0.03（0.00–0.06），原来 0.02（−0.01–0.05）；"变多了"说中的反而从 28.8 % 掉到 5.2 %。下面的替身试验里损失全部压在方向上，样本和现在一样多时方向也只有 0.02。
+
+**加样本：能，但要的量大。** 替身试验（`direction_test.py`）把"从旋钮学出声压斜率朝哪边"这一件事单拿出来：输入 = 一步旋钮 + 一个位置，要答的 = 那个位置 |p|² 斜率的方向。答案由造样本时同一个声场公式算出，所以想要多少条都有，不用跑仿真；位置取自正式那批样本里泡泡团真实出现过的位置，旋钮按造样本的抽法抽，每组旋钮配 4 个位置。网络读旋钮的办法和现在的模型一样（4 层、每层 256 个数）。在没见过的 5000 组旋钮上，方向的夹角余弦（1 = 全对，0 = 瞎猜）：
+
+| 训练用的旋钮组数 | 全部音调 | 0.1–0.3 MHz | 0.35–0.95 MHz | 1.0–2.75 MHz | 造这么多条仿真样本要的服务器时间 |
+|---|---|---|---|---|---|
+| 7338（现在的训练样本数） | 0.02 | 0.08 | 0.05 | 0.00 | 1.0 小时 |
+| 3 万 | 0.21 | 0.80 | 0.46 | 0.04 | 4.1 小时 |
+| 10 万 | 0.49 | 0.95 | 0.82 | 0.31 | 13.7 小时 |
+| 30 万 | 0.73 | 0.98 | 0.95 | 0.62 | 41.2 小时 |
+
+（服务器时间按正式那批的速度折算：9839 条样本 81.1 分钟。每个数是一次训练的结果，各数的 95 % 范围在 ±0.05 以内，见 `DIRECTION_TEST.json`。替身样本 `standin_*.npz` 可以用 `direction_test.py make` 原样重新生成。）
+
+7338 组时替身试验的 0.02 和真模型的 0.02 一致。样本越多学得越好，音调越低越先学会：低音调 3 万组就到 0.80，1 MHz 以上到 30 万组才 0.62。替身试验比真的任务容易（答案没有噪声，损失全部压在方向上，网络只干这一件事），所以真的模型要学到同样的程度，样本只会要得更多。
+
+同一个试验里还试了另一种读旋钮的办法：先把 16 片两两配对（两片强弱相乘 × 先后之差的 cos、sin），再进网络。7338 组时它好一些（0.10 对 0.02），3 万组时有好有坏（0.1–0.3 MHz 0.66 对 0.80，0.35–0.95 MHz 0.60 对 0.46，1 MHz 以上 0.14 对 0.04），没有明显更省样本。
+
+仿真样本里泡泡团受的力，本来就是按这同一个声场公式算的；所以多造仿真样本教给网络的，和替身试验里公式直接出的题，是同一个声场。
+
+
+### 换误差里的项、加练习题：七种训练办法的对比（`models/20261208_variants/`，图 `figures/20261208_variants/fig_variants`）
+
+七种办法各训练 3 次（随机数种子 0、1、2；别的全一样），都在同样的 64 条测试运行上检验。下面每格的三个数是三次训练各自的结果。
+
+**从别人的做法里取了什么。**
+
+| 办法 | 出处 | 针对什么 |
+|---|---|---|
+| "有没有团"改用 focal loss | 检测模型 DETR 一族的通常做法（[DN-DETR](https://arxiv.org/pdf/2203.01305)、[DINO](https://arxiv.org/pdf/2203.03605)）| "团变多了"是少数情况，想让它不被多数情况淹没 |
+| 挪动项：位置差 ÷ 真实挪动的大小 | 思路取自学出来的仿真器把要答的量先按它自己的大小归一（[Sanchez-Gonzalez 等 2020](https://arxiv.org/pdf/2002.09405)）；按每个团自己的挪动来除是这里的写法 | "位置"那一项除的是团的大小，小挪动几乎不算数 |
+| 位置带把握范围（似然损失，β-NLL） | [Seitzer 等 2022](https://arxiv.org/abs/2203.09168)；只答一个数的回归会答"各种可能的正中间"（[Makansi 等 2019](https://arxiv.org/pdf/1906.03631)）| 模型不知道往哪边时答"不动"；让它能说"我没把握" |
+| 练习题（训练时多答一道有标准答案的题） | 辅助任务、只在训练时用的信息（[Jung 与 Johansson](https://arxiv.org/pdf/2209.07067)、[Kamienny 等](https://arxiv.org/pdf/2005.09220)、[学环境怎么变时加辅助任务的一项研究](https://arxiv.org/abs/2006.08831)）| 逼网络从旋钮里把"声音朝哪边变大"读出来 |
+
+只查了、没有跑的：一个格子给几个候选答案、只罚最近的那个（[Makansi 等 2019](https://arxiv.org/pdf/1906.03631)，要改输出的格式）；读出的每一遍都算一次误差、给配对加带噪声的参考答案（DETR 一族，针对的是配对不稳，不是方向）；把大数压扁再比（symlog，[DreamerV3](https://arxiv.org/pdf/2301.04104)）。
+
+第一次写挪动项时照"方向和远近分开"的做法（方向 = 1 − 夹角余弦，远近 = 差了几倍；例如 [这篇](https://arxiv.org/pdf/2604.14653)）拆成两项，训练不稳：第 2–12 遍验证误差在 5.8–12.9 之间（第一版同样遍数时约 3.0），停掉了，记录在 `models/20261208_variants/stopped_move_terms/`。夹角余弦这种项的梯度和答案本身的大小纠缠在一起，是有人专门写过的毛病（[The Hidden Pitfalls of the Cosine Similarity Loss](https://www.arxiv.org/pdf/2402.06104)）；所以改成上面那一项。
+
+**只是挪动的团，模型说的方向对了几成**（夹角余弦的平均；真实挪动超过 1 微米的约 2400 个团；各数的 95 % 范围：全部音调 ±0.05 以内，分段的 ±0.13 以内）：
+
+| 训练办法 | 全部音调 | 0.1–0.3 MHz | 0.35–0.95 MHz | 1.0–2.75 MHz | 模型说的挪动中位数（微米；真实 2.04） |
+|---|---|---|---|---|---|
+| 第一版的训练办法 | 0.03 / 0.02 / 0.02 | 0.06 / 0.05 / −0.01 | 0.03 / 0.02 / 0.04 | 0.02 / 0.02 / 0.02 | 0.26 / 0.23 / 0.27 |
+| "有没有团"改用 focal loss | 0.02 / 0.02 / 0.01 | −0.02 / 0.00 / −0.01 | 0.06 / 0.03 / 0.04 | 0.01 / 0.02 / 0.00 | 0.27 / 0.30 / 0.25 |
+| 加挪动项 | 0.02 / 0.02 / 0.04 | 0.06 / 0.10 / 0.03 | 0.04 / 0.03 / 0.08 | 0.01 / 0.00 / 0.04 | 0.09 / 0.08 / 0.10 |
+| 位置带把握范围 | 0.03 / 0.04 / 0.02 | 0.01 / 0.03 / 0.07 | 0.08 / 0.07 / 0.04 | 0.01 / 0.03 / 0.00 | 0.23 / 0.18 / 0.20 |
+| 加练习题（2 万次） | 0.40 / 0.24 / 0.06 | 0.81 / 0.47 / 0.13 | 0.30 / 0.16 / 0.10 | 0.35 / 0.22 / 0.03 | 1.13 / 0.77 / 0.40 |
+| 练习题（2 万次）+ 挪动项 | 0.49 / 0.46 / 0.45 | 0.85 / 0.83 / 0.85 | 0.54 / 0.39 / 0.42 | 0.41 / 0.41 / 0.38 | 0.83 / 0.80 / 0.83 |
+| **练习题做足（8 万次）+ 挪动项** | **0.65 / 0.66 / 0.66** | 0.86 / 0.85 / 0.86 | 0.63 / 0.62 / 0.60 | 0.62 / 0.63 / 0.64 | 1.18 / 1.24 / 1.11 |
+
+**和"猜它不动"比**（模型 − 不动；负的 = 模型更准；位置差和"一对团差多少"只在两种答法都配上了的团上比）：
+
+| 训练办法 | 一步以后位置差的中位数（微米） | 连着两步（微米） | 个数答对的样本（百分点） | 一对团差多少 | "变多了"说中的（%） | 没变多却说变多的（%） |
+|---|---|---|---|---|---|---|
+| 第一版的训练办法 | +0.01 / +0.01 / −0.01 | +0.12 / +0.05 / +0.05 | −1.9 / −2.5 / −3.7 | +0.026 / +0.090 / +0.039 | 17.0 / 30.2 / 23.6 | 3.1 / 5.8 / 6.3 |
+| "有没有团"改用 focal loss | 0.00 / −0.02 / −0.01 | +0.07 / +0.10 / +0.05 | −3.7 / −1.9 / −2.1 | −0.006 / −0.021 / −0.025 | 9.9 / 9.9 / 9.4 | 5.4 / 3.1 / 3.3 |
+| 加挪动项 | +0.01 / −0.01 / −0.01 | +0.05 / +0.05 / +0.02 | −1.4 / −1.3 / −1.9 | +0.011 / +0.052 / −0.020 | 21.7 / 25.9 / 9.9 | 3.1 / 3.3 / 2.8 |
+| 位置带把握范围 | −0.02 / −0.01 / −0.01 | +0.13 / +0.06 / +0.11 | −2.2 / −2.3 / −2.1 | +0.001 / +0.051 / +0.035 | 16.5 / 29.2 / 22.2 | 4.3 / 4.8 / 4.2 |
+| 加练习题（2 万次） | −0.27 / −0.14 / −0.01 | −0.58 / −0.17 / +0.19 | −4.9 / −1.7 / −2.2 | +0.089 / +0.048 / +0.043 | 38.2 / 27.4 / 33.0 | 9.0 / 4.0 / 5.0 |
+| 练习题（2 万次）+ 挪动项 | −0.56 / −0.63 / −0.58 | −1.12 / −0.99 / −1.01 | −1.3 / −0.5 / −0.6 | −0.045 / +0.019 / −0.018 | 24.1 / 35.4 / 22.6 | 3.3 / 3.2 / 2.5 |
+| **练习题做足（8 万次）+ 挪动项** | **−0.93 / −0.95 / −0.96** | **−1.78 / −1.79 / −1.74** | −1.1 / −2.1 / −1.7 | −0.039 / −0.049 / +0.013 | 32.1 / 23.1 / 33.0 | 3.6 / 4.3 / 5.2 |
+
+（各数的 95 % 范围最宽：位置差 ±0.22 微米，两步 ±0.58 微米，个数 ±4.1 个百分点，一对团差多少 ±0.07，"变多了"说中的 ±7.3 个百分点；每一个都在 `VARIANTS.json` 和各自的 `CHECK.json` 里。）
+
+读法：
+
+- **只换误差里的项（三种）：方向没有变**（0.01–0.04，和第一版的 0.02–0.03 分不开）。它们各有一个副作用或用处：focal loss 让模型更少说"变多了"（说中的从 17–30 % 掉到 9–10 %）；单加挪动项，模型说的挪动反而更小（0.09 微米）；带把握范围的模型，别的数没有变，但它说的把握范围和实际位置差的排序相关是 0.69–0.72，以后给候选打分时可以用。
+- **只加练习题：有时管用，有时不管用**（0.40 / 0.24 / 0.06）。练习题本身三次都学到了同样的程度（下一段），差别在模型用没用它。
+- **练习题 + 挪动项：三次都管用**（练习题做 2 万次时 0.45–0.49）。位置差的中位数从 2.8 微米降到 2.2 微米，连着两步从 5.8 降到 4.7–4.9；"一对团差多少"和"猜它不动"打平（−0.045 到 +0.019；第一版每次训练都比不动差一点，+0.026 到 +0.090）。
+- **练习题做足（8 万次）+ 挪动项：再好一截**（0.65–0.66，三段音调 0.85–0.86 / 0.60–0.63 / 0.62–0.64）。位置差的中位数 1.85–1.88 微米，连着两步 4.05–4.13 微米；模型说的挪动中位数 1.1–1.2 微米（真实 2.0）。
+- **"团变多了"和个数，这几种办法都没有改善**：带练习题 + 挪动项的六次训练，"变多了"说中的 23–35 %，和第一版的 17–30 % 分不开，误报 2.5–5.2 %（第一版 3.1–6.3 %）；个数答对的样本比"猜它不动"少 0.5–2.1 个百分点（第一版少 1.9–3.7）。
+- 同一种办法的三次训练之间，"变多了"说中的能差十几个百分点（第一版 17.0 / 30.2 / 23.6）。所以这个数只训练一次是比不出好坏的。
+
+**练习题本身答得怎样**（测试样本里交给模型的 4979 个团，训练完的模型）：
+
+| 练习题做多少次 | 方向对了几成 | 0.1–0.3 MHz | 0.35–0.95 MHz | 1.0–2.75 MHz | 大小差几个数量级（中位数） |
+|---|---|---|---|---|---|
+| 2 万次（六次训练） | 0.59–0.61 | 0.95–0.96 | 0.88–0.89 | 0.43–0.46 | 0.12–0.13 |
+| 8 万次（三次训练） | 0.78–0.79 | 0.95–0.97 | 0.93–0.95 | 0.70–0.71 | 0.09 |
+
+练习题答对几成，团的挪动方向就跟到几成：做 2 万次时 1 MHz 以上练习题只答对四成多，模型在这一段的方向是 0.38–0.41；做 8 万次时练习题到 0.70，模型到 0.62–0.64。
+
+**默认设置的那个模型**（练习题做 8 万次 + 挪动项，种子 0；`models/20261208_variants/practice80k_move_term_seed0/`；图在 `figures/20261208_practice_model/`）：
+
+| | 模型 | 猜它不动 | 模型 − 不动 |
+|---|---|---|---|
+| 之后有几个团，答对的样本 | 79.9 %（77.6–82.1） | 81.0 %（78.7–83.1） | −1.1（−3.2 到 0.4） |
+| 一对团差多少（七项相加） | 0.743（0.666–0.817） | 0.781（0.718–0.854） | −0.039（−0.089 到 0.018） |
+| 位置差的中位数 | 1.88 微米（1.71–2.05） | 2.81 微米（2.46–3.15） | −0.93（−1.12 到 −0.72） |
+| 每条样本漏答 / 多答的团 | 0.18 / 0.08 | 0.25 / 0.02 | |
+| 连着两步以后位置差的中位数（893 条能连上的样本） | 4.09 微米（3.54–4.67） | 5.86 微米（5.07–6.89） | −1.78（−2.30 到 −1.43） |
+| 只是挪动的团：方向对了几成 | 0.65（0.62–0.68） | | 简单的"按斜率定方向"是 0.70（0.65–0.75） |
+| 只是挪动的团：模型说的挪动中位数 | 1.18 微米（1.00–1.45） | | 真实 2.04 微米 |
+| "变多了"的样本：把握过半才算，说中的 / 误报 | 32.1 %（25.8–37.6）/ 3.6 %（1.9–6.1） | | |
+| "变多了"的样本：按把握排序的本事 | 0.87（0.84–0.90） | | 只查音调表 0.85（0.82–0.87）；见本节最后一小节 |
+
+算得多快（实测，`speed.py`，结果在模型文件夹的 `SPEED.json`）：默认模型一次算 1024 条样本用 0.21 秒（笔记本，1 个线程；4 个线程 0.08 秒），平均每条 0.2 毫秒；只算 1 条是 1.3 毫秒。第 12 节那批样本里，仿真器算一步旋钮（0.102 秒的运动）的用时中位数是 2.9 秒，平均 5.8 秒（服务器，每条运行一个进程）。
+
+图 `fig_practice`：a–c 是三段音调各一条最平常的测试样本里的一个团（底色是这一步旋钮在团周围的 |p|²，越深越大；黑箭头是练习题的标准答案，橙箭头是模型答的，绿箭头是相机看到这个团往哪边挪了）；d、e 是每个音调上练习题的方向、团挪动的方向各对了几成。`fig_model_check`、`fig_model_examples`、`fig_slope` 和第一版的同名图画法相同。
+
+**只做练习题，做久一点有没有用**（`models/20261208_variants/practice_length_test.py`，结果在 `practice_length_test/`）。把"正式训练前只做练习题"那一段单独拿出来（同一段程序、同样的 120 万道题），做完不接着训练模型，直接看测试样本里那 4979 个团的练习题方向答对了几成：
+
+| 做多少次（每次 1024 道） | 用时（笔记本，2 线程） | 全部音调 | 0.1–0.3 MHz | 0.35–0.95 MHz | 1.0–2.75 MHz | 大小差几个数量级（中位数） |
+|---|---|---|---|---|---|---|
+| 2 万 | 298 秒 | 0.63（0.59–0.66） | 0.97（0.96–0.98） | 0.93（0.91–0.94） | 0.47（0.43–0.52） | 0.11 |
+| 8 万 | 924 秒 | 0.82（0.79–0.84） | 0.98（0.97–0.99） | 0.97（0.96–0.98） | 0.74（0.70–0.77） | 0.07 |
+
+（每行是一次训练；括号里是把测试运行整条重抽得到的 95 % 范围。）做 8 万次时，1 MHz 以上从 0.47 升到 0.74。所以用 8 万次重新训练了 3 次（上面表里的最后一行），并把它设成了默认；训练多用约 10 分钟。再往上（更多次、更多道题）没有试。
+
+**一个量法上的毛病。** `CHECK.json` 里"挪动被说中了几成"（1 − 说错的平方和 ÷ 挪动的平方和）会被一两个团带偏：3440 多个团里有 0–2 个，配对把它配给了一个指着别的团的格子，算出来"模型说它挪了五六百微米"。练习题（2 万次）+ 挪动项的三次训练，这个数是 0.13 / −0.14 / −0.19，去掉那 0–2 个团是 0.13 / 0.09 / 0.10。第一版也有这样的团（种子 1 那次有 4 个）。上面的表都用中位数和方向，不受它影响。
+
+### 各种变形抓住了多少（`figures/deformation.py`，图 `figures/20261209_deformation/fig_deformation`）
+
+上面的检验主要看位置。这里把每一种变形分开量，用的是默认设置的 3 次训练（`practice80k_move_term_seed0`–`2`）在同一批测试运行（64 条运行，1258 条样本）上的答案，不重新训练。第一版的 3 次训练用同一个程序量了一遍作对照（`figures/20261209_deformation_first_version/`）。图上的数在各自文件夹的 `DEFORMATION.json`。
+
+**怎么量。**
+
+- 裂开、合并按个数算：之后的团比之前多 = 裂开，比之前少 = 合并。模型对"变多了"的把握 = 把握第（之前的个数 + 1）高的那个格子的把握（这个格子的把握过半，模型答的个数才比之前多）；对"变少了"的把握 = 1 − 把握第（之前的个数）高的那个格子的把握。
+- 排序的本事：任取一条真变多的和一条没变多的样本，模型给真变多的那条更高把握的机会。1 = 全对，0.5 = 瞎猜。
+- 一个团怎么变：只看没有分裂合并、模型配上了答案的团（3444–3450 个），每个量的变化 = 之后 − 之前。面积、长、宽取对数之差（× 100 ≈ 变了百分之几）；扁的程度 = (长 − 宽) / (长 + 宽)；长轴转了几度只看之前扁的程度超过 0.2 的团（402 个；圆的团方向没有意义）；腰 = 中间一半里最窄处的宽 ÷ 最宽处的宽。
+- 相关：模型说的变化和相机看到的变化的排序相关（1 = 谁变得多、往哪边变都说对，0 = 没有关系）。
+- 只查音调表：测试运行以外的样本里，同一个音调下这个量的平均变化（裂开：变多了的样本占几成）。它只知道音调，用来看模型是不是比一张音调表知道得多。
+
+**随音调的规律**（图 a–d）。相机看到的：0.6–1.45 MHz 四成样本会裂开，0.3 MHz 以下和 2 MHz 以上约 1 %；合并集中在 0.1–0.55 MHz（5–7 %）；没有分裂合并的团，0.1–0.55 MHz 每步面积缩 5 % 左右，0.6–1.45 MHz 涨 3–4 %，2 MHz 以上缩 4 % 左右；腰的变化方向和面积相反。模型说的四条曲线都和相机的同起同落。分六段音调看面积的平均变化（%）：
+
+| | 0.10–0.30 | 0.35–0.55 | 0.60–0.95 | 1.00–1.45 | 1.50–1.95 | 2.00–2.75 MHz |
+|---|---|---|---|---|---|---|
+| 相机 | −5.5 | −4.6 | +2.6 | +4.5 | −0.4 | −3.7 |
+| 模型（3 次训练） | −4.6 / −4.7 / −5.0 | −4.1 / −2.9 / −4.4 | +2.6 / +4.3 / +2.8 | +1.8 / +5.0 / +3.6 | −2.1 / −0.1 / −0.7 | −3.7 / −1.5 / −2.5 |
+
+裂开那条曲线，模型把握的平均在 0.6–1.5 MHz 比相机数到的比例矮一截（最高处 40–45 % 对 60 %）；全部测试样本平均，模型的把握是 12–14 %，相机数到 16.9 %。
+
+**裂开和合并**（图 a、b、e；3 次训练）。
+
+| | 默认设置 | 第一版 | 只查音调表 |
+|---|---|---|---|
+| 裂开（1258 条里 212 条）：按把握排序的本事 | 0.874 / 0.876 / 0.869（范围 0.84–0.90） | 0.809 / 0.825 / 0.817 | 0.848（0.82–0.87） |
+| 裂开：没裂的样本里只许误报 10 % 时，说中的 | 62 % / 60 % / 57 %（范围 44–71 %） | 50 % / 44 % / 41 % | |
+| 裂开：把握过半才算，说中的 / 误报 | 32 / 23 / 33 %，3.6 / 4.3 / 5.2 % | 17 / 30 / 24 %，3.1 / 5.8 / 6.3 % | |
+| 合并（27 条）：按把握排序的本事 | 0.866 / 0.869 / 0.861（范围 0.81–0.92） | 0.851 / 0.835 / 0.825 | 0.766（0.66–0.86） |
+| 合并：把握过半才算，说中的 | 27 条里 2 / 1 / 1 条 | 2 / 2 / 0 条 | |
+
+把握说得准不准（图 e；默认设置的 3 次训练）：模型说不到 5 % 把握的样本里真裂开的占 3–4 %；说 5–15 % 的占 13–21 %；说 15–30 % 的占 31–43 %；说 30–50 % 的占 50–56 %；说 50–70 % 的占 43–71 %；说 70 % 以上的占 48–68 %。中间几档模型说得偏低。真裂开的那 212 条里，模型把握过半的占 23–33 %，把握在 15–50 % 的占 42–50 %，5–15 % 的占 9–17 %，不到 5 % 的占 9–13 %。所以"把握过半才算说中"量出来的两到三成，主要是因为裂开本身在最容易裂的音调下也只有四到六成的样本会发生，老实的把握很少过半；真正被模型当成"几乎不会裂"的只有一成左右。
+
+**一个团怎么变**（图 f–h；默认设置的 3 次训练；括号里是单次检验的 95 % 范围里最宽的）。
+
+| 量 | 相机看到的变化（中位数） | 模型说的（中位数） | 相关，模型 | 相关，只查音调表 | 误差比"猜它不动" |
+|---|---|---|---|---|---|
+| 沿通道挪动 | 1.15 微米 | 0.61–0.67 微米 | 0.65–0.67（±0.04） | 0.01 | −22 到 −26 % |
+| 横跨通道挪动 | 1.06 微米 | 0.61–0.70 微米 | 0.66（±0.05） | −0.01 | −21 到 −26 % |
+| 面积 | 2.0 % | 1.9–2.1 % | 0.48–0.50（±0.05） | 0.22 | −10 到 −11 % |
+| 长 | 1.7 % | 1.2–1.6 % | 0.46–0.47（±0.06） | 0.17 | −9 到 −11 % |
+| 宽 | 1.6 % | 0.7–1.0 % | 0.28–0.29（±0.05） | 0.14 | −3 % |
+| 扁的程度 | 0.012 | 0.003–0.005 | 0.24–0.25（±0.04） | 0.05 | −1 到 −2 % |
+| 长轴转向（402 个扁的团） | 3.0° | 0.2–0.5° | 0.01–0.05（±0.11） | −0.02 | 0 % |
+| 腰 | 0.071 | 0.030–0.032 | 0.49–0.50（±0.03） | 0.12 | −13 到 −14 % |
+| 实心度 | 0.000 | 0.001–0.005 | 0.42–0.45（±0.04） | 0.19 | −5 / −5 / +20 % |
+
+- 面积说得准：模型说缩 12–14 % 的那一档，相机看到平均缩 14 %；说涨 8–10 % 的那一档，相机看到涨 10 %（图 f）。
+- 模型比一张音调表知道得多：每个量的相关都明显高于"只查音调表"。
+- 宽、扁的程度、腰的变化，模型说得偏小；长轴往哪边转，模型几乎不说转，和相机看到的没有关系。
+- 和第一版比，形状这几项基本没变（第一版：面积 0.44–0.48、腰 0.52–0.53、长轴 −0.03 到 0.01）；练习题和挪动项改善的是挪动（0.01–0.02 → 0.65–0.67）和裂开的排序（0.81–0.83 → 0.87–0.88）。
+
+### 扁的团往哪边转，是不是由声场决定（`figures/turning.py`，图 `figures/20261209_turning/fig_turning`）
+
+上一小节里模型没有抓住长轴转向。挪动方向当初也是这样，查出来它由团所在位置的声压斜率决定，才有了练习题。这里用同样的办法查转向：只用样本和造样本时的声场公式，不用模型，不训练。
+
+**看哪些团。** 整批样本里没有分裂合并的团 27228 个，其中之前扁的程度超过 0.2 的 3649 个（长的中位数 55 微米）。转了几度 = 之后的长轴方向 − 之前的，折到 −90°…90°；这些团一步转的角度（绝对值）中位数是 3.2°。
+
+**声场的"拧劲"。** 泡在低音调下被拉向声音大的地方，高音调下被拉向声音小的地方，所以声场对团上每一点的拉力方向 = ± |p|² 的斜率。沿长轴从一头到另一头取 9 个点，每个点的拉力对团中心的力矩加起来，就是声场要把这个团往哪边拧、拧得多重。如果转向由声场决定，低音调下团应当顺着拧劲转，高音调下应当逆着转（和挪动的规律同一个正负号）。
+
+**结果。**
+
+1. 转多少由声压决定（图 b）。团所在位置的声压越大，转得越多；几乎没有声音时只有 0.5°，所以转向不是相机量出来的抖动。
+
+| 团所在位置的声压（kPa） | 0–1 | 1–2 | 2–4 | 4–8 | 8–16 | 16–40 |
+|---|---|---|---|---|---|---|
+| 团数 | 60 | 191 | 582 | 1405 | 1302 | 109 |
+| 一步转的角度，中位数（°） | 0.5（0.3–0.7） | 0.9（0.7–1.5） | 1.6（1.3–1.9） | 2.5（2.2–3.0） | 5.7（5.0–6.7） | 15.8（10.9–20.9） |
+
+2. 往哪边转，声场只解释很小一部分（图 c、d）。转的角度和拧劲的排序相关（1 = 完全由它定，0 = 没有关系）：
+
+| 音调（MHz） | 0.10–0.30 | 0.35–0.55 | 0.60–0.95 | 1.00–1.45 | 1.50–1.95 | 2.00–2.75 |
+|---|---|---|---|---|---|---|
+| 团数 | 426 | 252 | 278 | 449 | 794 | 1450 |
+| 排序相关 | +0.08（−0.02 到 0.21） | +0.03（−0.08 到 0.17） | −0.01（−0.12 到 0.10） | −0.05（−0.14 到 0.05） | −0.05（−0.11 到 0.04） | −0.17（−0.22 到 −0.12） |
+
+正负号和预想的一样（低音调正、高音调负），但只有 2 MHz 以上那一段明显不是 0。按声场猜"往哪边去"，猜对的占几成：
+
+| | 0.1–0.3 MHz | 1.0–2.75 MHz |
+|---|---|---|
+| 挪动（挪了超过 1 微米的团） | 95 %（94–96；2433 个） | 94 %（93–94；12620 个） |
+| 转向（扁的团里转了超过 1° 的） | 51 %（45–57；273 个） | 56 %（54–59；2003 个） |
+
+3. 高音调那一段（1.0–2.75 MHz）里，声音弱的时候看得出声场的作用，声音强、转得多的时候看不出（图 f）：声压 0–4 kPa 时排序相关 −0.32（−0.39 到 −0.26；603 个，转的中位数 1.2°），4–8 kPa 时 −0.19（−0.24 到 −0.14；1047 个，2.6°），8 kPa 以上是 0.00（−0.06 到 0.05；1043 个，7.6°）。
+
+4. 转得多的团，同一步里面积也变得多（图 e）：
+
+| 转了几度 | 0–3 | 3–10 | 10–30 | 30–90 |
+|---|---|---|---|---|
+| 团数 | 1763 | 881 | 541 | 464 |
+| 同一步面积变化，中位数（%） | 2.2（1.9–2.4） | 9.1（7.8–10.0） | 12.9（11.5–15.0） | 11.6（9.2–13.9） |
+| 之后变得接近圆（扁的程度不到 0.1）的占 | 2 % | 8 % | 23 % | 34 % |
+
+所以量出来转了十几度、几十度的团，多半是团自己变了形（缩了、变圆了），长轴跟着换了方向，不是整个团像一根杆那样转过去。
+
+**结论。** 扁的团往哪边转，基本不由它所在位置的声场决定：声场只在高音调、声音弱、转得很少的时候留下一点痕迹。照"往哪边挪"的办法给转向出一道练习题，最多能教会模型这一点痕迹，所以没有出。方向定不下来的时候，误差最小的答法就是说它几乎不转，模型现在正是这样答的（说 0.2–0.5°）。
+
+图 a 是高音调那一段里最平常的一个扁团（种子 357 第 5 步，2.35 MHz；黑椭圆 = 之前，绿椭圆 = 之后，箭头 = 声场对两头的拉力减去对中心的拉力）：它这一步转了 3.7°，方向和声场说的相反。
+
+没有查的：转向会不会由团里面泡的排布、或者旁边别的团决定。前一样模型看不到（每个团只有 9 个数）。
+
+### 各种表现放在一起看（`figures/performance.py`、`figures/model_movie.py`，图和动画在 `figures/20261209_performance/`）
+
+这一小节不量新的数，把前面各小节量过的表现画到一处：一张总览图、一张真实画面的例子图、两段动画。图上的数和挑了哪几条样本在 `PERFORMANCE.json`、`MODEL_MOVIE.json`。颜色到处一样：绿 = 相机看到的，橙 = 模型，灰或深灰虚线 = "猜它不动"（也就是这一步开始时的样子），黑菱形 = 简单规则，黑方块 = 仿真器。
+
+**总览图 `fig_performance_overview`。** 实心橙点 = 现在的默认设置，空心橙点 = 第一版，每次训练一个点；误差线是把测试运行整条重抽得到的 95 % 范围。
+
+| 图 | 量的是什么 | 现在的模型（3 次训练） | 对照 |
+|---|---|---|---|
+| a | 只是挪动的团，方向对了几成（1 = 全对，0 = 瞎猜） | 0.65–0.66 | 第一版 0.02–0.03；按声压斜率定方向的简单规则 0.70 |
+| b | 位置差的中位数：答一步 / 拿自己的答案再答一步 | 1.9 / 4.0–4.1 微米 | 猜它不动 2.8 / 5.8–5.9；第一版 2.8 / 5.9 |
+| c | 一步里挪多远（中位数） | 1.1–1.2 微米 | 相机看到 2.0 微米；第一版 0.2–0.3 |
+| d | 泡泡团的个数答对的样本 | 78.9–79.9 % | 猜它不动 81.0 %；第一版 77.3–79.1 % |
+| e | 裂开 / 合并：按把握排序的本事（1 = 全对，0.5 = 瞎猜） | 0.87–0.88 / 0.86–0.87 | 只查音调表 0.85 / 0.77；第一版 0.81–0.83 / 0.83–0.85 |
+| f | 一个团的每个量：模型说的变化和相机看到的变化的排序相关 | 挪动 0.65–0.67；面积、长、腰 0.46–0.50；实心度 0.42–0.45；宽、扁 0.24–0.29；长轴方向 0.01–0.05 | 只查音调表 −0.02 到 0.22；第一版除挪动（0.01–0.02）外和现在差不多 |
+| g | 算一步旋钮要多久（纵轴每格差 10 倍） | 一次答一条 1.2 毫秒；一次答 1024 条时每条 0.2 毫秒（笔记本，1 个线程） | 仿真器：中位数 2.9 秒，第 10–90 百分位 0.5–13.9 秒（509 条运行，服务器） |
+
+g 图两边不在同一台机器上量，只能看数量级：模型比仿真器快三到四个数量级。
+
+**例子图 `fig_performance_examples`**（种子 0 那次训练；每一格是这一步结束时相机画面的一小块）。五列是五种变形。每一列里先圈出"看得清"的例子，按"模型差多少"从小到大排，取排在第 10、50、90 百分位的那一条，分别放在三行（模型答得近、平常、模型答得远）。例子是按这条规则取的，不是挑好看的。
+
+| 列 | "看得清"的例子 | 按什么排 | 第 10 百分位 | 第 50 百分位 | 第 90 百分位 |
+|---|---|---|---|---|---|
+| a 挪动 | 没有分裂合并、挪了 10–40 微米的团，387 个 | 模型答的中心离真实中心多远 | 种子 279 第 18 步，0.35 MHz：挪 21 微米，差 3 微米 | 种子 287 第 7 步，0.35 MHz：挪 29，差 8 | 种子 487 第 19 步，0.50 MHz：挪 21，差 23 |
+| b 大小变化 | 同样的团里面积变了 8 % 以上的，858 个 | 模型说的面积变化和真实的差 | 种子 391 第 13 步，2.75 MHz：相机 −16 %，模型 −14 % | 种子 183 第 1 步，1.95 MHz：−16 % 对 −6 % | 种子 327 第 9 步，0.10 MHz：−34 % 对 −11 % |
+| c 裂开 | 之后比之前多的样本，212 条 | 1 − 模型对"变多了"的把握 | 种子 47 第 15 步，0.85 MHz：把握 69 %（4 个变 6 个） | 种子 407 第 10 步，0.65 MHz：36 %（4 变 7） | 种子 231 第 14 步，1.70 MHz：6 %（4 变 5） |
+| d 合并 | 之后比之前少、且记着"合并"的样本，22 条 | 1 − 模型对"变少了"的把握 | 种子 431 第 13 步，0.35 MHz：把握 36 % | 种子 263 第 11 步，1.75 MHz：4 % | 种子 279 第 15 步，2.30 MHz：1 % |
+| e 转向 | 扁的团（扁的程度超过 0.2）里长轴转了 5° 以上的，159 个 | 模型说的转角和真实的差 | 种子 271 第 3 步，0.15 MHz：相机 −6°，模型 0° | 种子 287 第 7 步，0.35 MHz：−17° 对 −1° | 种子 263 第 1 步，1.35 MHz：−67° 对 0° |
+
+每一格里：深灰虚线 = 这一步开始时相机描的轮廓，绿 = 这一步结束时相机描的轮廓，橙色椭圆 = 模型答的团（把握过半；c、d 两列里把握在 15–50 % 的也画，虚线，上方写把握），黑实线 = 通道侧壁，左上角是这一步的音调。a 列的箭头从团原来的中心出发，绿 = 真实的挪动，橙 = 模型说的挪动。e 列的直线是团的长轴（深灰虚线 = 之前，绿 = 之后，橙 = 模型说的）。画面取得刚好装下牵涉到的团和模型给它们的答案，半边长最小 35 微米；答案离得太远时最多放大到 2 倍。a 列和 e 列第二行碰巧是同一个团。
+
+这十五格里看到的，和前面的数是一回事：挪动的方向在近的和平常的两格里都对，远的那一格方向偏了；面积三格都说对了是缩，缩多少说得偏少；裂开有把握的那一格，模型多答了一个团，但把它画在大团身上，没有画在真正裂出去的那一小块那里；合并的三格把握都不过半；转向三格模型都说几乎不转。
+
+**两段动画**（`model_movie.py`；种子 0 那次训练）。模型每一步都从相机看到的真实状态出发，只往后答一步（和检验时一样），不是让它自己一路接着往下答。64 条测试运行里按规则挑两条"事情多"的，不代表平常的运行：
+
+| 文件 | 怎么挑的 | 这条运行里 |
+|---|---|---|
+| `model_run_000495.mp4` | 挪了 5 微米以上的团最多（43 个团次） | 20 步里 19 步模型的位置差比"猜它不动"小；每步位置差的中位数 3.5 对 8.1 微米 |
+| `model_run_000415.mp4` | 泡泡团变多了的步数最多（20 步里 8 步） | 这 8 步模型的把握是 63、11、66、66、44、8、12、73 %；没变多的 12 步里最高 30 %。20 步里 15 步位置差比不动小，中位数 2.4 对 3.0 微米 |
+
+版面：a 是整幅相机画面，编了号的方框是下面四个小窗看的地方；b 是四个小窗，各跟着交给模型的一个泡泡团（同一个团一直留在同一个小窗），深灰虚线 = 这一步开始时的轮廓，绿 = 相机此刻描的轮廓，橙色椭圆 = 模型在这一步开始时答的"这一步结束时"的团；c 是每一步的音调；d 是每一步结束时位置差的中位数（橙 = 模型，灰 = 猜它不动）；e 是每一步模型对"变多了"的把握，浅绿的竖条 = 这一步相机数到的泡泡团真的变多了。每一步约 2.4 秒：开头那张画面停 0.4 秒，中间 4 张各 0.2 秒，结尾那张停 1.2 秒，这时看绿色的轮廓是不是落在橙色椭圆上。
+
+## 14. 规划程序和它的第一次测试（2026-12-09，笔记本）
+
+程序在 `worldmodel/planner/`，全部设置在 `configs/planner.json`（每一块有 `use` 说明）。模型用第 13 节现在的默认设置（种子 0 那次训练），样本用第 12 节那一批的测试运行。测试的数据在 `data/20261209_planner_first_test/`，图在 `figures/20261209_planner_first_test/`。
+
+### 规划程序做什么（`search.py`）
+
+给它两样东西：**此刻**的泡泡团，和**目标**（想要一步以后变成什么样的泡泡团）。它交出一组旋钮。模型是哪一种，此刻和目标就是哪一种：第 13 节的模型是画面里最大的 4 个团和它们变成的全部的团（这一节的测试）；第 15、16 节的模型是主要的团加它的近邻、和主要的团该变成的团，带出口的模型另把"哪几个近邻混进来了"的每一种假设各答一遍，按把握加权打分（第 17 节）。做法是在模型里试：
+
+1. 抽一批**候选**（一个候选 = 一组旋钮：音调、16 片各自的开关、强弱、先后）。每组先按 30 kPa 的上限调小，用的是造样本时的同一个算法（`helmet.within_cap`），所以模型看到的就是真正会发出去的旋钮。
+2. 模型给每个候选答出"照这组旋钮一步以后的泡泡团"。
+3. 每个答案和目标比，打一个分：**离目标多远**（越小越近，算法见下）。
+4. 留下分最好的一小部分，照它们的样子再抽下一批：音调按它们各占几成抽，每片开不开按它们开的比例抽，开着的那片的强弱和先后按它们的平均和散开程度抽。
+5. 重复几轮，交出所有轮里分最好的一组。
+
+这套做法叫交叉熵方法（CEM），是用学出来的模型挑动作时常用的办法。第一轮的抽法就是造样本时的抽法（音调 54 个里等概率取一个，每片各以一半的概率打开，强弱 0–1 均匀，先后 0–360° 均匀），所以候选都落在模型见过的旋钮范围里。
+
+| 设置（`configs/planner.json` 的 `search`） | 取值 | 来历 |
+|---|---|---|
+| 每轮候选 | 512 组 | PETS（Chua 等 2018）一类做法里的常见取值；凭记忆取的，没有联网核对 |
+| 每轮留下 | 51 组（一成） | 同上 |
+| 轮数 | 5 | 同上 |
+| 新抽法里保留上一轮抽法的份额 | 0.1 | 同上 |
+
+**离目标多远**（`search.goal_distance`）：这边的团和目标的团一一配对，用的是训练时的同一个配对（`clumps.match`）；配上的各对"差多少"（第 13 节的七项乘权重相加：位置差一个团身算 1）加起来；没配上的每个算 3（目标里有而这边没有的、这边有而目标里没有的都算；3 是我定的数：少一个团或多一个团，按位置差了三个团身算）。给候选打分时"这边"是模型答的团（把握过半的格子）；检验时"这边"是仿真器算出来的团。
+
+规划程序给一个案例挑一组旋钮约 1.1 秒（5 轮 × 512 组候选，笔记本 4 个线程）。头一回用到某个音调时要先算这个音调下各片在竖通道里的声压（54 个音调一共约 75 秒，在 CPU 上），算过就记着。
+
+为了让规划程序和造样本用同一个上限算法，`helmet.py` 里原来写在 `draw_knobs` 里面的两段拆成了两个函数：`unit_sound`（每片每单位幅值的声压）和 `within_cap`（按上限调小）。造样本抽出来的旋钮没有变（8 个种子逐位核对过，其中一个种子有被上限调小的步）。
+
+### 第一次测试怎么做
+
+**案例**（`plan.py`）。目标取真实出现过的状态：测试运行里的一条样本，此刻 = 它的"之前"，目标 = 它真实的"之后"。这样每个目标都确实有一组旋钮能做到（就是这条样本原来的旋钮）。这一次只用"只是挪动"的样本（没有分裂、合并，4 个团都还在，个数没变），并且至少有一个团真实挪了 5 微米以上（目标和此刻差得太少就没有什么可挑的；5 是我定的数）。
+
+**每个案例四组旋钮，都交给仿真器各算一步**：
+
+| 名字 | 是什么 | 用来回答 |
+|---|---|---|
+| original | 这条样本原来的旋钮 | "重算一步"这件事本身对不对（应当回到目标）；也是能做到的最好结果 |
+| planner | 规划程序交出的那一组 | 规划程序行不行 |
+| round 1 | 只抽第一轮那一批候选，模型打分最好的一组 | 后面几轮有没有用 |
+| random | 第一轮的第 0 个候选，也就是随便抽的一组 | 不挑、随便给一组旋钮是什么结果 |
+
+另有一个不用算的对照：**猜它不动**（什么都不做，团留在起点）。
+
+**从起点重算一步**（`execute.py`）。仿真器里一条运行的状态只有粒子的位置（泡的振动是查表，没有记忆），所以把原来那条运行在这一步开始时存下的粒子位置当作新的起始状态，别的都照原来那条运行，换上要试的旋钮算一步（0.102 秒）。算完按造样本的同一套做法换成泡泡团：画成相机画面、跑跟踪程序、按泡的去向定"谁由谁变来"。跟踪程序要连续看到一个团 5 张画面才认它，而一步只有 6 张画面，所以交给跟踪程序的是三段接起来的画面：原来那条运行在这一步之前的全部画面（照存下的粒子位置重画）+ 新算出来的 6 张 + 最后一张再停 4 张（粒子不动，只有相机噪声在变，相当于声音关掉以后相机又看了 80 毫秒）。
+
+**和目标比**（`judge.py`）。好坏只看仿真器照这组旋钮实际算出来的团离目标多远，不看挑出的旋钮和原来的旋钮像不像。量三样：
+
+- **主要的团还差多少**：这个案例里要挪得最远的那个目标团，和配给它的那个团中心相距几微米；再除以它要挪多远（1 = 和不动一样，0 = 正好到）。
+- **所有的团一起**：上面说的"离目标多远"那个分，多出来或少掉的团都要扣分。
+- **团的个数**和目标一样不一样。
+
+仿真器没算完的那一步（有粒子走到有壁那一段的外面，仿真器停下）不算数。重画以后量出来的起点和原来的样本不一样的也不算数。这次出了一个，在一条运行的第 1 步：原来那条运行里有两个大团在开头的轨迹不满 5 张画面，跟踪程序没认它们；换一组旋钮以后它们的轨迹够长，被认了出来，"最大的 4 个"于是换了人。
+
+**写出来的文件**（`TEST_DIR`）：
+
+```
+PLANS.npz, PLANS.json    案例是哪些样本，每个案例四组旋钮，模型给每组打的分、认为会得到的团，每一轮最好的分
+                         （"主要的团 + 近邻"的模型另记主要的团是哪一个；带出口的模型另记每种假设的分量、每个近邻的把握）
+EXECUTED.npz             仿真器照每组旋钮算出来的团
+JUDGED.npz               每个案例、每组旋钮：离目标多远、每个目标团还差多少、走了该挪的几成、配给它的是哪个团；
+                         所有的团、只看主要的团两种比法各一套（后一种是第 17 节用的，名字里带 main_）
+executions/case_XXX_<组>/  每一次计算的原始输出：sim/（仿真器自己的输出）、outcome.npz（粒子位置、一步结束时的轮廓）
+LOG.txt                  这次运行的屏幕输出（用时、内存）
+```
+
+### 结果（123 个案例，来自 63 条测试运行；图 `figures/20261209_planner_first_test/fig_planner_test`、`fig_planner_case`，数在 `PLANNER_TEST.json`）
+
+括号里是 95 % 范围：这些数是从 63 条测试运行上数出来的，换一批运行会有些出入。把这 63 条运行整条有放回地重抽 300 次，每次重数一遍，中间 95 % 的结果落在的那一段就是括号里的范围。两组旋钮的范围不搭界，差别才算数；搭界就分不出高低。主要的团要挪的距离，中位数 9.9 微米（最小 5.1，最大 259）。
+
+**"重算一步"靠得住**（original 那一组）。123 个案例的起点全部和原来的样本一模一样。照原来的旋钮重算，主要的团离目标不到 1 微米的占 95 %（90–98 %），其余 6 个差 1.8–6.9 微米。团的个数和目标一样的占 90 %（85–95 %）；另外 12 个案例多出一个团。试跑时查过一个这样的案例：一小块在原来那条运行里只分开了一张画面就并回去了，跟踪程序没认它；重算时最后一张画面停了 4 张，它就被认成了一个团。其余 11 个没有逐个查。所以下面"个数比目标多"的数里，约 10 个百分点是这套量法自己带来的。
+
+**主要的团：规划程序的旋钮把它往目标那边推了。**
+
+| 旋钮 | 比"猜它不动"更接近目标的案例 | 还差多少 ÷ 要挪多少（中位数） | 在该挪的方向上走了该挪的几成（中位数） |
+|---|---|---|---|
+| random（随便抽一组） | 47 %（39–55 %） | 1.01（0.99–1.03） | 0.02（0.00–0.06） |
+| round 1（只抽一批） | 65 %（57–74 %） | 0.82（0.76–0.95） | 0.36（0.23–0.48） |
+| planner（规划程序） | 73 %（66–81 %） | 0.73（0.58–0.85） | 0.68（0.50–0.78） |
+| original（原来的旋钮） | 100 % | 0.00 | 1.00 |
+
+按要挪多远分三档看规划程序：不到 10 微米的 63 个案例，还差 0.71（0.56–0.89），74 % 比不动近；10–30 微米的 32 个，0.59（0.51–0.91），81 %；30 微米以上的 28 个，0.85（0.66–1.00），61 %（45–74 %）。要挪得远的最难。
+
+**所有的团一起：规划程序的旋钮不比什么都不做好。**
+
+| 旋钮 | 比"猜它不动"更接近目标的案例（按打分） | 分 − 不动的分（同一个案例上相减，中位数） | 主要的团之外的团（一般是另外三个）比不动更近的占 | 个数比目标多的案例 |
+|---|---|---|---|---|
+| random | 28 %（20–36 %） | +0.81（0.38–1.77） | 28 %（23–33 %） | 24 %（16–33 %） |
+| round 1 | 42 %（34–50 %） | +0.27（0.01–0.51） | 38 %（32–43 %） | 21 %（15–28 %） |
+| planner | 47 %（40–57 %） | +0.09（−0.25–0.37） | 38 %（33–44 %） | 20 %（14–27 %） |
+| original | 94 %（89–97 %） | −2.27 | 100 % | 10 %（5–15 %） |
+
+两处吃亏都量出来了：
+
+- 主要的团之外的团该挪的很少（中位数 3.3 微米），规划程序的旋钮算完以后它们离各自的目标 4.0 微米（3.1–5.5），比留在原地还远。模型答一步的位置差中位数是 1.9 微米（第 13 节），和这些团该挪的距离是同一个量级。对规划程序挑出的旋钮，模型认为这些团算完离目标 2.2 微米（2.1–2.8），仿真器算出来是 4.0 微米；随便抽的那一组没有经过挑选，模型认为 4.9 微米，仿真器 5.5 微米，相差不大。
+- 团的个数比目标多的案例占 20 %，原来的旋钮是 10 %，随便抽是 24 %：规划程序没有避开会把团打散的旋钮。原因在打分的办法：给候选打分时只数模型把握过半的格子，而模型对"多出一个团"的把握很少过半（第 13 节）。规划程序的旋钮在仿真器里多出团的 25 个案例，模型数出来的个数没有一个比目标多；可是模型 8 个格子的把握加起来，这 25 个案例比目标的个数多 0.45（中位数），个数没变的 91 个案例是 0.00。把 random、round 1、planner 三组放在一起，按"把握加起来"排序，把仿真器多了团的排在前面的本事是 0.87（1 = 全排在前面，0.5 = 瞎猜；364 次里 80 次多了团）。也就是模型事先有数，只是打分没有用上。个数和目标一样的 91 个案例里，规划程序的旋钮所有的团一起比不动更近的占 63 %（53–73 %）。
+
+和随便抽一组比，规划程序是好的：同一个案例上，所有的团一起更近的占 61 %（51–70 %），主要的团更近的占 68 %（61–77 %）。
+
+**模型对自己挑出来的旋钮偏乐观。** 规划程序挑的那组旋钮，模型认为主要的团还差 4.6 微米（3.5–5.9），仿真器算出来差 7.8 微米（6.4–10.1）；每个案例上"仿真器的 ÷ 模型认为的"中位数是 1.32（1.06–1.61），两者的排序相关 0.63。对原来的旋钮，模型认为还差 6.5 微米（实际是 0）；94 %（90–98 %）的案例里模型给规划程序那组旋钮的分比给原来的旋钮的分还好。在几百组候选里专拣模型打分最好的，模型看错、看得偏好的那些也一起被拣了出来，这是用学出来的模型挑动作时常见的情况。
+
+**模型的打分认得原来的旋钮。** 把原来的旋钮和第一轮那 512 组随便抽的候选放在一起按模型的分排，原来的旋钮排在前 1.75 %（中位数；1.0–3.0 %），排进前 10 % 的案例占 75 %（68–82 %）。规划程序挑的音调和原来的音调一样的案例占 15 %（8–21 %），相差不超过 100 kHz 的占 47 %（37–57 %）；随便抽是 2 % 和 8 %。
+
+**后面四轮的好处很小。** 在模型自己的打分里，第 2–5 轮最好的分是第 1 轮的 0.97、0.95、0.93、0.91；交出的那一组出自第 1–5 轮的案例数是 10、11、22、31、49。到了仿真器里，同一个案例上 planner 减 round 1：主要的团多走了该挪的 0.09（0.02–0.24），还差多少 ÷ 要挪多少少了 0.06（−0.19–0）；planner 比 round 1 更近的案例 55 %（46–64 %）。
+
+**三个例子**（a 图）。主要的团要挪 10–40 微米、规划程序那一组算数并且配上了的 38 个案例，按"规划程序的旋钮算完还差多少 ÷ 要挪多少"从小到大排，取第 10、50、90 百分位。例子是按这条规则取的，不是挑好看的。
+
+| | 案例 | 要挪 | 规划程序的旋钮算完还差（模型认为还差） | 原来的旋钮 | 规划程序的旋钮 |
+|---|---|---|---|---|---|
+| planner close | 种子 399 第 13 步 | 11 微米 | 3 微米（1.4） | 1.80 MHz，24 kPa | 2.10 MHz，30 kPa |
+| typical | 种子 167 第 4 步 | 12 微米 | 7 微米（4.3） | 2.35 MHz，21 kPa | 2.20 MHz，21 kPa |
+| planner far | 种子 335 第 20 步 | 38 微米 | 39 微米（38.7） | 0.40 MHz，9 kPa | 1.65 MHz，30 kPa |
+
+每个例子上面两格是这一步结束时相机画面的一小块：左 = 原来的旋钮（目标就是这样来的），右 = 规划程序的旋钮交给仿真器算出来的。深灰虚线 = 这一步开始时的轮廓，绿 = 目标，蓝 = 仿真器照规划程序的旋钮算出来的团，橙色椭圆 = 模型认为会得到的团；箭头从团原来的中心出发，绿 = 该挪的，蓝 = 实际挪的。下面两格是这两组旋钮。第三个例子里，规划程序交出的那一组，模型自己也认为这个团几乎不会动（认为还差 38.7 微米）。
+
+**其余几格。** b：主要的团还差多少 ÷ 要挪多少，每组旋钮的中位数、中间一半的案例（粗条）、第 10–90 百分位（细线）。c：比不动更近的案例占几成（实心 = 主要的团，空心方块 = 所有的团）。d：个数比目标多（朝上三角）、比目标少（朝下三角）的案例。e：规划程序的旋钮，模型认为还差多少对仿真器算出来还差多少。f：规划程序的旋钮，主要的团走了该挪的几成，按要挪多远排开。g：原来的旋钮在随便抽的候选里排在前百分之几。
+
+**一个案例上的四组旋钮，和一个多出团的案例**（`fig_planner_case`）。a：上面 typical 那个案例（种子 167 第 4 步）。四行是四组旋钮，四列是四个团（第一列是主要的团），每格是这一步结束时相机画面的一小块，颜色同上；格子上面写这个团要挪多远，下面写照这一行的旋钮算完还差多少。
+
+| 旋钮 | 主要的团（要挪 11.8 微米）还差 | 另外三个团（要挪 4.3、5.4、4.1 微米）还差 | 所有的团一起的分 |
+|---|---|---|---|
+| 不动 | 11.8 | 4.3、5.4、4.1 | 2.21 |
+| random | 10.8 | 4.0、5.0、9.4 | 2.85 |
+| round 1 | 10.1 | 3.1、4.6、4.3 | 2.05 |
+| planner | 6.8 | 3.2、6.5、0.6 | 1.69 |
+| original | 0.0 | 0.0、0.0、0.0 | 0.00 |
+
+b：规划程序的旋钮在仿真器里多出团的 25 个案例，按模型 8 个格子的把握加起来排，取正中间的一个（种子 407 第 6 步）。目标是 4 个团，仿真器算出来 5 个：大团掉下来一小块。模型 8 个格子的把握从大到小是 1.00、1.00、0.99、0.99、0.29、0.09、0.05、0.04：第五个格子有 29 % 的把握，不到一半，打分时没有数它，这个候选就没有因为"多一个团"被扣分。
+
+**不算数的案例。** planner 1 个，round 1 和 random 各 2 个：种子 487 的第 1 步在三组里起点都对不上；另有一个案例 round 1 和 random 那两组没算完。
+
+**用时**（笔记本）。挑旋钮：123 个案例 205 秒。仿真器：492 次，一次同时算 5 个，共 25 分 45 秒；每次约 16 秒的计算量，其中仿真这一步 3.5 秒（中位数，5 个同时算时），其余是重画这一步之前的画面（最多 95 张）和跟踪。每个进程最多占 1.0 GB 内存。
+
+### 四个团离得远，是不是"所有的团一起"不好的原因（`model/neighbours.py`、`figures/spacing.py`；图 `fig_clump_spacing`，数在 `CLUMP_SPACING.json`）
+
+"最近的邻居" = 交给模型的 4 个团里离这个团最近的另一个，量中心到中心。在 1258 条测试样本上：
+
+- **团确实离得远。** 到最近邻居的距离中位数 412 微米（第 5–95 百分位 114–944），团自己的长中位数 45 微米，折下来是自己的长的 9.3 倍（2.6–26.7 倍）；不到 3 倍的只占 6 %（b 图）。a 图是"4 个团各自到最近邻居的距离的平均"排在正中间的那条样本的真实画面（种子 135 第 17 步，画面里一共 17 个团，蓝色轮廓是交给模型的 4 个）。
+- **模型答一个团的时候几乎不看别的团。** 留下一个团和这一步的旋钮不动，把另外三个团换成另一条测试样本里的三个团（换来的团离留下的团至少 100 微米），看模型给留下的这个团的答案变多少。14147 次里，答案的位置变了 0.34 微米（中位数；中间一半 0.15–0.93，76 % 不到 1 微米），而模型说这个团一步挪 1.48 微米（中间一半 0.48–4.6）（d 图）。
+- **离得近的团模型并没有答得更好。** 只是挪动的团按到最近邻居的距离分成个数相同的三组（33–323、323–527、527–1446 微米），模型说的挪动方向对了几成是 0.65（0.60–0.70）、0.67（0.62–0.73）、0.62（0.58–0.66）（c 图；1 = 全对，0 = 瞎猜）。
+- **规划程序的结果也不随离得远近变差。** 123 个案例按"4 个团各自到最近邻居的距离的平均"分三组（161–386、386–512、512–785 微米），规划程序的旋钮所有的团一起比不动更近的案例占 46 %（33–60 %）、35 %（21–51 %）、61 %（42–76 %）（e 图）。三组的范围互相搭界，分不出高低；离得最远的那组没有更差。
+- **量出来和结果有关的是该挪多少。** 只是挪动的团按真实挪了多远分五档（f 图），模型答的位置比"猜它不动"更接近真实位置的团占：
+
+| 真实挪了 | 占全部的团 | 模型比不动更近的占 |
+|---|---|---|
+| 不到 2 微米 | 50 % | 55 %（52–58 %） |
+| 2–5 微米 | 24 % | 80 %（77–83 %） |
+| 5–10 微米 | 12 % | 87 %（83–90 %） |
+| 10–30 微米 | 10 % | 89 %（85–93 %） |
+| 30 微米以上 | 4 % | 76 %（69–82 %） |
+
+所以：团离得远是事实，模型的图网络那一层（团和团之间传话）也确实没起多少作用；但是"所有的团一起不比不动好"没有随离得远近变化。量出来的是另外两件事：主要的团之外的团只该挪 3.3 微米，在模型勉强分得清的那一档上；规划程序挑出来的旋钮又被模型看得偏好（上一小节）。
+
+没有做的：团和团之间在仿真器里到底有多大影响（把别的团拿掉重算同一步）没有量。第 13 节量过的是：只按团自己所在位置的声场猜它往哪边挪，0.1–0.3 MHz 那一段猜对 95 %，1.0–2.75 MHz 那一段猜对 94 %。
+
+### 目标只看主要的团、图网络改成一个中心节点：几项依据（`figures/centre.py`、`model/wiring.py`；图 `figures/20261209_centre_node/fig_centre_node`，数在 `CENTRE_NODE.json`）
+
+想法是：同一个声场里同时管几个不同的团很难，所以目标只看主要的团，图网络也改成以主要的团为中心节点。a、b 两格把两种连法画在 typical 那个案例（种子 167 第 4 步）这一步开始时的真实画面上：a 是现在的连法，交给模型的 4 个团两两相连（6 条）；b 是中心节点的连法，只有主要的团和另外三个团相连（3 条，是 a 里那 6 条的一部分）。
+
+- **同一步里几个团往哪边走**（d 图；整批样本里只是挪动、都挪了超过 1 微米的两个团，真实挪动方向的夹角余弦的平均，1 = 总是同一个方向，0 = 互不相干）。0.1–0.3 MHz：0.55（0.52–0.59），两个团往同一边走的占 81 %（79–83 %；3334 对）。0.35–0.95 MHz：0.05（0.03–0.07），同一边的占 53 %（5820 对）。1.0–2.75 MHz：0.00（−0.01–0.02），同一边的占 50 %（13525 对）。低音调下几个团一起走，没法让它们各去各的地方；往上各走各的，互不相干。
+- **第一次测试里主要的团和其余的团**（e 图）。规划程序的旋钮，主要的团比"猜它不动"更接近目标的案例占 73 %（66–81 %），主要的团之外的团占 38 %（33–43 %）；随便抽的一组是 47 % 和 28 %。
+- **模型答一个团的时候，邻居是真是假几乎不影响**（c 图；默认设置的 3 次训练）。同样那些团、同样的旋钮，把另外三个团换成别的测试样本里的团（约 6700 次，都是只是挪动、真实挪了超过 1 微米的团）：模型说的挪动方向对了几成从 0.644、0.650、0.652 变成 0.631、0.643、0.638，差 −0.013、−0.007、−0.014（三次各自的范围合起来 −0.023 到 +0.001）；位置差的中位数从 1.32–1.35 微米变成 1.39–1.41 微米。
+- **中心节点的连法给不了主要的团更多东西。** 主要的团从另外三个团听到的话，第一轮和现在一模一样；第二轮只少了"另外三个团互相听到的"。按上一条，现在这些话里关于邻居的内容只值 0.01。
+- **连线那一层网络本身是在用的**（`wiring.py`）。把每条连线上传的话换成全部测试样本、全部连线上的话的平均（这样连团自己和旋钮的内容也一起抹掉了），方向对了几成从 0.650、0.656、0.657 掉到 0.565、0.593、0.576（差 −0.085、−0.062、−0.081，范围 −0.110 到 −0.046），位置差的中位数从 1.37–1.40 变成 1.51–1.55 微米。和上一条放在一起，我的读法是：这一层被网络拿来把"团自己 + 旋钮"多算了一遍，用的不是邻居的内容。这里没有直接把话换成 0：训练时每个团几乎总有邻居（9839 条样本里 9633 条是 4 个团，没有只有 1 个团的），"什么都没听到"是网络没见过的输入，量出来的就不只是连线的用处。
+
+上面几条说的是"同样这 4 个离得很远的团，线怎么连"：怎么连都拿不到东西。邻居该选谁是另一回事，下面量的是这一件。
+
+**邻居该是近处的团，不是画面里最大的那几个**（`figures/nearby.py`；图 `fig_nearby_clumps`，数在 `NEARBY_CLUMPS.json`；整批 509 条运行里 39121 个"交给模型的团 × 一步"）。"隔多远"量边到边：中心距减去两个团的等效半径。
+
+- **近处有团，只是没交给模型**（b 图）。到最近的另一个交给模型的团，中心距中位数 404 微米（自己的长的 9.3 倍）；到最近的没交给模型的团是 191 微米（4.3 倍），边到边隔 160 微米（中位数）。边到边 80 微米以内有一个没交给模型的团的占 25 %，40 微米以内的占 11 %。
+- **近处的团会并进来，而且很常见**（a、c 图）。一步里并进来了没交给模型的团的占 5.6 %（5.2–5.9 %）；按样本算是 17 %，交给模型的 4 个团之间互相合并的样本只有 2.4 %。隔得越近越容易并：不到 10 微米的一步里并进来的占 52 %（48–56 %），10–20 微米 39 %，20–40 微米 21 %，40–80 微米 9 %，80–160 微米 3 %，160 微米以上 0.6 %。并进来的事里，82 % 开始时那个小团就在 80 微米以内，95 % 在 160 微米以内。只按"隔得近"排，把会并进来的排在前面的本事是 0.88（1 = 全排在前面，0.5 = 瞎猜）。a 图是按规则取的一个例子（种子 135 第 19 步，1.0 MHz）：开始时隔 22 微米，最近的另一个交给模型的团在 593 微米外；一步以后并成一个，面积从 1072 变成 1387 平方微米。
+- **近的两个团互相有作用，远的没有**（d 图；一步头尾都在的两个团，中心距变小的占几成，0.5 = 互不相干）。0.1–0.3 MHz：隔不到 40 微米的 81–84 % 互相靠拢，40–80 微米 73 %，80–160 微米 60 %，160–400 微米 52 %。1.0–2.75 MHz：10–80 微米 68–74 %，80–160 微米 62 %，160–400 微米 54 %（不到 10 微米的是 50 %，355 对）。0.35–0.95 MHz 是互相推开：不到 10 微米的只有 16 % 靠拢，10–20 微米 27 %，20–40 微米 44 %，40 微米以上回到 49–52 %。所以作用的范围大约到 160 微米；交给模型的 4 个团互相隔 404 微米，在这个范围之外。
+- **模型看不到近处的小团，这种时候答不出来**（e 图；3 次训练）。并进来了没交给模型的团的那些团（230 个），模型答的面积差 0.21–0.23（|ln(答的 ÷ 真实的)| 的平均），"猜它不动"是 0.23，模型没有比不动好；其余的团（约 4700 个）模型 0.080–0.083，不动 0.087。
+- **取多少个邻居、留多少个格子。** 一个团边到边 160 微米以内别的团的个数：中位数 1 个，第 95 百分位 3 个，不超过 3 个的占 96 %。一个团一步以后变成的团数：不超过 3 个的占 99.9 %，不超过 4 个的占 99.99 %。
+
+按这几条，把交给模型的团改成"主要的团 + 离它最近的几个团（不论大小）"、按中心节点的连法重新取样本、重新训练，做了，见第 15 节。规划程序的打分只看主要的团，还没有试。
+
+### 这次测试的范围
+
+- 只测了"只是挪动"的目标，只走一步，挑完就照做，不看结果再改。
+- 模型只用了种子 0 那一次训练；规划程序的设置没有调过，随机数种子只用了一个。
+- 目标离此刻只有随机的一步那么远：主要的团 9.9 微米，其余的团 3.3 微米，和模型答一步的位置差是同一个量级。
+- 同一批案例上接"主要的团 + 近邻"的模型、只给主要的团打分的重做，在第 17 节。
+
+## 15. "主要的团 + 近邻"的模型（2026-12-09，笔记本）
+
+第 14 节量出来：画面里最大的 4 个团互相隔 404 微米，谁也影响不到谁；会并进来、会互相拉扯的是近处的团（多半是没交给模型的小团），作用的范围大约 160 微米。这一版换了交给模型的团和图网络的连法，别的都照第 13 节的默认设置（网络各段的大小、"一对团差多少"的算法、训练的数、练习题做 8 万次、挪动项）。设置在 `configs/model_main_clump.json`；`configs/model.json` 和第 13 节的模型没有动，两种模型用同一套程序，由配置的 `data` 一块区分。
+
+**结论。**
+
+1. 程序跑通了：重新取样本、训练 3 次、检验、和原来的模型在同样的团上对比。
+2. 挪动没有变差：方向对了几成 0.64 / 0.65 / 0.66（原来 0.65 / 0.65 / 0.65），位置差的中位数 1.8–1.9 微米（原来 1.8–1.9，猜它不动 2.8）。
+3. "近处的小团并进来"仍然没有答出来。新模型看得到那个小团了，但它答的面积没有跟着变大：按"答的面积变大了多少"排，把真并进来的排在前面的本事是 0.48–0.50（瞎猜是 0.5；只按"离最近的团多远"排是 0.89）。面积差比"猜它不动"小了 0.013–0.027，可是在没有并的题上也小了这么多（0.014–0.016），所以这点好处不是因为看出了要并。
+4. 原因（我的判断，依据在下面）：并进来是"也许"的事，隔得最近的那一档也只有不到一半的时候会并；模型给面积只答一个数，误差算的是差多少的绝对值，这时误差最小的答法就是答最常见的结果——没并。裂开有"把握"这个出口（每个格子有没有团），所以裂开按把握排得出来（0.89–0.90）；并进来没有这样的出口。第 16 节加了这个出口，并进来就答出来了。
+5. 别的没有变差：裂开按把握排 0.89–0.90（原来 0.89–0.90）；没有并进四个最大之外的团的那些题，面积差 0.076–0.080（原来 0.081–0.084，猜它不动 0.090–0.094）。
+6. 图网络的连线是通的，但几乎没起作用：把三个近邻换成别的样本里的，模型给主要的团的答案只挪开 0.2 微米（它自己说一步挪 1.5 微米），面积只变 0.4–0.5 %；把最近的近邻从 320 微米挪到 5 微米，答的面积只大 0.4–0.6 %（相机看到的是大 14 %）。模型的答案几乎全由主要的团自己和旋钮决定。第 16 节加了出口以后连线用起来了。
+7. 裂开和近邻。主要的团裂开占 5.6 %，分两种：自己裂开（变成的团里只有它自己的泡）4.6 %，跟最近的近邻隔多远没有关系；裂开并且有一块和别的团混在一起 1.0 %，只在近邻近的时候出现。两种裂开模型按把握都排得出来（0.88–0.90、0.92–0.94），把近邻换掉以后一样排得出来，所以它不是靠近邻看出来的。裂开有出口，连线也没有因此用起来。
+
+### 和第 13 节的模型哪里不一样
+
+| | 第 13 节的模型 | 这一版 |
+|---|---|---|
+| 一条样本 | 一步 | 一步里的一个主要的团（面积最大的 4 个各当一次） |
+| 交给模型的团 | 画面里最大的 4 个 | 主要的团 + 离它最近的 3 个团，不论大小 |
+| 图网络的连线 | 4 个团两两相连（6 条） | 只有主要的团和每个近邻之间有连线（3 条；主要的团是中心节点） |
+| 要答的 | 这 4 个团变成的团，8 个格子 | 主要的团变成的团，4 个格子 |
+| 每个格子的答案 | 先指出由哪个团变来，答案 = 被指的团的数 + 改动量 | 答案 = 主要的团的数 + 改动量（不用指） |
+| "猜它不动" | 4 个团都原样 | 主要的团原样 |
+| 连着算两步 | 后一条样本的 4 个团正好是前一条结束时最大的几个 | 前一条的主要的团变成的最大的那个团，下一步又被取作主要的团（训练样本里连得上的 25447 条，占 87 %）。第二步的起点 = 模型答的主要的团 + 下一步真实的近邻（近邻里有这一步从主要的团裂出来的团时，也用模型答的） |
+
+格子读笔记那一段没有变：4 个格子把 4 个团的笔记都看 2 遍。可调的数 104.8 万个。
+
+**取的三个数**（`configs/generator.json` 的 `main_clump_samples`；依据是第 14 节量的）：每一步取面积最大的 4 个团各当一次主要的团（和原来交给模型的是同样那些团，两种模型才能在同样的团上比）；近邻取 3 个（一个团边到边 160 微米以内别的团不超过 3 个的占 96 %）；留 4 个格子（一个团一步以后变成不超过 4 个团的占 99.99 %）。
+
+### 样本（`generate retake`；`data/20261208_group_16_clumps_2000/dataset_main_clump.npz`）
+
+从第 12 节那一批跑完的运行重新取，不重跑仿真（3.9 秒）：每张画面里每个粒子落在哪个团的轮廓里，用存下来的粒子位置和轮廓重新定。509 条运行 39121 条样本；按运行的划分和第 13 节相同：训练 29172、验证 4970、测试 4979 条。
+
+- 交给模型的团：4 个都有的 38532 条，只有 3 个的 531 条，只有 2 个的 58 条。
+- 近邻有多近（边到边）：最近的那个 143 微米（中位数；5–95 %：20–540 微米），在 160 微米以内的占 55 %；第二近 260 微米，第三近 349 微米。交给模型的近邻里，71 % 是原来没交给模型的团。
+- 一步里发生的事：主要的团裂开 5.5 %；并进了近邻 6.2 %；并进了没交给模型的团 0.2 %（原来的取法是 5.6 %）；主要的团找不到了 34 条。
+- 主要的团变成 1、2、3、4 个团的样本 36919、1795、315、58 条；多于 4 个、格子装不下的 12 条。
+
+**核对。** 取 15 条运行，用同一套"重新定粒子落在哪个团里"的办法按原来的取法再取一遍，和当时存下的样本逐个数相同。整批里每条新样本的主要的团和原样本里的那个团逐个数相同，旋钮也相同。程序改完以后，对默认设置种子 0 那个模型重跑检验，`CHECK.json` 和 `PREDICTIONS.npz` 和原来存的完全一样：第 13 节的模型没有被这次改动碰到。
+
+### 训练
+
+练习题按新样本重新出（`data/20261209_practice_main_clump/`，202 秒）。3 次训练（种子 0、1、2；`models/20261209_main_clump/main_clump_seed0`–`2`）同时跑，每次 4 线程：各 85 分钟，其中只做练习题那一段 52 分钟，过 60 遍 32 分钟（样本是原来的 4 倍）。留下的是第 28、18、18 遍。
+
+### 和原来的模型在同样的团上比（`figures/main_clump.py`；图 `figures/20261209_main_clump/fig_main_clump_model`，数在 `MAIN_CLUMP_MODEL.json`）
+
+**怎么比。** 一道题 = 测试运行里一个主要的团在一步以后变成的一个团。只比两种模型都配上了答案的题（4911–4916 道，来自 64 条测试运行）；"猜它不动" = 主要的团原样。原来的模型用默认设置的 3 次训练（`models/20261208_variants/practice80k_move_term_seed0`–`2`），第 k 次和第 k 次比。括号里是把测试运行整条重抽得到的 95 % 范围。下表每格三个数是三次训练。
+
+| | 原来的模型 | 主要的团 + 近邻 | 猜它不动 |
+|---|---|---|---|
+| 只是挪动、真实挪了超过 1 微米的团（约 3180 道）：方向对了几成 | 0.649 / 0.652 / 0.650 | 0.637 / 0.646 / 0.662 | — |
+| 位置差的中位数（微米） | 1.86 / 1.84 / 1.83 | 1.89 / 1.82 / 1.87 | 2.76 |
+| 面积差，并进来了四个最大之外的团的题（216–223 道） | 0.211 / 0.213 / 0.241 | 0.206 / 0.214 / 0.209 | 0.225 / 0.227 / 0.237 |
+| 面积差，其余的题（约 4690 道） | 0.083 / 0.081 / 0.084 | 0.080 / 0.076 / 0.078 | 0.094 / 0.090 / 0.094 |
+| "会并进别的团"排得出来吗（主要的团没有裂开的约 4630 道，其中并了的 229–236 道） | 0.50 / 0.45 / 0.49 | 0.48 / 0.48 / 0.50 | 只按离最近的团多远排：0.89 |
+| "会裂开"排得出来吗（4979 条测试样本，裂开的 270 条） | 0.890 / 0.895 / 0.885 | 0.902 / 0.894 / 0.891 | — |
+
+面积差 = |ln(答的 ÷ 真实的)| 的平均。排得出来吗 = 排序的本事（1 = 真发生的全排在前面，0.5 = 瞎猜）："会并"按模型答的面积比原来大了多少排；"会裂开"按模型说的由这个团变来的团数排（新模型是 4 个格子的把握相加，原来的模型是每个格子的把握 × 它指着这个团的成数再相加）。
+
+- **方向没有变差**（c 图）。同一道题上新的减原来的：−0.012（−0.028 到 0.005）、−0.006（−0.021 到 0.011）、+0.012（0.001 到 0.028）；两次的范围包含 0，一次是新模型略高。
+- **并进来了四个最大之外的团的题，面积差比"猜它不动"小，但小得和别的题一样多**（d 图）。同一道题上新模型减不动：−0.019（−0.036 到 −0.007）、−0.013（−0.026 到 −0.002）、−0.027（−0.043 到 −0.011）；其余的题上是 −0.014、−0.014、−0.016。新模型减原来的模型：−0.005、+0.001、−0.031（只有第三次的范围不包含 0）。
+- **面积会不会变大，模型没有跟着"离得近"答**（e 图；主要的团没有裂开的题，按开始时离最近的团多远分档，面积比原来大了 10 % 以上的题占几成）。相机看到的：隔不到 10 微米的 46–47 %（46–47 道题；范围 32–64 %），10–20 微米 29 %，20–40 微米 14 %，40–80 微米 15 %，80 微米以上 10 %。新模型答的：不到 10 微米的 9 %、9 %、15 %，10–20 微米 2–5 %，别的档 5–7 %；原来的模型 9–15 %、6–7 %、4–9 %。相机看到的随着离得近升到四成多，模型答"变大了"的在哪一档都只有一成上下。
+- **一个例子**（a、b 图；按规则取的，不是挑的：并进来了四个最大之外的一个小团、主要的团没有裂开、开始时隔 10–40 微米的 105 道题，按隔多远排，取正中间那道）。种子 215 第 20 步，1.5 MHz：主要的团是画面里最大的那个，旁边 21 微米处有一个小团，另外两个近邻在 264 和 549 微米外（连线伸出画面）。一步以后小团并了进来，面积从 1845 变成 2054 平方微米；原来的模型答 1836，新模型答 1787。
+
+**为什么看得到还是答不出**（查的是现有的答卷，没有另外训练）。主要的团没有裂开的题里，并进来的占几成：开始时隔不到 10 微米的 48–49 %（46–47 道），10–20 微米 40 %，20–40 微米 17 %，40–80 微米 8 %，80–160 微米 2 %，160 微米以上 0.4 %。哪一档都不到一半，所以每一档里最常见的结果都是"没并"：真实面积变化的中位数（ln 比值），不到 10 微米那一档是 +0.03 到 +0.05，10–20 微米 +0.004，再远是 −0.009 到 −0.003；新模型答的中位数各档都在 −0.015 到 +0.009 之间。"一对团差多少"里面积那一项是对数之差的绝对值，让它最小的答法是答中位数；模型答的正是中位数。我的判断是：缺的不是输入，是一个能说"几成把握会并"的出口。
+
+### 图网络起没起作用（`model/neighbour_use.py`、`figures/neighbour_use.py`；图 `figures/20261209_main_clump/fig_neighbour_use`、`fig_neighbour_split`，数在 `NEIGHBOUR_USE.json`）
+
+不重新训练，主要的团和旋钮都不动，只改交给模型的近邻，看它给主要的团的答案（4 个格子里把握最高的那个）变不变。前三条用的是 4 个团都在、主要的团一步以后还是一个团的测试样本（4590 条）；第四条说裂开，主要的团裂没裂开都算（4864 条）。3 次训练各做一遍。
+
+- **把三个近邻换掉**（d、e、f 图）。换成另一条测试样本里的三个近邻，摆在主要的团周围同样的相对位置上（4584 条换成了）。模型答的位置挪开 0.24、0.20、0.23 微米（中位数），它自己说这个团一步挪 1.5、1.4、1.5 微米；答的面积变了 0.4–0.5 %。最近的近邻原来隔不到 40 微米的样本，答案挪开 0.18–0.23 微米，和隔 160 微米以上的（0.21–0.26 微米）差不多。方向对了几成从 0.626、0.636、0.654 变成 0.623、0.629、0.653：差 −0.003（−0.010 到 0.004）、−0.007（−0.012 到 −0.001）、−0.002（−0.008 到 0.004）。并进了近邻的那些样本（247 条），面积差从 0.294、0.302、0.295 变成 0.303、0.307、0.298：差 +0.008（0.004 到 0.013）、+0.005（0.001 到 0.009）、+0.003（−0.001 到 0.007）；其余的样本没有变（0.063–0.067）。
+- **把最近的近邻挪近、挪远**（a、b、c 图）。沿它原来的方向挪到和主要的团边到边隔 5、15、30、60、120、320 微米（各落在六档里），另外两个近邻不动。模型答"面积大了 10 % 以上"的样本，六个距离上都是 5–6 %；相机看到的是从隔不到 10 微米的 47 % 降到 160 微米以上的 10 %。模型答的面积的平均值，近邻在 5 微米时比在 320 微米时大 0.4–0.6 %，方向是对的；相机看到的是大 14 %。模型答的"朝最近的近邻那边挪了多少"在六个距离上都在 −0.08 到 +0.17 微米之间；相机看到的是隔不到 10 微米时 5.1 微米（3.4–8.3），10–20 微米 3.3 微米，再远 0.5–2.2 微米。a 图把这几个位置画在一条真实样本上（种子 7 第 19 步，1.45 MHz；主要的团是画面里最大的、最近的近邻原来隔 10–40 微米的 99 条样本里，按隔多远排在正中间的一条）。
+- **没有并的时候，近邻对挪动的真实影响本来就小。** 没有并的样本里，主要的团朝最近的近邻那边挪的占 61–71 %（隔 80 微米以内的四档；160 微米以上是 51 %），挪的量中位数 0.2–0.4 微米。模型答的是 46–63 %，中位数 −0.05 到 +0.08 微米。
+- **裂开和近邻**（`fig_neighbour_split`）。裂开有出口：4 个格子各有一个把握，加起来就是模型说的"会变成几个团"。先看相机看到的（整批 4 个团都在的样本，38532 条）。主要的团裂开占 5.6 %（2149 条），分两种：**自己裂开**，变成的团里只有它自己的泡，4.6 %（1776 条）；**裂开并且有一块和别的团混在一起**，变成的某个团里还有别的团的泡，1.0 %（373 条）。作个对比，泡和别的团混在一起的样本一共 6.3 %（2436 条），其余的 5.4 % 是没裂、整个并在一起。
+  - 在容易裂的音调里（0.6–1.45 MHz，12456 条；a 图），最近的近邻隔不到 10 微米时裂开占 22 %（17–29 %，182 条），隔 160 微米以上是 12 %（11–14 %）。多出来的全是第二种：它从 15 %（10–22 %）降到 12 %、7 %、5 %、1.6 %、0.2 %。第一种在近的三档里反而少（7 %，远处 12 %），这是因为近处有一半的样本和近邻混在一起、归到了别处；只看没有和别的团混在一起的样本，自己裂开的在六档里是 14 %、12 %、9 %、12 %、12 %、12 %，不随远近变。
+  - 模型这边（c 图；测试样本，自己裂开 228 条，裂开并混在一起 39 条，各自和没裂开的样本比）。按模型说的团数排：自己裂开 0.898、0.885、0.884，近邻换掉以后 0.888、0.886、0.883；裂开并混在一起 0.916、0.939、0.924，近邻换掉以后 0.918、0.931、0.937。只按"离最近的近邻多远"排：自己裂开 0.43（0.40–0.48），裂开并混在一起 0.79（0.73–0.85）。近邻换掉，模型说的团数只变 0.002–0.003（中位数）。把最近的近邻从 320 微米挪到 5 微米（b 图），模型说的"多变出几个团"从 0.078、0.064、0.088 变成 0.068、0.060、0.079，几乎是平的。
+  - 所以：自己裂开由音调和团自己决定，近邻帮不上忙，模型不看近邻就排得出来，这是对的。裂开并混在一起要有近的近邻才会出现，模型也排得出来，但它靠的是"这个团在这个音调下容易裂"，不是靠看到了近邻。
+  - 没有分清的：近邻近的时候裂得多（22 % 对 12 %）是一起出现，不能说成是近邻造成的。最近的近邻隔不到 10 微米的主要的团里，36 %（32–41 %）是上一步刚裂出来的碎块（10–20 微米 30 %，160 微米以上 0.2 %），旁边那个近邻多半就是同一次裂出来的另一块。把近邻拿掉重新模拟一遍才分得清，没有做。
+
+**结论。** 连线是通的：换邻居、挪邻居，答案确实跟着变，面积变的方向也对。但作用很小：位置上 0.2 微米，面积上不到 1 %，面积的反应是真实影响的二十几分之一，挪动上看不出反应。模型给主要的团的答案几乎全由它自己和旋钮决定。我的判断是原因有三头。一，近邻带来的大变化是泡混到一起：整个并进来（5.4 % 的样本），或者裂开时有一块并过去（1.0 %）；哪一块收了近邻的泡、面积大了多少，没有出口可答（上一小节）。二，裂开有出口，但占大头的"自己裂开"和近邻无关，"裂开并混在一起"只有 1 %，模型不看近邻已经排到 0.92–0.94，这个出口没有逼它去用连线。三，不混的时候近邻的真实影响只有零点几微米，比模型答位置的误差（1.8–1.9 微米）小得多。训练的误差里没有哪一项逼它去用连线。
+
+### 新模型在自己那套样本上的检验（`check.py`；64 条测试运行，4979 条样本；每格三个数是三次训练）
+
+这里的尺子和第 13 节的表不一样：一条样本只有一个主要的团，"猜它不动"只把它原样当答案，个数也只数它变成的团。
+
+| | 模型 | 猜它不动 |
+|---|---|---|
+| 个数答对的样本 | 92.9 % / 93.3 % / 92.9 % | 94.4 % |
+| 位置差的中位数（微米） | 1.88 / 1.82 / 1.86 | 2.74 / 2.76 / 2.73 |
+| 一对团差多少（七项相加） | 0.608 / 0.615 / 0.621 | 0.723 / 0.732 / 0.736 |
+| 连着两步以后位置差的中位数（微米） | 4.05 / 4.00 / 3.86 | 5.68 / 5.73 / 5.66 |
+
+- 方向按音调分三段（0.1–0.3、0.35–0.95、1.0–2.75 MHz）：0.83 / 0.64 / 0.60、0.84 / 0.60 / 0.63、0.85 / 0.64 / 0.64。模型说的挪动中位数 1.3–1.5 微米，真实 2.3 微米。
+- 个数答对的样本比"猜它不动"少 1.1–1.6 个百分点（三次的范围都不包含 0），和第 13 节的模型一样。
+- 裂开：真裂开的样本占 5.4 %；用"把握过半才算说中"来量只说中 6 %、1.5 %、6 %（误报 0.1–0.4 %），这把尺子把模型量低了（第 13 节说过原因）；按把握排是上表的 0.89–0.90。
+- 练习题：测试样本里每个团所在位置，方向答对 0.79 / 0.79 / 0.80。
+
+### "近邻的泡混进来"的标签长什么样（`figures/mix_in.py`；图 `figures/20261209_main_clump/fig_mix_in`，数在 `MIX_IN.json`）
+
+第 16 节加的出口是每个近邻一个把握："它的泡会不会混进主要的团变成的团里"。这里量的是它的标准答案（标签）在已有样本里长什么样，不用模型。标签不用重新模拟：一步以后，由主要的团变来的团里有原来在这个近邻里的泡（`after_from` > 0）就记"混进来了"。整个并进来、裂开时有一块并过去都算。
+
+- **多不多。** 39121 条样本里有 116716 个近邻，混进来的 2873 个（2.5 %）：最近的近邻 5.8 %，第二近的 1.2 %，第三近的 0.4 %。一步里没有近邻混进来的样本 36689 条，一个的 2062 条，两个的 299 条，三个的 71 条。
+- **随远近和音调怎么变**（d 图）。按近邻和主要的团边到边隔多远分六档：50 %（46–54 %）、39 %、20 %、7.6 %、2.2 %、0.2 %。同一档里音调不同差得多：隔 40–80 微米时，0.1–0.55 MHz 是 17 %（15–19 %），0.6–1.45 MHz 是 9.7 %，1.5–2.75 MHz 是 2.6 %（2.1–3.2 %）；隔 20–40 微米时是 32 %、24 %、13 %。只按"隔多远"排，把混进来的近邻排在前面的本事是 0.927（0.921–0.934）；测试运行里是 0.931（14800 个近邻，混进来的 322 个）。出口要比这个数高，才算用上了旋钮（第 16 节：0.955–0.963）。
+- **混进来以后面积变成多少**（e 图）。只有一个近邻混进来、主要的团变成一个团的样本 1729 条：一步以后的面积是主要的团原来的 1.18 倍（中位数；中间一半在 1.02–1.45 倍），是两个团原来面积之和的 0.89 倍（0.79–1.01 倍）。没有近邻混进来的样本（34850 条）是 0.995 倍（0.957–1.012 倍）。所以混进来以后的面积不是简单相加，要看那个近邻有多大才答得出来。
+- a、b 图是一条真实样本（种子 496 第 6 步，0.55 MHz；最近的近邻隔 35 微米、面积 506 平方微米，主要的团从 888 变成 988 平方微米；27 条候选里按面积变大了多少排在正中间的一条）。c 图是出口加在网络里的位置。
+
+### 还没有做的
+
+- 并进来在这一版里没有答出来（上面的结论 3、4）；给每个近邻加出口的做法和结果在第 16 节。
+- 近邻是不是让主要的团更容易裂开，没有分清（上面"裂开和近邻"的最后一条）：把近邻拿掉重新模拟，没有做。
+- 规划程序接上这一版、打分只看主要的团的测试在第 17 节。
+- 默认设置没有换：`configs/model.json` 仍是第 13 节的模型。
+
+## 16. 给每个近邻加"会不会混进来"的出口（2026-12-09，笔记本）
+
+第 15 节的模型看得到近邻，却答不出"近邻并进来以后主要的团变大"：并进来是"也许"的事，而面积只让它答一个数。这一版给每个近邻加一个出口，让模型先说"几成把握这个近邻的泡会混进主要的团变成的团里"，再让"混进来了没有"回过头来影响给主要的团的答案。设置在 `configs/model_mix_in.json`，和 `configs/model_main_clump.json` 只差 `mix_in` 一块；样本、练习题、别的设置都和第 15 节相同。第 15 节的 3 个模型没有动，在这里当对照（下面叫"没有出口的模型"）。
+
+**结论。**
+
+1. 程序跑通了：训练 3 次、检验、换近邻挪近邻、和没有出口的模型在同样的测试样本上对比。训练前定的五条验收都过了（把握比"只看隔多远"排得好；知道真相时面积答得出来；近邻换掉、挪动以后把握和面积跟着变；方向和裂开没有变差；不知道真相时按把握加权也比没有出口的模型好）。
+2. **把握是准的，而且比"只看隔多远"强。** 测试运行里有 14800 个近邻，混进来的 322 个。按模型的把握排，把真混进来的排在前面的本事是 0.963 / 0.961 / 0.955；只按"隔多远"排是 0.931。三次训练都高出 0.02–0.03，范围不包含 0。把握随远近、随音调的起落和相机看到的一致。
+3. **知道近邻混进来了，面积就答得出来；不知道时也比原来好。** 有近邻混进来的题（247 道）面积差：没有出口的模型 0.29–0.30（猜它不动 0.31）；带出口的模型，告诉它真相时 0.13–0.14，不告诉它、按把握加权 0.19–0.22，不告诉它、自己判断 0.22–0.25。三种答法都比没有出口的模型好，范围都不包含 0。
+4. **图网络的连线用起来了。** 把握是靠连线得来的：把连线上传的话换成不带任何近邻内容的平均，把握的排序从 0.96 掉到 0.72–0.76，而且不再随远近变。把最近的近邻从 320 微米挪到 5 微米，模型说的把握从 0.1–0.2 % 升到 41–52 %（相机看到的是 0.4 % 到 50 %），它答的面积大了 13 %、19 %、13 %（相机看到的是 14 %；没有出口的模型只大 0.4–0.6 %）。把近邻换成别的样本里的，把握跟着换来的近邻走。
+5. 别的没有变差：方向对了几成 0.66 / 0.65 / 0.66（没有出口 0.64 / 0.65 / 0.66），裂开按把握排 0.89 / 0.90 / 0.89（没有出口 0.90 / 0.89 / 0.89）。
+6. 不足有三处。隔不到 20 微米的近邻，把握比相机看到的低（36–44 % 对 50 %，24–32 % 对 38 %）。让模型自己判断（把握过半才算混进来）时，没有近邻混进来的题面积差大了 0.001–0.004（两次训练的范围不包含 0），因为把握过半的近邻里只有一半真混进来了；按把握加权没有这个代价，所以用的时候应当按把握加权。知道真相时，有近邻混进来的题面积差（0.13–0.14）仍是其余题（0.062–0.064）的两倍。
+
+### 加了什么
+
+| | |
+|---|---|
+| 标准答案 | 不用重新模拟。一步以后，由主要的团变来的团里有原来在这个近邻里的泡（样本里的 `after_from` > 0），这个近邻就记"混进来了"。整个并进来、裂开时有一块并过去都算（第 15 节最后一小节量过它长什么样） |
+| 出口（`net.py`） | 消息传完两轮以后，每个近邻的笔记和主要的团的笔记拼在一起，交给一个两层的小网络，写出一个 0 到 1 的把握。每个近邻一个，一共 3 个 |
+| 误差（`train.py`） | 把握和标准答案比，普通的交叉熵（和"这一格有没有团"同一种算法），分量取 1；连着算的两步各算一次 |
+| 回到答案里 | 格子读笔记之前，"混进来了"的近邻的笔记上加一串学出来的数（128 个；一开始是 0，等于没加）。训练时按相机看到的加（第二步按第二步的真实情况加）；用的时候没有真相，按下面三种答法之一加 |
+
+带出口的模型有三种答法：
+
+- **自己判断**：把握过半的近邻算混进来了，答一份。`check.py` 的常规检验用的是这一种。
+- **按把握加权**："哪几个近邻混进来了"一共 8 种情况，每一种各答一份，每份的分量 = 这种情况的把握（3 个近邻各自的把握相乘，当作互不相干）。
+- **知道真相**：告诉它哪些近邻真的混进来了，答一份。只用来看"前提给对了以后答得怎样"，实际用的时候没有。
+
+可调的数 108.1 万个（比没有出口的模型多 3.3 万个）。分量 1 是我按"和有没有团那一项一样重"取的，没有经过用户确认。留下哪一遍：按验证运行上"原来那套误差 + 这个出口的误差"最小来挑（没有出口的模型不受影响）。
+
+### 整个模型的架构图（`figures/architecture.py`；图 `figures/20261210_architecture_zoom_bottom/fig_model_architecture`，数在 `MODEL_ARCHITECTURE.json`）
+
+组会上用的一张图，把带出口的模型从输入到答案画成流程图。图上的字是英文，只有各部分的名字和记号：名字用 Arial，公式和变量用 Times New Roman。颜色取自用户给的参考配色（`figures/20261210_architecture/640.png` 下面的十个色）：主要的团 `#4489CA`，近邻 `#89AFD6`，旋钮 `#DB5F5F`，"会不会混进来" `#A38CC0`，格子和模型答的团 `#F2AB7D`，仿真器 `#35A483`；框的底色用参考配色里对应的浅色（`#FBD5D4`、`#CAE0EE`、`#F9D6AE`），"会不会混进来"的浅紫和各段的浅粉底是照着配的，参考配色里没有。这套颜色偏浅，相机画面上的彩色线下面垫了一圈白边。
+
+版面：图例在最上面；a 在它下面，a 的主线（画面 → 每个团的数 → 笔记 → 格子 → 画面）在下半边，旋钮、连线上带的数和两个出口的把握在上半边；b、c、d 在 a 的下面排成一排，白底。b 是训练，虚线框（只在训练时用），没有引线。c、d 各是 a 里一个框的局部放大：框是黑色实线，各有两条黑色虚线的引线，从 a 里那个框的两个下角连到小图的框的两个上角，c 正对着它那个框的下面。引线的两头都接在框线上：a 里那个框这一头，引线正对着圆角出来；小图这一头，引线贴着圆角的弯线接进框线，贴上去的最后一小段画成实的；虚线上实的、空的一小段的长短略微伸缩，让两头都以实的一小段收尾（`zoom`）。
+
+以前的几版都留着：`figures/20261210_architecture/`（第一版，换颜色以前，全用 Arial）；`figures/20261210_architecture_palette/`（换了颜色，b、c、d 排在 a 的下面一排，没有引线）；`figures/20261210_architecture_zoom/`（b、c 在 a 的上面、d 在 a 的下面，引线之间铺浅色）；`figures/20261210_architecture_zoom_bottom/superseded_coloured_frames/`（小图回到下面一排，框线和引线用各自模块的颜色，图例在最下面，小图的字母还是旧的排法）。第一版和 `figures/20261210_architecture_palette/superseded_knob_arrow/` 里的那一张，旋钮的箭头画得不对（上一步的旋钮也连到了"听声音"的小网络），不要用。现在的程序画出来的是 `figures/20261210_architecture_zoom_bottom/` 里的这一版。
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 整个模型从左到右。输入：这一步开始时的相机画面（蓝 = 主要的团，浅蓝 = 三个近邻）和上一步、这一步的旋钮。编码（Encoder）：每个团的一串数 s（9 个数，加上一步挪了多少）；旋钮编码 u（Actuation encoder），上一步和这一步的旋钮都给它；"听声音"的小网络（Field encoder）只拿这一步的旋钮（声音长什么样只由这一步的旋钮定），按每个团的位置 x 给出声音笔记 e，虚线框是训练时才用的练习题；三样合成每个团的笔记。图网络（Star-graph processor）：主要的团和每个近邻之间传两轮消息，连线上带的数 r 用到的东西（从主要的团的中心指到近邻中心的箭头 x_j − x_0、各自的等效半径）画在框上面；"会不会混进来"的出口（Mix-in head）给每个近邻一个把握 p，"混进来了"的近邻的笔记上加一串数 m。格子（Slot decoder）：四个格子读两遍笔记，每个格子写出"有没有团"的把握 ô 和改动量 Δs，改动量加上主要的团原样就是答的团；把握过半的格子画到一步以后的画面上（橙 = 模型答的，绿 = 仿真器） |
+| b | 训练（b 里的 f 就是 a 里的三段合起来）：连着算两步，第二步从模型自己的答案出发；每一步的误差（配对以后的差、有没有团、会不会混进来）和练习题的误差相加 |
+| c | a 里 Message passing 那个框的局部放大。图网络传一轮消息：自己的笔记、对方的笔记、连线上的数进一个小网络，几条连线的结果相加，再和自己的笔记一起进第二个小网络，加回自己的笔记 |
+| d | a 里 Attention block 那个框的局部放大。格子读一遍笔记：格子之间互相看、格子去看笔记、各自想一想，三小块前面都有一次 LayerNorm，后面都把原来的加回去 |
+
+图上的画面、旋钮、把握、答的团都来自同一条测试样本，样本按规则取：主要的团是画面里最大的团，三个近邻都在 150 微米以内，只有最近的近邻混进来，主要的团一步以后还是一个团。这样的测试样本有 9 条，取其中"最远的近邻最近"的一条（种子 439 的第 2 步，音调 1.10 MHz，主干里最大声压 20.9 kPa）。第一次训练在这条样本上答的是：三个近邻的把握 0.96 / 0.37 / 0.00（仿真器里只有最近的那个混进来了），四个格子的把握 0.01 / 0.01 / 0.02 / 1.00，答的团面积 3503 平方微米（原来 2657，仿真器 2990）。这只是一条样本，模型整体答得怎样看下面的"结果"。
+
+为了看得清，图上省了三样：消息传完以后给每个团的笔记加的"第几个团"的一串数；格子读完笔记以后、Linear 前面的一次 LayerNorm；每个团的 9 个数进网络前的减和除。
+
+### 训练数据的动画（`figures/sample_movie.py`；动画 `figures/20261210_training_sample_movie/sample_run_000007.mp4`，数在 `SAMPLE_MOVIE.json`）
+
+组会上用的一段动画，让人看到训练数据长什么样：一个泡泡团在每一步都重新随机抽的旋钮下怎么变形。图上的字是英文，画法同论文里的图（Arial，183 毫米宽，没有标题和说明文字），颜色和架构图一致（蓝 = 主要的团，浅蓝 = 近邻，红 = 旋钮）。1920 × 1240 像素，101 张画面，每秒 10 张，共 10 秒（真实时间 2.04 秒，放慢约 5 倍）。图例在 a 的左上角里面，三行一列，下面垫六成半不透明的白底（这条运行里没有团从它下面经过，最近的离它 256 微米）；时刻在 a 的右上角；a、b 里的字（图例、时刻、比例尺的长度）和 d 里坐标轴的名字一样大（7 磅）。前两版留在同一个文件夹里：`superseded_legend_on_top/`（图例在整张图最上面、时刻在左上角）、`superseded_small_text/`（图例已在 a 里面，字 6 磅、白底八成不透明）。
+
+放的是整条运行，不是单独一步：一条运行 = 连着的 20 步旋钮 = 20 条训练样本，一步里只有 6 张画面。动画一路跟着起始画面里最大的那个团，每一步结束时它变成的团里取面积最大的接着跟（就是"主要的团 + 近邻"的样本里记的）。
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 整幅相机画面（2228 × 1253 微米）。描边：蓝 = 跟着的团和这一步里由它变来的团，浅蓝 = 这一步交给模型的三个近邻，灰 = 别的团；黑实线 = 通道侧壁；黑方框 = 放大的那一块。时刻（右上）和比例尺（左下）写在侧壁外面的两条窄条里 |
+| b | 方框里的画面放大（相机画面原样，一个像素画成一个方块，不做平滑）。两条黑色虚线从方框右边的两个角连到 b 左边的两个角 |
+| c | 这一步的旋钮：16 片的小表盘（指针长短 = 强弱，方向 = 先后），中间是音调和竖通道里最大的声压 |
+| d | 整条运行的三条曲线：音调（图上写 Frequency；每一步 16 片共用一个音调，各片不同的只是开关、强弱、先后）、跟着的团的面积、它的长宽比；黑竖线 = 现在放到哪里，浅灰竖线 = 每一步的开头 |
+
+运行按规则挑，不是看着挑的：（1）运行跑完了，这个团 20 步都跟得上（461 条）；（2）起始画面里团的个数（7 到 28 个）和这个团起始时的面积（1281 到 2814 平方微米）都在全部运行的中间一半；（3）这个团正好裂开一次、正好有近邻的泡混进来一次，没有和没交给模型的团合并；（4）放大的那一块不碰通道侧壁、不出画面；（5）符合的 10 条里取"形状明显变了的步数"最多的一条（一步里面积或长宽比变了 8 % 以上就算），并列取长宽比最大值大的。挑出来的是种子 7：20 步里 12 步形状明显变了，面积在 1448 到 3193 平方微米之间，长宽比在 1.00 到 2.22 之间；放大的那一块边长 152 微米。它是按"变形多"挑的，所以比一般的运行热闹：全部运行里"形状明显变了的步数"的中位数是 8 步。
+
+刚裂出来的小块有几张画面没有描边：跟踪程序要连续看到一个团几张画面才认它，这几张画面里样本里也还没有它。
+
+### 训练的目标画成图（`figures/objective.py`；图 `figures/20261210_training_objective/fig_training_objective`，数在 `TRAINING_OBJECTIVE.json`）
+
+组会上用的一张图，把训练时要压小的那个数（总误差）拆开来看：它由哪几项加起来、每一项比的是什么、三次训练里各项有多大。图上的字是英文，画法和颜色同架构图；每一项一个色块，颜色全图通用。算法在 `train.py` 的 `two_steps`、`one_step`，这张图不改任何算法，只是照着它画。
+
+**总误差** = 第一步的误差 + 第二步的误差 + 练习题的误差（各个权重都是 1）。一步的误差又是四项相加：
+
+| 图上的名字 | 比的是什么 | 怎么算 |
+|---|---|---|
+| L_pair（配上的一对差多少） | 模型答的团和真实的团长得像不像 | 4 个格子的答案先和真实的团一一配对；配上的每一对算七项差别再相加：位置差了几个团身、面积 / 长 / 宽各差了几倍（对数之差）、方向、腰、实心度；各对取平均 |
+| L_move（挪动项） | 挪动答错了几成 | 配上的每一对：答的位置离真实位置多远 ÷（这个团真实挪了多远 + 1 微米）。L_pair 里的位置是除以团的大小的，大团挪一点点几乎不算数；这一项里每个团的挪动一样重要 |
+| L_pres（有没有团） | 每个格子"这一格有没有团"的把握对不对 | 配上的格子标准答案是 1，其余是 0；交叉熵（把握离标准答案越远罚得越重的一种算法） |
+| L_mix（会不会混进来） | 每个近邻"它的泡会不会混进主要的团变成的团里"的把握对不对 | 标准答案在样本里；交叉熵 |
+| L_field（练习题） | "听声音"的小网络知不知道声音朝哪边变大 | 团所在的位置、另外抽的 1024 个位置：方向差的平方 + "变大得多快"差多少；标准答案由声场公式算 |
+
+**连着算两步**：第一步从真实的起点答；第二步的起点是模型自己第一步答的主要的团 + 那时真实的近邻，旋钮和标准答案取下一条样本的。两步各算一遍上面四项。练习题只在第一步那一批样本的位置上答（再加另外抽的题）。
+
+**分两段训练**：先只做练习题 8 万次（只改"听声音"的小网络和音调表），再正式训练 60 遍（每遍 227 次，一次 128 条样本），所有的项一起压。
+
+**留哪一遍**：每一遍在验证运行上算"L_pair + L_pres + L_mix（两步）"，留这个数最小的一遍（三次训练是第 17、22、21 遍）。挪动项和练习题不在这个数里。
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 连着算两步。上排 = 仿真器给的真实结果（绿 = 主要的团变成的团），下排 = 模型的答案（橙色椭圆 = 把握过半的格子）；每一步结束时上下比一次。下排中间那一块里的浅蓝 = 第二步真实的近邻，和橙色椭圆合起来就是第二步的起点。模型下面的虚线框 = 练习题的出口。最下面一行 = 总误差的式子 |
+| b | L_pair：左边四个格子，把握过半的那个和真实的团配成一对；中间是这一对叠在一起（绿 = 真实的轮廓，橙 = 答的椭圆，黑线连着两个中心）；右边是七项各差多少 |
+| c | L_move：从主要的团原来的位置出发，绿箭头 = 真实的挪动，橙箭头 = 模型说的挪动，虚线 = 位置差（放大画，线上写着长度） |
+| d | L_pres：四个格子的把握（橙条），绿色短竖线 = 标准答案 |
+| e | L_mix：三个近邻的把握（紫条），绿色短竖线 = 标准答案 |
+| f | L_field：底色 = 这一步旋钮的 \|p\|²（声场公式算的），四个团的位置上绿箭头 = 标准答案的方向，橙箭头 = 模型答的方向（箭头只表示方向，长短粗细不同只是为了重合时都看得见） |
+| g | 三次训练里各项的大小（训练样本上；线 = 三次的平均，色带 = 最小到最大）。左 = 只做练习题的那一段，右 = 正式训练的每一遍；纵轴是对数刻度。黑色虚线 = 留哪一遍看的那个数（验证运行上），黑点 = 每次训练留下的那一遍 |
+| h | 留下的那一遍里总误差由哪几项组成（三次训练的平均；上 = 验证运行，下 = 训练样本），百分数 = 占总误差的几成，带斜线的 = 第二步的 L_pair；上面的括号 = 留哪一遍看的那几项 |
+
+图上的画面、旋钮、答案都来自架构图用的那条测试样本（种子 439 的第 2 步，1.10 MHz）和它连着的下一步（2.70 MHz）。这条样本第一步各项的数：L_pair 0.75（位置 0.13、面积 0.16、长 0.13、宽 0.09、方向 0.15、腰 0.04、实心度 0.04），L_move 0.76（位置差 8.2 微米，真实挪了 9.8 微米），L_pres 0.012，L_mix 0.17（最近的近邻真的混进来了，模型的把握 0.96；第二个近邻没有混进来，模型给了 0.37），L_field 0.078；第二步：L_pair 0.47，L_move 0.80。
+
+留下的那一遍里各项的大小（三次训练的平均）：
+
+| | L_pair 第一步 | L_pair 第二步 | L_pres | L_mix | L_move | L_field | 总误差 |
+|---|---|---|---|---|---|---|---|
+| 训练样本 | 0.72（20 %） | 0.89（24 %） | 0.14（4 %） | 0.06（2 %） | 1.00（27 %） | 0.83（23 %） | 3.64 |
+| 验证运行 | 0.81（19 %） | 1.00（23 %） | 0.17（4 %） | 0.15（3 %） | 1.26（29 %） | 0.93（22 %） | 4.31 |
+
+读这张图要知道的几件事：架构图 b 图的式子里写的 L_set 就是这里的 L_pair + L_move，L_presence 就是这里的 L_pres；挪动项在 `TRAINING.json` 里没有单独记，是用总误差减去其余各项得到的（两步合在一起）；图上那条样本第二步的答案是检验程序算的（不告诉它哪个近邻真的混进来了，按它自己的把握过半算），训练时是告诉它真实的；g 图里正式训练一开始 L_field 比左边那一段的末尾高，是因为正式训练时它是两组题加在一起（团所在的位置 + 另外抽的位置），左边那一段只有另外抽的题。
+
+### 训练
+
+3 次（种子 0、1、2；`models/20261209_mix_in/mix_in_seed0`–`2`，用 `models/20261209_mix_in/run_training.sh` 启动）同时跑，每次 4 线程：各 61 分钟，其中只做练习题那一段 26 分钟，过 60 遍 35 分钟。留下的是第 17、22、21 遍。第 15 节那次是 85 分钟，多出来的全在只做练习题那一段（52 分钟），原因没有查。
+
+程序改完以后，对第 15 节种子 0 的模型重跑检验（写在别处，没有覆盖原来的结果）：`CHECK.json` 有两个数在小数点后第 8 位不同，`PREDICTIONS.npz` 里有二十来个数差在第 7 位有效数字上（最大差 0.0012，在一个 2545 平方微米的面积上）；同样的程序连跑两次结果完全相同。连"猜它不动"那几列（不经过模型）也有这样的差别，所以是数值计算的末位差别，不是这次改动带来的。
+
+### 怎么比（`figures/mix_in_model.py`；图 `figures/20261209_mix_in/fig_mix_in_model`，数在 `MIX_IN_MODEL.json`）
+
+- 对照是第 15 节的 3 次训练，第 k 次和第 k 次比。括号里是把测试运行整条重抽得到的 95 % 范围；每格三个数是三次训练。
+- 一道题 = 一条测试样本（一个主要的团走一步），4979 道，来自 64 条测试运行。讲面积的各项只用主要的团一步以后还是一个团的题：4701 道，其中有近邻混进来的 247 道，其余 4454 道。模型的答案 = 4 个格子里把握最高的那个；面积差 = |ln(答的 ÷ 真实的)| 的平均。
+- 这把尺子和第 15 节的表不是同一把。那里一道题是主要的团变成的一个团，"并进来"指并进了四个最大之外的团（0.21 对 0.23 是那把尺子上的数）。这里两种模型都按新尺子重新量，所以没有出口的模型是 0.29–0.30，猜它不动是 0.31。
+- 按把握加权的答案有 8 份，它的面积差按评概率预报的标准算法算（CRPS）：各份的面积差按分量平均，再减去各份答案两两之差按分量平均的一半；只有一份答案时就是普通的面积差。不直接用"各份的面积差按分量平均"，是因为那样算，只答最常见的一种情况总是最划算，对分开答的模型不公平。
+
+### 结果
+
+面积差（g 图）：
+
+| | 没有出口的模型 | 自己判断 | 按把握加权 | 知道真相 | 猜它不动 |
+|---|---|---|---|---|---|
+| 有近邻混进来的题（247 道） | 0.293 / 0.300 / 0.294 | 0.230 / 0.218 / 0.254 | 0.201 / 0.190 / 0.223 | 0.132 / 0.133 / 0.138 | 0.306 |
+| 其余的题（4454 道） | 0.066 / 0.063 / 0.065 | 0.067 / 0.068 / 0.068 | 0.065 / 0.065 / 0.066 | 0.062 / 0.062 / 0.064 | 0.075 |
+| 全部（4701 道） | 0.078 / 0.076 / 0.077 | 0.076 / 0.076 / 0.078 | 0.072 / 0.072 / 0.075 | 0.066 / 0.066 / 0.068 | 0.087 |
+
+- **有近邻混进来的题**，同一道题上减去没有出口的模型：自己判断 −0.063（−0.087 到 −0.036）、−0.082（−0.124 到 −0.046）、−0.040（−0.067 到 −0.017）；按把握加权 −0.092（−0.121 到 −0.067）、−0.110（−0.138 到 −0.080）、−0.071（−0.101 到 −0.048）；知道真相 −0.161（−0.200 到 −0.124）、−0.167（−0.202 到 −0.132）、−0.156（−0.190 到 −0.125）。
+- **其余的题**：自己判断 +0.001（−0.002 到 0.003）、+0.004（0.002 到 0.007）、+0.004（0.002 到 0.006），两次略差；按把握加权 −0.002、+0.002、+0.002（范围都碰到 0）；知道真相 −0.004、−0.001、−0.001。
+- **全部的题**：按把握加权 −0.006（−0.008 到 −0.004）、−0.004（−0.006 到 −0.002）、−0.002（−0.004 到 0.000）；自己判断 −0.003、0.000、+0.001（范围都包含或碰到 0）。有近邻混进来的题只占 5 %，所以总数上的好处小。
+
+把握（c、d、e 图）：
+
+- **排得出来。** 每个近邻会不会混进来，按把握排：0.963（0.955–0.971）、0.961（0.950–0.971）、0.955（0.945–0.965）；只按隔多远排 0.931（0.911–0.948）；同样的重抽里把握高出 0.032（0.018–0.050）、0.030（0.012–0.047）、0.024（0.007–0.041）。每道题会不会有近邻混进来（4701 道里 247 道有）：按把握排 0.939 / 0.937 / 0.928，只按最近的近邻隔多远排 0.881，高出 0.058（0.034–0.081）、0.056（0.031–0.083）、0.047（0.013–0.079）；没有出口的模型按"答的面积变大了多少"排是 0.50 / 0.49 / 0.51。
+- **随远近。** 按近邻和主要的团边到边隔多远分六档，相机看到的混进来的占 50 %（37–65 %；只有 50 个近邻）、38 %（31–46 %）、18 %、8.4 %、2.0 %、0.2 %；模型说的把握的平均值是 36 / 44 / 38 %、31 / 32 / 24 %、23 / 23 / 19 %、10 / 9.0 / 9.4 %、2.8 / 1.7 / 1.9 %、0.3 / 0.1 / 0.2 %。最近的两档偏低；第三次训练在 10–20 微米那一档是 24 %（20–29 %），和相机的范围不相交。
+- **随音调。** 隔 20–160 微米的近邻按三段音调（0.1–0.55、0.6–1.45、1.5–2.75 MHz）：相机看到的 9.6 %（7.0–12.2 %）、7.1 %、2.5 %；模型 14.5 / 10.7 / 11.2 %、8.5 / 7.1 / 7.4 %、2.6 / 3.0 / 2.3 %。音调低容易混进来，模型学到了；第一次训练在低音调那一段偏高（14.5 %，11.2–18.2 %），范围和相机的只搭上一点。
+- **把握很少过半。** 把握过半的近邻有 299 / 265 / 236 个，其中真混进来的 140 / 133 / 118 个，一半上下；真混进来的 322 个里把握过半的占 37–43 %。所以"自己判断"既有误报也有漏报。把它的面积差按"这道题里有没有把握过半的近邻"分开看（每格三个数是三次训练，后面是没有出口的模型在同样的题上）：
+  - 有近邻混进来，也有把握过半的近邻（说中，118 / 115 / 98 道）：0.169 / 0.155 / 0.146，没有出口 0.317 / 0.343 / 0.280。
+  - 有近邻混进来，没有把握过半的近邻（漏报，129 / 132 / 149 道）：0.286 / 0.273 / 0.326，没有出口 0.271 / 0.262 / 0.303。
+  - 没有近邻混进来，却有把握过半的近邻（误报，115 / 105 / 92 道）：0.288 / 0.325 / 0.324，没有出口 0.097 / 0.085 / 0.109。
+  - 没有近邻混进来，也没有把握过半的近邻（4339 / 4349 / 4362 道）：0.061 / 0.061 / 0.063，没有出口 0.066 / 0.063 / 0.064。
+  - 自己判断的好处全在说中的题上，代价全在误报的题上。按把握加权在有近邻混进来的题上更好，在其余的题上和没有出口的模型持平（上面的表）。
+
+面积跟不跟着"离得近"答（f 图；面积比原来大了 10 % 以上的题占几成，按最近的近邻隔多远分六档）：相机看到的 47 %（34–63 %；47 道题）、29 %、14 %、15 %、10 %、10 %；没有出口的模型 11 / 8.5 / 15 %、3.5 / 2.3 / 5.2 %，再远 4.5–7.6 %；带出口的模型按把握加权 26 / 32 / 28 %、15 / 17 / 16 %、15 / 16 / 13 %、11 / 8.7 / 11 %、7.1 / 5.4 / 6.1 %、5.2 / 4.6 / 5.0 %。现在随着离得近升上去了，但最近的两档只说到相机的五到七成；80 微米以外说的是相机的一半上下，和第 15 节一样（那里的变大不是混进来造成的）。
+
+别的有没有变差（j 图）：只是挪动、真实挪了超过 1 微米的团（约 3170 个）方向对了几成，没有出口 0.636 / 0.648 / 0.663，带出口（自己判断）0.662 / 0.651 / 0.658，同一个团上的差 +0.026（0.008–0.044）、+0.003（−0.014 到 0.022）、−0.005（−0.020 到 0.009）。"会裂开"按模型说的团数排（4979 条测试样本，裂开的 270 条）：0.902 / 0.894 / 0.891 对 0.892 / 0.899 / 0.892，差 −0.010（−0.021 到 0.001）、+0.006（−0.005 到 0.018）、+0.001（−0.010 到 0.011），范围都包含 0。
+
+一个例子（a、b 图；按规则取的：主要的团是画面里最大的、只有最近的近邻混进来、它原来隔 10–40 微米、主要的团变成一个团的 33 道题里，按面积变大了多少排在正中间的一道）。种子 15 第 11 步，0.2 MHz：主要的团 2763 平方微米，16 微米外有一个 721 平方微米的近邻，一步以后混在一起，变成 2848 平方微米。"假设它混进来了"时三次训练答 2924、2839、3020；"假设没有近邻混进来"时答 2532、2394、2549。这道题上三次训练给这个近邻的把握是 1 %、42 %、1 %：两次训练没有看出它会混进来。
+
+### 图网络的连线用起来了没有（`model/neighbour_use.py`；`fig_mix_in_model` 的 e、h、i 图；同一文件夹里的 `fig_neighbour_use`、`NEIGHBOUR_USE.json` 是第 15 节那张图在新模型上重画的）
+
+主要的团和旋钮都不动，只改交给模型的近邻或者连线（4 个团都在的测试样本 4864 条，3 次训练各做一遍）。
+
+- **把连线上传的话换成平均**（e 图的三角；`wiring.py` 的办法：每条连线上传的话都换成全部样本、全部连线上的话的平均，里面没有任何"近邻是谁、在哪"的内容；近邻自己的笔记还在，格子仍然读得到）。把握的排序从 0.962 / 0.961 / 0.955 掉到 0.760 / 0.723 / 0.729，差 −0.203（−0.234 到 −0.175）、−0.237（−0.271 到 −0.207）、−0.226（−0.261 到 −0.198）。给最近的近邻的把握原来随远近从 36–44 % 降到 0.2–0.5 %，换了以后六档都一样（三次训练各是 10–12 %、3–5 %、5–7 %）。所以"隔多远"是从连线上读来的，把握靠的是连线。
+- **把最近的近邻挪近、挪远**（h 图）。挪到边到边隔 5、15、30、60、120、320 微米，模型给它的把握的平均值：43 / 52 / 41 %、34 / 39 / 31 %、22 / 24 / 20 %、10 / 8.5 / 8.4 %、2.8 / 1.7 / 2.1 %、0.2 / 0.1 / 0.1 %。相机看到的（整批样本里最近的近邻，按隔多远分的六档）：50 %、39 %、20 %、8.0 %、2.4 %、0.4 %。自己判断时模型答的面积，近邻在 5 微米时比在 320 微米时大 13 %、19 %、13 %（相机 14 %；没有出口的模型 0.4–0.6 %）；答"面积大了 10 % 以上"的样本从 320 微米的 5–6 % 升到 5 微米的 30 / 37 / 29 %（相机 10 % 到 47 %；没有出口的模型六个距离上都是 5–6 %）。
+- **把三个近邻换成别的样本里的**（4858 条换成了）。模型给最近的近邻的把握，和换来的近邻隔多远的排名相关是 0.71 / 0.70 / 0.64，和原来那个近邻隔多远的排名相关是 0.02 / 0.02 / 0.00：把握跟着换来的近邻走。换来的近邻隔不到 20 微米的 307 条，把握从换之前的 5–6 % 变成 38 / 39 / 33 %。把握变化的平均值 0.10 / 0.09 / 0.08；中位数只有 0.0003–0.0009，因为换来的最近的近邻有三分之二在 80 微米以外，那里的把握不到 4 %，换之前换之后都接近 0。
+- **"假设最近的近邻混进来了"时答的面积**（i 图；是主要的团原来的几倍，中位数），按换来的近邻的面积是主要的团的几分之几分四档（不到 0.1、0.1–0.3、0.3–1、大于 1）：1.04 / 1.03 / 1.05、1.10 / 1.09 / 1.14、1.28 / 1.29 / 1.36、1.80 / 2.00 / 1.90。相机看到的（整批样本里只有一个近邻混进来、主要的团变成一个团的 1729 条）：1.00、1.10、1.34、2.18。近邻越大答的面积越大，最大的一档答得偏小。这一条不全靠连线：连线上的话换成平均以后（近邻原样），前三档仍然随近邻变大（1.06–1.16、1.14–1.26、1.29–1.44），因为格子直接读得到近邻的笔记；比主要的团还大的那一档掉到 1.26 / 1.30 / 1.60（原样时 1.74 / 2.09 / 2.00），这一档要靠连线。
+- **自己判断时，近邻换掉以后答案变差了**（`fig_neighbour_use` 的 d、f 图；主要的团还是一个团的 4590 条）。有近邻混进来的样本，面积差从 0.230 / 0.220 / 0.256 变成 0.305 / 0.308 / 0.318，差 +0.075（0.046–0.107）、+0.088（0.055–0.123）、+0.062（0.032–0.087）；没有出口的模型只差 +0.003 到 +0.008。方向对了几成差 −0.025（−0.032 到 −0.015）、−0.036（−0.047 到 −0.024）、−0.018（−0.027 到 −0.010）；没有出口的模型是 −0.002 到 −0.007。
+- **朝近邻那边挪，仍然答得少。** 近邻放在 5 微米时模型答的"朝它挪了多少"是 0.25、1.86、0.69 微米（放在 320 微米时 0.16、0.39、0.20 微米），三次训练差得多；相机看到的隔不到 10 微米时是 5.1 微米（3.4–8.3）。
+
+### 常规检验（`check.py`，自己判断；64 条测试运行，4979 条样本；每格三个数是三次训练）
+
+| | 带出口的模型 | 没有出口的模型（第 15 节） | 猜它不动 |
+|---|---|---|---|
+| 个数答对的样本 | 93.8 % / 93.5 % / 93.5 % | 92.9 % / 93.3 % / 92.9 % | 94.4 % |
+| 位置差的中位数（微米） | 1.87 / 1.88 / 1.84 | 1.88 / 1.82 / 1.86 | 2.73–2.80 |
+| 一对团差多少，比猜它不动小了多少 | 0.118 / 0.117 / 0.115 | 0.115 / 0.116 / 0.116 | — |
+| 连着两步以后位置差的中位数（微米） | 3.97 / 3.99 / 3.95 | 4.05 / 4.00 / 3.86 | 5.66–5.80 |
+
+个数答对的样本仍比"猜它不动"少 0.6–0.9 个百分点（三次的范围都不包含 0；没有出口时少 1.1–1.6）。方向按 `check.py` 自己的算法是 0.66 / 0.65 / 0.66。
+
+### 还没有做的
+
+- 用的时候该怎么答，只在一步上比过（上面的三种答法）。连着走很多步时，训练里第二步用的是真实的"混进来了没有"，用的时候只有模型自己的把握；这个差别会不会一步步放大，没有测。
+- 最近两档把握偏低、最大的近邻混进来时面积答得偏小、朝近邻挪答得少，都没有处理。分量 1 没有试别的数；focal loss、按把握开关连线上的消息没有试。
+- 规划程序接上这一版、打分只看主要的团的测试在第 17 节。
+- 近邻是不是让主要的团更容易裂开，没有分清（第 15 节"裂开和近邻"的最后一条）。
+- 默认设置没有换：`configs/model.json` 仍是第 13 节的模型。
+
+## 17. 规划程序接上"主要的团 + 近邻"的模型，重做第一次测试（2026-12-09 至 12-10，笔记本）
+
+第 14 节的规划程序是照第 13 节的模型写的：4 个团、8 个格子，所有的团一起打分。这一节把它接到第 15 节（没有出口）和第 16 节（带"会不会混进来"出口）的模型上：目标只有主要的团该变成的团，打分只看主要的团，带出口的模型按把握加权。然后在第一次测试的同一批案例上重做一遍，和第一次测试比。没有重新训练：用的是第 15、16 节各自的 3 次训练，一共 6 个模型。`configs/planner.json` 里的数没有动。数据在 `data/20261209_planner_main_clump/`（整套命令在里面的 `run_test.sh`），图和数在 `figures/20261209_planner_main_clump/`。
+
+**结论。**
+
+1. 程序接上了。三种模型共用同一份规划程序，模型是哪一种，目标和打分就是哪一种。改完以后用第 13 节的模型把第一次测试重挑一遍、重比一遍，和原来的文件逐个数相同。
+2. **主要的团没有比第一次测试更好。** 比"猜它不动"更接近目标的案例：第一次测试的规划程序 73 %（66–80 %）；没有出口的模型 66 / 62 / 66 %（三次训练放在一起 64 %，59–71 %）；带出口的模型 60 / 69 / 70 %（放在一起 66 %，60–72 %）；随便抽一组旋钮 47 %。还差多少 ÷ 要挪多少（中位数）：第一次测试 0.73，没有出口 0.75 / 0.69 / 0.65，带出口 0.85 / 0.67 / 0.64。同一个案例上和第一次测试的规划程序比，新的更近的占 43 %（37–49 %，没有出口）和 48 %（42–55 %，带出口）：没有出口的略差，带出口的分不出高低。
+3. **出口在规划里没有带来看得出的差别。** 带出口减没有出口：比不动更近的案例 +1.9 个百分点（−4.8 到 +7.7）；主要的团混进了别处的泡的案例 12 % 对 11 %（+0.8 个百分点，−2.5 到 +4.7）。出口本身仍然认得出来（规划程序挑的旋钮下，按把握排 0.86–0.89）。这批案例里近邻大多离得远（最近的近邻边到边隔 167 微米，中位数；隔不到 40 微米的只有 13 个案例），混不混进来很少是决定好坏的事。
+4. **只给主要的团打分，别的团就没人管了。** 按第一次测试"所有的团一起"的分，比不动更近的案例从 48 %（38–56 %）掉到 18 / 15 / 17 %（没有出口）和 14 / 28 / 21 %（带出口）；随便抽是 28 %。
+5. **没有变好，量出来两条原因。** 一是每个模型对自己挑的旋钮太乐观：它认为主要的团算完离目标只差 1.3–1.6 微米，仿真器算出来差 7.5–8.5 微米（第一次测试是 4.6 对 7.8）。二是模型说的挪动偏小而且不稳：规划程序挑的旋钮，仿真器里挪的距离是模型说的 1.30–1.33 倍（中位数），中间一半的案例在 0.9–2.1 倍之间。只给主要的团打分以后，规划程序挑的是"模型认为正好挪到"的旋钮（模型认为挪了该挪的 0.96–0.97），到了仿真器里一半挪多了、一半挪少了，还往旁边偏。第一次测试的规划程序挑的旋钮，模型认为只挪该挪的 0.71，偏保守，反倒少吃这个亏。
+6. **三次训练一起打分，挑得更好（不再算仿真的核对）。** 一个模型给自己挑的旋钮打 0.37–0.43 分，另外两次训练给同一组旋钮打 0.69–0.79 分，仿真器算出来是 0.85–1.04 分：乐观是每次训练各自的，换一次训练就不那么乐观。在三次训练各自挑的三组旋钮里重新挑一组（三组都已经有仿真器的结果）：按一次训练的分挑，比不动更近的案例 66 / 62 / 67 %（没有出口）、58 / 69 / 70 %（带出口）；按三次训练的平均分挑，76 %（67–84 %）和 72 %（62–79 %），比按一次训练挑高 10.4 个百分点（4.4–16.0）和 5.9 个百分点（−0.1 到 11.2）。这只是在三组里重挑；让规划程序从头就用平均分在几百组候选里挑，没有做。
+
+### 改了什么
+
+| 程序 | 改动 |
+|---|---|
+| `planner/search.py` | 新的 `answers`：模型对一批候选的答案。带出口的模型把"哪几个近邻混进来了"的每一种假设各答一遍（3 个近邻一共 8 种），每种假设的分量 = 这种假设的把握（3 个近邻各自的把握或"1 − 把握"相乘；不在场的近邻把握算 0）。新的 `believed_distance`：每种假设的答案各自和目标比，按分量加起来，就是给这个候选打的分。交叉熵方法本身、`goal_distance`、候选的抽法没有动 |
+| `planner/plan.py` | 案例一律照"4 个团"的样本（`dataset.npz`）挑，所以哪一种模型挑出来的都是同一批。"主要的团 + 近邻"的模型：每个案例取要挪得最远的那个目标团，它由之变来的那个团当主要的团，案例换成 `dataset_main_clump.npz` 里的那一条。`PLANS.npz` 多了 `clump`、`example`，带出口的模型多了每种假设的分量和每个近邻的把握 |
+| `planner/execute.py` | 多一个可以不写的参数 `GROUPS`：只算这几组旋钮 |
+| `planner/judge.py` | 仿真器算出来的结果有两种比法，和挑旋钮的模型是哪一种无关，两种都算：所有的团（原来的）、只看主要的团（名字里带 `main_`）。另记由主要的团变来的团里，不是从主要的团来的泡最多占几成（`_main_others`）。模型认为会得到的团，按模型是哪一种只比一种。多一个可以不写的参数 `OUT_DIR` |
+| `planner/together.py`（新） | 同一种模型的几次训练，各给已经算过仿真的几组旋钮打一遍分（结论 6 的核对） |
+| `figures/planner_main_clump.py`、`figures/planner_together.py`（新） | 这一节的两张图 |
+
+`configs/planner.json` 只改了说明文字（`purpose`、`score.use`、`test.use`），数没有变。这次的 `PLANS.json` 里记的是改文字之前的那一份（挑旋钮在改文字之前就启动了）。
+
+核对：用第 13 节的模型和改完的程序把第一次测试重挑一遍，`PLANS.npz` 的 39 个数组全部和原来的相同；把第一次测试重比一遍，原来 `JUDGED.npz` 里的 56 个数组全部相同。6 个新模型挑出来的案例、随便抽的那一组旋钮，和第一次测试的逐位相同。`together.py` 给各组旋钮打的分，和规划程序当时记下的分最多差 0.000003。
+
+### 怎么比
+
+- **案例**还是第一次测试的 123 个（63 条测试运行），**主要的团**还是那个要挪得最远的团（要挪的距离中位数 9.9 微米）。目标 = 主要的团真实变成的团。123 个目标里有 3 个本身就混进了别处的泡。
+- **随便抽的旋钮、原来的旋钮**和第一次测试是同一批（随机数只管抽候选，和模型打的分无关），所以直接用第一次测试里仿真器算过的结果。仿真器只算了 6 个模型的规划程序各自挑的那一组：6 × 123 = 738 次。
+- **尺子**：全部按"只看主要的团"的比法。目标 = 主要的团该变成的团；这边 = 仿真器算出来由主要的团变来的团。第一次测试的结果也按这把尺子重比了一遍（写在 `first_test/JUDGED.npz`，原来的文件夹没有动）。第一次测试的规划程序在这把尺子上还是 73 % 和 0.73，和第 14 节的数一样。
+- **不算数的**（没算完，或重画以后起点对不上）：没有出口的三次训练各 4 / 3 / 5 个，带出口的各 3 / 4 / 3 个；第一次测试的规划程序 1 个，随便抽 2 个。算数、但找不到由主要的团变来的团的（1 / 0 / 1 和 1 / 0 / 0 个）当作差得无穷远，不比不动近。
+- 括号里的范围同第 14 节（把 63 条测试运行整条重抽 300 次）。"三次训练放在一起"是把三次训练的案例合起来数，重抽时三次用同样的运行。
+
+### 结果（图 `fig_planner_main_clump`，数在 `PLANNER_MAIN_CLUMP.json`）
+
+每格三个数是三次训练。
+
+| 旋钮 | 比"猜它不动"更接近目标的案例 | 还差多少 ÷ 要挪多少（中位数） | 在该挪的方向上走了该挪的几成（中位数） | 主要的团裂成了比目标多的团 | 混进了比目标多的别处的泡 | 所有的团一起比不动更近 |
+|---|---|---|---|---|---|---|
+| 随便抽一组 | 47 %（39–55 %） | 1.01 | 0.02 | 13 % | 6 %（2–10 %） | 28 % |
+| 第一次测试的规划程序 | 73 %（66–80 %） | 0.73（0.60–0.85） | 0.67（0.49–0.78） | 10 % | 11 %（6–17 %） | 48 %（38–56 %） |
+| 规划程序 + 没有出口的模型 | 66 / 62 / 66 % | 0.75 / 0.69 / 0.65 | 1.12 / 1.02 / 0.99 | 13 / 13 / 9 % | 9 / 12 / 13 % | 18 / 15 / 17 % |
+| 规划程序 + 带出口的模型 | 60 / 69 / 70 % | 0.85 / 0.67 / 0.64 | 1.13 / 0.88 / 0.87 | 12 / 11 / 15 % | 12 / 13 / 11 % | 14 / 28 / 21 % |
+| 原来的旋钮 | 100 % | 0.00 | 1.00 | 6 % | 0 % | 93 % |
+
+- **每次训练的范围。** 比不动更近：没有出口 66 %（56–73 %）、62 %（54–69 %）、66 %（57–74 %）；带出口 60 %（51–68 %）、69 %（59–78 %）、70 %（61–78 %）。还差多少 ÷ 要挪多少：没有出口 0.75（0.63–0.85）、0.69（0.55–0.96）、0.65（0.58–0.75）；带出口 0.85（0.58–1.00）、0.67（0.58–0.83）、0.64（0.56–0.79）。三次训练之间的出入（60 % 到 70 %）和两种模型之间的出入一样大。
+- **按规划程序打分用的那个分算**（位置、大小、形状一起），比不动更近的案例：随便抽 43 %，第一次测试 64 %（56–72 %），没有出口 61 / 60 / 61 %，带出口 57 / 59 / 66 %，原来的旋钮 93 %。
+- **按要挪多远分三档**（比不动更近的案例；随便抽 / 第一次测试 / 没有出口三次放在一起 / 带出口三次放在一起）：不到 10 微米的 63 个案例 34 / 74 / 62 / 66 %；10–30 微米的 32 个 71 / 81 / 70 / 80 %；30 微米以上的 28 个 50 / 61 / 63 / 52 %。哪一档都没有比第一次测试好出范围。
+- **主要的团裂开**（9–15 %）和随便抽（13 %）分不出高低（同一批案例上相减 −1.5 和 −0.4 个百分点，范围都包含 0），规划程序没有避开。打分时仍然只数把握过半的格子，第 14 节量出来的这个缺口没有补。
+- **混进别处的泡**：三种规划程序都在 9–13 %，随便抽是 6 %。同一批案例上减去随便抽：第一次测试 +4.9 个百分点（−1.6 到 +11.1），没有出口 +5.4（+0.1 到 +10.9），带出口 +6.2（+0.4 到 +12.6）。有"规划程序挑的旋钮更容易混进别处的泡"的苗头，范围刚碰到 0，没有坐实。带出口的模型没有让它变少。原来的旋钮按定义是 0 %（比目标多才算，而目标就是原来的旋钮得来的）。
+
+### 挪得够了，但是不准
+
+| | 第一次测试的规划程序 | 没有出口 | 带出口 | 原来的旋钮 |
+|---|---|---|---|---|
+| 主要的团挪了多远（微米，中位数，不管方向） | 8.1 | 14.4 / 15.5 / 14.1 | 15.2 / 13.2 / 12.5 | 10.0 |
+| 挪了多远 ÷ 要挪多远 | 0.79 | 1.27 / 1.13 / 1.15 | 1.42 / 1.09 / 1.07 | 1.00 |
+| 在该挪的方向上走了该挪的几成，中间一半的案例 | 0.21–1.03 | 0.64–1.65 / 0.53–1.67 / 0.64–1.56 | 0.75–1.81 / 0.45–1.42 / 0.57–1.37 | 1.00 |
+| 沿该挪的方向还差（走少了或走过了，微米） | 6.1 | 6.0 / 5.5 / 6.7 | 6.5 / 5.8 / 5.2 | 0 |
+| 横着偏出去（微米） | 2.2 | 4.9 / 4.0 / 3.5 | 3.8 / 3.4 / 3.3 | 0 |
+
+第一次测试的规划程序让主要的团挪得不够（走了该挪的 0.67）。新的规划程序让它挪得够了（中位数 0.87–1.13），可是每个案例各不相同：四分之一的案例走了不到该挪的 0.45–0.75，四分之一走过了 1.4–1.8 倍。沿该挪的方向还差的距离没有变小，横着偏出去的变大了，合起来离目标还是那么远（7.7–9.1 微米对 7.8 微米）。
+
+**模型说的挪动偏小**（g 图）。同一组旋钮，仿真器里主要的团挪的距离 ÷ 模型说的距离（中位数）：
+
+| | 第一次测试的模型 | 没有出口（三次放在一起） | 带出口（三次放在一起） |
+|---|---|---|---|
+| 随便抽的旋钮 | 1.64（1.38–2.21） | 1.71（1.48–2.16） | 1.68（1.44–2.12） |
+| 规划程序挑的旋钮 | 1.30（1.09–1.49） | 1.30（1.23–1.46） | 1.33（1.23–1.47） |
+| 规划程序挑的旋钮，中间一半的案例 | 0.81–2.52 | 0.89–2.10 | 0.88–2.11 |
+| 规划程序挑的旋钮，模型说的挪动 ÷ 要挪多远 | 0.71（0.57–0.80） | 0.97（0.96–0.98） | 0.96（0.94–0.97） |
+
+三种模型都把挪动说小了，小的程度差不多（第 13 节已经记过这一条）。差别在最后一行：只给主要的团打分时，规划程序挑的是模型认为"正好挪到"的旋钮；模型说 1，仿真器里是 0.9–2.1，所以有的挪过头、有的不够。第一次测试里模型认为只挪了该挪的 0.71，仿真器里是 0.79。为什么那时候挑得保守，没有单独查；我的判断是另外三个团也在分里，动作大的旋钮会让它们的分变差。
+
+**模型对自己挑的旋钮太乐观**（h 图）。规划程序挑的那组旋钮，模型认为主要的团算完还差 1.33 / 1.26 / 1.30 微米（没有出口）、1.63 / 1.60 / 1.54 微米（带出口）；仿真器算出来是 8.5 / 8.4 / 8.4 和 8.2 / 7.5 / 7.5 微米，是模型认为的 6–7 倍和 5–6 倍（第一次测试是 4.6 对 7.8 微米，1.3 倍）。按打分用的那个分：模型认为 0.37–0.43，仿真器 0.85–1.04。模型给自己挑的旋钮的分比给原来的旋钮的分还好的案例占 97–100 %。原来的旋钮在第一轮 512 组随便抽的候选里排在前 3.9–5.5 %（中位数；第一次测试的模型是前 1.75 %）。只给一个团打分，几百组候选里总能挑到一组让模型认为"几乎正好"的，模型看错的那些也就更容易被挑出来。
+
+### 出口在规划里起了什么作用（i 图）
+
+带出口的三次训练放在一起，"至少有一个近邻的泡会混进来"的把握和仿真器的结果对照：
+
+| | 算数的 | 仿真器里真混进了别处的泡 | 按把握排，把真混进来的排在前面的本事（三次训练） | 真混进来的案例的平均把握 | 没混进来的案例的平均把握 |
+|---|---|---|---|---|---|
+| 随便抽的旋钮 | 363 | 21 | 0.94 / 0.96 / 0.97 | 0.51（0.38–0.65） | 0.04（0.02–0.07） |
+| 规划程序挑的旋钮 | 359 | 43（15 / 15 / 13） | 0.88 / 0.89 / 0.86 | 0.38（0.23–0.50） | 0.06（0.03–0.09） |
+
+出口在规划程序挑的旋钮上还是认得出来，只是比在随便抽的旋钮上差一些。可是带出口的规划程序挑的旋钮，混进别处的泡的案例并不比没有出口的少（上一小节）。几种规划程序挑的音调都比随便抽的低：落在 1 MHz 以下的占 46 %（第一次测试）、56–64 %（没有出口）、55–67 %（带出口），随便抽是 28 %；这一节的两种挑的声音也更强，竖通道里最大的声压 19.7–21.2 kPa（随便抽 18.9，第一次测试 18.4）。音调低容易混进来（第 16 节）。按把握加权只是把"可能混进来"的那一份答案按几成算进分里，没有专门罚它；我的判断是，这批案例里主要的团要挪的那一段在分里占大头，所以规划程序仍然挑了这些旋钮。这一条没有单独验证。
+
+挑出来的音调和原来的音调一样的案例占 7–10 %（第一次测试 15 %），相差不超过 100 kHz 的占 32–33 %。交出的那一组出自第 1–5 轮的案例数，以带出口的第一次训练为例是 8、10、16、30、59。
+
+### 三次训练一起打分（`planner/together.py`、`figures/planner_together.py`；图 `fig_planner_together`，数在 `PLANNER_TOGETHER.json`）
+
+这是一个不再算仿真的核对：每个案例已经有几组算过仿真的旋钮，只是换一种挑法在里面重新挑一组，再看挑出的那一组仿真器算出来怎样。
+
+**乐观是每次训练各自的**（a 图；规划程序打分用的那个分，中位数）：
+
+| 谁挑的旋钮 | 挑它的那次训练认为 | 另外两次训练认为 | 仿真器 |
+|---|---|---|---|
+| 没有出口，第 1 / 2 / 3 次训练 | 0.37 / 0.37 / 0.41 | 0.72、0.73 / 0.79、0.76 / 0.71、0.71 | 0.96 / 0.87 / 1.04 |
+| 带出口，第 1 / 2 / 3 次训练 | 0.43 / 0.39 / 0.41 | 0.72、0.76 / 0.72、0.73 / 0.69、0.73 | 0.99 / 1.02 / 0.85 |
+
+同一组旋钮，换一次训练来打分，分就从 0.4 上下变成 0.7 上下，离仿真器的结果近了一大半。所以一次训练挑出来的旋钮里，有一部分只是碰上了这次训练自己看错的地方。
+
+**在三次训练各自挑的三组旋钮里重新挑**（b、c 图）：
+
+| 按谁的分挑 | 没有出口：比不动更近 | 没有出口：还差多少 ÷ 要挪多少 | 带出口：比不动更近 | 带出口：还差多少 ÷ 要挪多少 |
+|---|---|---|---|---|
+| 一次训练（三次各算） | 66 / 62 / 67 % | 0.71 / 0.67 / 0.65 | 58 / 69 / 70 % | 0.88 / 0.67 / 0.64 |
+| 三次训练的平均分 | 76 %（67–84 %） | 0.52（0.46–0.60） | 72 %（62–79 %） | 0.65（0.54–0.81） |
+| 每组取三次里最差的分 | 74 %（66–81 %） | 0.53（0.46–0.60） | 70 %（61–78 %） | 0.64（0.49–0.82） |
+| 仿真器算出来真正最近的一组（事先做不到） | 88 %（82–94 %） | 0.42（0.33–0.47） | 92 %（86–96 %） | 0.36（0.30–0.43） |
+
+- 按平均分挑，减去按一次训练挑（三次各算一遍取平均；同一批案例上相减）：没有出口 +10.4 个百分点（4.4–16.0），带出口 +5.9 个百分点（−0.1 到 11.2）。没有出口的好处是清楚的，带出口的范围碰到 0。
+- 按一次训练的分挑，它几乎总是挑回自己那一组（123 个案例里 116–121 个），所以这一行和上面"结果"表里的数几乎一样。按平均分挑时三组各占三分之一上下（35–48 个）。
+- 把随便抽的一组、第一次测试的规划程序挑的一组、原来的旋钮也放进去一起挑：按平均分挑 78 %（69–87 %，没有出口）和 74 %（67–82 %，带出口），还差多少 ÷ 要挪多少 0.49 和 0.60；原来的旋钮只被挑中 4、5 次，模型认不出它是最好的。
+- 这只是在三组（或六组）里重挑。让规划程序从头用三次训练的平均分在每轮 512 组候选里挑，需要重新挑旋钮、重新算 123 次仿真，没有做；到那时候是不是还有这么多好处，现在不知道。几个模型一起打分是用学出来的模型挑动作时的通常做法（PETS 就是这样做的）。
+
+### 三个例子（`fig_planner_main_clump` 的 a 图）
+
+主要的团要挪 10–40 微米、两种规划程序的旋钮都算数的 38 个案例，按"带出口的模型（第一次训练）的规划程序算完还差多少 ÷ 要挪多少"减去"第一次测试的规划程序的同一个数"从小到大排，取第 10、50、90 百分位。例子是按这条规则取的，不是挑好看的。
+
+| | 案例 | 要挪 | 第一次测试的规划程序算完还差 | 带出口的模型的规划程序算完还差 | 音调（原来的 / 第一次测试 / 带出口） |
+|---|---|---|---|---|---|
+| outlet model closer | 种子 335 第 20 步 | 38 微米 | 39 微米 | 10 微米 | 0.40 / 1.65 / 0.45 MHz |
+| typical difference | 种子 135 第 7 步 | 28 微米 | 15 微米 | 15 微米 | 0.65 / 0.45 / 1.10 MHz |
+| first model closer | 种子 23 第 13 步 | 11 微米 | 6 微米 | 19 微米 | 1.50 / 1.45 / 1.60 MHz |
+
+每个例子上面三格是这一步结束时相机画面的一小块：原来的旋钮（目标就是这样来的）、第一次测试的规划程序的旋钮、带出口的模型的规划程序的旋钮。深灰虚线 = 这一步开始时主要的团的轮廓，绿 = 目标，蓝 = 仿真器算出来由主要的团变来的团，橙色椭圆 = 模型认为会得到的团（带出口的模型取最可能的那种假设）；箭头从主要的团原来的中心出发，绿 = 该挪的，蓝 = 实际挪的。下面三格是这三组旋钮。第一个例子就是第 14 节里规划程序几乎没挪动的那个案例，这一回挪过去了大半。第三个例子里，带出口的模型事先说"有近邻会混进来"的把握是 0.80，规划程序仍然交出了这组旋钮。
+
+**其余几格。** b：主要的团还差多少 ÷ 要挪多少（记号 = 中位数，浅灰粗条 = 中间一半的案例）。c：比不动更近的案例占几成。d：在该挪的方向上走了该挪的几成。e：主要的团裂成了比目标多的团的案例。f：混进了比目标多的别处的泡的案例。g：主要的团挪了多远，模型认为的对仿真器算出来的（蓝实心 = 规划程序挑的旋钮，黑空心菱形 = 随便抽的旋钮）。h：规划程序挑的旋钮，模型认为还差多少对仿真器算出来还差多少。i：出口事先的把握，仿真器里真混进来的案例和没有的案例各是多少。j：按要挪多远分三档，比不动更近的案例占几成。同一种模型的三次训练在 b–f 图里并排各一个记号。
+
+### 用时（笔记本）
+
+- 挑旋钮：没有出口的模型每个 357–375 秒，带出口的每个 783–806 秒（8 种假设各答一遍）；每种模型的三次训练同时挑，各用 4 个线程。事先单独量的是带出口的模型每个案例 1.7 秒，按这个估每个模型约 3.5 分钟；三个同时挑时实际是 13 分钟，因为每个进程实际占了约 7 个核，三个一起就抢不过来了。
+- 仿真器：738 次，一次同时算 5 个，共 3146 秒（52 分钟；每个模型 464–603 秒）。事先估的是 40 分钟。
+- 和目标比：每个模型几秒。`together.py`：每种模型 8–14 秒。
+- 文件夹 430 MB，其中 `executions/`（每次计算的原始输出）425 MB。
+
+### 这次测试的范围，和还没有做的
+
+- 和第 14 节一样：只测了"只是挪动"的目标，只走一步，挑完就照做，不看结果再改；规划程序的设置没有调过，随机数种子只用了一个。
+- 这批案例里近邻大多离得远（最近的近邻边到边隔 167 微米，中位数；隔不到 40 微米的 13 个案例，隔不到 80 微米的 26 个），目标里混进别处的泡的只有 3 个。出口是为近处的团准备的，这批案例测不出它在规划里的用处；"旁边有个很近的团"或者"目标就是并进来"的案例没有测。
+- 带出口的模型只测了按把握加权这一种答法；"自己判断"在规划里是什么结果，没有比。
+- 模型说的挪动偏小（1.3–1.7 倍）没有处理。
+- 三次训练一起打分只做了"在已有的几组里重挑"的核对，没有让规划程序从头这样挑。
+- 打分时只数把握过半的格子（第 14 节）没有改，主要的团裂开的案例没有因此减少。
+- 默认设置没有换：`configs/model.json` 仍是第 13 节的模型。
+
+## 18. 汇报用的图和动画：模型答得怎样、拿来挑旋钮有什么用（2026-12-10，笔记本）
+
+组会上用的四份东西，都在 `figures/20261210_model_results/`。画的是第 16 节带"会不会混进来"出口的模型（三次训练，例子和动画用第一次训练 `mix_in_seed0`），在 64 条没参加训练的测试运行（4979 条样本）上；规划那张图用第 17 节那次测试已经算好的结果。**没有训练，没有新做仿真。** 图上的字是英文，画法和配色同架构图（蓝 = 主要的团，浅蓝 = 近邻，绿 = 仿真器，橙 = 模型答的，红 = 旋钮，紫 = 出口的把握）；泡泡团在图上写 cluster。
+
+| 文件 | 是什么 | 程序 |
+|---|---|---|
+| `fig_prediction_results.mp4`（另有 `.png`、`.pdf`，停在这一步结束时） | 模型答得怎样：四类样本各一个例子（会动）+ 一张数据图 | `figures/results.py` |
+| `fig_planning_results.mp4`（另有 `.png`、`.pdf`） | 拿模型挑旋钮：三个案例（会动）+ 一张数据图 | `figures/results.py` |
+| `answer_run_000007.mp4`、`answer_run_000391.mp4` | 模型的答卷：一条测试运行一步一步放 | `figures/answer_movie.py` |
+| `RESULTS.json`、`ANSWER_MOVIE.json` | 图上的数，例子和运行是哪几条、按什么规则挑的 | |
+
+数据图按要求减到最少：每张图只留一张。别的比较（七项差别、近邻会不会混进来的曲线、有近邻混进来时的面积、一步挪了多远、算完还差多少、算一步要多久）没有画进图里，数仍在第 16、17 节和各自的记录里；先前画过的静止版本留在 `superseded_still_figures/`；`fig_planning_results` 的 b 图横轴原先写的是 Cases closer to the goal than with no change，容易读成"不改旋钮"，改成了现在的写法，数没有变，原先那一版留在 `superseded_axis_label/`。
+
+### 两张会动的图（1920 × 1000 像素，9.6 秒）
+
+第一行的每一格放的是一步旋钮里相机拍的 6 张画面（隔 20.4 毫秒一张，左上角写这一步开始以后过了多久）：开头那张停 0.8 秒，中间每张 0.3 秒，结尾那张停 1.2 秒，整段放 3 遍。虚线的轮廓（这一步开始时）和橙色椭圆（模型在这一步开始时答的"这一步结束时"的团）从头到尾都在，实线的轮廓跟着画面走。
+
+**`fig_prediction_results`**
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 四类样本各一个例子：Move（只是挪动）、Deformation（形状变了）、Neighbour joins（有近邻的泡混进来）、Split（裂开）。绿色轮廓 = 画面此刻由主要的团变来的团；Move 那一格的箭头：橙 = 模型说的挪动，绿 = 真实的挪动（放到结束时才画） |
+| b | 只是挪动的团，模型说的挪动方向和真实方向的夹角余弦的平均（1 = 全对，0 = 瞎猜），按音调分三段和全部；一次训练一个点，短竖线 = 三次的平均，横线 = 95 % 范围 |
+
+例子按规则取，不是看着挑的：每一类里"看得清"的样本按"模型差多少"从小到大排，取正中间的那一条。
+
+| 类 | 看得清的样本 | 有几条 | 取的是哪一条 | 这一条的音调 |
+|---|---|---|---|---|
+| Move | 主要的团变成一个团、没有近邻混进来，真实挪了 10–40 微米 | 573 | 运行 263 第 9 步 | 1.85 MHz |
+| Deformation | 同样的样本里长宽比变了 0.15 以上（对数之差） | 645 | 运行 175 第 3 步 | 1.50 MHz |
+| Neighbour joins | 有近邻的泡混进来、主要的团变成一个团 | 235 | 运行 159 第 9 步 | 1.90 MHz |
+| Split | 主要的团裂成几块，第二大的那块至少是最大那块面积的 0.2 倍 | 86 | 运行 79 第 8 步 | 1.10 MHz |
+
+b 图的数（三次训练）：0.1–0.3 MHz 0.84 / 0.84 / 0.84；0.35–0.95 MHz 0.63 / 0.62 / 0.66；1.0–2.75 MHz 0.64 / 0.63 / 0.62；全部 0.66 / 0.65 / 0.66。
+
+图上看得到的两处短处，没有藏：Move 那一格模型说的挪动比真实的短（三次训练说的挪动中位数 1.2–1.6 微米，真实 2.3 微米）；Split 那一格模型只答了一个团（主要的团变多了的样本占 5.4 %，模型几乎不答"变多了"）。
+
+**`fig_planning_results`**（第 17 节那次测试：只走一步、不看反馈，123 个案例，目标 = 测试运行里真出现过的状态）
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 三个案例。画面 = 仿真器照规划程序挑的旋钮算这一步时的相机画面；蓝虚线 = 开始时主要的团，绿 = 目标，橙色椭圆 = 模型以为会到的，蓝实线 = 实际到达的（放到结束时才画）；箭头：绿 = 该挪的，蓝 = 实际挪的。右边 = 挑出来的旋钮 |
+| b | 算完这一步以后，主要的团比这一步开始时离目标更近的案例占几成（也就是比"猜它不动"更近；只看中心的位置，横轴写 Cases ending closer to the goal than at the start）：随便拧的旋钮、第一版模型（四个团一起答，图上写 4-cluster model）挑的、这个模型挑的（三次训练各一个点）、三次训练一起打分 |
+
+三个案例也按规则取：主要的团要挪 10–40 微米的 38 个案例，按"算完以后还差多少 ÷ 要挪多少"排，取第 25、50、75 百分位——案例 67（要挪 18.5 微米，还差 5.6，挑的音调 0.35 MHz）、案例 58（21.9，还差 10.8，0.80 MHz）、案例 39（11.8，还差 14.4，0.95 MHz：挪过头了）。
+
+b 图的数：随便拧 47 %；第一版模型 73 %；这个模型 60 / 69 / 70 %；三次训练一起打分 72 %。最后一项是事后在已经算过仿真的几组旋钮里重挑的（第 17 节），不是让规划程序从头这样挑；这个模型没有超过第一版模型，图上照实画着。
+
+### 模型的答卷动画（1920 × 1240 像素，各 30 秒）
+
+版面和训练数据的动画（第 16 节）一样，多了模型的答案。模型每一步都从相机看到的真实状态出发、只往后答一步（就是 `PREDICTIONS.npz` 里存的答案），不是让它自己一路接着往下答。每一步放 1.5 秒：开头那张停 0.5 秒（模型刚答完），中间四张各 0.1 秒，结尾那张停 0.6 秒（对照椭圆和团）。
+
+| 图 | 画的是什么 |
+|---|---|
+| a | 整幅相机画面；蓝 = 跟着的团，浅蓝 = 这一步交给模型的近邻，灰 = 别的团，橙色椭圆 = 模型在这一步开始时答的"这一步结束时"的团，黑方框 = 放大的那一块 |
+| b | 方框里的画面放大 |
+| c | 这一步的旋钮 |
+| d | 四条曲线：音调；跟着的团的面积；它的长宽比（蓝线 = 相机看到的，随着放映往前画；橙点 = 模型答的这一步结束时的值，这一步一开始就点上）；"有近邻会混进来"的把握（紫，三个近邻里最高的；浅绿竖条 = 这一步真有近邻的泡混进来了） |
+
+两条运行按规则挑，挑的时候不看模型答得好不好：
+
+- **运行 7**：训练数据的动画挑运行的那套规则，只在测试运行里挑（符合的 3 条）。它正好就是训练数据的动画放的那一条，本来就是测试运行，模型没见过。这个团裂开一次，第 19 步有近邻的泡混进来，那一步模型的把握是 0.99，其余各步不超过 0.04。
+- **运行 391**：20 步都跟得上、一路上没有近邻混进来、没有裂开、放大的那一块不碰侧壁也不出画面的测试运行（7 条）里，形状明显变了的步数最多的一条（13 步）。只有挪动和变形；"会混进来"的把握一路不超过 0.08。
+
+方框离 b 远的时候（运行 391），上面那条引线会穿过 a 右上角写时刻的窄条，程序把时刻往左让到引线前面。
+
+### 另外量了一个数
+
+模型算一步要多久（`model/speed.py`，写在 `models/20261209_mix_in/mix_in_seed0/SPEED.json`；笔记本，一个线程）：一次答一条 1.7 毫秒，一次答 1024 条时平均每条 0.18 毫秒。仿真器这批样本每条运行的 仿真用时 ÷ 步数：中位数 2.9 秒（第 10–90 百分位 0.54–13.9 秒，509 条运行，在服务器上）。这一项没有画进图里。
+
+### 还没有做的
+
+- 架构图、训练目标的图、训练数据的动画上写的还是 clump，没有跟着改成 cluster。
+- 没有做"模型自己连着答很多步"的动画：要让模型新作答，而且模型只练过连答两步。
+
+## 19. 只开一对相对的喇叭：变形跟不跟着喇叭的方向走（2026-12-11，笔记本）
+
+**要回答的问题。** 造样本时 16 片喇叭随机开，声音地图每一步都不一样，从这些样本里只看得出"换一组旋钮，团变成的样子不一样"，看不出"旋钮往哪边拧，团就往哪边变"。这个测试把旋钮拧得很规矩：每次只开一对相对的喇叭，看主要的团的变形是不是跟着这一对喇叭的方向走。**没有训练，不用模型；新做了 975 次一步的仿真。**
+
+结果在 `data/20261211_pair_direction_test/`，图和动画在 `figures/20261211_pair_direction_test/`，设置在 `configs/pair_test.json`，程序是 `planner/pairs.py`（出题、量形状）、`planner/execute.py`（算一步，原来就有）、`figures/pairs.py`（图和动画）。
+
+### 怎么出题
+
+- **起点（15 个）。** 从正式那一批样本（第 12 节）里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里最大的团。要求它接近圆（长 ÷ 宽 ≤ 1.25、实心度 ≥ 0.95）、离最近的别的团边到边 ≥ 100 微米、离侧壁 ≥ 100 微米、离有壁那一段的两端 ≥ 200 微米，这条运行的粒子 ≤ 300 个。按长轴分三档：小（30–40 微米，9–23 个粒子，141–370 个泡）、中（50–62 微米，45–77 个粒子）、大（78–100 微米，102–122 个粒子，1625–1944 个泡），每档随机取 5 个，一条运行最多一个。合格的状态各有 439、735、9 个。
+- **旋钮（每个起点 65 组）。** 第 k 片和第 k + 8 片是正对着的一对，一共 8 对，连线方向每隔 22.5° 一个。每组旋钮只开一对，两片的强弱都是 1（一片喇叭能开到的最大；两片在波峰处加起来约 12 kPa，低于 30 kPa 的上限）。两片的声音迎面相遇，在通道里排成一排条纹，条纹垂直于连线；相邻两条波峰隔多远是从算出来的声压图上量的：0.5 MHz 是 1663 微米，1 MHz 831，2 MHz 415，2.75 MHz 300（= 半个波长 ÷ cos 25°，喇叭比通道平面高 25°）。两片的先后有两种：
+    - **波峰压在团上（crest）**：两片的声音同时到团的中心，团所在的地方声压最大（实际 6.9–12 kPa，中位数 10.9–12.0），整个团里声压几乎一样大（2.75 MHz 时离中心 25 微米处是 11.6 kPa，中心 12.0 kPa；音调越低越平）；
+    - **波谷压在团上（trough）**：正好差半拍，团的中心声压约为 0（0–0.5 kPa），从中心往连线的两头声压越来越大（2.75 MHz 时离中心 25 微米处 3.1 kPa，50 微米处 6.0 kPa）。
+
+    这两种情况下团受到的整体推力都接近 0，剩下的只有"沿连线挤它或者拉它"。8 个方向 × 4 个音调（0.5、1、2、2.75 MHz）× 2 种先后 = 64 组，另加一组声音全关。
+- **算一步。** 15 × 65 = 975 次，每次 0.102 秒（200 个仿真小步），从同一个起点出发（做法同第 14 节的"从起点重算一步"）。这次让仿真器每 4 个小步（2.04 毫秒）存一次粒子位置，一步里有 51 个时刻，做动画用（`execute.py` 新加的可以不写的设置 `save_every_steps`；只是多存，核对过算出来的位置和原来每 40 小步存一次时逐位相同）。975 次全部算完。
+
+### 怎么量
+
+主要的团 = 起点那一刻在它的轮廓里的那些粒子，一路跟着这些粒子（不重新认团）。每个时刻量这群粒子沿某个方向的"大小"= 粒子位置在这个方向上的标准差（按每个粒子代表几个泡加权）。
+
+- **沿连线比垂直方向多变了多少** = 沿连线方向的大小变了百分之几 − 垂直方向变了百分之几（都取 ln × 100）。正 = 顺着连线被拉长，负 = 顺着连线被压扁。
+- **被拉得最长的方向**：把起点的形状先"归圆"，再找一步以后哪个方向被拉得最长，看它和连线差多少度。
+- **跟不跟着转**：同一个起点换 8 个方向，被拉得最长的方向减去连线方向以后是不是都一样（"跟着连线转"，0–1）；不减时是不是都一样（"不管开哪一对都朝同一个方向"，0–1）。8 个随便的方向大约得 0.31。
+- 声音全关时也沿同样 8 个方向量一遍，当作"团自己会变多少"：沿连线比垂直方向最多差 0.26 %，团没有挪。
+
+这套量法用编出来的形状核对过（沿某一对的连线拉长 10 %、压扁 5 %，量出来的方向差 0.3° 以内，量差在 1 % 以内）。
+
+### 结果
+
+**波谷压在团上：变形跟着喇叭的方向走，但一步的量小。**
+
+| 音调 | 跟着连线转 / 朝同一个方向 | 小的团 | 中等的团 | 大的团 |
+|---|---|---|---|---|
+| 0.5 MHz | 0.69 / 0.43 | +0.25 %（82 % 为正） | **+1.33 %**（100 % 为正；88 % 的拉长方向在连线 ±22.5° 以内） | +2.81 %（70 % 为正；第 10–90 百分位 −7.3…+17.6） |
+| 1 MHz | 0.55 / 0.51 | **+3.25 %**（95 % 为正） | +0.01 % | −1.29 %（28 % 为正） |
+| 2 MHz | 0.69 / 0.38 | −0.30 %（23 % 为正） | −0.05 % | **−2.30 %**（0 % 为正；第 10–90 百分位 −3.0…−1.25；40 次全部在垂直方向 ±22.5° 以内） |
+| 2.75 MHz | 0.89 / 0.14 | −0.33 %（20 % 为正） | −0.07 %（7 % 为正） | **−2.05 %**（0 % 为正；−3.2…−1.1；40 次全部在垂直方向 ±22.5° 以内） |
+
+表里的百分数是"沿连线比垂直方向多变了多少"的中位数，每格 40 个数（5 个起点 × 8 个方向）。读法：2 MHz 和 2.75 MHz 时团顺着连线被压扁（泡往波谷那条线上靠），0.5 MHz 时顺着连线被拉长（泡离开波谷），1 MHz 时小的团被拉长、大的团被压扁。拉还是压随音调和团的大小这样变，是因为每个团有自己的"跷跷板"频率，团越大越低（第 20 节）。团的中心几乎不动（中位数 0.0–0.7 微米），相机画面里团的面积（中位数）变化不超过 5 %，几乎不裂（只有 0.5 MHz 的大团有 8 % 裂开）。
+
+- **随时间均匀地长。** 变形超过 0.5 % 的那些次里，前一半时间（51 毫秒）完成了全程的 0.50（2 MHz、2.75 MHz 各档的中位数 0.49–0.52，四分位 0.46–0.54），一步结束时还没有慢下来。
+- **团越大越明显**（2 MHz、2.75 MHz）：5 个大团全部有反应（每个起点 8 个方向的平均 −1.1…−3.3 %）；2.75 MHz 时 10 个小的和中等的团里 5 个有反应（−0.2…−4.9 %），5 个几乎不动（不到 0.1 %）。为什么这 5 个不动没有查。
+- 超出"声音全关时团自己的变化"（0.26 %）的占 61–77 %。
+
+**波峰压在团上：变形大得多，但方向不听喇叭的。**
+
+| 音调 | 跟着连线转 / 朝同一个方向 | 变形有多大（中位数；第 90 百分位） | 相机画面里 |
+|---|---|---|---|
+| 0.5 MHz | 0.08 / 0.99 | 9.3 %；69 % | 大的团面积 × 1.22，68 % 裂开；小的团挪 16 微米（中位数） |
+| 1 MHz | 0.19 / 0.94 | 15.9 %；36 % | 中等的团面积 × 1.25，32 % 裂开；大的团 50 % 裂开 |
+| 2 MHz | 0.12 / 0.96 | 5.0 %；34 % | 大的团面积 × 0.78（缩紧），不裂 |
+| 2.75 MHz | 0.13 / 0.97 | 1.9 %；9.3 % | 大的团面积 × 0.84（缩紧），不裂 |
+
+"变形有多大"= 被拉得最长的方向比被压得最短的方向多变了多少（波谷时这个数的中位数是 0.9–2.2 %）。同一个起点换 8 个方向，被拉得最长的方向几乎一样（0.94–0.99），"沿连线比垂直方向多变了多少"正负各半。也就是说波峰时团怎么变由团自己定，开哪一对喇叭都一样；音调管的是"胀开、裂开"（0.5、1 MHz）还是"缩紧"（2、2.75 MHz）；裂开的都出在音调是团自己"一起呼吸"频率的 1.5–4.5 倍时（第 20 节）。这个固定的方向查过两样，都对不上：和起点时团自己的长轴差 57°（中位数），和别的团所在的方向差 52°（没有关系时是 45°）。它由什么定没有查出来。
+
+0.5 MHz 波峰时小的团会挪 16 微米左右，8 个方向挪的都是同一个方向；5 个小团里 3 个朝别的团挪、1 个背着别的团挪、1 个几乎不挪（旁边 29 微米处还有一个粒子）。
+
+### 图和动画（`figures/20261211_pair_direction_test/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_pair_direction.png`、`.pdf` | 一张数据图：每个点 = 一个起点 × 一个方向的"沿连线比垂直方向多变了多少"；横向按音调、先后分开，最左边是声音全关；颜色由浅到深 = 小、中、大的团；黑横线 = 中位数。纵轴 ±1 % 以内按线性画，之外按对数画 |
+| `pair_<档>_f<音调 kHz>_<crest 或 trough>.mp4`（24 段，各另有最后一刻的 `.png`、`.pdf`） | 同一个起点、同一个音调和先后：8 个方向各一格，中间一格是声音全关；1920 × 1080 像素，5.9 秒（一步 102 毫秒放慢约 50 倍，最后停 0.8 秒） |
+| `PAIR_TEST.json` | 图上和上面两张表的全部数，每个起点是哪条运行的哪一步，每段动画用的是哪个起点 |
+
+动画的每一格：底色 = 这一组旋钮的声压幅值（团所在的那一层高度上，白 = 0，红 = 12 kPa）；圆点 = 仿真器里的粒子（一个粒子 = 一组 16 个泡，画成它的接触半径那么大；蓝 = 起点时在主要的团里的，灰 = 别的）；虚线 = 起点那张相机画面里主要的团的轮廓；细实线 = 这一对喇叭的连线方向；角上的小图 = 同一张声压图缩小到看得见整个通道宽度（黑线 = 通道侧壁，小方框 = 这一格画的那一块）。右边的曲线 = 团沿连线方向的大小 ÷ 垂直方向的大小（起点时算 1），红 = 8 个方向各一条，灰 = 声音全关时沿同样 8 个方向量的。圆点、虚线各是什么写在第一排几格的左上角（一格说一样，字不压到团上）。
+
+每一档用哪个起点：这一档 5 个起点里，各个音调、先后下的结果都最接近这一档中位数的那一个（小 = 种子 437 第 3 步，中 = 种子 468 第 4 步，大 = 种子 103 第 7 步）。中等的那个起点正好是"几乎不动"的一个。
+
+### 用时，在哪里跑的
+
+975 次仿真在笔记本上跑，一次同时算 5 个，共 37 分 58 秒；仿真这一步每次的中位数是 2.5 秒。原来打算在服务器上跑，当天服务器拒绝密钥，改在了笔记本上。服务器当天 14:11 能连上以后，在服务器上照同样的题重算了其中 45 次（3 组旋钮 × 15 个起点，66 秒）：34 次的粒子位置和笔记本完全相同，43 次相差不到 0.001 µm，最大相差 0.27 µm（出在 0.5 MHz 波峰、团被吹散的一次，那一次粒子一步最多走 76 µm）。出题 5 秒，量形状不到 1 分钟，数据图和 24 段动画一共约 6 分钟（一段约 14 秒）。
+
+### 读这些数要知道的几件事
+
+- 只开了一对喇叭、强弱只用了 1、只走了一步。两片在波峰处约 12 kPa；16 片随机开时竖通道里最大到过 30 kPa。更强、更久会怎样没有试。
+- 一档只有 5 个起点，同一档里各个起点差别很大（见上），表里的中位数是 40 个数的，但只来自 5 个团。
+- 量的是粒子（一组 16 个泡）的位置，没有重新认团；相机画面里的长宽比变化和它同一个量级（波谷：中位数 0.9–1.9 %；波峰：1.0–3.8 %），没有逐个对过。
+- 起点都挑的是接近圆、周围空的团；贴着别的团或者侧壁的团没有试。
+
+## 20. 每个团自己的"一起呼吸"和"跷跷板"频率：集体响应谱（2026-12-11，笔记本）
+
+**要回答的问题。** 第 19 节的 4 个音调是照喇叭常用的挑的，没有管团自己。一个团里的泡挨得很近，一个泡振动会带着旁边的泡一起振，所以整个团有它自己偏爱的音调（模态）。最低的两个：
+
+- **一起呼吸**（breathing mode）：全团的泡同时胀、同时缩；
+- **跷跷板**（dipole mode）：团的一半胀的时候另一半缩，两半反着来。
+
+用户整理的《微泡簇一阶声辐射力》的说法是，变形要从这两个频率出发来看：音调在一起呼吸的频率以下，团往波峰去、被压紧；在两个频率之间，团停在波谷、顺着声波的方向被拉长，越靠近跷跷板频率拉得越猛。这一节把第 19 节那 15 个起点各自的这两个频率从仿真器里读出来，再回头看第 19 节真算出来的一步是不是按它排的。**没有训练，不用模型，没有走时间步；只算力，12 960 次。**
+
+结果在 `data/20261211_collective_spectrum/`（`SPECTRUM.npz`、`SPECTRUM.json`），图和动画在 `figures/20261211_collective_spectrum/`，程序是 `planner/spectrum.py`（算）、`figures/spectrum.py`（读出两个频率、画图、做动画）。为了能单独算力，`datagen/simulate.py` 里把"搭起仿真器的力程序"单独写成了 `force_model`（`run` 里原来那几行挪了过去；重跑两次存下的一步，粒子位置逐位相同），`planner/pairs.py` 里把"一对喇叭的旋钮怎么定"单独写成了 `pair_commands`（重新出题，401 项全部和原来相同）。
+
+### 怎么算
+
+- **起点和喇叭的开法**同第 19 节：15 个起点，只开一对相对的喇叭，强弱 1，8 个方向，波峰或者波谷压在团上。**音调**换成表里全部 54 个（100 kHz–2.75 MHz，每 50 kHz 一个）。15 × 54 × 8 × 2 = 12 960 组旋钮，每组在起点的粒子位置上用仿真器自己的力程序算一次（和造样本、第 19 节用的是同一个：所有粒子的振动联立求解，带传播延迟）。粒子不动，所以不是仿真，只是"此刻受什么力"。
+- **整团振得有多齐。** 每组记两样：全团粒子的体积振动加起来（一起呼吸的那一份）；沿连线方向"这一头减那一头"的那一份（跷跷板的那一份）。两样都除以"同一批泡各振各的、互不影响"时的值：大于 1 = 被整团放大，小于 1 = 被整团压住。
+- **两个频率怎么读。** 波峰压在团上时，"一起呼吸的那一份 ÷ 各振各的"最大的那个音调 = 这个团的一起呼吸频率；波谷压在团上时，"跷跷板的那一份 ÷ 各振各的"最大的那个音调 = 跷跷板频率（8 个方向各读一个，取中位数）。
+- **这一刻的力想让团怎么变（下面叫"趋势"）。** 每个粒子的速度按 声力 ÷ 水的阻力 估（不管粒子互相顶着、粘着），算出团沿连线、垂直方向各自伸缩得多快，换成"一步（0.102 秒）多少 %"；另算团里有多大一份（按泡数）正被往外推。它比真算的一步大得多（见下），只看方向和相对大小。
+
+核对：重新联立求解得到的振动和力程序内部用的那一份对过（用它重算主声力，和力程序自己给的相对差 0）；联立方程离"解不出来"最近的一次，检查值 0.060（仿真器的警戒线 0.001）。
+
+### 每个团的两个频率
+
+| 档 | 起点（种子 / 第几步） | 泡数 | 团的半径（微米） | 一起呼吸（MHz；放大几倍） | 跷跷板（MHz；8 个方向的范围；放大几倍） | 公式给的（MHz） |
+|---|---|---|---|---|---|---|
+| 小 | 192 / 5 | 199 | 11.2 | 0.50（10.5×） | 1.05（1.05–1.30；5.5×） | 0.47 / 0.90 |
+| 小 | 307 / 10 | 195 | 13.0 | 0.50（9.3×） | 1.02（1.00–1.05；4.8×） | 0.51 / 0.97 |
+| 小 | 316 / 12 | 370 | 14.8 | 0.40（13.0×） | 0.85（0.85–0.90；6.6×） | 0.39 / 0.77 |
+| 小 | 5 / 10 | 141 | 10.1 | 0.55（8.8×） | 1.20（1.20–1.40；4.0×） | 0.52 / 1.00 |
+| 小 | 437 / 3 | 155 | 10.8 | 0.55（10.9×） | 1.18（1.15–1.25；4.6×） | 0.52 / 0.99 |
+| 中 | 169 / 15 | 1131 | 22.4 | 0.30（6.5×） | 0.60（0.60–0.60；9.0×） | 0.28 / 0.55 |
+| 中 | 423 / 14 | 1230 | 21.8 | 0.30（5.9×） | 0.57（0.55–0.60；9.1×） | 0.26 / 0.52 |
+| 中 | 7 / 0 | 714 | 21.0 | 0.35（11.8×） | 0.65（0.65–0.75；6.6×） | 0.34 / 0.66 |
+| 中 | 468 / 4 | 1050 | 21.3 | 0.30（10.3×） | 0.60（0.60–0.65；9.3×） | 0.28 / 0.56 |
+| 中 | 48 / 11 | 1007 | 21.2 | 0.30（11.3×） | 0.60（0.60–0.60；10.4×） | 0.29 / 0.57 |
+| 大 | 65 / 13 | 1839 | 39.0 | 0.25（6.2×） | 0.45（0.45–0.50；9.8×） | 0.29 / 0.57 |
+| 大 | 480 / 17 | 1868 | 32.4 | 0.25（17.1×） | 0.45（0.45–0.50；11.7×） | 0.26 / 0.52 |
+| 大 | 470 / 8 | 1944 | 33.4 | 0.25（14.6×） | 0.50（0.50–0.55；9.6×） | 0.26 / 0.51 |
+| 大 | 304 / 2 | 1640 | 34.4 | 0.25（5.5×） | 0.53（0.45–0.60；6.5×） | 0.29 / 0.57 |
+| 大 | 103 / 7 | 1625 | 32.8 | 0.25（6.8×） | 0.47（0.45–0.50；8.8×） | 0.28 / 0.56 |
+
+"放大几倍" = 在这个频率上整团的振动是同一批泡各振各的时的几倍。"公式给的"两个数是一起呼吸 / 跷跷板。
+
+- **团越大，两个频率越低。** 小的团：一起呼吸 0.40–0.55 MHz，跷跷板 0.85–1.20 MHz；中等的团：0.30–0.35 和 0.57–0.65 MHz；大的团：0.25 和 0.45–0.53 MHz。跷跷板频率是一起呼吸的 1.8–2.2 倍。
+- **远高于这两个频率时，团里的泡几乎振不起来。** 2.75 MHz 时全团的体积振动只有各振各的时的 1.3–1.9 %（小）、0.4–0.9 %（中）、0.5–0.6 %（大）；跷跷板的那一份剩 6–11 %、2–5 %、1.8–2.6 %。泡互相拖着，每个粒子都被压住，靠里的压得更狠：典型的中团、大团在 2.75 MHz 波峰时，靠里的一半粒子剩 0.7 %、0.6 %，靠外的一半剩 1.6 %、1.4 %（中位数）。第 19 节用的 2 和 2.75 MHz 都在这一段。
+- 第 19 节的 4 个音调里，0.5 MHz 落在小团的一起呼吸、中团和大团的跷跷板附近，1 MHz 落在小团的跷跷板附近。
+
+**和那份 PDF 里的公式对照。** 公式把团当成一团均匀的泡水混合物：频率 = f0 ÷ √(1 + 3β/x²)，β = 泡数 × 泡的半径 ÷ 团的半径，一起呼吸 x = π/2，跷跷板 x = π。f0 取仿真器里中位大小的泡（半径 1.78 微米）自己的共振频率 2.93 MHz（带壳、小振幅、不计阻尼，按仿真器里壳的参数算的）。仿真器读出的 ÷ 公式给的：一起呼吸 0.87–1.14，跷跷板 0.79–1.20。也就是公式用我们的参数算，和仿真器差不超过约 20 %；跷跷板这一项小团是仿真器偏高（6–20 %），大团是仿真器偏低（2–21 %）。公式的系数没有对过原始文献。
+
+### 波谷压在团上：拉还是压，看音调在团自己的跷跷板频率的哪一边
+
+- **趋势里拉得最猛的音调就是团自己的跷跷板频率**：15 个起点里 11 个在它的 ±5 % 以内，全部在 0.86–1.17 倍之间。
+- **低于跷跷板频率，几乎都是顺着连线拉长**：13 个起点在它以下的音调 100 % 是拉，另外两个是 96 %、88 %。
+- **高于跷跷板频率 2 倍，多数是顺着连线压扁**：小团 100 %，大团 84–97 %，中团只有 56–66 %。中团在跷跷板频率的 2–3 倍（1.2–1.85 MHz）还有一段拉，原因没有查，第 19 节的 4 个音调也没有落在这一段里。
+- 还有拉的最高音调：小团 1.20–2.25 MHz，中团 1.70–1.85 MHz，大团 1.05–1.55 MHz；再高全是压。
+- 这些都是起点那一刻的趋势。同一组旋钮连着保持 1 秒以后还是不是这样，第 21 节真算了：0.8 倍时一直顺着连线拉长，0.9 倍和 1.0 倍时头一步最猛、保持下去方向就丢了。
+
+**回头看第 19 节真算出来的一步**（波谷，480 次），按"音调 ÷ 这个团自己的跷跷板频率"重排：
+
+| 音调 ÷ 跷跷板频率 | 次数 | 顺着连线被拉长的占 | 沿连线比垂直方向多变了多少（中位数；四分位） |
+|---|---|---|---|
+| 0.7 以下 | 40 | 82 % | +0.25 %（+0.05…+0.63） |
+| 0.7–1.3 | 120 | 88 % | **+2.34 %**（+0.37…+7.58） |
+| 1.3–2 | 80 | 41 % | −0.05 %（−1.01…+0.04） |
+| 2–3 | 72 | 25 % | −0.50 %（−1.57…0.00） |
+| 3–4.5 | 96 | 9 % | −1.37 %（−2.64…−0.04） |
+| 4.5 以上 | 72 | 4 % | −1.10 %（−2.10…−0.07） |
+
+- 趋势和真算的一步：方向相同的占 81 %，排序的相关 +0.62（480 次）。大小差得多：趋势的中位数 4.6 %，真算的 1.0 %，因为粒子互相顶着、粘着，力不能全变成位移。
+- 把 8 个方向取平均，60 个"起点 × 音调"的排序相关：和音调本身 −0.71，和"音调 ÷ 跷跷板频率"−0.76，和趋势 +0.78。三个数差得不多：这 15 个起点里团越大跷跷板频率越低，光凭这 4 个音调分不清"是音调高低在管"还是"是离跷跷板频率多远在管"。分得清的是第 19 节表里 1 MHz 那一行：同一个音调，小团被拉长（+3.25 %，1 MHz 是它跷跷板频率的 0.8–1.2 倍），大团被压扁（−1.29 %，1 MHz 是它的 1.9–2.2 倍）。
+
+### 波峰压在团上：整体往里压；音调是呼吸频率的 1.5–4.5 倍时，一部分被往外推
+
+- 团的半径的趋势在 99.3 % 的计算里是"缩"（6480 次里 47 次是胀），越靠近一起呼吸的频率越猛。
+- 团里正被往外推的那一份（按泡数）：音调低于呼吸频率的 1.5 倍时是 0；2.5–4.5 倍时中位数 0.31（82 % 的"起点 × 音调"超过一成）；4.5 倍以上回到 0.01。每个起点被往外推得最多的音调是它呼吸频率的 2.4–4.0 倍（小团 1.4–2.0 MHz，中团 0.9–1.2 MHz，大团 0.60–0.75 MHz）。
+- **第 19 节真算出来的裂开（波峰，480 次）全部出在这一段**：音调是呼吸频率的 1.5–2.5 倍时 104 次里 26 % 裂开，2.5–4.5 倍时 120 次里 28 %；1.5 倍以下 48 次、4.5 倍以上 208 次，一次都没有裂。
+- 中团和大团"一起呼吸的那一份"在呼吸频率的 2.6–3.4 倍处还有第二个小峰。自己的判断：这是更高一阶的振法（团里一部分和另一部分反着振，反着振的泡互相推开），所以这一段会裂；没有专门查。
+
+### 图和动画（`figures/20261211_collective_spectrum/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_collective_response.png`、`.pdf` | 小、中、大各一个典型起点（同第 19 节动画用的三个）：整团的振动 ÷ 各振各的，随音调怎么变。实线 = 一起呼吸的那一份（波峰压在团上），虚线 = 跷跷板的那一份（波谷压在团上，8 个方向平均） |
+| `fig_mode_frequency` | 15 个起点的两个频率和团的半径。实心 = 一起呼吸，空心 = 跷跷板（竖线 = 8 个方向的范围），灰短横 = 公式给的，横虚线 = 第 19 节的 4 个音调 |
+| `fig_stretch_tendency` | 波谷：趋势（沿连线 − 垂直方向，% 每步）随"音调 ÷ 跷跷板频率"怎么变，每个起点一条线。纵轴 ±1 % 以内按线性画，之外按对数画 |
+| `fig_measured_by_mode` | 第 19 节真算的一步按同一个横轴重排：点 = 一个起点 × 一个音调（8 个方向的中位数，竖线 = 四分位） |
+| `fig_crest_outward` | 波峰：团里正被往外推的那一份随"音调 ÷ 呼吸频率"怎么变，每个起点一条线 |
+| `collective_modes.mp4`（另有 `.png`、`.pdf`） | 三个典型起点的两种振法，1920 × 1080 像素，6 秒（3 个声音周期）。上排 = 各自的一起呼吸频率（0.55、0.30、0.25 MHz）、波峰压在团上；下排 = 各自的跷跷板频率（1.15、0.60、0.50 MHz）、波谷压在团上，用放大最多的那个方向，细线 = 连线。每个圆 = 一个粒子（一组 16 个泡）；红 = 这一刻在胀，蓝 = 在缩，深浅 = 相对这个团里振得最大的那个粒子。圆的大小跟着变是为了看得清（最多 ±18 %），不是真实的幅度 |
+| `COLLECTIVE_SPECTRUM.json` | 上面全部的数 |
+
+### 用时，在哪里跑的
+
+全部在笔记本上。12 960 次力计算，同时算 5 个起点，共 7 分 25 秒（一个起点 116–175 秒，内存最多用到 745 MB）；图和动画 15 秒。服务器没有用，这一节的程序和结果也没有传上去。
+
+### 读这些数要知道的几件事
+
+- 音调每 50 kHz 一个：5 个大团的一起呼吸都读成 0.25 MHz，分不出彼此（读数的粗细 ±25 kHz，相当于 ±10 %）。
+- 仿真器在一起呼吸频率附近的近似：每个泡"1 Pa 声压振多少"是按喇叭送来的声压（这里最多 12 kPa）查表得到的，再假定"推得大几倍就振得大几倍"联立求解。波峰压在团上、音调正好在这个频率上时，整团把振动放大了 5.5–17 倍，每个泡振得和它单独在 67–204 kPa 下一样大。这么大的振动泡还按不按比例振，仿真器没有算过：表只到 35 kPa（这几个低音调上到 35 kPa 都还按比例，中位大小的泡变化不到 0.3 %）；2.75 MHz 时中位大小的泡从 22 kPa 起不再按比例，同样大的振动折到低音调约是 64 kPa（自己估的）。所以这个频率上"有多猛"的数（放大几倍、趋势有多大）不可靠；"在哪个音调最强"读出来的是声音小时的位置，声音开大以后会不会挪也没有算。第 19 节里碰到这一条的只有"小团、0.5 MHz、波峰"（每个泡相当于单独在 22–126 kPa 下振，由 `SPECTRUM.npz` 里的放大倍数 × 团中心的声压得到）；其余各格都在 10 kPa 以内。波谷压在团上、音调在跷跷板频率附近时，团边上的声压不到 1 kPa（按条纹的间距估的），放大以后也不到 20 kPa，在按比例的范围里。
+- 趋势不管接触和粘力，数值比真算的一步大（在跷跷板频率上是 +36…+399 % 每步），只看方向和相对大小。
+- 团整体往波峰还是波谷去（那份 PDF 说在一起呼吸的频率处翻转）这次没有算：团正好放在波峰或者波谷上，整体受力本来就接近 0。
+- 这两个频率（0.25–1.2 MHz）都在造样本用的音调范围（100 kHz–2.75 MHz）里，样本不用重造；但都低于喇叭常用的 1.5–2.75 MHz，真实喇叭在 1.5 MHz 以下能开多大还没有限值表。
+- 只有 15 个起点，都是接近圆、周围空的团。泡挨得多紧（公式里的 β）决定这两个频率，仿真里长出来的团和真实的团不一定一样紧。
+
+## 21. 音调取团自己跷跷板频率的 0.8、0.9、1.0 倍，同一组旋钮保持 10 步（"保持"测试；2026-12-11，仿真在服务器上跑）
+
+**要回答的问题。** 第 20 节说：波谷压在团上时，音调越靠近团自己的跷跷板频率，声力越想把团顺着连线拉长。但第 19 节只真算了一步（0.1 秒），第 20 节只算了起点那一刻的力。这一节把同一组旋钮连着保持 10 步（1.02 秒），看团是不是一直顺着连线被拉下去、能不能拉成一条。
+
+**结论先说。** 音调取 0.8 倍时，团一直顺着连线被拉长，保持得越久拉得越多；取 0.9 倍和 1.0 倍时，头一步拉得最猛，但保持下去方向就丢了：团还是不圆，可是长的方向不再跟着连线。0.8 倍拉出来的也不是一条匀称的带子：中团和大团多半是顺着连线被扯成两坨。
+
+结果在 `data/20261211_hold_test/`（`PLANS`、`EXECUTED.npz`、`MEASURED.npz`、每一次的 `executions/case_XXX_<组>/outcome.npz`），图和动画在 `figures/20261211_hold_test/`。程序：
+
+- `planner/pairs.py` 新加了出题的入口 `hold`（设置在 `configs/hold_test.json`）；`measure` 改成没算完的那些次也量到它停下为止（在第 19 节的结果上重量一遍，原有的每一项都相同）。
+- `planner/execute.py` 能让同一组旋钮连着保持几步（`PLANS.npz` 里的 `steps`），整个当成一长步；没算完的那些次留下停下之前存的粒子位置。只算一步时和原来一样（重跑第 19 节存下的 15 次，粒子位置逐位相同）。
+- `figures/pairs.py` 的动画程序改成也能放这次的结果（旋钮组的名字、标题、每隔几个时刻画一张都交给调用的一方；没算完的那一格停在最后一刻并写明时刻；团走到左上角的字上时字仍然看得见）。重画第 19 节的一段动画：数相同；最后一刻的画面只有每一格左上角那几个字的边缘略深了一点（0.2 % 的像素，因为字在泡泡上面又画了一遍），别处逐像素相同。
+- `figures/hold.py`：这一节的数据图、动画和 `HOLD_TEST.json`。
+
+### 怎么出题
+
+- **起点**同第 19 节：15 个（小、中、大的团各 5 个）。
+- **喇叭**：只开一对相对的，强弱 1，8 个方向，波谷压在团的中心（团中心的声压最多 545 Pa，中位数 120 Pa；有壁那一段里波峰处 11.8–12.0 kPa）。
+- **音调**：每个起点自己的跷跷板频率（第 20 节读出来的，0.45–1.2 MHz）乘 0.8、0.9、1.0，取表里最近的音调。表里每 50 kHz 一个音调，所以实际是 0.77–0.83、0.88–0.92、1.00 倍。
+- **保持**：同一组旋钮连着 10 步 = 1.02 秒（2000 个仿真小步），每 8 个小步存一次粒子位置（251 个时刻）。
+- **对照**：声音全关，同样 1.02 秒。
+- 一共 15 × (8 × 3 + 1) = 375 次仿真。
+
+### 怎么量
+
+同第 19 节，量的是主要的团里那些粒子（起点时在主要的团里的，裂开以后也都算）：
+
+- **沿连线比垂直方向多变了多少**：团沿连线方向的大小变了百分之几，减去垂直方向变了百分之几（都按 ln 算再乘 100）。正 = 顺着连线被拉长，负 = 顺着连线被压扁。
+- **被拉得最长的方向和连线差多少度**（0–90°）。差不到 22.5° 算"顺着连线"，超过 67.5° 算"横着"；方向和连线没有关系时，这两种各占 25 %。
+- **变形有多大**：被拉得最长的方向比被压得最短的方向多变了多少。
+- **相机画面里**由主要的团变来的最大的团：长 ÷ 宽、腰（沿长轴看，中间一半里最窄处的宽 ÷ 全长上最宽处的宽；越小越像哑铃）、裂成了几个。只对算完的那些次量。
+
+### 结果
+
+**沿连线比垂直方向多变了多少（中位数；括号里 = 顺着连线被拉长的那些次占几成）。** 每格 40 个数（5 个起点 × 8 个方向），"全部"那一行 120 个；没算完的那些次用到它停下为止。
+
+| 音调 ÷ 跷跷板频率 | 团 | 1 步以后 | 2 步 | 5 步 | 10 步 |
+|---|---|---|---|---|---|
+| 0.8 | 小 | +1.9 %（98 %） | +3.6 % | +8.1 % | +13.8 %（100 %） |
+| 0.8 | 中 | +1.3 %（100 %） | +3.8 % | +31.9 % | +57.9 %（94 %） |
+| 0.8 | 大 | +6.2 %（82 %） | +9.8 % | +21.9 % | +51.0 %（85 %） |
+| 0.8 | 全部 | +2.5 %（93 %） | +4.9 % | +13.9 % | **+29.8 %（93 %）** |
+| 0.9 | 小 | +4.6 %（98 %） | +7.9 % | +11.4 % | +15.3 %（90 %） |
+| 0.9 | 中 | +32.6 %（100 %） | +27.0 % | −0.5 % | −6.5 %（45 %） |
+| 0.9 | 大 | +14.8 %（82 %） | +20.9 % | +18.3 % | −9.2 %（40 %） |
+| 0.9 | 全部 | **+14.2 %（93 %）** | +16.4 % | +10.1 % | +5.9 %（58 %） |
+| 1.0 | 小 | +1.7 %（68 %） | +2.7 % | −0.0 % | −17.5 %（32 %） |
+| 1.0 | 中 | +19.4 %（98 %） | +21.4 % | +17.2 % | +14.0 %（76 %） |
+| 1.0 | 大 | +3.1 %（70 %） | +5.4 % | +4.8 % | −5.5 %（46 %） |
+| 1.0 | 全部 | +10.0 %（78 %） | +12.5 % | +6.4 % | −1.3 %（50 %） |
+| 声音全关 | 全部 | 0.0 % | 0.0 % | 0.0 % | 0.0 %（最大的一次 ±6.7 %） |
+
+- **0.8 倍：一直顺着连线拉长。** 保持 10 步以后中位数 +29.8 %（中间一半的那些次 +6.3…+65.7 %），是一步时（+2.5 %）的 12 倍。15 个起点每一个的中位数都是正的（+2.2…+109.7 %），其中 9 个起点 8 个方向全部被拉长。被拉得最长的方向顺着连线的，从头到尾占 69–78 %，横着的只有 1–3 %。小团拉得少（+13.8 %），中团和大团多（+57.9 %、+51.0 %）。
+- **0.9 倍：头一步最猛，保持下去方向丢了。** 一步以后中位数 +14.2 %（中团 +32.6 %），是三个倍数里最大的；到 10 步只剩 +5.9 %，中团和大团反而变成负的（−6.5 %、−9.2 %）。变形并没有消失（"变形有多大"的中位数 1 步时 28 %，10 步时 39 %），变的是方向：顺着连线的从 68 % 掉到 44 %，横着的从 2 % 涨到 26 %。小团是例外，10 步以后还是 +15.3 %、70 % 顺着连线。
+- **1.0 倍：和 0.9 倍同一个走势，更散。** 一步以后 +10.0 %，10 步以后 −1.3 %（中间一半的那些次 −30.9…+18.1 %），拉长和压扁各占一半；顺着连线的从 52 % 掉到 32 %。小团 10 步以后反过来顺着连线被压扁（−17.5 %，52 % 是横着拉的）；中团还留着 +14.0 %。
+- **团留在原地。** 主要的团的中心 10 步一共挪了 4.5–5.5 µm（中位数），和第 19 节"波谷压在团上时团不走"一致。
+
+**相机画面里看到的（只算算完的那些次；起点时长 ÷ 宽是 1.16、1.08、1.18，腰是 0.75、0.76、0.77）：**
+
+| 音调 ÷ 跷跷板频率 | 团 | 长 ÷ 宽（中位数） | 长 ÷ 宽超过 1.5 的 | 腰（中位数） | 裂成两个以上的 |
+|---|---|---|---|---|---|
+| 0.8 | 小 | 1.14 | 2 % | 0.76 | 0 % |
+| 0.8 | 中 | **1.73** | 71 % | 0.63 | 9 % |
+| 0.8 | 大 | 1.41 | 40 % | 0.66 | **42 %** |
+| 0.9 | 小 | 1.17 | 5 % | 0.76 | 0 % |
+| 0.9 | 中 | 1.28 | 13 % | 0.72 | 0 % |
+| 0.9 | 大 | 1.74 | 70 % | 0.66 | 18 % |
+| 1.0 | 小 | 1.31 | 8 % | 0.75 | 0 % |
+| 1.0 | 中 | 1.25 | 15 % | 0.75 | 0 % |
+| 1.0 | 大 | 1.34 | 21 % | 0.61 | 15 % |
+| 声音全关 | 全部 | 1.14 | 0 % | 0.76 | 0 % |
+
+- **0.8 倍拉出来的不是匀称的一条。** 中团在相机里确实变长了（长 ÷ 宽 1.08 → 1.73），但腰也细了（0.76 → 0.63），动画里看是顺着连线被扯成两坨、中间还连着或者刚分开。大团 42 % 在相机里已经是两个以上的团。小团在相机里看不出变化（1.14，和声音全关一样）。
+- **0.9 倍的大团也变长了（1.74），但长的方向不听连线的**（顺着连线和横着各 28 %）。
+
+### 和第 20 节的"趋势"对照
+
+第 20 节按起点那一刻的力算，越靠近跷跷板频率，顺着连线拉的趋势越大。头一步确实是这样排的：0.9 倍（+14.2 %）和 1.0 倍（+10.0 %）比 0.8 倍（+2.5 %）大好几倍。但起点那一刻的力只管得了头一两步：团一变形，0.9 倍和 1.0 倍下它接着怎么变就不再按起点时的趋势走了。
+
+为什么 0.8 倍稳、0.9 倍和 1.0 倍不稳，第 22 节用这次存下的粒子位置查了：团被拉长以后，它自己的跷跷板频率往下掉。0.9 倍和 1.0 倍贴得近，中团和大团多数在头一两步里就让这个频率掉到了保持的音调下面，从那以后声音沿连线方向的力变成往里推，团往回缩。0.8 倍离得远，团要被拉长 65–85 % 才掉到那里，1 秒里多数还没有到。
+
+### 图和动画（`figures/20261211_hold_test/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_hold_time.png`、`.pdf` | 沿连线比垂直方向多变了多少，随保持的时间怎么变。三条红线 = 三个倍数（各是 15 个起点 × 8 个方向的中位数），灰线 = 声音全关 |
+| `fig_hold_direction` | 被拉得最长的方向顺着连线（差不到 22.5°）的那些次占几成，随时间怎么变。虚线 = 方向和连线没有关系时的 25 % |
+| `fig_hold_end` | 保持完以后沿连线比垂直方向多变了多少：每个点 = 一个起点 × 一个方向，按倍数分组，组里小、中、大的团各一条，短横 = 中位数，最左边是声音全关 |
+| `fig_hold_aspect` | 保持完以后相机画面里最大的那个团的长 ÷ 宽，排法同上 |
+| `hold_<small、medium、large>_x<080、090、100>.mp4`（各另有 `.png`、`.pdf` = 最后一刻） | 9 段动画，1920 × 1080 像素，13.4 秒。同一个起点、同一个倍数，8 个方向各一格，中间一格是声音全关。底色 = 这一对喇叭的声压幅值（白 = 波谷），蓝圆 = 主要的团的粒子（一个粒子 = 一组 16 个泡），虚线 = 起点时的轮廓，细线 = 连线，角上的小图 = 通道整个宽度上的声压；右边的曲线 = 沿连线方向的大小 ÷ 垂直方向的大小（相对起点） |
+| `HOLD_TEST.json` | 上面全部的数，和没算完的那些次的清单 |
+
+动画用的起点：每一档里 25 次都算完的起点中，10 步以后的结果在三个倍数下都最接近这一档中位数的那个：小团 = 运行 307 第 10 步（195 个泡，跷跷板 1.0 MHz），中团 = 运行 48 第 11 步（1007 个泡，0.6 MHz），大团 = 运行 103 第 7 步（1625 个泡，0.5 MHz）。中团和小团和前两节动画用的不是同一个起点（前两节的中团起点这次有 11 次没算完）。
+
+### 没算完的 16 次
+
+375 次里 359 次算完。16 次被仿真器提前停下（停在 0.43–0.96 秒）：有粒子走到了有壁那一段通道的尽头，仿真器按自己的规则不再往下算。这 16 次里走到尽头的粒子都不属于主要的团，是画面里另外的小团；它们为什么在这几个音调下往通道一头漂，没有查。16 次分在 4 个起点：运行 468 第 4 步 11 次，运行 169、423 各 2 次，运行 470 1 次（3 个中团、1 个大团）。仿真器的停止规则、物理和起点都没有改；这些次停下之前的部分照常量，"10 步以后"和相机画面的统计不算它们（所以中团那几格是 33–38 个数、大团 1.0 倍那一格是 39 个数，不是 40 个）。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上**（用户 12-11 同意在服务器跑这个测试）：375 次，同时算 15 个，共 17 分 0 秒（1020 秒）。仿真这一步每次的中位数：小团 5.6 秒，中团 14 秒，大团 52 秒（最长 104 秒）。
+- 传上服务器的：`worldmodel/planner/execute.py`（服务器上原来的那一份先备份在 `/workspace/scratch/backup_20261211_before_hold_test/`）、`data/20261211_hold_test/PLANS.npz`、`PLANS.json`。取回笔记本的：`EXECUTED.npz`、`execute.log`、375 个 `outcome.npz`（共 154 MB）。每一次仿真器自己的原始输出（`executions/*/sim/`，共约 340 MB）只留在服务器上。
+- 出题、量形状、画图、做动画在笔记本上：量形状 2 秒，4 张数据图和 9 段动画共 4 分 17 秒。
+- **笔记本和服务器算同一道题**（笔记本先试跑了两组：连线 11° 那个方向的 1.0 倍，和声音全关）：声音全关的 15 次，粒子位置相差不到 0.001 µm。开声音的 13 次里 10 次相差不到 0.3 µm；另外 3 次（运行 5、480、304）有粒子差到 8–192 µm，量出来的"沿连线比垂直方向多变了多少"是 −14.0 % 对 −13.2 %、+29.4 % 对 +29.5 %、−82.6 % 对 −91.0 %。保持 1 秒、团被扯开以后，单独一次的结果对极小的数值差别是敏感的，要看的是很多次的统计。
+
+### 读这些数要知道的几件事
+
+- 只试了三个倍数。0.77 倍以下没有试，不知道更低的音调是更稳还是拉不动；强弱只用了 1，保持只到 1 秒。
+- "沿连线比垂直方向多变了多少"是按主要的团的全部粒子算的：团被扯成两坨、两坨顺着连线分开，这个数也是正的。所以它大不等于拉成了一条，要和相机画面里的长 ÷ 宽、腰、裂开的比例一起看。
+- 0.9 倍和 1.0 倍"方向丢了"是量出来的；团是转了身还是换了一个方向重新变形，没有分开量。
+- 音调每 50 kHz 一个，"0.8 倍"实际是 0.77–0.83 倍，"0.9 倍"是 0.88–0.92 倍。
+- 15 个起点都是接近圆、周围空的团；起点、物理、粘力都照造样本时的设置，没有改。
+- 这三个倍数对应的音调（0.35–1.2 MHz）都低于喇叭常用的 1.5–2.75 MHz，真实喇叭在这一段能开多大还没有限值表（同第 20 节）。
+
+## 22. 保持测试里变形以后的团：它自己的跷跷板频率挪到了哪里（2026-12-11，在服务器上重算）
+
+**要回答的问题。** 第 21 节量出来：音调取团自己跷跷板频率的 0.8 倍时团一直顺着连线被拉长，取 0.9 倍和 1.0 倍时头一步拉得最猛、保持下去方向就丢了。当时的猜测是：团被拉长以后它自己的跷跷板频率变了，原来贴着这个频率的音调落到了它的另一边。这一节不再算仿真，只用第 21 节存下的粒子位置，把每一步结束那一刻的团各自的跷跷板频率重算一遍，核对这个猜测。
+
+**结论先说。** 猜测的主体成立，有两处要改。
+
+- 成立的：团顺着连线被拉长，它在这个方向上的跷跷板频率就往下掉（拉长 10–30 % 掉到起点的 0.92，拉长 60 % 以上掉到 0.79）。0.9 倍下，中团全部、大团过半（57 %）在头一步（0.1 秒）里就掉到了保持的音调下面；1.0 倍下起点时就有三分之一在上面，头一步以后是 68 %。音调一落到团此刻的跷跷板频率上面，声音沿连线方向的力就从"多数朝外拉"变成"几乎全是往里推"（朝外的从 66 % 变成 2 %），团在下一步里多半往回缩（还在变长的从 82 % 变成 27 %）。
+- 要改的第一处：0.8 倍不是"不会丢"，只是离得远、走得慢。频率要掉 20 % 才到保持的音调，团要被拉长 65–85 % 才掉这么多；1 秒里中团有 68 % 已经到了（到了以后同样往回缩），小团一个也没到。
+- 要改的第二处：猜测里说"高过跷跷板频率，力多半变成压"。按第 20 节那样"沿连线比垂直方向"算的趋势并没有变成压：音调在上面的那些步里它仍有 68 % 是正的（沿连线 −26.0、垂直 −41.9 % 每步，两个方向都往里推，垂直方向推得更狠），可团真的变长的只有 27 %。变了号的是沿连线方向那一份力本身，看它才对得上。
+
+所以这是一个自己会停的过程：音调固定不动，团被拉长到它的跷跷板频率掉到这个音调为止，然后不再被拉长。
+
+结果在 `data/20261211_deformed_spectrum/`（`DEFORMED.npz`、`DEFORMED.json`、`deformed.log`），图和动画在 `figures/20261211_deformed_spectrum/`。程序：
+
+- `planner/spectrum.py` 新加了入口 `deformed`：读保持测试每一次存下的粒子位置，在每一步结束那一刻把音调扫一遍。原来算集体响应谱的那一段改成和它共用同一段读数的代码（重算第 20 节的一个起点，11 项结果逐位相同）。
+- `figures/hold_modes.py`：这一节的读数、数据图、动画和 `HOLD_MODES.json`。
+
+### 怎么算
+
+15 个起点 × 24 组开着声音的旋钮（8 个方向 × 3 个倍数）× 每一步结束那一刻（起点和 10 步，共 11 个时刻；没算完的那 16 次算到它停下之前的最后一步为止），一共 3896 个"状态"。每个状态做两件事：
+
+1. **把音调扫一遍**（表里全部 54 个音调，100 kHz–2.75 MHz）：只开这一组自己那一对喇叭，波谷压在团此刻的中心，读出整团"两半反着振"的那一份比"各振各的"大多少倍（读法同第 20 节）。最大的那个音调就是团**此刻**在这个方向上的跷跷板频率。表里每 50 kHz 才有一个音调，所以另用最大的一点和左右两点配一条抛物线读它的顶点。
+2. **用保持测试原样的旋钮再算一次力**（音调、强弱、先后都不动，波谷仍压在起点时的中心）。这是仿真里那一刻真正作用在团上的力。从它读两样：声音想让团沿连线、垂直连线各变大多少（正 = 朝外，不管接触和粘力）；整团"两半反着振"的节拍比"各振各的"慢了多少。
+
+**"音调在团此刻的跷跷板频率的哪一边"按节拍慢了多少来定**：慢不到四分之一拍，音调在下面；慢过四分之一拍，在上面。道理和推秋千一样：推得比秋千自己的节拍慢，秋千跟得上；推得快，秋千就落在后面。这样定不受"每 50 kHz 一个音调"的限制。它和"保持的音调是不是高过抛物线读出的频率"在 93 % 的状态里答案相同。
+
+一共 214 280 次力的计算（3896 × 55）。
+
+### 结果
+
+**团被拉长，跷跷板频率往下掉**（起点以后的 3536 个状态，按到那一刻为止"沿连线比垂直方向多变了多少"分段）：
+
+| 到那一刻为止多变了多少 | 状态数 | 此刻的跷跷板频率 ÷ 起点时的（中位数，括号里是中间一半的范围） |
+|---|---|---|
+| −2…+2 % | 344 | 0.998（0.994–1.000） |
+| +2…+10 % | 606 | 0.992（0.961–1.001） |
+| +10…+30 % | 959 | 0.915（0.855–0.990） |
+| +30…+60 % | 541 | 0.852（0.802–0.916） |
+| +60 % 以上 | 297 | 0.786（0.755–0.828） |
+| −10…−2 % | 205 | 0.976（0.837–1.041） |
+| −30…−10 % | 298 | 0.989（0.859–1.093） |
+| −30 % 以下 | 286 | 1.080（0.915–1.224） |
+
+拉长的那一边排得整齐；顺着连线被压短的那一边散得很开（0.84–1.22），不是简单地"压短就升高"。小团是例外：0.8 倍和 0.9 倍下被拉长了 14–15 %，频率几乎没动（起点的 0.995–1.001）。
+
+**保持的音调什么时候落到团此刻的跷跷板频率上面**（占这一格里算到那一刻的那些次的几成）：
+
+| 倍数 | 哪些团 | 起点 | 1 步以后 | 2 步 | 5 步 | 10 步 |
+|---|---|---|---|---|---|---|
+| 0.8 | 全部 | 3 % | 3 % | 3 % | 16 % | 30 % |
+| 0.8 | 小 | 0 % | 0 % | 0 % | 0 % | 0 % |
+| 0.8 | 中 | 0 % | 0 % | 2 % | 36 % | 68 % |
+| 0.8 | 大 | 10 % | 10 % | 8 % | 12 % | 28 % |
+| 0.9 | 全部 | 3 % | 54 % | 58 % | 45 % | 42 % |
+| 0.9 | 小 | 0 % | 5 % | 10 % | 0 % | 2 % |
+| 0.9 | 中 | 0 % | **100 %** | 100 % | 56 % | 53 % |
+| 0.9 | 大 | 10 % | 57 % | 65 % | 80 % | 70 % |
+| 1.0 | 全部 | 32 % | 68 % | 72 % | 65 % | 61 % |
+| 1.0 | 小 | 5 % | 42 % | 38 % | 28 % | 18 % |
+| 1.0 | 中 | 45 % | 85 % | 95 % | 87 % | 88 % |
+| 1.0 | 大 | 45 % | 78 % | 85 % | 82 % | 82 % |
+
+0.9 倍下 40 次中团在头一步里全部越了过去：这一步里它们的跷跷板频率掉到起点的 0.83（中位数），而保持的音调是起点的 0.92。头一次落到上面那一刻，团已经被拉长了多少：0.8 倍 +75.7 %（中间一半 65.0–84.8 %，42 次），0.9 倍 +32.8 %（22.5–45.3 %，81 次），1.0 倍 +24.8 %（12.5–35.0 %，71 次）。音调离得越远，要拉得越长才到。
+
+**音调在哪一边，决定下一步是接着拉长还是往回缩**（一步 = 一次仿真的一步，按这一步开始那一刻音调在哪一边分；3536 步）：
+
+| | 音调在下面 | 音调在上面 |
+|---|---|---|
+| 步数 | 2108 | 1428 |
+| 声音沿连线方向的力朝外的 | 66 % | 2 % |
+| 这一步里团真的顺着连线变长的（沿连线比垂直方向多变的那个数是正的） | 82 % | 27 % |
+| 这一步里多变了多少（中位数） | +1.45 % | −4.30 % |
+
+三个倍数各自分开看都是这样：变长的占比，0.8 倍 91 % 对 28 %，0.9 倍 80 % 对 17 %，1.0 倍 65 % 对 34 %。按团的大小分开看也是：小团 83 % 对 8 %，中团 83 % 对 29 %，大团 80 % 对 28 %。
+
+大团有一点不同：音调还在下面时，它沿连线方向的力多数也是往里的（朝外的只有 27 %），只是比垂直方向弱得多（中位数 −10.8 对 −25.0 % 每步）。团从两侧被挤得更狠，照样顺着连线变长。
+
+**所以三个倍数各是这样的：**
+
+- **0.8 倍**：音调比跷跷板频率低两成，起点时力不大，团慢慢被拉长，频率慢慢往下掉。中团在 0.4–0.8 秒之间越拉越快（沿连线比垂直方向多变的中位数：0.2 秒 +3.8 %，0.4 秒 +24.0 %，0.6 秒 +52.2 %，0.8 秒 +70.5 %），1.0 秒时回落到 +57.9 %；这段时间里音调落到上面的中团从 28 % 升到 68 %。一直没有越过去的 69 次，最后 99 % 是顺着连线变长的（中位数 +15.5 %）。
+- **0.9 倍**：起点时离得近，力大。中团 20 毫秒拉长 8.4 %，33 毫秒 25.9 %，0.1 秒 32.6 %，频率跟着掉到了音调下面，然后往回缩：0.2 秒 +27.0 %，0.4 秒 +6.7 %，0.6 秒 −3.2 %，1.0 秒 −6.5 %。头两步里音调就在上面的那些次（含起点时已经在上面的 4 次；算完的有 74 次），最后只有 38 % 是顺着连线变长的（中位数 −9.7 %）；一直没越过去的 35 次（全是小团）100 % 变长（中位数 +21.0 %）。
+- **1.0 倍**：起点时音调就压在峰上，三分之一的方向起点时已经在上面，头一步以后是 68 %。最后顺着连线变长的只有一半。
+
+另外量了保持的音调下团的响应有多强（"两半反着振" ÷ "各振各的"，中位数）：1.0 倍起点时是 6.64，一步以后掉到 2.95，10 步以后 2.49；0.9 倍的中团 5.21 → 3.15 → 2.45（2 步）→ 1.71（4 步）；0.8 倍 2.38 → 2.61。三个倍数最后都落在 2.5–3.0：音调压在峰上时，团一步之内就变了形，响应掉了一半以上，不会一直停在峰上。
+
+### 图和动画（`figures/20261211_deformed_spectrum/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_modes_shift.png`、`.pdf` | 团被顺着连线拉长了多少（横）和它此刻的跷跷板频率是起点时的几成（纵）。每个点 = 一次仿真的一步结束那一刻，颜色 = 倍数，黑线 = 每一段的中位数。3536 个点里有 55 个落在图的范围外，没有画 |
+| `fig_modes_side` | 随保持的时间：保持的音调已经落到团此刻的跷跷板频率上面的那些次占几成，每个倍数一条线 |
+| `fig_modes_next` | 音调在下面 / 在上面的那些步：声音沿连线方向的力朝外的占几成（灰），这一步里团真的顺着连线变长的占几成（蓝） |
+| `modes_small.mp4`、`modes_medium.mp4`、`modes_large.mp4`（各另有 `.png`、`.pdf` = 最后一刻） | 3 段动画，1920 × 1080 像素，13.4 秒。同一个起点、同一个方向，三个倍数各一列。上排 = 粒子在这一对喇叭的声压底色上怎么动（虚线 = 起点时的轮廓，细线 = 连线）；下排 = 这一步开始时整团"两半反着振"的响应随音调怎么变（蓝 = 此刻，灰 = 起点时，圆圈 = 此刻的跷跷板频率，竖线 = 保持的音调）；右上 = 保持的音调 ÷ 此刻的跷跷板频率随时间怎么变 |
+| `HOLD_MODES.json` | 上面全部的数（按倍数、团的大小、每一步分开列） |
+
+动画用的起点和第 21 节相同（运行 307 第 10 步、运行 48 第 11 步、运行 103 第 7 步）；方向是这个起点三个倍数都算完的方向里、10 步以后的结果最接近这个起点 8 个方向中位数的那个（连线 56°、56°、34°）。格子里写的倍数是按这一对喇叭算的（小团 0.81、0.91、1.01，中团 0.84、0.92、1.00，大团 0.88、0.99、1.10）；第 21 节出题时用的是 8 个方向平均的跷跷板频率，所以具体到一对喇叭不正好是 0.8、0.9、1.0。
+
+### 核对
+
+- 起点那一刻的结果和第 20 节在笔记本上存的谱对照（15 个起点 × 24 组 × 54 个音调，9 项）：相差最大的一项是每条曲线最大值的 4 × 10⁻¹¹。
+- 起点那一刻，"用保持测试原样的旋钮算的"和"扫音调时同一个音调算的"相同（相差不到 5 × 10⁻¹³；这一刻两种算法的波谷都压在起点时的中心）。
+- 算到的 3896 个状态和 `MEASURED.npz` 里每一次算到的时刻逐个对上；算到最后一刻的 344 次 = 开着声音、算完的 344 次。
+- 服务器上的仿真器程序和笔记本上的逐个文件相同（开算前核对）。
+
+### 用时，在哪里跑的
+
+- **重算在服务器上**（用户 12-11 同意在服务器上重算）：45 份活（一个起点 × 一个倍数的 8 个方向是一份），同时算 15 份，共 10 分 52 秒（652 秒）；每份 94–338 秒，大团的最长。
+- 传上服务器的：`worldmodel/planner/spectrum.py`（服务器上原来没有）、`worldmodel/planner/pairs.py`、`worldmodel/datagen/simulate.py`（这两个服务器上原来是旧的，先备份在 `/workspace/scratch/backup_20261211_before_deformed_spectrum/`）。开算前先用一个起点、一组旋钮、两个时刻试了一次（20 秒，试算的文件在 `/workspace/scratch/deformed_smoke_20261211.*`），起点那一刻和笔记本上存的谱相同。取回笔记本的：`DEFORMED.npz`（21 MB）、`DEFORMED.json` 和日志，校验值和服务器上的相同。
+- 读数、画图、做动画在笔记本上：3 张数据图和 3 段动画共 65 秒。
+
+### 读这些数要知道的几件事
+
+- 力只在每一步结束那一刻算了一次，而且不管接触和粘力。0.9 倍下中团 33 毫秒就拉长了 26 %，一步（102 毫秒）里可以发生很多事，所以"这一刻的力"只能说明方向，不能拿来算下一步变多少。
+- "团此刻的跷跷板频率"是把起点时属于主要的团的全部粒子当成一个整体算的。团被扯成两坨以后，响应曲线有时变成两个峰、保持的音调夹在中间（中团和小团 1.0 倍的动画里能看到）；这时"最高的峰"会在两个峰之间跳，动画右上角的曲线跟着跳。"在哪一边"按节拍算，不受这个影响。
+- 往回缩以后会不会再被拉长、来回摆，没有查：保持只到 1 秒。0.9 倍的中团里，音调在上面的从头一步以后的 100 % 降到 0.5 秒以后的一半左右，说明有一部分已经回到了下面。
+- 小团在 1.0 倍下没有被这一条完全说清：音调还在下面的那些步里，顺着连线变长的也只有 61 %。音调压在峰上时，"哪一边"本身就分不清。
+- 顺着连线被压短的团，频率为什么散得那么开，没有查。
+- 只有三个倍数、强弱 1、15 个起点、保持 1 秒，同第 21 节；起点、物理、粘力都没有改。
+
+**自己的判断（没有验证）。** 管用的不是"音调是起点时跷跷板频率的几倍"，而是"音调在团此刻的跷跷板频率的哪一边"，而这个频率会随着团变形自己挪动。想让团一直被拉长，音调得跟着往下调，始终留在团此刻的跷跷板频率下面；这一条在第 23 节试了。
+
+## 23. 音调跟着团走：每一步重新读团此刻的跷跷板频率，把音调定在它的 0.8 倍（2026-12-11，仿真在服务器上跑）
+
+**要回答的问题。** 第 22 节量出来：团被拉长，它自己的跷跷板频率就往下掉；音调不动的话，迟早落到这个频率上面，团就往回缩。这一节试当时没有试的那一条：每一步开始前重新读团此刻的跷跷板频率，把音调定在它的 0.8 倍（"跟着走"），和"只在起点读一次、之后音调不变"比，看团能不能一直被拉长。
+
+**结论先说。**
+
+- **音调确实一直留在了下面。** 音调不变时，音调落到团此刻的跷跷板频率上面的那些次，从头一步以后的 4 % 一路涨到 10 步以后的 21 %（中团 34 %，大团 32 %）；跟着走，整个 1 秒里没有超过 2 %（中团一直是 0）。
+- **团几乎不再往回缩。** 10 步以后顺着连线变长的：跟着走 98 %，音调不变 87 %（大团 98 % 对 75 %）。走完时比途中最长的时候少了 10 个点以上的：跟着走 4 %，音调不变 24 %。音调不变时最后反而顺着连线变短的 15 个（起点, 方向）里，跟着走有 13 个是变长的（中位数 −35.5 % 对 +70.8 %）。
+- **但没有拉得更长。** 全部放在一起，10 步以后多变的中位数是 +15.4 % 对 +13.7 %，几乎一样。分开看差别很大：小团一样（+13.9 对 +13.4 %）；大团跟着走稳得多（+53.3 对 +20.8 %，但音调不变里拉得最长的那四分之一超过 +95 %，跟着走的那四分之一只过 +70 %）；**中团跟着走反而拉得少得多**（+5.5 对 +16.1 %；跟着走换过音调的那 17 对里是 +9.9 对 +56.0 %）。
+- **新看到的一条：拉得快不快，看音调离团此刻的跷跷板频率有多近。** 音调是这个频率的 0.70–0.86 倍时，一步只拉长 0.2–1.7 %；0.86–1.0 倍时一步拉长 8–21 %（中团 25–64 %）；超过 1.0 倍，往回缩（−7 到 −17 %）。跟着走把音调一直按在 0.74–0.86 倍这一段慢的里面；音调不变时，团的频率往下掉，音调自己"漂"进了快的那一段，拉得猛，再过一两步就越了过去、往回缩。
+- **"多变了多少"这个数分不出"均匀变长"和"被扯成两坨"，快的那一段多半是后一种。** 沿连线从中心把团分成两半再量（见"怎么量"）：一步里沿连线只变长 1–6 % 的步，两半相隔的距离和每一半自己的长短变得一样多，是均匀变长；一步变长 25 % 以上的 45 步，两半相隔的距离 +46 %，每一半自己只 +16 %，中间那一段的泡少了四分之一（中团的 20 步：+63 % 对 +16 %，少了三分之一以上），是从中间被扯开。`follow_medium.mp4` 左边那一格就是这样：第 4 步两半被拉开 65 个点，每一半自己只长了 20 个点，中间那一段的泡从 32 % 掉到 17 %，再一步掉到 7.5 %，团成了两坨。走完时被扯开的（中间那一段的泡不到起点时的一半）：音调不变 16 %（中团 25 %），跟着走 7 %。
+- **又变长了不少、又是均匀变长的，这次只有"大团 + 跟着走"。** 10 步以后沿连线 +28.5 %，每一半自己 +24.7 %，被扯开的占 5 %。大团音调不变是 +36.0 %，但每一半自己只 +4.7 %（主要是两半被拉开）。
+
+所以"跟着走"换来的是不往回缩、少被扯开，不是拉得快：0.8 倍这个倍数本身就在拉得慢的那一段，而快的那一段里团多半是被扯开，不是被拉长。
+
+结果在 `data/20261211_follow_test/`（`PLANS.npz`、`PLANS.json`、`FOLLOWED.npz`、`FOLLOWED.json`、`EXECUTED.npz`、`MEASURED.npz`、`follow.log`、`executions/`），图和动画在 `figures/20261211_follow_test/`。程序：
+
+- `planner/follow.py`（新）：出题（入口 `plan`，设置在 `configs/follow_test.json`）和"算一步、读频率、换音调"（入口 `run`）。
+- `planner/execute.py`：`one_step` 的旋钮可以给成一个函数（每一步开始前拿这一刻的粒子位置现定旋钮）。这时每一步单独交给仿真器算，接着上一步结束时的粒子位置往下算。存 `EXECUTED.npz` 的那一段拿出来成了 `save`，这个测试和原来的入口共用。
+- `planner/spectrum.py`：`Start` 加了 `scan`（把音调扫一遍）和 `as_is`（照给定的旋钮原样算一次力），第 22 节的重算和这个测试共用；从谱上读跷跷板频率的那几行拿出来成了 `dipole_peak`（原来在 `figures/hold_modes.py` 里），这个测试定音调、第 22 节读数用的是同一段。
+- `planner/pairs.py`：`pair_commands` 可以收一份已经算好的"每片喇叭单独开时的声音"，同一个音调不用重算。
+- `figures/follow.py`（新）：这一节的读数、数据图、动画和 `FOLLOW_TEST.json`。
+
+### 怎么出题
+
+起点和方向同第 21 节：15 个起点（小、中、大的团各 5 个）× 8 个方向，每一次只开一对相对的喇叭，两片的强弱都是 1，先后调成波谷压在主要的团起点时的中心。每个（起点, 方向）跑两种做法，各 10 步（一步 0.102 秒，共 1.02 秒），一共 240 次：
+
+- **音调不变**（对照）：起点时读一次团的跷跷板频率，音调定在它的 0.8 倍，10 步不变。
+- **跟着走**：每一步开始前重新读、重新定。
+
+两种做法的起点读数是同一次，头一步的旋钮完全一样；波谷都留在起点时的中心不挪。两种做法只差"音调换不换"这一件事。
+
+**怎么读、怎么定。** 读法同第 22 节：只开这一对喇叭，波谷压在团此刻的中心，把表里 54 个音调扫一遍，整团"两半反着振"的那一份比"各振各的"最大的地方（用最大的一点和左右两点配抛物线读顶点）就是团此刻在这个方向上的跷跷板频率。乘以 0.8，取表里最近的一个音调（一样近时取低的）。表里每 50 kHz 才有一个音调，所以实际用的倍数不正好是 0.8：跟着走的全部步里是 0.74–0.86（中位数 0.79）。
+
+对照组没有直接拿第 21 节 0.8 倍那一组来用：那一组的音调是按 8 个方向平均的跷跷板频率定的，这里按这一对喇叭自己的读数定，120 次里有 46 次头一步的音调不一样。所以对照组重新跑了一遍。
+
+每一个时刻另外用下一步要用的旋钮原样算一次力，读整团"两半反着振"的节拍比"各振各的"慢了多少：慢过四分之一拍 = 音调在团此刻的跷跷板频率上面（同第 22 节）。两种做法在每一步结束那一刻都扫了音调：一共 2576 个状态 × 54 个音调 = 139 104 次力的计算。
+
+### 怎么量
+
+同第 21 节：每 4.08 毫秒一个时刻（251 个），量主要的团沿连线、垂直连线各变大了多少，说"沿连线比垂直方向多变了多少"（ln × 100，正 = 顺着连线被拉长）。"一步里多变了多少"= 这一步结束时的这个数减去开始时的。
+
+这个数只看团沿连线、垂直连线各有多大，一个团被均匀拉长和被扯成两坨，它都是正的。所以另外量三样（`planner/pairs.py` 的 `two_halves`，在每一步结束那一刻量）：沿连线方向从团的中心把团分成两半，**两半相隔的距离**（两半各自的中心之间）、**每一半自己的长短**（每一半里的粒子沿连线散开多远，两半合起来算）、**中间那一段的泡占几成**（离中心不到"整团沿连线大小的一半"的泡；一个实心的团大约三成，扯成两坨以后接近 0）。均匀拉长时前两样变得一样多、第三样不变；从中间扯开时两半相隔的距离变得多、每一半自己变得少、中间那一段空掉。"走完时被扯开"= 中间那一段的泡不到起点时的一半。
+
+### 结果
+
+240 次里 224 次算完；没算完的 16 次是 8 个（起点, 方向），两种做法都没算完（见下面）。两种做法都算完的有 112 对。跟着走的 120 次里真的换过音调的有 64 次（53 %；小团 32 %、中团 48 %、大团 80 %）；两种做法都算完、没换过音调的那 50 对，两种做法的结果逐位相同。
+
+**音调落到团此刻的跷跷板频率上面的那些次占几成：**
+
+| 做法 | 哪些团 | 起点 | 1 步以后 | 2 步 | 5 步 | 10 步 |
+|---|---|---|---|---|---|---|
+| 音调不变 | 全部 | 0 % | 4 % | 5 % | 13 % | 21 % |
+| 音调不变 | 小 | 0 % | 0 % | 0 % | 0 % | 0 % |
+| 音调不变 | 中 | 0 % | 8 % | 8 % | 15 % | 34 % |
+| 音调不变 | 大 | 0 % | 5 % | 8 % | 25 % | 32 % |
+| 跟着走 | 全部 | 0 % | 1 % | 0 % | 2 % | 2 % |
+| 跟着走 | 小 | 0 % | 0 % | 0 % | 0 % | 0 % |
+| 跟着走 | 中 | 0 % | 0 % | 0 % | 0 % | 0 % |
+| 跟着走 | 大 | 0 % | 2 % | 0 % | 5 % | 5 % |
+
+音调不变的 120 次里有 37 次落到过上面（小团 1 次、中团 14 次、大团 22 次），头一次是在 4 步以后（中位数；中间一半 3–7 步）。跟着走的大团还有零星几步在上面：那是团被扯成两坨以后的事（见"读这些数要知道的几件事"）。
+
+**音调在哪一边，决定下一步是接着拉长还是往回缩**（按这一步开始那一刻音调在哪一边分），和第 22 节一样：
+
+| | 音调不变，在下面 | 音调不变，在上面 | 跟着走，在下面 | 跟着走，在上面 |
+|---|---|---|---|---|
+| 步数 | 1036 | 132 | 1158 | 10 |
+| 声音沿连线方向的力朝外的 | 58 % | 0 % | 57 % | 0 % |
+| 这一步里团真的顺着连线变长的 | 90 % | 16 % | 91 % | 30 % |
+| 这一步里多变了多少（中位数） | +1.03 % | −7.41 % | +1.11 % | −1.59 % |
+
+跟着走没有改变"在下面就拉长、在上面就往回缩"这条规矩，只是把"在上面"的步数从 132 步减到了 10 步。
+
+**10 步以后**（算完的那些次；多变了多少 = 中位数，括号里是中间一半的范围）：
+
+| 哪些团 | 做法 | 次数 | 多变了多少 | 顺着连线变长的 | 多变 30 % 以上的 | 途中最大值（中位数） | 走完时比途中最大值少了 10 个点以上的 | 最后不止一坨的 |
+|---|---|---|---|---|---|---|---|---|
+| 全部 | 音调不变 | 112 | +13.7 %（2.1–50.1） | 87 % | 37 % | 28.9 % | 24 % | 14 % |
+| 全部 | 跟着走 | 112 | +15.4 %（4.4–41.7） | 98 % | 36 % | 17.2 % | 4 % | 8 % |
+| 小 | 音调不变 | 40 | +13.4 %（3.5–26.6） | 98 % | 20 % | 13.7 % | 2 %（1 次） | 0 % |
+| 小 | 跟着走 | 40 | +13.9 %（4.4–28.6） | 100 % | 22 % | 13.9 % | 0 % | 0 % |
+| 中 | 音调不变 | 32 | +16.1 %（0.3–60.7） | 88 % | 44 % | 41.0 % | 25 % | 6 % |
+| 中 | 跟着走 | 32 | +5.5 %（1.1–24.9） | 97 % | 22 % | 5.5 % | 0 % | 9 % |
+| 大 | 音调不变 | 40 | +20.8 %（−0.1–95.6） | 75 % | 48 % | 56.6 % | 45 % | 35 % |
+| 大 | 跟着走 | 40 | +53.3 %（17.1–69.8） | 98 % | 60 % | 54.4 % | 10 % | 15 % |
+
+**随时间**（多变了多少的中位数；中团后几步只剩还在算的那些次）：
+
+| 哪些团 | 做法 | 0.2 秒 | 0.4 秒 | 0.6 秒 | 0.8 秒 | 1.0 秒 |
+|---|---|---|---|---|---|---|
+| 小 | 音调不变 | +4.7 % | +7.9 % | +9.3 % | +11.3 % | +13.4 % |
+| 小 | 跟着走 | +4.9 % | +8.4 % | +10.4 % | +11.9 % | +13.9 % |
+| 中 | 音调不变 | +1.0 % | +2.0 % | +4.6 % | +6.0 % | +16.1 % |
+| 中 | 跟着走 | +1.0 % | +2.1 % | +4.8 % | +5.1 % | +5.5 % |
+| 大 | 音调不变 | +14.6 % | +21.2 % | +20.8 % | +27.8 % | +20.8 % |
+| 大 | 跟着走 | +12.3 % | +22.5 % | +29.4 % | +43.9 % | +53.3 % |
+
+大团：音调不变的在 0.4 秒以后停在 +19 到 +28 % 之间来回，跟着走的一直往上走。中团：两种做法前 0.8 秒一样慢，音调不变的在最后两步突然跳上去（一部分漂进了快的那一段）。
+
+**同一个（起点, 方向）两种做法比**（跟着走减音调不变，只看跟着走换过音调、两种做法都算完的 62 对）：
+
+| 哪些团 | 对数 | 音调不变 | 跟着走 | 差的中位数（中间一半） | 跟着走多 10 个点以上的 | 少 10 个点以上的 |
+|---|---|---|---|---|---|---|
+| 小 | 13 | +13.2 % | +13.8 % | −1.2（−6.9 – −0.2） | 8 % | 23 % |
+| 中 | 17 | +56.0 % | +9.9 % | −50.3（−77.2 – −1.8） | 18 % | 71 % |
+| 大 | 32 | +61.3 % | +56.6 % | −1.0（−49.5 – +78.9） | 38 % | 47 % |
+
+大团一对一比并不是跟着走更长：它把结果收拢了，没有往回缩的，也少了拉得特别长的。112 对全算上，跟着走多 10 个点以上的占 14 %，少 10 个点以上的占 27 %。
+
+**一步里拉长多少，看音调离团此刻的跷跷板频率有多近**（两种做法的每一步放在一起，按这一步开始时"音调 ÷ 团此刻的跷跷板频率"分段）：
+
+| 音调 ÷ 此刻的跷跷板频率 | 步数（其中跟着走的） | 这一步里多变了多少（中位数） | 这一步里顺着连线变长的 | 小团 | 中团 | 大团 |
+|---|---|---|---|---|---|---|
+| 0.70–0.78 | 584（370） | +0.24 % | 81 % | +0.83 % | +0.08 % | +0.96 % |
+| 0.78–0.82 | 1100（619） | +1.14 % | 94 % | +1.02 % | +0.34 % | +5.8 % |
+| 0.82–0.86 | 389（178） | +1.71 % | 94 % | +1.23 % | +1.08 % | +7.7 % |
+| 0.86–0.90 | 60（1） | +18.1 % | 97 % | +6.4 % | +64 %（7 步） | +17.9 % |
+| 0.90–0.95 | 39（0） | +7.8 % | 97 % | +6.0 % | +60 %（6 步） | +12.0 % |
+| 0.95–1.00 | 11（0） | +21.2 % | 82 % | — | +24.6 %（5 步） | — |
+| 1.00–1.10 | 46（0） | −17.3 % | 28 % | — | +1.8 %（9 步） | −18.9 % |
+| 1.10 以上 | 103（0） | −6.9 % | 14 % | −1.25 %（5 步） | −5.4 % | −9.0 % |
+
+（不到 5 步的格子不列。）0.86 以上的步几乎全是音调不变那一种做法的：音调没动，是团的频率掉下来把这个比值抬上去的。音调不变、后来落到上面的那 37 次，起点时的比值本来就偏高（中位数 0.821，一直没落到上面的是 0.790），越过去的前一步是 0.897。
+
+中团的这一列最能说明问题：起点时它们的跷跷板频率在 0.6 MHz 上下，0.8 倍是 0.48 MHz，夹在表里 0.45 和 0.50 两个音调中间。40 次里有 13 次起点时取到 0.50（比值高过 0.82）；其中 11 次，团的频率只掉了 1 % 上下，跟着走就把音调换成了 0.45（0.76 倍），落进一步只变 0.08 % 的那一段，团几乎不动了。音调不变的留在 0.50，比值慢慢涨过 0.86，一步拉长几十个点。
+
+**均匀变长，还是被扯成两坨**（两种做法的每一步放在一起，按这一步里沿连线变长了多少分段；中位数）：
+
+| 这一步里沿连线变长了多少 | 步数 | 沿连线 | 两半相隔的距离 | 每一半自己的长短 | 中间那一段的泡（变了起点时的几成） |
+|---|---|---|---|---|---|
+| 1–3 % | 430 | +1.8 % | +1.7 % | +1.8 % | 0 |
+| 3–6 % | 233 | +4.2 % | +4.6 % | +3.7 % | 0 |
+| 6–12 % | 156 | +8.2 % | +8.7 % | +6.7 % | −0.01 |
+| 12–25 % | 102 | +15.5 % | +17.4 % | +10.9 % | −0.02 |
+| 25 % 以上 | 45 | +38.9 % | +46.3 % | +16.4 % | −0.26 |
+| 其中中团 | 20 | +54.4 % | +63.4 % | +15.6 % | −0.37 |
+| 其中大团 | 25 | +33.5 % | +40.9 % | +18.5 % | −0.13 |
+
+小团没有一步变长 12 % 以上的。一步变得越多，"两半相隔的距离"比"每一半自己的长短"多得越多；到 25 % 以上，中间那一段明显空掉。
+
+按"音调 ÷ 团此刻的跷跷板频率"分段看同样三样（中位数；括号里是步数）：
+
+| 音调 ÷ 此刻的跷跷板频率 | 全部：两半相隔 / 每一半自己 | 中团 | 大团 |
+|---|---|---|---|
+| 0.70–0.78 | +0.07 / +0.04 %（584） | +0.04 / +0.03 %（258） | +0.09 / +0.05 %（299） |
+| 0.78–0.82 | +0.86 / +0.45 %（1100） | +0.34 / +0.18 %（197） | +4.6 / +3.3 %（208） |
+| 0.82–0.86 | +1.39 / +1.03 %（389） | +0.90 / +0.66 %（203） | +6.5 / +5.0 %（140） |
+| 0.86–0.90 | +17.8 / +7.2 %（60） | +65.1 / +15.1 %（7），中间那一段 −0.44 | +17.1 / +6.0 %（48） |
+| 0.90–0.95 | +7.2 / +6.0 %（39） | +64.2 / +15.6 %（6），中间那一段 −0.44 | +23.6 / +6.2 %（14） |
+| 0.95–1.00 | +19.3 / +0.2 %（11） | +26.4 / +0.2 %（5） | — |
+| 1.00–1.10 | −7.6 / −4.0 %（46） | +4.4 / −4.2 %（9） | −7.6 / −3.3 %（36） |
+
+所以上一张表里"0.86–1.0 倍一步拉长 8–21 %（中团 25–64 %）"的那一段，中团是被扯开（两半相隔的距离变的是每一半自己的 4 倍，中间那一段少了四成多），大团也偏向扯开（3–4 倍）；0.86 以下的慢的那一段才是两样差不多的均匀变长。
+
+**走完 10 步以后**（两种做法都算完的 112 对；中位数）：
+
+| 哪些团 | 做法 | 沿连线 | 两半相隔的距离 | 每一半自己的长短 | 中间那一段的泡 ÷ 起点时的 | 被扯开的 |
+|---|---|---|---|---|---|---|
+| 全部 | 音调不变 | +10.1 % | +11.1 % | +4.9 % | 0.94 | 16 % |
+| 全部 | 跟着走 | +9.7 % | +10.3 % | +6.1 % | 1.00 | 7 % |
+| 小 | 音调不变 | +10.0 % | +10.5 % | +6.1 % | 1.00 | 10 % |
+| 小 | 跟着走 | +10.9 % | +11.0 % | +5.5 % | 1.02 | 10 % |
+| 中 | 音调不变 | +8.9 % | +8.5 % | +10.3 % | 0.89 | 25 % |
+| 中 | 跟着走 | +3.7 % | +4.7 % | +3.5 % | 0.95 | 6 % |
+| 大 | 音调不变 | +36.0 % | +38.7 % | +4.7 % | 0.93 | 15 % |
+| 大 | 跟着走 | +28.5 % | +29.1 % | +24.7 % | 0.99 | 5 % |
+
+（"沿连线"只看沿连线这一个方向变长了多少，和前面"沿连线比垂直方向多变了多少"不是同一个数。）
+
+### 图和动画（`figures/20261211_follow_test/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_follow_time.png`、`.pdf` | 随时间：团沿连线比垂直方向多变了多少（中位数）。颜色 = 做法（红 = 音调不变，蓝 = 跟着走），线型 = 团的大小 |
+| `fig_follow_side` | 随时间：这一步用的音调落在团此刻的跷跷板频率上面的那些次占几成，两种做法各一条线 |
+| `fig_follow_end` | 每个（起点, 方向）一个点（112 个）：横 = 音调不变走完以后多变了多少，纵 = 跟着走的。斜线 = 两种做法一样 |
+| `fig_follow_ratio` | 一步里多变了多少（纵）和这一步开始时"音调 ÷ 团此刻的跷跷板频率"（横），按横轴分段取中位数，小、中、大的团各一条线。灰底 = 跟着走用到的范围 |
+| `fig_follow_halves` | 均匀变长还是被扯开：横 = 这一步里沿连线变长了多少，纵 = 同一步里两半相隔的距离（红）、每一半自己的长短（蓝）各变了多少（按横轴分段取中位数，两根轴都是对数）。虚线 = 均匀变长时两样该在的地方 |
+| `follow_small.mp4`、`follow_medium.mp4`、`follow_large.mp4`、`follow_reversed.mp4`（各另有 `.png`、`.pdf` = 最后一刻） | 4 段动画，1920 × 1080 像素，13.4 秒。同一个起点、同一个方向，左 = 音调不变，右 = 跟着走。上 = 粒子在这一对喇叭的声压底色上怎么动（跟着走的底色每一步跟着音调换；虚线 = 起点时的轮廓，细线 = 连线；右下角写这一步用的音调和它是团此刻跷跷板频率的几倍）；下 = 这一步开始时整团"两半反着振"的响应随音调怎么变，竖线 = 这一步用的音调；右 = 两种做法的音调和团此刻的跷跷板频率随时间、团被拉长了多少随时间 |
+| `FOLLOW_TEST.json` | 上面全部的数（按团的大小、做法、每一步分开列） |
+
+动画用的（起点, 方向）：前三段是每一档里"跟着走换过音调"的那些对中，两种做法 10 步以后的结果最接近这些对的中位数的一个；第四段是"音调不变最后反而顺着连线变短"的 15 对里最典型的一个。
+
+| 动画 | 起点 | 连线 | 音调不变 | 跟着走 |
+|---|---|---|---|---|
+| `follow_small` | 运行 437 第 3 步 | 11° | 0.90 MHz，+13.5 % | 0.90 → 0.95 MHz（第 4 步起），+13.8 % |
+| `follow_medium` | 运行 48 第 11 步 | 124° | 0.50 MHz，+56.0 %；第 4 步（比值 0.88）一步多变了 64 个点，这一步是从中间被扯开，不是拉长（两半相隔的距离 +65 个点，每一半自己 +20 个点，中间那一段的泡从 32 % 掉到 17 %，下一步 7.5 %）；团的频率从 0.60 掉到 0.45 MHz，之后音调在上面，从 +86 % 缩回来 | 0.50 → 0.45 MHz（第 3 步起，比值 0.76），+5.7 %；团的频率停在 0.59 MHz，后 7 步没有再变 |
+| `follow_large` | 运行 304 第 2 步 | 124° | 0.50 MHz，+62.1 %；第 7 步（比值 0.90）一步拉长 22 个点，之后音调落到上面，最后三步缩了 8 个点 | 0.50 → 0.45 → 0.35 → 0.25 MHz，+37.9 %；第 5 步（比值 0.78，音调在下面）缩了 17 个点，原因没有查，之后每步又拉长 2–7 个点 |
+| `follow_reversed` | 运行 65 第 13 步 | 124° | 0.40 MHz，−35.5 % | 0.40 → 0.35 → 0.30 MHz，+70.8 %（途中到过 +108 %） |
+
+### 核对
+
+- 没换过音调的 50 对：跟着走和音调不变的 10 步结果逐位相同。
+- "一步一步分开算、接着上一步的位置往下算"和第 21 节"一次算 10 步"比（笔记本上两个例子，头一步的音调相同）：粒子位置最多差 1.2 × 10⁻⁴ 微米，轮廓相同。
+- 服务器上开算前先算了一个（起点, 方向）（54.5 秒）：读出的频率、定的音调和笔记本上算的相同，粒子位置逐位相同。
+- 对照组和第 21 节 0.8 倍那一组比（头一步音调相同的 74 次里两边都算完的 69 次）：团的中心相差不到 0.001 微米的 53 次，不到 1 微米的 68 次，最大 2.59 微米（拉长了 191 % 的一个大团）。一步一步分开算，时间的最后一位小数和一次算 10 步的不一样（差 2 × 10⁻¹⁶ 秒），变形剧烈的那些次会把这点差别放大。
+- 第 22 节的重算改成共用 `scan`、`as_is` 以后，在笔记本上重算了一个起点的一个倍数（88 个状态）：15 项结果和服务器上存的相差不到 10⁻¹³。读频率的那几行挪进 `dipole_peak` 以后重出了 `HOLD_MODES.json`：全部的数相同。
+
+### 没算完的 16 次
+
+8 个（起点, 方向），全是中团（运行 169 第 15 步 1 个方向、运行 423 第 14 步 2 个、运行 468 第 4 步 5 个），两种做法都没算完：有粒子到了直段的头，仿真器的墙规则把这一次停了，和第 21 节没算完的是同一类。算到它停下之前的那些步照常计入"每一步"的表，"10 步以后"的表里没有它们，所以中团是 32 对。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上**（用户 12-11 同意在服务器上跑）：120 份活（一个（起点, 方向）的两种做法是一份），同时算 15 份，共 37 分 6 秒（2225.7 秒）；每份 84–568 秒，大团的最长。
+- 传上服务器的：`worldmodel/planner/follow.py` 和 `configs/follow_test.json`（新）、`worldmodel/planner/execute.py`、`pairs.py`、`spectrum.py`（换成新的，原来的先备份在 `/workspace/scratch/backup_20261211_before_follow_test/`）、出好的题（`PLANS.npz`、`PLANS.json`）。试算的文件在 `/workspace/scratch/follow_smoke_20261211*`。取回笔记本的：`FOLLOWED.npz`（14 MB）、`FOLLOWED.json`、`EXECUTED.npz`、日志和 240 次各自的 `outcome.npz`（98 MB），校验值和服务器上的相同；仿真器每一步自己的输出（`step_XX/sim`）留在服务器上。服务器上的 `spectrum.py` 是这次算的时候用的那一份，笔记本上的后来多了一段说明文字，程序本身相同。
+- 出题、量形状、画图、做动画在笔记本上：5 张数据图和 4 段动画共 102 秒。"两半"那三样是后来加的：加了以后原来的 4 张数据图和 4 段动画逐字节不变，`FOLLOW_TEST.json` 里原有的数一个没变。
+
+### 读这些数要知道的几件事
+
+- **表里每 50 kHz 才有一个音调。** 团的跷跷板频率在 0.45–0.6 MHz 时，相邻两个音调在"音调 ÷ 跷跷板频率"上差 0.08–0.11，"0.8 倍"只能取到 0.74–0.86 倍之间的某一个，而这一段里一步拉长多少差了七倍（+0.24 % 对 +1.71 %）。中团"跟着走拉得少"主要是这件事，不是"跟着走"这个做法本身的毛病。
+- **"越近越快"那张表是把两种做法的步放在一起数出来的，不是专门安排的对照。** 落在 0.86 以上的步，都是已经在变形、频率正在往下掉的团。专门安排的对照在第 21 节：同样的起点，0.9 倍头一步的拉长比 0.8 倍大得多（中团 0.1 秒 +32.6 %）。两处说的是同一件事，但 0.86–1.0 这一段里每一格只有 5–60 步。
+- **团被扯成两坨以后，这个读法不够用。** 这时响应曲线有两个峰，读法只取最高的那个，按它定的音调可能正好夹在两个峰中间。`follow_reversed` 里跟着走的那一边就是这样：拉到 +108 % 以后扯成两坨，音调落在 0.30 MHz，之后回到 +71 %。跟着走走完时比途中最大值少了 10 个点以上的有 4 次，全是大团。
+- **一步只读一次。** 一步是 0.102 秒，第 22 节看到中团 33 毫秒就能拉长 26 %。这次倍数取 0.8、走得慢，一步读一次够用；倍数取得更近，就不够了。
+- **波谷没有跟着团挪**，一直留在起点时的中心（两种做法都是）。团的中心在 1 秒里挪了多少、对结果有多大影响，没有查。
+- 只有倍数 0.8、强弱 1、15 个起点、1 秒；起点、物理、粘力都没有改。中团只有 32 对。
+
+**自己的判断（没有验证）。** "不往回缩"和"拉得快"是两件事，这次只做到了前一件；而且不往回缩不等于一直在变长：大团是一直在变长，中团是停在 +5 % 上下不动。"拉得快"本身也要打折扣：音调贴到团此刻跷跷板频率的 0.86–1.0 倍时变得快，但那一段里中团、大团多半是从中间被扯开；第 24 节算了声力本身的样子，越靠近这个频率，力越是"把两半推开、把每一半往里压"。所以把音调贴得更近、读得更勤（例如倍数取 0.9、每 20 毫秒读一次），换来的更可能是扯开得更快，不是拉得更长，这一条不再当作下一步的首选。想要"长而不裂"，这次的数里只有大团 + 0.8 倍跟着走做到了。
+
+## 24. 集体模态这一段从头到尾走一遍：流程图和动画（2026-12-11，笔记本）
+
+**这一节做什么。** 第 20–23 节一节只看一件事。这一节不做新的仿真，把这一段的整个过程用同一个团串起来看：声音怎么压在团上 → 整团怎么振 → 声力往哪边使 → 团真的怎么变 → 变了以后又怎样。另外补上第 23 节留下的一问：音调靠近团自己的跷跷板频率时，团为什么是被扯开而不是被拉长。办法是把声力本身拆开看：它是在把整团均匀拉长，还是只在把两半推开。
+
+**结论先说。**
+
+- **过程是一个圈。** 声压为零的线压在团上，团的两半受的声压一正一负 → 两半的泡一边胀一边缩（跷跷板）→ 胀缩得多厉害、跟不跟得上声压，看音调在团自己的跷跷板频率的哪一边、离它多近 → 这决定声力是把两半往外推还是往里压 → 团一变形，它自己的跷跷板频率就挪走，音调换到了另一边，力也跟着反过来。
+- **音调在下面时，声力的样子是"把两半推开"，不是"把整团均匀拉长"。** 全部 15 个起点 × 8 个方向，音调在团自己跷跷板频率的 0.78–0.86 倍时，声力想让两半相隔的距离一步 +13.8 %，每一半自己的长短只 +0.7 %；0.86–0.94 倍是 +54.7 % 对 −9.8 %；0.94–1.02 倍是 +214 % 对 −159 %（中位数）。越靠近这个频率，力越是"推开两半、同时把每一半往里压"：这样的占 17 %、43 %、68 %。
+- **所以变得快的那一段是扯开。** 这回答了第 23 节的那一问：把音调贴近跷跷板频率，力确实大了很多，但大的是"扯腰"的那一份。小团是例外（每一半自己也被拉长，到 1.0 倍为止）；中团最明显（0.86 倍以上，"推开两半、压每一半"的占 80–97 %）。
+- **力想让团变多少，和团真的变了多少，差得很远。** 团是挤紧又互相粘着的。走全程的这个中团：音调 0.84 倍时力想让它沿连线一步 +22 %，真的只变了 +1.7 %；音调换到 0.76 倍，力想 +12 %，真的是 0.0 %（顶住了）；留在 0.50 MHz、比值涨到 0.88 倍的那一步，力想 +28.5 %，真的变了 +55.5 %（从中间断开了）。
+
+图和动画在 `figures/20261211_modes_flow/`，算出来的力在 `data/20261211_modes_flow/`（`HALVES.npz`、`HALVES.json`）。程序：
+
+- `planner/spectrum.py`：新入口 `halves`（每个起点 8 个方向 × 54 个音调各算一次力）；`Start` 加了 `relative_velocity`（声力想让每个粒子相对整团怎么动，从 `read` 里拿出来的）和 `halves`（把"沿连线变大"拆成两样）。
+- `planner/pairs.py`：`two_halves`（量粒子位置的"两半"三样，第 23 节用）。
+- `figures/pairs.py`：`pressure_map` 分出了 `pressure_wave`（带节拍的声压，画"这一刻的声压"用）。
+- `figures/modes_flow.py`（新）：流程图、数据图、两段动画和 `MODES_FLOW.json`。
+
+### 用的团，怎么算
+
+走全程的团是运行 48 第 11 步的主要的团（中团，63 个粒子 = 1007 个泡），连线 124°，就是 `follow_medium.mp4` 的那一个；粒子位置用第 23 节存下的，不再算仿真。图上每个粒子的振动和受的力是现算的：用仿真器在一条运行里算力的同一个对象（`spectrum.Start.solve`），给定旋钮和粒子位置算一次，不推进时间。
+
+"**声力想让团一步变多少**"= 每个粒子受的声力 ÷ 它在水里的阻力（去掉整团一起挪的那一份），按一步 0.102 秒折成百分数。它不管粒子互相顶着、粘着，是这一刻的力想让团怎么变，不是团真的会怎么变。分四样：沿连线的大小、横着连线的大小、两半相隔的距离、每一半自己的长短（后两样的分法同第 23 节：沿连线从团的中心分成两半）。整团被均匀拉长时后两样一样大；只是两半被推开时，"每一半自己的长短"是 0 或者负的。
+
+"全部起点"的那一份：15 个起点 × 8 个方向 × 54 个音调，波谷压在团上，各算一次力（6480 次），只在起点那一刻。横轴用"音调 ÷ 这个团在这个方向上自己的跷跷板频率"（第 23 节起点时读的那个数）。
+
+### 过程，一步一步（`fig_modes_flow`）
+
+图分两行，每行 4 格，从左到右看。上一行是起点，下一行是音调不变、走了 4 步（408 毫秒）以后的同一个团。
+
+| 格 | 看什么 | 起点（上一行） | 408 毫秒以后（下一行） |
+|---|---|---|---|
+| a、e | 这一刻的声压（底色）：声压为零的线正好压在团上，团的两半受的声压相反，每半个周期对调一次 | 底色范围 ±2 kPa | 同一对喇叭、同一个音调；团已经成了两坨（虚线 = 起点时的轮廓） |
+| b、f | 同一刻每个粒子是胀还是缩：两半反着来，就是跷跷板 | 声压高的那一半是缩的（整团的节拍只比"各振各的"慢 8°，跟得上） | 声压高的那一半反而是胀的（慢了 153°，差不多反过来了） |
+| c、g | 跷得多厉害随音调怎么变（整团"两半反着振"÷ 同一批泡各振各的）。圈 = 团此刻自己的跷跷板频率，竖线 = 用的音调 | 最高处在 0.597 MHz（12.5 倍）；用的 0.50 MHz 是它的 0.84 倍，在下面，这里是 3.0 倍 | 最高处掉到 0.462 MHz；音调没动，变成了它的 1.08 倍，在上面 |
+| d、h | 声力想让团一步变多少（粗箭头只表示方向：红 = 变长，蓝 = 变短；数字是大小） | 沿连线 +22 %，横着 −11 %：顺着连线拉长、两边往里收。拆开看：两半相隔 +31 %，每一半自己 +0.7 % | 沿连线 −22 %，横着 −324 %（图上写"< −100 %"）：四面往里压。拆开看：每一半自己 −424 %，两半相隔还有 +46 % |
+
+两行之间的那一步：音调留在 0.50 MHz，头三步团沿连线每步只变长 1.7、2.2、7.1 %，第 4 步一下变了 55.5 %（两半相隔 +65.1 %，每一半自己 +19.8 %，中间那一段的泡从 32 % 掉到 17 %）：从中间断开，成了两坨。
+
+之后音调在上面，声力是往里压的，但两坨各自已经挤紧了，压不动：后面 6 步沿连线每步只变 +11.4、+2.7、+0.1、+0.7、−1.5、−2.8 %，团停在"裂成两坨"。
+
+### 沿着真实的 10 步：力想让它变多少，它真的变了多少
+
+同一个团、同一个方向，两种做法各自每一步开始那一刻，用这一步的旋钮、在那一刻的粒子位置上算一次力（`MODES_FLOW.json` 的 `along_the_run`）。
+
+音调不变（一直 0.50 MHz）：
+
+| 步 | 音调 ÷ 团此刻的跷跷板频率 | 力想：沿连线 / 横着 | 力想：两半相隔 / 每一半自己 | 真的：沿连线 | 真的：两半相隔 / 每一半自己 |
+|---|---|---|---|---|---|
+| 1 | 0.84 | +22 / −11 % | +31 / +1 % | +1.7 % | +1.7 / +1.9 % |
+| 2 | 0.84 | +23 / −13 % | +34 / −1 % | +2.2 % | +2.1 / +2.4 % |
+| 3 | 0.85 | +24.5 / −15 % | +36 / −3 % | +7.1 % | +7.5 / +6.0 % |
+| 4 | 0.88 | +28.5 / −23 % | +44.5 / −10 % | +55.5 % | +65.1 / +19.8 % |
+| 5 | 1.08 | −22 / −324 % | +46 / −424 % | +11.4 % | +13.2 / −1.2 % |
+| 6 | 1.11 | −20 / −173 % | +8 / −241 % | +2.7 % | +3.0 / +0.1 % |
+| 7–10 | 1.11–1.12 | −19 / −146 到 −76 % | +4 到 −0.4 / −216 到 −186 % | +0.1、+0.7、−1.5、−2.8 % | 同样接近 0 |
+
+跟着走：头两步和上面一样；第 3 步起音调换成 0.45 MHz（0.76 倍），之后 8 步力想让它沿连线每步 +12 %、横着 −5 %（两半相隔 +15 %，每一半自己 +3.5 %），真的每步变了 0.3、0.0、0.0…… %：一动不动。
+
+### 全部 15 个起点 × 8 个方向：声力本身的样子（`fig_modes_flow_force`）
+
+起点那一刻的力，按"音调 ÷ 团自己的跷跷板频率"分段（中位数，% 每步；最后一列 = "两半被推开、同时每一半被往里压"的占几成）：
+
+| 音调 ÷ 跷跷板频率 | 次数 | 沿连线 | 横着 | 两半相隔的距离 | 每一半自己的长短 | 推开两半、压每一半的 |
+|---|---|---|---|---|---|---|
+| 0.50–0.60 | 188 | −22.0 | −29.5 | −21.8 | −19.7 | 2 % |
+| 0.60–0.70 | 177 | −7.5 | −18.0 | −8.6 | −6.7 | 6 % |
+| 0.70–0.78 | 139 | −0.1 | −21.9 | +1.0 | −4.4 | 14 % |
+| 0.78–0.86 | 135 | +8.5 | −23.2 | +13.8 | +0.7 | 17 % |
+| 0.86–0.94 | 150 | +41.9 | −43.3 | +54.7 | −9.8 | 43 % |
+| 0.94–1.02 | 140 | +114.3 | −147.8 | +214.0 | −158.6 | 68 % |
+| 1.02–1.10 | 130 | +38.9 | −107.1 | +117.1 | −139.3 | 71 % |
+| 1.10–1.25 | 265 | −10.4 | −34.3 | +5.8 | −52.4 | 47 % |
+| 1.25–1.50 | 433 | −8.9 | −15.5 | −2.2 | −21.8 | 37 % |
+
+按团的大小分开（两半相隔的距离 / 每一半自己的长短，% 每步；括号里是"推开两半、压每一半"的占比）：
+
+| 音调 ÷ 跷跷板频率 | 小团 | 中团 | 大团 |
+|---|---|---|---|
+| 0.70–0.78 | +3.1 / −8.4（13 %） | +6.2 / 0.0（21 %） | −26.6 / −6.3（10 %） |
+| 0.78–0.86 | +43.8 / +16.8（7 %） | +9.1 / −3.6（28 %） | −12.2 / −5.2（27 %） |
+| 0.86–0.94 | +118.6 / +41.1（24 %） | +45.5 / −30.9（80 %） | −7.6 / −33.9（39 %） |
+| 0.94–1.02 | +274.9 / +50.4（43 %） | +231.4 / −220.3（97 %） | +81.8 / −252.9（85 %） |
+| 1.02–1.10 | +141.2 / −77.8（67 %） | +139.4 / −183.5（81 %） | +44.8 / −174.9（65 %） |
+| 1.10–1.25 | +35.1 / −70.1（62 %） | +4.6 / −54.0（58 %） | −17.7 / −32.5（6 %） |
+
+- **小团**：到 1.0 倍为止，每一半自己也是被拉长的（+17 到 +50 %），是三档里最接近"均匀拉长"的。
+- **中团**：0.86 倍以上，每一半自己都是被往里压的，同时两半被推开，0.94–1.02 倍时 97 % 是这样。
+- **大团**：0.94 倍以下，沿连线、横着都是往里压的（0.78–0.86 倍：沿连线 −8.6 %，横着 −18.8 %），只是横着压得更狠。真实的步里大团在这一段沿连线是变长的（第 23 节：0.78–0.82 倍每步 +4.4 %，两半相隔 +4.6 %，每一半自己 +3.3 %）。
+
+### 图和动画（`figures/20261211_modes_flow/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_modes_flow.png`、`.pdf` | 流程图，两行 8 格（上面那张表） |
+| `fig_modes_flow_force` | 全部起点 × 方向：声力想让两半相隔的距离（红）、每一半自己的长短（蓝）一步各变多少，随"音调 ÷ 团自己的跷跷板频率"怎么变。线 = 每一段的中位数，带 = 中间一半，竖虚线 = 跷跷板频率 |
+| `modes_flow_sweep.mp4`（另有 `.png`、`.pdf` = 0.50 MHz 那一刻） | 1920 × 1080 像素，12 秒。起点那一刻不动，把音调从 0.30 扫到 0.85 MHz（团自己跷跷板频率的 0.5–1.4 倍，12 个音调，每个音调放一个声音周期）。左：底色 = 这一刻的声压，粒子的颜色和大小 = 这一刻胀还是缩，箭头 = 声力想让每个粒子相对整团怎么动（每个音调各自缩放到一样长，只看方向）；右下角写这个音调下力想让两半相隔、每一半自己各变多少。右上：跷得多厉害随音调怎么变；右下：力想让两半相隔的距离、每一半自己的长短各变多少（纵轴 ±1 % 以内按线性画，之外按对数画） |
+| `modes_flow_run.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，13.4 秒。真实的 10 步，左 = 音调不变，右 = 跟着走。粒子在这一对喇叭声压幅值的底色上怎么动；箭头 = 这一刻声力想让每个粒子相对整团怎么动（每张画面现算，长短按速度的平方根画，两格用同一把尺）。右上：两种做法的音调和团此刻的跷跷板频率随时间；右下：两半相隔的距离（实线）、每一半自己的长短（点线）比起点变了多少 |
+| `MODES_FLOW.json` | 上面全部的数 |
+
+扫音调的动画里能看到的：音调在跷跷板频率下面时，上半边的箭头朝一头、下半边的朝另一头（两半被推开），声压高的那一半是缩的；扫过跷跷板频率以后，声压高的那一半变成胀的，箭头变成各自朝自己那一半的中心收。真实 10 步的动画里：左边那一格 0.3–0.4 秒从中间断开，断开以后两坨各自的箭头都朝自己的中心（被压紧）；右边那一格箭头一直朝外，但团不动。
+
+### 核对
+
+- 改过的 `planner/spectrum.py` 算出的力和第 20 节存的集体响应谱比（同样 15 个起点 × 8 个方向 × 54 个音调，波谷压在团上）：沿连线、横着连线的两个数和整团"两半反着振"的两个数，逐位相同。
+- `HALVES.npz` 里每个（起点, 方向）的跷跷板频率和第 23 节起点时读的相差不到 10⁻¹⁴ MHz。
+- 流程图起点那一行的四个数和 `HALVES.npz` 里同一个（起点, 方向, 音调）的相同；`along_the_run` 的第 1 步、第 5 步就是流程图上、下两行的数。
+- `figures/pairs.py` 分出 `pressure_wave`、`figures/follow.py` 加了"两半"三样以后重出了第 23 节的图：原来的 4 张数据图和 4 段动画逐字节不变。
+- 图和动画都看过画面；加了 `along_the_run` 和"沿连线、横着"两列以后重出了两次，6 个图和动画文件逐字节不变。
+
+### 用时，在哪里跑的
+
+全部在笔记本上，没有用服务器。`spectrum halves`：6480 次力的计算，同时算 5 个起点，共 6 分 57 秒（416.6 秒），每个起点 128–144 秒。`figures.modes_flow`：流程图、数据图和两段动画共 55 秒。
+
+### 读这些数要知道的几件事
+
+- **"力想让团变多少"不是团会变多少。** 它不管粒子互相顶着、粘着。超过 ±100 % 的数只说明力很大，不是团真能缩没。团是挤紧的，沿连线、横着都是负的不等于团会缩（缩不动），要看几样之间差多少：横着压得比沿连线狠，团就可能顺着连线被挤长（大团在 0.8 倍就是这样）；两半相隔的数比每一半自己的大得多，就是往腰上扯。
+- **走全程的只有一个团、一个方向。** "全部起点"的那一份只有起点那一刻的力，没有往下走。
+- **分两半是从团的中心沿连线切的。** 团要是在别的地方更细、从别的地方断，这个量法看不全。
+- **团扯成两坨以后，"整团一个跷跷板频率"的读法不够用**（同第 23 节）。下一行的"1.08 倍"是按两坨合在一起读的；这时每一坨有它自己的频率。
+- **横轴离 1 远的地方不只是跷跷板在起作用。** 0.7 倍以下三档都是往里压的，这一段离团"一起呼吸"的频率近（第 20 节）。
+- 扫音调的动画里箭头每个音调各自缩放过，不同音调之间箭头的长短不能比，大小看右下的曲线。
+
+**自己的判断（没有验证）。** 泡泡团像一把挤紧、互相粘着的小珠子。音调在跷跷板频率下面时，声力是"抓住两半往两边拽"。拽得轻，粘力顶得住，团不动（这个中团 0.76 倍：力想让两半相隔 +15 %，真的 0）；拽得重，团从腰上断开（0.88 倍：力想让两半相隔 +44.5 %，真的 +65 %）。这个中团在两者之间没有看到"慢慢均匀拉长"的一档，但这只是一个团的 20 步，不能当成规律。大团能在 0.8 倍被均匀拉长，靠的不是"拽两半"，是"横着压得比沿连线狠"把它挤长。所以想把团拉长而不断，要找的是"横着压、沿连线不压"的力，不是把音调往跷跷板频率上贴；这一条是从上面几张表推出来的。第 25 节试了手上最接近的一种旋钮（垂直那一对的波峰压在团上，是四面一起压，不是只压横着的两边）。
+
+## 25. 拉的那一对之外，再开垂直的那一对，让它的波峰压在团上（"拉 + 四面压"；2026-12-11，仿真在服务器上跑）
+
+**这一节做什么。** 第 24 节流程图的 d 格里，声力是"顺着连线拉长（红箭头）、两边往里收（蓝箭头）"，而团真的走下去是从腰上被扯开。这一节试一个想法：把"两边往里收"的那一份加大，团是不是就被压长，而不是被扯开。先只算力，看手上的旋钮里有没有"只压两边"的；再把最接近的一种真的走 10 步，和不加的比。
+
+**结论先说。**
+
+- **没有"只压两边"的旋钮。** 蓝箭头不是另外一股能单独加大的力，它和"把两半推开"是同一股力（泡和泡之间的力）的两面：把拉的那一对开大一倍，四样一起变成 4 倍，样子不变。垂直那一对的波谷压在团上，是把两边往外拉，方向反了；它的波峰压在团上，是四面一起往里压，不分方向。能用的只有最后这一种：四面压，轻轻加一点。
+- **只看力，轻轻加一点四面压就把"推开两半"抹掉了。** 全部 15 个起点 × 8 个方向里，声力是"两半被推开"的从 57 % 降到 27 %（垂直那一对的强弱是拉的那一对的 10 %）、10 %（15 %）、6 %（20 %）。
+- **真的走 10 步（中团，5 个起点 × 8 个方向 × 4 档）：被扯开的少了，但主要是因为团不动了，不是变成了均匀变长。** 路上被扯开过的：不加 44 %（算完的 32 次里 14 次）→ 27 % → 15 % → 12 %。同时沿连线变长的中位数 +8.9 % → +3.6 % → +1.9 % → +0.1 %。"变长 10 % 以上、路上又没被扯开"的没有变多：4 → 1 → 4 → 1 次。
+- **不加时被扯开的 14 个（起点, 方向），加了以后是三种样子。** 加到 15 % 时：6 个停住不动；4 个慢慢变长、1 秒内没被扯开（+11 到 +12 %，最后几步越走越快）；4 个照样被扯开，其中一个扯开得更早，扯开以后两坨又被压回去一些。
+- **不加时本来没被扯开、在变长的 4 次（+13 到 +24 %），加了以后全停了**（加 10 % 时只剩 +3.7 到 +8.8 %）。
+
+图和动画在 `figures/20261211_squeeze_test/`，数据在 `data/20261211_squeeze_test/`。程序：
+
+- `planner/pairs.py`：`pair_commands` 多了 `squeeze`（垂直那一对的强弱是拉的那一对的几成；它的两片的先后定成和拉的那一对的第一片同时到团的中心）。
+- `planner/spectrum.py`：`Start.commands` 把 `squeeze` 传下去。
+- `planner/follow.py`：新入口 `squeeze`（出题）；`one_pair`、`run` 改成按题目里的组走（一组 = 一个方向 + 跟不跟着走 + 加几成），第 23 节的测试照旧能跑。
+- `configs/squeeze_test.json`（新）：用哪一档的团、倍数、几档强弱、几步。
+- `figures/follow.py`：`read` 可以按给定的分组取数。
+- `figures/squeeze.py`（新）：一张数据图、三段动画和 `SQUEEZE_TEST.json`。
+
+### 先只算力：手上有没有"只压两边"的旋钮
+
+用流程图上的那个团（运行 48 第 11 步，连线 124°，0.50 MHz），起点那一刻，各种旋钮下"声力想让团一步变多少"（% 每步，量法同第 24 节）：
+
+| 旋钮 | 沿连线 | 横着 | 两半相隔的距离 | 每一半自己的长短 |
+|---|---|---|---|---|
+| 流程图 d 格：拉的那一对，强弱 1 | +22.3 | −11.3 | +31.3 | +0.7 |
+| 　其中声压直接推泡的那一份 | +16.2 | 0.0 | +16.7 | +14.9 |
+| 　其中泡和泡之间的那一份 | +6.1 | −11.3 | +14.6 | −14.3 |
+| 拉的那一对开到 2 倍 | +89.0 | −45.3 | +125.3 | +2.7 |
+| 只开垂直那一对，波谷压在团上，强弱 1 | −10.2 | +20.5 | −12.0 | −6.0 |
+| 只开垂直那一对，波峰压在团上，强弱 1 | −1820 | −1929 | −2131 | −1082 |
+| 拉 + 垂直那一对的波峰，强弱是拉的 10 % | −1.1 | −35.7 | +4.3 | −13.8 |
+| 拉 + 15 % | −26.3 | −62.4 | −25.2 | −29.1 |
+| 拉 + 20 % | −60.7 | −98.7 | −65.3 | −49.9 |
+
+- **声力分两份。** 一份是声压一边高一边低、直接把泡往低的那边推；另一份是泡自己一胀一缩也在发声，推它旁边的泡（泡和泡之间的力）。d 格里"两边往里收"的 −11.3 全部来自后一份，而这一份同时在"推开两半（+14.6）、把每一半往里压（−14.3）"。所以蓝箭头加大，扯腰的那一份跟着加大。直接推泡的那一份自己倒是均匀拉长的（两半相隔 +16.7，每一半自己 +14.9）。
+- **垂直那一对的波谷压在团上**：横着是 +20.5，把两边往外拉。
+- **垂直那一对的波峰压在团上**：四面一起往里压，很猛（强弱 1 时每步上千 %，所以只能加一点点）。全部 15 个起点 × 8 个方向，沿连线 −2805、横着 −2772（中位数），横着压得更狠的占 53 %：不分方向。
+- **拉 + 一点四面压。** 两对用同一个音调，垂直那一对的声压和拉的那一对的错开四分之一个周期（这样整团不被推走：按力算一步最多挪 0.4 µm，别的先后会挪到 4 µm）。全部 15 个起点 × 8 个方向，"两半被推开"的占 57 % → 27 % → 10 % → 6 %（中团 68 % → 28 % → 7 % → 5 %）；横着压得比沿连线狠的占 98、98、98、93 %。
+
+这一小节的数是临时脚本算的，没有收进程序。收进程序的是最后这一种旋钮；用程序里的新旋钮在这个团上重算，d 格和加 10、15、20 % 这四行和上表一样。
+
+### 怎么出题
+
+- **起点**：第 23 节的 5 个中团起点（运行 169 第 15 步、423 第 14 步、7 第 0 步、468 第 4 步、48 第 11 步），每个 8 个方向。
+- **拉的那一对**：和第 23 节"音调不变"的做法是同一组旋钮。波谷压在团起点时的中心；音调取表里最接近团自己跷跷板频率 0.8 倍的那个（实际是它的 0.79 倍，中间一半 0.77–0.83）；强弱 1；10 步不变。
+- **垂直那一对**（和拉的那一对的连线成 90° 的那一对）：强弱是拉的那一对的 0、10、15、20 %，波峰压在团上。压在团上的声压 0.08、1.2、1.8、2.4 kPa（中位数）。直段里最大的声压 12.0–12.2 kPa，离 30 kPa 的上限远，不用缩。
+- 40 个（起点, 方向）× 4 档 = 160 次仿真，每次 10 步（1.02 秒）。
+
+### 怎么量，怎么分
+
+量法同第 23 节：沿连线、横着连线的大小，和"两半"三样（两半相隔的距离、每一半自己的长短、中间那一段的泡占几成）。
+
+每一次按**全过程**分成三种：
+
+- **路上被扯开过**：有一步里沿连线变长了 25 % 以上，或者某一步走完时中间那一段的泡不到起点时的一半（这两条线是第 23 节原有的）。后来两坨又被压回去的也算。
+- **没被扯开、变长了**：走完时沿连线变长 10 % 以上。
+- **没被扯开、没怎么变长**：不到 10 %。
+
+10 % 这条线和"按全过程分"是看过这次的结果以后定的，不是事先定的。只看走完那一刻不行：运行 169 第 15 步的团加 15 %、20 % 时先被扯成两坨，两坨又被压回去，走完时中间的泡又多了，会被算成"均匀变长"（那样数是 5、3、7、3 次；按全过程是 4、1、4、1 次）。
+
+### 结果
+
+走完 10 步那一刻比起点变了多少（中位数，方括号里是中间一半；%）：
+
+| | 不加 | 加 10 % | 加 15 % | 加 20 % |
+|---|---|---|---|---|
+| 算完的次数（各 40 次） | 32 | 33 | 33 | 34 |
+| 沿连线的大小 | +8.9 [0.2, 63.2] | +3.6 [0.1, 8.9] | +1.9 [0.0, 8.4] | +0.1 [−0.6, 1.9] |
+| 横着连线的大小 | −0.2 | −0.3 | −0.2 | −0.2 |
+| 两半相隔的距离 | +8.5 [0.0, 73.7] | +4.7 [−0.1, 8.4] | +2.5 [−0.3, 8.2] | +0.9 [−0.7, 3.1] |
+| 每一半自己的长短 | +10.3 [0.4, 23.2] | +1.8 [0.1, 13.3] | +1.8 [−0.8, 9.6] | +0.3 [−3.6, 1.5] |
+| 一步里变长最多的那一步 | 7.7 [0.3, 54.5] | 1.2 [0.2, 30.1] | 0.9 [0.1, 3.0] | 0.6 [0.1, 1.0] |
+| 走完时中间那一段的泡不到起点的一半 | 25 %（8 次） | 9 %（3 次） | 3 %（1 次） | 0 |
+| 走完时音调在团此刻的跷跷板频率上面 | 34 % | 18 % | 9 % | 3 % |
+| 起点那一刻力想：沿连线 / 横着（% 每步） | +5.7 / −14.8 | −19.4 / −41.6 | −52.2 / −88.1 | −100.3 / −136.4 |
+| 团的中心挪了多远（µm） | 3.0 | 3.5 | 3.6 | 4.0 |
+
+按全过程分（次数）：
+
+| | 不加 | 加 10 % | 加 15 % | 加 20 % |
+|---|---|---|---|---|
+| 路上被扯开过 | 14（44 %） | 9（27 %） | 5（15 %） | 4（12 %） |
+| 没被扯开、变长了（10 % 以上） | 4 | 1 | 4 | 1 |
+| 　它们变长了多少 | +12.7 到 +23.8 % | +23.5 % | +10.9 到 +12.2 % | +13.7 % |
+| 　它们最后 3 步又变长了多少 | +2.5 %（中位数） | +16.1 % | +6.0 %（中位数） | +9.7 % |
+| 没被扯开、没怎么变长 | 14 | 23 | 24 | 29 |
+
+不加时被扯开的 14 个（起点, 方向），加了以后（两边都算完的 32 对里）：
+
+| 加到 | 没被扯开 | 更晚被扯开 | 同一步被扯开 | 更早被扯开 |
+|---|---|---|---|---|
+| 10 % | 5（4 个停住，1 个变长了） | 5 | 3 | 1 |
+| 15 % | 10（6 个停住，4 个变长了） | 3 | 0 | 1 |
+| 20 % | 11（10 个停住，1 个变长了） | 2 | 0 | 1 |
+
+不加时没被扯开的 18 个里，加了以后新被扯开的：0、1、1 个（都是运行 7 第 0 步的方向 7）。
+
+### 一个一个看
+
+每格：路上第几步被扯开、走完时沿连线变了多少；没被扯开的，括号里是最后 3 步又变长了多少。
+
+| 起点，方向 | 不加 | 加 10 % | 加 15 % | 加 20 % |
+|---|---|---|---|---|
+| 运行 48 第 11 步，方向 0 | 第 4 步扯开，+41.8 % | 没扯开，+2.2 %（+0.4） | 没扯开，+2.3 %（+0.5） | 没扯开，+2.0 %（+0.4） |
+| 运行 48 第 11 步，方向 6（流程图的团） | 第 4 步扯开，+77.1 % | 没扯开，+3.6 %（+0.1） | 没扯开，+2.4 %（0.0） | 没扯开，+1.1 %（+0.1） |
+| 运行 48 第 11 步，方向 7 | 第 4 步扯开，+83.8 % | 没扯开，+3.5 %（+0.1） | 没扯开，+3.2 %（+0.1） | 没扯开，+0.9 %（+0.1） |
+| 运行 48 第 11 步，方向 5 | 第 4 步扯开，+56.0 % | 第 6 步扯开，+66.3 % | 没扯开，+1.7 %（+0.2） | 没扯开，+1.7 %（+0.2） |
+| 运行 48 第 11 步，方向 4 | 第 6 步扯开，+68.8 % | 第 9 步扯开，+80.2 % | 没扯开，+10.9 %（+3.8） | 没扯开，+3.2 %（+0.5） |
+| 运行 468 第 4 步，方向 0 | 第 8 步扯开，+85.4 % | 没扯开，+23.5 %（+16.1） | 没扯开，+12.2 %（+6.7） | 没扯开，+1.4 %（+0.2） |
+| 运行 468 第 4 步，方向 1 | 第 7 步扯开，+83.2 % | 第 10 步扯开，+77.2 % | 没扯开，+11.8 %（+6.6） | 没扯开，+4.1 %（+1.2） |
+| 运行 468 第 4 步，方向 7 | 第 9 步扯开，+87.2 % | 第 10 步扯开，+80.7 % | 没扯开，+11.7 %（+5.5） | 没扯开，+0.8 %（−0.1） |
+| 运行 169 第 15 步，方向 0 | 第 6 步扯开，+54.7 % | 第 6 步扯开，+46.7 % | 第 7 步扯开，+72.2 % | 没扯开，+13.7 %（+9.7） |
+| 运行 169 第 15 步，方向 1 | 第 8 步扯开，+79.6 % | 第 5 步扯开，+57.3 % | 第 4 步扯开，+33.3 % | 第 4 步扯开，+35.7 % |
+| 运行 169 第 15 步，方向 7 | 第 4 步扯开，+61.4 % | 第 9 步扯开，+73.6 % | 第 7 步扯开，+60.7 % | 第 9 步扯开，+52.0 % |
+| 运行 7 第 0 步，方向 0 | 第 5 步扯开，+284.2 % | 没扯开，+6.1 %（+0.9） | 没扯开，−0.7 %（+1.5） | 没扯开，−2.4 %（+0.7） |
+| 运行 7 第 0 步，方向 5 | 第 1 步扯开，−17.5 % | 第 1 步扯开，−12.9 % | 没扯开，−17.1 %（+1.3） | 没扯开，−26.4 %（+1.9） |
+| 运行 7 第 0 步，方向 6 | 第 1 步扯开，−10.2 % | 第 1 步扯开，+8.9 % | 第 2 步扯开，+8.4 % | 第 3 步扯开，−23.4 % |
+| 运行 7 第 0 步，方向 7 | 没扯开，−7.8 %（+1.6） | 没扯开，−5.5 %（+0.2） | 第 8 步扯开，+77.2 % | 第 1 步扯开，−8.5 % |
+| 运行 7 第 0 步，方向 1 | 没扯开，+22.8 %（+2.9） | 没扯开，+3.7 %（+1.6） | 没扯开，+1.3 %（+1.4） | 没扯开，−0.8 %（+1.3） |
+| 运行 7 第 0 步，方向 2 | 没扯开，+12.7 %（+2.1） | 没扯开，+6.5 %（+0.8） | 没扯开，−0.2 %（+0.8） | 没扯开，−5.4 %（+0.1） |
+| 运行 7 第 0 步，方向 3 | 没扯开，+23.8 %（+8.6） | 没扯开，+6.5 %（+0.7） | 没扯开，+1.9 %（+0.4） | 没扯开，0.0 %（+0.2） |
+| 运行 7 第 0 步，方向 4 | 没扯开，+18.4 %（+1.6） | 没扯开，+8.8 %（+0.7） | 没扯开，+7.4 %（+1.1） | 没扯开，+1.4 %（+0.8） |
+
+表里没有的：运行 423 第 14 步的团哪一档、哪个方向都不动（沿连线的变化不到 0.3 %）；其余 7 个（起点, 方向）不加时就不怎么动（−0.5 到 +5.1 %），加了以后也都在 −3 到 +4 % 之内。
+
+三种样子，各有一段动画：
+
+- **停住**（运行 48 第 11 步，`squeeze_example.mp4`）。不加：第 4 步从腰上断开，两半相隔 +89 %，每一半自己 +26 %，中间的泡剩起点时的 0.28 倍。加 10 % 就停住了：两样都只有 +3.6、+3.5 %，头 0.2 秒变完，之后是平的。
+- **放慢**（运行 468 第 4 步，`squeeze_slow.mp4`）。不加：慢慢变长，第 7 步被扯开。加 10 %：同样的走法晚了 3 步，第 10 步被扯开。加 15 %：1 秒里两半相隔 +11.8 %、每一半自己 +10.7 %，两样一样大（是均匀变长的样子），没被扯开，但最后几步是越走越快的（每步 +1.2、+2.1、+1.5、+3.0 %）。加 20 %：+4 %。
+- **照样扯开，再被压回去**（运行 169 第 15 步，`squeeze_apart.mp4`）。这个团每一档都被扯开，而且加了以后扯开得更早（第 8 步 → 第 5 步 → 第 4 步 → 第 4 步）。扯开以后四面压把两坨又推回去：两半相隔的距离加 15 % 时从 +84 % 回到 +39 %，加 20 % 时从 +102 % 回到 +36 %，两坨重新挨在一起，样子是弯的。
+
+### 图和动画（`figures/20261211_squeeze_test/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_squeeze_halves.png`、`.pdf` | a：走完以后两半相隔的距离（红）、每一半自己的长短（蓝）各比起点变了多少，按垂直那一对的强弱分 4 档；每个（起点, 方向）一个点，横杠 = 中位数；纵轴画到 115 %，一个 313 % 的点画在上沿并写出数。b：每一档算完的那些次按全过程分的三种各占几成，柱子里的数是次数 |
+| `squeeze_example.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，13.4 秒。流程图上的那个团（运行 48 第 11 步，连线 124°，0.50 MHz）。上面 4 格从左到右是不加、加 10、15、20 %：粒子在声压幅值的底色上怎么动，实线 = 拉的那一对的连线，点线 = 垂直那一对的连线，虚线 = 起点时的轮廓，右下角写压在团上的声压。下面两张：两半相隔的距离、每一半自己的长短随时间，4 档各一条线 |
+| `squeeze_slow.mp4` | 同样的画法。"不加时被扯开、加 15 % 时没被扯开又变长了"的 4 个（起点, 方向）里，加 15 % 时变长的多少最接近它们的中位数的一个：运行 468 第 4 步，连线 56°，0.50 MHz |
+| `squeeze_apart.mp4` | 同样的画法。"每一档都被扯开"的 3 个（起点, 方向）里，加 20 % 时变长的多少最接近它们的中位数的一个：运行 169 第 15 步，连线 56°，0.50 MHz |
+| `SQUEEZE_TEST.json` | 上面全部的数，每个（起点, 方向）每一档一行 |
+
+### 核对
+
+- 不加的那一档和第 23 节"音调不变"的做法是同一组旋钮：40 次存下来的粒子位置和第 23 节的逐位相同（相差 0.0 µm）。
+- 开算前在笔记本上、服务器上各试算了一个（起点, 方向）的头 2 步：开的喇叭和强弱对（拉的那一对强弱 1，垂直那一对 0.1、0.15、0.2）；服务器上不加的那一档，旋钮（音调、幅值、先后）和粒子位置与第 23 节存的逐位相同。
+- `one_pair` 改过以后，在笔记本上把第 23 节的一个（起点, 方向）重算了 3 步：音调不变的那一边粒子位置相差 0.0 µm，跟着走的那一边最多差 10⁻⁵ µm，读出的跷跷板频率到小数点后 4 位相同。
+- 传上服务器的 4 个文件、取回的 `FOLLOWED.npz` 和 `EXECUTED.npz`，两边的校验值相同。
+- 图和三段动画都看过画面；b 图上的次数和"一个一个看"的表逐个对过。正式文件夹里的图、动画和核对时看的那一份逐字节相同。
+
+### 没算完的
+
+160 次里 28 次没算完（不加 8 次，加 10、15 % 各 7 次，加 20 % 6 次），都是第 23 节没算完的那 8 个（起点, 方向）：运行 169 第 15 步 1 个方向、运行 423 第 14 步 2 个、运行 468 第 4 步 5 个，有粒子到了直段的头，仿真器的墙规则把这一次停了。运行 423 第 14 步的两个方向加了以后有的档算完了，所以每一档算完的次数不一样。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上**（用户 12-11 同意在服务器上跑这个测试）：40 份活（一个（起点, 方向）的 4 档是一份），同时算 15 份，共 15 分 28 秒（927.6 秒）；每份 153–518 秒。
+- 传上服务器的：`worldmodel/planner/pairs.py`、`spectrum.py`、`follow.py`（换成新的，原来的先备份在 `/workspace/scratch/backup_20261211_before_squeeze_test/`）、`configs/squeeze_test.json`（新）、出好的题（`PLANS.npz`、`PLANS.json`）。试算的文件在 `/workspace/scratch/squeeze_smoke_20261211/`，日志在 `/workspace/scratch/squeeze_test_20261211.log`。取回笔记本的：`FOLLOWED.npz`、`FOLLOWED.json`、`EXECUTED.npz`、日志和 160 次各自的 `outcome.npz`（共 57 MB，取回用了 46 秒）；仿真器每一步自己的输出（`step_XX/sim`）留在服务器上（那边这个文件夹 365 MB）。服务器上没有删任何东西。
+- 出题、量形状、画图、做动画在笔记本上：一张数据图和三段动画共 60 秒。"先只算力"也在笔记本上。
+
+### 读这些数要知道的几件事
+
+- **真正在说话的是 3 个团。** 只试了中团的 5 个起点。运行 423 第 14 步的团怎么都不动；运行 7 第 0 步是一条运行刚开始时的团，头一步就有很大的跳动（不加时方向 5、6 头一步 +34、+54 %，之后又缩回去），它的"被扯开"和别的团不是一回事；剩下 3 个团，其中运行 468 第 4 步的 8 个方向只算完 3 个。
+- **"没被扯开、变长了"的不等于"能一直均匀变长"。** 加 15 % 的那 4 次只变长了 11–12 %，而且最后几步越走越快；同样的团在不加、加 10 % 时，也是先这样慢慢变长、然后被扯开的。1 秒以后它们会不会被扯开，这次不知道。
+- **只有一种加法**：同一个音调、垂直的那一对、波峰压在团上、和拉的那一对错开四分之一个周期。只有一个倍数（0.8）、1 秒。
+- **分类的线有一条是事后定的**（10 %）。换成 5 % 或 20 %，"没被扯开、变长了"的次数会变，"路上被扯开过"的不变。
+- **波谷、波峰都没有跟着团挪**，一直留在团起点时的中心。团的中心 1 秒里挪了 3–4 µm（全部的中位数）；运行 169 第 15 步的团挪了 12–17 µm（`squeeze_apart.mp4` 的那个方向：不加 9 µm，加 10、15、20 % 是 15、18、22 µm），对它来说波谷和波峰后来已经不在团的中心了。这个团"加了以后扯开得更早"和这件事有没有关系，没有查。
+- **"力想"两个数都是负的不等于团会缩**（同第 24 节）：团是挤紧的。
+
+**自己的判断（没有验证）。** 四面压没有把"扯开"换成"均匀拉长"，它是把整件事放慢或者停住：轻了不够（加 10 % 还有 27 % 被扯开），重了团就不动（加 20 % 时中位数 +0.1 %）。中间那一档（15 %）有 4 次看起来是均匀变长，但更像是"扯开被推迟了"，因为它们越走越快。我猜的原因：团是挤紧又粘着的，要变长，里面的泡得互相错开；四面往里压的时候泡被压得更紧，错不开，所以要么不动，要么攒到某一步从腰上断开。所以靠"加压"得到"长而不裂"，按这次的结果希望不大；到现在为止做到"长而不裂"的仍然只有第 23 节的大团 + 0.8 倍跟着走。"先只算力"的表里有一条还没试过的线索：声压直接推泡的那一份本身是均匀拉长的，扯腰的是泡和泡之间的那一份。
+
+## 26. 声阱的形状：一对喇叭是一条线，两对垂直的喇叭是一个点；团原样（紧）和摊开（松）各走一遍（2026-12-12，仿真在笔记本上跑，又在服务器上重跑了一遍）
+
+**这一节做什么。** 第 21–25 节都是靠"拉"让团变形（音调贴着团自己的跷跷板频率），变得快的时候多半是从腰上扯开。这一节换一种做法：不拉，用外面的声阱"压"。**声阱** = 声压为零、泡泡团被推过去停住的地方。只开一对相对的喇叭、让它的波谷压在团上，声压为零的地方是一条线（**线形声阱**），团被往这条线上压；再开垂直的那一对，波谷也压在团上，两对错开四分之一个周期，声压为零的地方就只剩一个点（**点形声阱**），团被四面往这个点压。测试用 2.75 MHz，线形 10 步 → 点形 10 步 → 线形 10 步，看团是不是在长条和圆盘之间变。同时把两件事分开看：团**宽不宽**，团**松不松**。
+
+**结论先说。**
+
+- **声阱的力和设想的一样，真的走下来也一样。** 线形声阱只往线上压（松的中团 1 秒里宽 −48.8 %，长只 −8.9 %）；点形声阱四面一起压（还松着的大团 1 秒里宽 −27.6 %，长 −27.8 %）。
+- **40 次里没有一次被扯开。** 走完时相机里都是一个团；团的中心 3 秒里最多挪了 2.3 µm。"压"不扯腰，这一点成立。
+- **团必须先是松的。** 压实的中团 3 秒里宽只变了 1 % 上下；同样这些团摊开到 1.6 倍，头 1 秒宽就从 68 µm 压回到 42 µm，长宽比变成起点时的 1.49 倍。头一步里"真的变了多少 ÷ 力想让它变多少"：压实的中团 0.02，摊开的 0.89。
+- **管用的是松，不是宽。** 一样宽（都是 69 µm 上下）：摊开的中团（每个粒子挨着 0.2 个邻居）宽 −48.8 %，原样的大团（挨着 5.5 个）只有 −12.9 %。一样松：139 µm 的大团 −39.7 %，不比 69 µm 的中团（−48.8 %）变得快。宽的好处在别处：摊得越宽，要压的路越长，3 秒里一直还能压。
+- **"线 → 点 → 线"只走得通半圈。** 线形把松团压成长条，点形把长条往回压圆了一部分（长宽比 ÷ 起点时的：中团摊开 1.49 → 1.33，大团原样 1.13 → 1.07），但没压回圆就压实了（挨着 5.7–6.0 个邻居）。再换回线形，压实的团就不动了（长宽比 +2.0 %、+1.4 %）。每压一下，"松"就用掉一些，这个测试里没有把它弄松回去的旋钮（后来在已有的数据里找到一种，见第 27 节；和声阱接起来真算见第 28 节）。
+
+图和动画在 `figures/20261212_trap_test/`，数据在 `data/20261212_trap_test/`（笔记本上算的那一批，下面的数都出自它）；服务器上重跑的那一批在 `data/20261212_trap_test_server/`，两批的结果一样（见"核对"）。程序：
+
+- `planner/pairs.py`：`pair_commands` 多了 `point`（垂直那一对的强弱是头一对的几倍；它的波谷也压在团的中心，声压和头一对的错开四分之一个周期，这样声压为零的地方只剩一个点）。
+- `planner/spectrum.py`：`Start.commands` 把 `point` 传下去。
+- `planner/execute.py`：`one_step` 多了 `start_m`（从给定的粒子位置出发，不从这条运行存下的位置出发；摊开的团用）。
+- `planner/trap.py`（新）：`plan`（出题：取起点、把团摊开、量宽度和离别的粒子、离侧壁多远）、`run`（按"线形 → 点形 → 线形"一步一步算）。
+- `configs/trap_test.json`（新）：用哪两档的团、各摊开到几倍、哪两个方向、音调、强弱、每一段几步。
+- `figures/trap.py`（新）：一张数据图、三段动画和 `TRAP_TEST.json`。
+
+### 怎么出题
+
+- **起点**：第 23 节的 5 个中团起点（运行 169 第 15 步、423 第 14 步、7 第 0 步、468 第 4 步、48 第 11 步）和 5 个大团起点（运行 65 第 13 步、480 第 17 步、470 第 8 步、304 第 2 步、103 第 7 步）。
+- **原样、摊开各一份。** 摊开 = 主要的团里每个粒子（16 个泡一团）到团中心的水平距离乘一个倍数，高度不动，团外面的粒子不动。中团乘 1.6（宽 41–45 µm → 66–72 µm，和原样的大团一样宽），大团乘 2（60–81 µm → 119–162 µm）。这里的"宽"= 从上往下看的直径（水平位置的标准差 × 2√5）。摊开以后粒子互相不挨着（每个粒子挨着 0.19、0.04 个邻居，中位数），离别的粒子最近 131 µm，离侧壁最近 85 µm。
+- **方向**：每个起点 2 个方向，方向 0（那一对喇叭的连线 79°）和方向 2（连线 34°）。往线上压的方向就是连线的方向，声阱那条线和它垂直。
+- **旋钮**：音调 2.75 MHz（水里半个波长 269 µm），强弱 1。线形声阱 = 这一对的两片，波谷压在团起点时的中心。点形声阱 = 再加垂直的那一对（方向 4、方向 6），强弱也是 1，波谷同样压在团起点时的中心，和头一对错开四分之一个周期。三段各 10 步（各 1.02 秒），声阱一直留在团起点时的中心，不跟着团挪。
+- **声压**：直段里最大的声压线形 11.9–12.0 kPa，点形 16.7–21.0 kPa（上限 30 kPa，不用缩）；团中心的声压线形最多 0.27 kPa，点形最多 0.43 kPa。开算前在一个中团上查过声阱的样子（离中心 40 µm 处）：线形是横着线 4.7 kPa、顺着线 0.09 kPa；点形是 8 个方向 4.4–4.8 kPa。
+- 10 个起点 × 2 个方向 × 2 份 = 40 次仿真，每次 30 步（3.06 秒），每 8 个小步存一次粒子位置（751 个时刻）。
+
+### 怎么量
+
+- **宽** = 往线上压的方向（连线方向）上的大小；**长** = 顺着声阱那条线的方向上的大小。都是主要的团的粒子位置在这个方向上的标准差（按每个粒子代表几个泡加权）；写成微米时乘 2√5（均匀的球这样算出来就是直径）。"变了多少"= 100 × ln（后 ÷ 前），−48.8 就是变成原来的 0.61 倍。
+- **长宽比** = 长 ÷ 宽。起点时各个团的长宽比不一样（0.80–1.24），所以图和表里用的是"长宽比 ÷ 它起点时的值"（1 = 和起点一样）。
+- **每个粒子挨着几个邻居**（团有多紧）：两个粒子表面相隔不到 0.5 µm 算挨着（粘力的作用范围是 0.2 µm），取团里各粒子的平均。压实的中团是 6.4–6.7 个。
+- **最大的一块**：挨着的粒子连成一块，最大的一块里的泡占全团的几成（1 = 整团连在一起）。
+- **力想让团变多少**：这一步开始那一刻的声力 ÷ 水的阻力，折成一步的百分数，不管接触和粘力（同第 24 节）。
+
+### 结果
+
+每一栏 10 次（5 个起点 × 2 个方向），40 次全部算完。数是中位数，方括号里是中间一半；"变了多少"是这一段里变的（%）。
+
+| | 中团，原样 | 中团，摊开 ×1.6 | 大团，原样 | 大团，摊开 ×2 |
+|---|---|---|---|---|
+| 起点：宽（µm） | 42.5 | 68.0 | 71.7 | 143.5 |
+| 起点：每个粒子挨着几个邻居 | 6.49 | 0.19 | 5.50 | 0.04 |
+| 头一步，力想让宽变 | −6.0 | −7.9 | −4.6 | −5.5 |
+| 头一步，宽真的变了 | −0.2 | −7.1 | −2.1 | −5.0 |
+| 　真的 ÷ 力想的 | 0.02 [0.00, 0.06] | 0.89 [0.87, 0.92] | 0.58 [0.49, 0.67] | 0.93 [0.89, 0.93] |
+| **线形 10 步**：宽 | −0.9 [−1.8, −0.1] | −48.8 [−53.0, −41.8] | −12.9 [−14.2, −9.1] | −39.7 [−42.5, −23.9] |
+| 　长 | +0.1 | −8.9 | −0.1 | −6.7 |
+| 　走完时宽、长（µm） | 42.0、44.1 | 41.9、64.1 | 64.1、68.6 | 102.4、126.8 |
+| 　长宽比 ÷ 起点时的 | 1.01 [1.00, 1.03] | 1.49 [1.40, 1.55] | 1.13 [1.09, 1.15] | 1.36 [1.21, 1.38] |
+| 　挨着几个邻居 | 6.47 | 3.71 | 5.75 | 2.21 |
+| **点形 10 步**：宽 | −0.1 | −5.0 | −0.7 | −27.6 [−31.0, −23.4] |
+| 　长 | −0.6 | −13.7 [−17.3, −11.0] | −8.3 [−9.7, −5.6] | −27.8 [−31.9, −22.8] |
+| 　走完时宽、长（µm） | 42.0、43.2 | 41.1、54.6 | 63.2、66.5 | 75.3、97.0 |
+| 　长宽比 ÷ 起点时的 | 1.01 [1.00, 1.03] | 1.33 [1.25, 1.37] | 1.07 [1.03, 1.11] | 1.31 [1.23, 1.38] |
+| 　挨着几个邻居 | 6.49 | 5.71 | 5.97 | 4.70 |
+| **再线形 10 步**：宽 | −0.2 | −0.7 | −0.5 | −11.2 [−13.7, −10.2] |
+| 　长 | +0.1 | +1.2 | +1.1 | +1.1 |
+| 　走完时宽、长（µm） | 41.7、43.2 | 40.9、54.8 | 61.4、67.0 | 66.1、97.9 |
+| 　长宽比 ÷ 起点时的 | 1.01 [1.00, 1.03] | 1.36 [1.29, 1.41] | 1.11 [1.06, 1.12] | 1.44 [1.38, 1.63] |
+| 　挨着几个邻居 | 6.47 | 5.85 | 5.99 | 5.52 |
+| 走完时相机里是一个团 | 10 次 | 10 次 | 10 次 | 10 次 |
+| 走完时团的中心挪了多远（µm） | 0.76 | 0.79 | 0.76 | 0.80 |
+
+"走完时宽、长"是各自的中位数，不是同一次的。
+
+**松不松。** 力想让四种团的宽每步变 −4.6 到 −7.9 %，差不多；真的变了多少差了几十倍。摊开的两种头一步几乎全照着力走（0.89、0.93），原样的大团走了一半多（0.58），压实的中团几乎不动（0.02）。中团原样的 10 次里，有 2 次属于一个自己就松的团（运行 7 第 0 步，下面单说）；去掉它，剩下 8 次的宽头 1 秒 −0.4 %，3 秒 −1.0 %，最多的一次 3.1 %。
+
+**宽不宽。** 两组对比把宽和松分开：
+
+- 一样宽、不一样松：摊开的中团（68 µm，挨着 0.19 个）和原样的大团（72 µm，挨着 5.50 个），线形 10 步宽 −48.8 % 对 −12.9 %。
+- 一样松、不一样宽：摊开的中团（68 µm）和摊开的大团（144 µm），头一步 −7.1 % 对 −5.0 %，线形 10 步 −48.8 % 对 −39.7 %。按比例，宽的不更快；按微米，宽的挪得多（1 秒里宽少了 41 µm 对 26 µm）。
+- 全部 40 次放在一起，线形头 10 步宽变窄了多少：和起点时挨着几个邻居的秩相关是 −0.79，和起点时的宽是 +0.50（这个设计里宽的多半也是松的，两者自己的秩相关是 −0.72）。
+- 宽的团"还能压"的时间更长：摊开的中团线形 10 步后宽已经回到 42 µm（它压实时的宽），之后不再变；摊开的大团线形 10 步后还有 102 µm，点形、再线形时还在变（−27.6 %、−11.2 %）。
+
+**线 → 点 → 线。** 按每一次自己的长宽比数：
+
+| | 中团，原样 | 中团，摊开 | 大团，原样 | 大团，摊开 |
+|---|---|---|---|---|
+| 线形那 10 步长宽比涨了 5 % 以上 | 2 | 10 | 10 | 10 |
+| 其中点形那 10 步又掉了 3 % 以上 | 1 | 10 | 7 | 3 |
+| 其中再线形那 10 步又涨了 3 % 以上 | 1 | 4 | 2 | 3 |
+
+- 线形让长宽比涨了 5 % 以上的：摊开的 20 次都是，原样的大团 10 次也都是；压实的中团里只有那个自己就松的团的 2 次。
+- 点形把长条往圆里压：中团摊开 10 次都是（长宽比 −10.9 %）。原因不是点形声阱"认得"长条，是宽的方向已经压实了（宽只再变 −5.0 %），只有长的方向还能压（−13.7 %）。还松着的大团摊开，点形是宽、长一起压（−27.6 %、−27.8 %），长宽比不变（0.0 %）。
+- 再换回线形：压实了的就不动了（中团摊开 +2.0 %，大团原样 +1.4 %）；只有还没压实的大团摊开接着变长条（+12.5 %，10 次都涨了 3 % 以上）。
+- 所以 3 秒里看到的不是"长条 ↔ 圆盘来回变"，是"一路越压越紧，压紧以前往哪边压就往哪边变"。
+
+**自己就松的团**（运行 7 第 0 步，一条运行刚开始时的团，原样时每个粒子只挨着 2.8 个邻居；`trap_loose_start.mp4`）。不摊开它也捏得动：线形 10 步宽 −17.5 %（方向 0，41.3 → 34.7 µm）、−14.5 %（方向 2），长宽比是起点时的 1.28、1.20 倍，挨着的邻居 2.8 → 5.0、5.5 个。点形 10 步：方向 0 回到 1.09，方向 2 没回（1.29）。再线形：1.13、1.30。它夹在"压实的中团"和"摊开的中团"之间。
+
+**最大的一块。** 走完时 40 次里 39 次整团连成一块（最大的一块占 0.98 以上）。剩下的一次（运行 65 第 13 步，方向 0，摊开）是 0.55：摊开的粒子收拢成了两坨，两坨紧靠着（相隔 1–2 µm），还没粘上，相机里是一个团。这不是扯开，是还没并拢；样子是带弯钩的，不是整齐的长条。
+
+### 图和动画（`figures/20261212_trap_test/`）
+
+| 文件 | 是什么 |
+|---|---|
+| `fig_trap_shape.png`、`.pdf` | a：长宽比 ÷ 起点时的长宽比随时间；b：每个粒子挨着几个邻居随时间。四种起点各一条线 = 这一种 10 次的中位数，色带 = 中间一半；浅灰的那一段是点形声阱，两边是线形声阱 |
+| `trap_medium.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，15.9 秒。一个中团起点（运行 169 第 15 步；中团里摊开的那两次走完时的长宽比最接近中位数的一个）。上面 4 格从左到右：方向 0 的原样、摊开，方向 2 的原样、摊开；粒子在声压幅值的底色上怎么动，底色随声阱换；细线 = 声压为零的线（线形时一条，点形时两条，交点就是声阱），虚线 = 起点时的轮廓，右上角写这一刻是哪种声阱和时间。下面两张：长宽比 ÷ 起点时的、每个粒子挨着几个邻居随时间，4 格各一条线 |
+| `trap_large.mp4` | 同样的画法。一个大团起点（运行 470 第 8 步，挑法同上） |
+| `trap_loose_start.mp4` | 同样的画法。原样时每个粒子挨着的邻居最少的那个起点（运行 7 第 0 步，自己就松的团） |
+| `TRAP_TEST.json` | 上面全部的数，每一次一行 |
+
+色标的上端是 12 kPa（一对喇叭的波峰处）；点形声阱两对都开，离声阱远的地方比这更高，画成最深的颜色。
+
+### 核对
+
+- `pair_commands` 改过以后，不加 `point` 时和改之前逐位相同：第 25 节的 10 组旋钮（强弱、先后、幅值、直段里最大的声压、团中心的声压）一样。
+- 摊开以后 10 个起点的粒子都在侧壁以内，离别的粒子最近 131 µm。
+- 试算：一个起点（运行 169 第 15 步，方向 0）走 3 步（线形、点形、线形各 1 步），三步走完时宽比起点变了：原样的 −0.2、−0.6、−0.6 %，摊开的 −7.7、−16.2、−21.6 %（头一步力想的是 −7.0、−9.1 %）；同一个试算在服务器上的百分数相同，粒子位置的校验值摊开的那次逐位相同，原样的那次前 9 位相同。
+- 全部 40 次先各走了 3 步（每段 1 步）的小样，40 次都算完；正式那一批的头一步和小样的头一步，40 次的粒子位置都逐位相同（相差 0.0 µm）。
+- 正式 40 次共 1200 步，仿真器每一步自己的检查全部通过。线形时开 2 片、点形时开 4 片，强弱都是 1。
+- 图和三段动画都看过画面（每段 4 张）：画的声压为零的线和底色里的白带重合。"最大的一块只占 0.55"的那一次单独按块上色画出来看过。正式文件夹里的数据图和头两段动画，和核对时看的那一份校验值相同。
+- **笔记本和服务器各算了一遍，比过。** 旋钮：强弱、幅值相同，先后最多差 10⁻¹³ 弧度。粒子位置（每一次里的全部粒子）：头一步走完时 40 次里 36 次逐位相同，40 次都差不到 0.001 µm；10 步走完时最多差 0.010 µm；20 步走完时最多差 0.47 µm；30 步走完时 38 次差不到 0.1 µm，另外两次（运行 470 第 8 步、运行 480 第 17 步，方向 0，原样）各有一个粒子差 1.8、1.3 µm，其余粒子差不到 0.002 µm（这些运行里粒子最多走了 179 µm）。用同样的程序把服务器那一批量了一遍：上面表里四栏的数，除了"大团，原样"一栏里三个本来就很小的数（点形那一段的宽 −0.7 对 −0.8 %，再线形那一段的长 +1.1 对 +1.4 %、长宽比 +1.4 对 +2.0 %），都和笔记本的一样；走完时相机里同样 40 次都是一个团。
+
+### 用时，在哪里跑的
+
+- **仿真在笔记本上**：同时算 6 次，40 次共 19 分 48 秒（1187.8 秒），每次 81–281 秒。出题、量形状、画图、做动画也在笔记本上：一张数据图和三段动画约 2 分钟。
+- **服务器上重跑的一遍**：同时算 15 次，40 次共 5 分 9 秒（309.3 秒），每次 54–180 秒，1200 步仿真器自己的检查全部通过。取回笔记本的：`TRAPPED.npz`、`TRAPPED.json`、`EXECUTED.npz`、日志和 40 次各自的 `outcome.npz`（共 64 MB，取回用了 41 秒），放在 `data/20261212_trap_test_server/`（题目 `PLANS.npz`、`PLANS.json` 是从笔记本那一批抄过去的，两边本来就相同）。
+- **为什么先在笔记本上跑**：用户 12-12 先同意在服务器上跑。正式那一批在服务器上开算约 6 分钟（当时 40 次里算完 4 次）以后，服务器的登录端口连不上了（主机能 ping 通），用户让改在笔记本上跑，等服务器恢复再在服务器上跑一遍。1 小时 23 分钟后服务器重新连上，主机是刚重启的，算了一半的那一批已经停了。
+- **服务器上现在有什么**：传上去的 `worldmodel/planner/pairs.py`、`spectrum.py`、`execute.py`（换成新的，原来的先备份在 `/workspace/scratch/backup_20261212_before_trap_test/`）、`planner/trap.py`、`configs/trap_test.json`（新）、出好的题；试算的文件在 `/workspace/scratch/trap_smoke_20261212/`；重跑的结果在 `data/20261212_trap_test/`（其中 `executions/` 360 MB，含没有取回的仿真器每一步自己的输出 `step_XX/sim`）；重启前算了一半的那一批改名留在 `data/20261212_trap_test/executions_interrupted_20261212/`（136 MB）；日志 `/workspace/scratch/trap_test_20261212.log`（中断的那一批）和 `trap_test_20261212_rerun.log`（重跑的）。服务器上没有删任何东西。
+
+### 读这些数要知道的几件事
+
+- **"摊开"是人为挪出来的。** 把粒子在水平方向上挪开，高度不动，所以是一片扁的、互相不挨着的粒子。真实里怎么得到这样的松团没有试；压实的团怎么重新变松，这个测试没有试（第 27 节在已有的数据里找到了一种旋钮，能把每个粒子挨着的邻居从 6 个降到 4 个上下，降不到这里摊开的 0–0.2 个）。
+- **粒子是 16 个泡一团，摊开时它不会散。** 单个散着的泡在 2.75 MHz 下怎么走，这个测试里没有。
+- **宽和松在这个设计里没有完全分开**：摊开的既更宽又更松。分开看只能靠上面那两组对比（一样宽、一样松），每组是 10 次对 10 次。
+- **只有一个音调（2.75 MHz）、一个强弱、两个方向、10 个起点、3 秒。** 没有叠加低音调（仿真器一次只算一个音调）。
+- **声阱没有跟着团挪**，这次不碍事：团的中心 3 秒里最多挪了 2.3 µm。
+- **点形声阱离瞄准点远了不那么匀**：开算前查过一个离瞄准点 1.3 毫米的大团，离中心 40 µm 处 8 个方向的声压是 3.0–4.3 kPa（瞄准点附近是 4.4–4.8 kPa）。
+- **摊开的大团收拢以后样子不规整**（`trap_large.mp4`）：先压成带尾巴的长条，再被点形声阱收成一团，不是整齐的长条或圆盘。
+- **"力想"的数不等于团会怎么变**（同第 24 节）：对松的团几乎就是它，对压实的团差几十倍。
+
+**自己的判断（没有验证）。** 这个办法的力是对的："压"不扯腰，40 次没有一次被扯开。它真正的限制是"松"只能用一次：每压一下粒子就挨得更近，挨到 5.7–6 个邻居就捏不动了。所以它做得到的是"从一团松的泡出发，一次压成想要的样子"，更像成形，不是来回变形；想来回变，缺的是一个把团重新弄松又不吹散的旋钮（第 27 节找到了一种，"压 → 弄松 → 再压"连起来还没有试）。"团越宽越好捏"这句话，宽不是原因：同样多的泡，摊得越宽就越松，能压的路越长，这才是宽的好处。我的猜测：长条能压多长，取决于开始时摊得多宽（线形声阱只压宽、几乎不压长，长留在摊开时的大小），这一条没有试。
+
+## 27. 在已有的数据里找"把压实的团重新弄松、又不把它吹散"的旋钮（2026-12-12，在服务器上算，没有新的仿真）
+
+**这一节做什么。** 第 26 节的结论是：线形、点形声阱每压一下，团里的粒子就挨得更近，每个粒子挨到 5.7–6 个邻居以后团就捏不动了；想来回变形，缺一组能把压实的团重新弄松的旋钮，而且弄松的时候不能把团吹散。这一节不算新的仿真，只把已经存下来的粒子位置重新量一遍，看这样的事在已有的数据里出现过没有、出现在什么旋钮下。用到的数据：正式的那一批样本（第 12 节，512 条运行，每一步 16 片喇叭的旋钮都是随机抽的），和从这批样本的起点出发的五个测试（第 19、21、23、25、26 节，共 1790 次计算）。
+
+**结论先说。**
+
+- **有这样的旋钮：波峰压在团上，音调按团的大小来取。** 把"音调（MHz）× 团的直径（µm）"当成一个数。这个数在 39–45 之间、团上的声压不小于 6 kPa 时，压实的团 632 步里有 517 步（82 %）一步（0.102 秒）之内每个粒子少挨了 1 个以上的邻居，相机看它还是一个团；散了的 24 步（3.8 %）。这 517 步出自 256 条不同的运行。
+- **团越大，音调越低。** 直径 20–28 µm 的团最合适的是 1.6–1.7 MHz，28–36 µm 的是 1.3–1.4 MHz，36–46 µm 的是 1.0–1.1 MHz，46–58 µm 的是 0.7–0.8 MHz。记成一句话：音调（MHz）≈ 42 ÷ 直径（µm）。
+- **合适的一段很窄，紧挨在"会吹散"的那一段上面。** 这个数再小一点（27–33）时 37 % 的步团散了；小于 20 或者大于 60 时团不变松（原样，或者更紧）。
+- **松到什么程度**：每个粒子挨着的邻居从 6.0 个降到 4.1 个（中位数），直径变成原来的 1.21 倍。没有松到第 26 节摊开的团那样（0–0.2 个）。
+- **松了以后还压得回去**：下一步如果换成高音调（这个数不小于 60），134 步里邻居回到 5.5 个、直径缩回 0.89 倍，没有一步散；团上几乎没有声音的 33 步里它就保持松着（4.3 → 4.4 个）。
+- **直径 58 µm 以上的大团没有找到这样的旋钮**（第 26 节那 5 个大团是 60–81 µm）：同一段里只有 18 步，变松又没散的 4 步，散了的 7 步。
+- **波谷压在团上的旋钮不会弄松**：五个测试里这一类的 1220 次计算（"拉 + 四面压"里另加了一对弱的波峰，也算在内），整次下来每个粒子少挨 1 个以上的只有 5 次。专门只开一对喇叭、波峰压在团上的测试（第 19 节）和上面一致：4 个压实的中团在 1.0 MHz（这个数是 41–45）32 次里 26 次变松，其中 17 次相机看还是一个团。
+
+图和动画在 `figures/20261212_loosen_search/`，数据在 `data/20261212_loosen_search/`。程序：
+
+- `planner/loosen.py`（新）：`measure`（把正式那批的每一步、每个够大的团，和五个测试的每一次计算，都量一遍）、`search`（分格子、数占比、找合适的一段、看下一步）。"每个粒子挨着几个""最大的一块"的算法原来在 `figures/trap.py` 里，挪到这里，两处用同一份。
+- `figures/loosen.py`（新）：一张数据图、一段动画和 `LOOSEN_FIGURES.json`。
+- `figures/trap.py`：改成从 `planner/loosen.py` 取那两样算法，画出来的数和改之前一样（见"核对"）。
+
+### 怎么量
+
+- **粒子、挨着**（同第 26 节）：一个粒子 = 一组 16 个泡。两个粒子表面相隔不到 0.5 µm 算挨着（粘力的作用范围是 0.2 µm）。"每个粒子挨着几个邻居" = 团里各粒子的平均，越小越松。
+- **一行 = 正式那批里一步里的一个团。** 一步开始那一刻，粒子中心落在相机画面里同一个团的轮廓里的那些粒子算一群；少于 10 个粒子的团不量。同一群粒子在这一步开始、结束两个时刻各量一次：每个粒子挨着几个、直径、挨着的粒子连成的最大的一块占几成。一共 52,509 行，出自 475 条运行（其余 37 条里，3 条一步都没有走完，34 条的画面里没有粒子数够 10 个的团）。
+- **直径** = 这群粒子的中心在水平方向上的标准差 × 2√5（均匀的球这样算出来就是它的直径；和第 26 节的"宽度"是同一种算法）。它是按粒子位置算的，不是相机量的。**厚度** = 上下方向的标准差 × 2√5。直径、厚度"变了多少" = 100 × ln（后 ÷ 前），和第 26 节一样：+19.4 就是变成原来的 1.21 倍，+53.9 是 1.71 倍，−12.2 是 0.89 倍。
+- **只看干净的行**（47,201 行）：团没有碰到画面的边；这一步开始、结束时都没有别的粒子挨上它；结束时相机里装着它的那个团没有混进别的泡。这样量到的变化是这个团自己的，不是和别的团并到一起造成的。
+- **压实的** = 这一步开始时每个粒子挨着不少于 5.5 个（16,059 行）。
+- **波峰压在团上** = 这一步的旋钮下，这群粒子所在处的声压幅值按泡数平均不小于 6 kPa（10,059 行）。声压是用存下来的旋钮（16 片各自的强弱、先后）重新算的；一片喇叭开到最大时对准点处是 6 kPa，一对喇叭的波峰处是 12 kPa。
+- **变松了** = 这一步里每个粒子少挨了不少于 1 个。**没散** = 这一步结束时，相机画面里装着这群粒子最多的那个团，还装着它们不少于 95 % 的泡。
+- **合适的一段** = 把"压实的、波峰压在团上"的步按"音调 × 直径"每 3 MHz·µm 分一格，"变松了又没散"不少于 70 %、"散了"不多于 5 % 的那些格子。
+- **五个测试**：每一次计算里主要的团（起点那一刻在它里面的粒子），在每一步开始和走完那一刻各量一次；看整次计算从头到尾变了多少。
+
+### 结果
+
+**先看总数。** 压实的团的 16,059 步里，变松了又没散的占 12.2 %，散了的占 3.2 %。波峰压在团上的 10,059 步里是 16.5 % 和 4.7 %，团上声压不到 6 kPa 的 6,000 步里是 5.0 % 和 0.6 %。所以"变松"这件事本来就不少见，问题是它出在哪些旋钮下。
+
+**按"音调 × 直径"排**（压实的、波峰压在团上；`fig_loosen_tone` 的 b）：
+
+| 音调 × 直径（MHz·µm） | 步数 | 变松了又没散 | 散了 | 直径的中位数变了 |
+|---|---|---|---|---|
+| 小于 21 | 1768 | 0 % | 不到 1 % | 0 % |
+| 21–24 | 322 | 1.9 % | 6.2 % | 0 % |
+| 24–27 | 323 | 11.1 % | 27.6 % | +15.6 % |
+| 27–30 | 335 | 18.5 % | 36.7 % | +40.2 % |
+| 30–33 | 314 | 36.6 % | 37.6 % | +53.9 % |
+| 33–36 | 321 | 64.8 % | 17.1 % | +44.3 % |
+| 36–39 | 302 | 75.5 % | 10.9 % | +35.4 % |
+| **39–42** | 284 | **84.5 %** | 4.2 % | +24.9 % |
+| **42–45** | 348 | **79.6 %** | 3.4 % | +14.2 % |
+| 45–48 | 294 | 59.2 % | 0.7 % | +7.7 % |
+| 48–51 | 324 | 36.4 % | 0.9 % | +3.3 % |
+| 51–54 | 352 | 23.9 % | 0 % | +0.8 % |
+| 54–60 | 597 | 10.2 % | 0.3 % | 0 % |
+| 60–63 | 321 | 5.9 % | 0 % | 0 % |
+| 63–90 | 2236 | 每格不到 3.2 % | 0 % | 0 % |
+
+合适的一段是 39–45。从低往高走，先是"散"（24–33，团被扯开、直径猛涨），再是"松而不散"（36–48），再往上什么都不发生。
+
+**按团的大小看**（`fig_loosen_tone` 的 a；每个直径档里"变松了又没散"最多的音调）：
+
+| 团的直径 | 最合适的音调 | 那一格里变松了又没散 | 散了 | 在合适的一段（39–45）里：步数、变松了又没散、散了、每个粒子少挨几个（中位数） |
+|---|---|---|---|---|
+| 20–28 µm | 1.60–1.70 MHz | 78.3 % | 0 % | 103 步，87.4 %，0 %，2.1 个 |
+| 28–36 µm | 1.30–1.40 MHz（1.15–1.25 MHz 是 78.4 %，但散了的有 14.7 %） | 73.5 % | 3.2 % | 257 步，86.0 %，2.7 %，2.1 个 |
+| 36–46 µm | 1.00–1.10 MHz（0.85–0.95 MHz 是 75.5 %，散了的 16.6 %） | 74.9 % | 1.7 % | 176 步，83.5 %，4.0 %，1.6 个 |
+| 46–58 µm | 0.70–0.80 MHz | 65.9 % | 5.7 % | 78 步，70.5 %，3.8 %，1.4 个 |
+| 58 µm 以上 | 没有哪一格超过 30 % | — | — | 18 步，22.2 %（4 步），38.9 %（7 步），0.6 个 |
+
+20–58 µm 的四档，把音调换成"音调 × 直径"以后曲线叠在一起；58 µm 以上的不跟着这条规律走，而且数据少（每格 8–14 步）。
+
+**要多大的声压**（压实的团、音调 × 直径在 39–45）：团上的声压 0–2 kPa 时 51 步里变松了又没散的占 2.0 %；2–4 kPa 23.6 %；4–6 kPa 49.1 %；6–8 kPa 78.6 %（散了 1.0 %）；8–10 kPa 82.6 %（4.9 %）；10–12 kPa 86.8 %（2.6 %）；12–15 kPa 86.8 %（5.3 %）；15 kPa 以上 71.9 %（9.4 %）。6–15 kPa 之间差不多，再高散的变多。
+
+**变松的那 517 步是什么样。** 每个粒子挨着的邻居：之前 6.0 个（一成到九成的范围 5.6–6.6），之后 4.1 个（2.7–5.2）。从上往下看的直径 +19.4 %（+8.6…+38.7 %），上下方向的厚度 +20.7 %：是整团往四面胀开，不是只往一个方向。挨着的粒子连成的最大的一块占 0.96（一成的步低到 0.67）：团里有小块松脱开，但离得近，相机看还是一个团。团的中心挪了 2.7 µm（中位数）。这些步的音调 0.9–1.6 MHz，团上的声压 6.8–14.8 kPa。
+
+**变松以后的下一步**（`fig_loosen_tone` 的 c）。517 步里有 442 步后面还有一步，相机给的编号、粒子数都没变。按下一步的旋钮分：
+
+| 下一步 | 步数 | 每个粒子挨着几个：变松之前 → 变松之后 → 下一步之后（中位数） | 下一步里散了 | 下一步里直径变了 |
+|---|---|---|---|---|
+| 团上几乎没有声音（不到 3 kPa） | 33 | 6.0 → 4.3 → 4.4 | 0 % | −1.6 % |
+| 波峰压在团上，音调 × 直径小于 20（低音调） | 50 | 5.9 → 4.0 → 5.9 | 2.0 % | −14.6 % |
+| 20–36（会吹散的那一段） | 25 | 5.9 → 3.9 → 5.1 | 20.0 % | +34.6 % |
+| 36–48（接着弄松） | 27 | 5.7 → 3.6 → 3.4 | 22.2 % | +27.3 % |
+| 48–60 | 49 | 5.9 → 3.9 → 4.3 | 6.1 % | −2.9 % |
+| 不小于 60（高音调） | 134 | 6.0 → 4.3 → 5.5 | 0 % | −12.2 % |
+
+没有声音时团保持松着；高音调、低音调都把它压回去，高音调的 134 步里没有一步散。接着再弄松一步（27 步）邻居只从 3.6 降到 3.4 个，却有 22 % 散了。下一步的"音调 × 直径"是按变松以后的直径算的。442 步里其余的 124 步，下一步团上的声压在 3–6 kPa 之间，没有分进表里。
+
+**五个测试里。**
+
+- **波谷压在团上的旋钮都不弄松。** "只开一对喇叭"的波谷 480 次（一步），整次下来每个粒子少挨 1 个以上的 1 次；"保持"（音调是团自己跷跷板频率的 0.8、0.9、1.0 倍，10 步）344 次里 4 次；"音调跟着团走"（10 步）224 次、"声阱的形状"（30 步）40 次里都是 0 次；"拉 + 四面压"（拉的那一对波谷压在团上，其中 100 次再加垂直那一对弱的波峰；10 步）132 次里也是 0 次。合起来 1220 次里 5 次。
+- **只开一对喇叭、波峰压在团上**（一步；波峰处 12 kPa）：0.5 MHz 120 次里 1 次变松，1.0 MHz 31 次，2.0 MHz 12 次，2.75 MHz 0 次。
+- **1.0 MHz 的那 31 次里 26 次出自 4 个压实的中团**（41–45 µm，音调 × 直径 = 41–45，正好在合适的一段里；每个 8 个方向，共 32 次）：每个粒子少挨 1.3 个（中位数；0.7–2.9 个），32 次里 26 次少挨 1 个以上；相机走完时看见一个团的 23 次，两样都占的 17 次。4 个起点分别是：少挨 0.8 个（8 个方向都是一个团）、2.0 个（7 个方向是一个团）、1.3 个（8 个方向相机都看见不止一个团：有一小块、占 14–18 % 的泡松脱开）、1.3 个（8 个方向都是一个团）。和方向没有关系，是哪个团的事。
+- **小团要更高的音调**：最小的那个起点（23 µm）在 2.0 MHz（音调 × 直径 = 46）8 个方向都变松（少挨 1.7–3.5 个），都还是一个团；它在 1.0 MHz、2.75 MHz 下不变。那 4 个中团在 2.0、2.75 MHz 下也不变（最多差 0.2 个）。
+- **大团（60–81 µm）没有弄松**：0.5 MHz（音调 × 直径 = 30–40）时邻居不减（+0.1…+0.6 个），直径却大了 28–65 %，40 次里相机看还是一个团的 13 次：是被扯成几坨，不是变松。1.0 MHz 时少挨 0.1–0.9 个。
+- **松是头几毫秒里的事。** 那 4 个中团的 32 次里，每个粒子挨着的邻居在开声音以后 7 毫秒（中位数）就降到最低（4.4 个），之后声音还开着，又慢慢挨回去一些，0.102 秒走完时是 5.2 个。
+
+### 图和动画（`figures/20261212_loosen_search/`）
+
+| 文件 | 内容 |
+|---|---|
+| `fig_loosen_tone.png`、`.pdf` | a：压实的团、波峰压在团上的那些步里，"变松了又没散"的占百分之几随音调怎么变，每个直径档一条线（58 µm 以上是灰色虚线）；b：同样的步按"音调 × 团的直径"排，蓝 = 变松了又没散，红 = 散了，灰色的一段 = 39–45；c：变松了又没散的团，变松之前、之后、再下一步之后每个粒子挨着几个邻居（点 = 中位数，竖线 = 上下四分位），按下一步的旋钮分三种（括号里 = 步数） |
+| `loosen_one_pair.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，5.9 秒 = 一步（0.102 秒）。"只开一对喇叭"的测试、波峰压在团上，四格：小团（23 µm）在 2.0 MHz；中团（43 µm）在 1.0 MHz；大团（81 µm）在 0.5 MHz；同一个中团在 2.75 MHz（对照）。上 = 粒子在声压幅值的底色上怎么动（波峰压在团上，所以整格都是最深的颜色），虚线 = 起点时相机里的轮廓；下 = 每个粒子挨着几个邻居、直径 ÷ 起点时的直径随时间 |
+| `LOOSEN_FIGURES.json` | 动画四格各是哪个起点、哪个方向、为什么挑它、它的数 |
+
+动画四格按规则挑（不挑好看的）：中团 = 音调 × 直径落在合适的一段里的那些"起点 × 音调"里，变化排在正中的那个；小团、大团 = 换一个音调、音调 × 直径在合适的一段里或者紧挨着它的那些里，最小的和最大的；对照 = 同一个中团在测试里最高的音调。每一格的方向取 8 个方向里变化排在正中的那个。四格的数：小团 5.3 → 2.8 个邻居，相机里一个团；中团 6.6 → 5.3 个（头 6 毫秒先掉到 4.1 个），直径 +11.8 %，一个团；大团 5.5 → 5.7 个，直径 +24.4 %，最大的一块只占 0.47（裂成三坨，挨得近，相机还看成一个团）；对照 6.6 → 6.5 个，直径不变。
+
+### 核对
+
+- **服务器上的数据和笔记本的一样**：正式那批（512 条运行，每条的五个文件都在）和"保持""音调跟着团走""拉 + 四面压""声阱的形状"四个测试在服务器上都有，抽查的文件校验值和笔记本上的相同。"只开一对喇叭"的测试原来只在笔记本上，这次传了上去（题目、汇总和 975 次各自的 `outcome.npz`，83 MB），传完校验值相同。
+- **团上的声压是照存下来的旋钮重算的**：同样的算法在竖通道的点网上算最大的声压，和造样本时记下的一样（抽了 3 步：20530.72、15010.06、22612.27 Pa，都相同）。
+- **正式开算之前先在服务器上试了 3 条运行和每个测试的 1 个起点**，数合情理以后才量全部。
+- **和第 26 节的数对得上**："声阱的形状"10 个起点起点时每个粒子挨着 6.49、6.65、2.80、6.36、6.57、5.50、5.54、5.20、5.24、5.57 个，和第 26 节的一样。`figures/trap.py` 改成共用算法以后重画了一遍，`TRAP_TEST.json` 里的数和改之前完全相同。
+- **"压实的"换一个门槛，结果不变**：改成不少于 5.0 个，39–42、42–45 这两格变松了又没散的是 76.7 %、74.8 %，散了的 5.9 %、3.7 %（临时脚本算的，没有写进 `FOUND.json`）。
+- **取回笔记本的文件和服务器上的校验值相同**（`LOOSEN.npz`、`LOOSEN.json`、`FOUND.json`）。
+- 数据图和动画开头、结尾的画面都看过。
+
+### 用时，在哪里跑的
+
+- **量和找都在服务器上**（用户 12-12 同意做这件事，并要求在服务器上跑）：量全部数据同时算 15 份，13 秒；找几秒。画图、做动画在笔记本上，约 1 分钟。
+- **服务器上现在多了什么**：`worldmodel/planner/loosen.py`（新）；`data/20261211_pair_direction_test/`（新传上去的，83 MB）；`data/20261212_loosen_search/`（结果，4 MB）；试算和临时脚本在 `/workspace/scratch/loosen_20261212/`。没有改动、删除服务器上原有的文件。
+
+### 读这些数要知道的几件事
+
+- **这是从随机旋钮的数据里数出来的，不是专门设计的测试。** 正式那批里团上的声压是 16 片随机的喇叭叠出来的；专门"只开一对喇叭、波峰压在团上"的只有 4 个音调、15 个起点，落在合适的一段里的只有 4 个中团。
+- **量的是一步结束那一刻。** 一步里松得最厉害是在头几毫秒，之后又挨回去一些；步长如果不是 0.102 秒，数会不一样。
+- **"变松"是每个粒子少挨 1 个以上，不是松到能随便捏。** 变松以后是 4.1 个邻居；第 26 节里捏得动的是 0–0.2 个（摊开的）和 2.8 个（自己就松的），5.5 个的大团肯动一半，6.5 个的中团不动。4 个邻居的团在声阱下肯不肯动，这一节的数据里没有，第 28 节试了。
+- **连着弄松两步的数据很少**（27 步），而且第二步散的多。
+- **直径是按粒子位置算的**，和相机量的大小差多少没有算；团被压成长条以后"直径"该怎么取也没有看（这里的团各种形状都有，没有按形状分开）。
+- **58 µm 以上的团没有结论**，数据少，看到的更像被扯开。
+- **合适的一段只有三四个音调宽**（音调每 50 kHz 一个；43 µm 的团是 0.95、1.0、1.05 MHz），偏低一格就进了会吹散的那一段。
+
+**自己的判断（没有验证）。** 这组旋钮是真的：正式那批里 256 条不同的运行都出现了，专门只开一对喇叭的测试里也出现了，"压实的"换一个门槛也不变。它在的位置和第 20 节对得上：第 20 节只算力的时候看到，波峰压在团上、音调是团自己呼吸频率的 1.5–4.5 倍时，团里有一部分被往外推，推得最多的音调是小团 1.4–2.0 MHz、中团 0.9–1.2 MHz；这里弄松小团、中团最合适的音调（1.6–1.7、1.0–1.1 MHz）正落在里面，第 19 节波峰下裂开的也全在那一段。我的猜测是同一件事：团里相邻的部分反着振、互相推开；这一段的低音调那一头推得重，把团扯开（直径涨到 1.5–1.7 倍），高音调那一头推得轻，只把挨着的地方推开一点。这个猜测没有逐个团核对（没有把每一步的音调除以那个团自己的呼吸频率、跷跷板频率；只知道那 4 个中团的 1.0 MHz 是它们跷跷板频率 0.6 MHz 的 1.67 倍，最小的团的 2.0 MHz 是它的 1.9 倍）。它能不能补上第 26 节缺的那一环，这一节的数据答不了，差两件事：4 个邻居够不够松；"压 → 弄松 → 再压"连起来走不走得通。这两件事在第 28 节真算了一遍。
+
+## 28. "弄松 → 压"连起来走一遍：弄松一步 → 线形声阱 → 弄松一步 → 点形声阱 → 弄松一步 → 转过 90° 的线形声阱（2026-12-12，仿真在服务器上跑）
+
+**这一节做什么。** 第 26 节看到：声阱压团不会把它扯断，可是压实的中团（每个粒子挨着 6.4–6.7 个邻居）在声阱下不动。第 27 节在已有的数据里找到一组能把压实的团弄松又不吹散的旋钮（波峰压在团上，音调（MHz）× 团的直径（µm）在 39–45 之间），留下两件没有验证的事：弄松以后够不够松；"弄松 → 压 → 再弄松 → 再压"连起来走不走得通。这一节把两样接起来真算一遍，另算一份不弄松的对照。
+
+**结论先说。**
+
+- **弄松以后声阱压得动，不弄松一点不动。** 弄松的 30 次里，头一个线形声阱的 10 步把团沿头一对连线的方向压窄了 8.6 %（上下四分位 5.9–10.4 %）；最后转过 90° 的线形声阱把垂直的那个方向压窄了 21.3 %（17.1–28.6 %）。不弄松的 30 次里，每一段、每个方向的变化都不到 1 %。
+- **团先朝一个方向变窄，再朝垂直的方向变窄。** 长宽比（沿垂直方向的大小 ÷ 沿头一对连线的大小，再除以起点时的值）：头一个线形声阱以后 1.09（1.05–1.15），点形声阱以后 0.96（0.89–1.06），转过 90° 的线形声阱以后 0.81（0.69–0.90）。来回的幅度（两次合起来变了多少）32 %（19–44 %），对照 0.7 %。30 次里头一次明显变窄（长宽比大于 1.1）的 13 次，第二次明显变窄（小于 1 ÷ 1.1）的 24 次，两次都明显的 10 次。
+- **没有散。** 30 次里 29 次走完时相机看还是一个团（装着它最多的那个团里有它不少于 95 % 的泡），剩下的 1 次是 93.5 %。
+- **每弄松一步，每个粒子少挨 1.0–1.2 个邻居；每压 10 步，又挨回去 0.4–1.1 个。** 依次是 6.57 → 5.27 → 5.77 → 4.62 → 5.69 → 4.61 → 5.29 个。
+- **弄松的那一步会把上一次压出来的形状抹掉。** 头一个线形声阱把长宽比压到 1.09，接着弄松一步它就回到 0.99：刚被压窄的那个方向胀回去得多（+26.7 %），另一个方向胀得少（+13.3 %）。所以形状不是一圈一圈攒起来的，每一次压都从一个差不多圆的松团开始。
+- **点形声阱把松团往中间收**：两个方向各缩 18–19 %，长宽比几乎不变（0.99 → 0.96）。
+- **团一圈比一圈大、一圈比一圈松。** 走完时直径是起点的 1.22 倍（1.16–1.28），每个粒子挨着 5.29 个邻居（起点 6.57 个）。
+- **压主要是头几步的事。** 头一个线形声阱里，被压的方向每一步缩 1.6、1.1、1.5、0.9、0.6、0.5、0.3、0.4、0.5、0.2 %；转过 90° 的那一个里是 3.2、3.5、3.6、1.7、1.5、1.4、1.4、1.2、0.7、0.5 %。
+
+图和动画在 `figures/20261212_cycle_test/`，数据在 `data/20261212_cycle_test/`。程序：
+
+- `planner/cycle.py`（新）：`plan` 出题，`run` 算。一份设置里可以列很多种参数组合（第 29 节的扫描用同一个程序）。
+- `planner/execute.py`：`one_step` 的"一步一定旋钮"原来每次只定一步，现在那个函数可以一次给出后面几步的旋钮（几步的音调可以不同），这几步连成一串交给仿真器；`outcome.npz` 里多存一项 `frame_owner`（每张画面里每个粒子落在相机画面里哪个团的轮廓里）。原来的用法和结果不变。
+- `planner/pairs.py`：加了 `focus_command`（16 片一起开、声音同时到团的中心；第 29 节用）。
+- `figures/cycle.py`（新）：数据图、动画和 `CYCLE_TEST.json`。
+- 设置：`configs/cycle_test.json`。
+
+### 怎么出题
+
+- **起点**："音调跟着团走"测试（第 23 节）的 5 个中团里，起点时每个粒子挨着不少于 5.5 个邻居的 4 个（直径 44.0、44.8、41.3、43.2 µm；挨着 6.49、6.65、6.36、6.57 个）。它们就是第 26 节里原样放进声阱不动的那 4 个。
+- **方向**：头一对喇叭取 8 对里的每一对（8 个方向）。每个起点、每个方向算两次：弄松的、不弄松的。一共 4 × 8 × 2 = 64 次，每次 33 步（3.37 秒）。
+- **一次计算依次做六件事**（一步 0.102 秒）：
+
+| 第几步 | 做什么 | 开哪几片 | 音调 | 每片的强弱 | 团的中心处的声压 | 竖通道里最大的声压 |
+|---|---|---|---|---|---|---|
+| 1 | 弄松 | 头一对的两片，波峰压在团上 | 表里"音调 × 团此刻的直径不小于 42"的最低的一个：0.95–1.05 MHz | 1 | 11.6–12.0 kPa | 12.0 kPa |
+| 2–11 | 线形声阱 | 头一对的两片，波谷压在团上 | 2.75 MHz | 1 | 0–0.2 kPa | 11.9–12.0 kPa |
+| 12 | 弄松 | 同第 1 步，团的直径重新量 | 0.85–0.95 MHz | 1 | 同第 1 步 | 12.0 kPa |
+| 13–22 | 点形声阱 | 头一对和垂直的那一对，四片都是波谷，两对错开四分之一拍 | 2.75 MHz | 1 | 0–0.2 kPa | 16.6–18.2 kPa |
+| 23 | 弄松 | 同第 1 步，团的直径重新量 | 0.70–1.10 MHz | 1 | 同第 1 步 | 12.0 kPa |
+| 24–33 | 线形声阱，转过 90° | 垂直的那一对的两片，波谷压在团上 | 2.75 MHz | 1 | 0–0.2 kPa | 11.9–12.0 kPa |
+
+- 声压都低于 30 kPa 的上限，没有被调小。声阱的音调和强弱同第 26 节。
+- **对照**：弄松的那三步不出声，别的完全一样。
+- **弄松的音调怎么定**：每个弄松的步开始前量一次团的直径，取表里（100 kHz–2.75 MHz，每 50 kHz 一个）"音调 × 直径"不小于 42 的最低的那个音调。42 是第 27 节那一段（39–45）的正中；往高取是因为偏低会吹散、偏高只是松得少。实际用到的"音调 × 直径"是 42.0–44.5。
+- **量直径时只算团的主体**：主要的团的粒子里，表面相隔不到 8.7 µm（相机分不开的距离）的连成一块，取最大的一块。甩出去的小块不算进来，不然直径会被它撑大、音调跟着掉进会吹散的那一段（在笔记本上试算时出过这样的事）。三次弄松之前量到的直径是 41.3–44.8、44.8–52.0、39.5–62.6 µm。
+- **波峰、波谷都对准起点时团的中心**，不跟着团挪。走完时团的中心离起点 1.3 µm（中位数），最多 7.9 µm。
+- **弄松为什么只开一对**：第 27 节的数据里，同样落在 39–45 这一段的 632 步，按开着的喇叭片数分，4–6 片时变松了又没散的占 84 %，7–9 片 81 %，10–12 片 81 %，和开几片关系不大。开 4 片、16 片来弄松放在第 29 节里比。声阱用到两对：点形声阱四片一起开，最后一个线形声阱换成垂直的那一对。
+
+### 怎么量
+
+- 每张画面量一次（一步 5 张，20.4 毫秒一张；一次计算 166 张）。先看相机：起点时主要的团的那些粒子，现在落在相机画面里的哪几个团里。装着它们最多泡的那个团里的粒子叫**主体**，下面的数都只量主体。
+- **每个粒子挨着几个邻居、最大的一块、直径、厚度**：同第 27 节。
+- **沿头一对连线的大小、沿垂直方向的大小** = 主体的粒子在这个方向上位置的标准差 × 2√5（和直径是同一种算法）。两个方向在整次计算里不变。
+- **长宽比** = 沿垂直方向的大小 ÷ 沿头一对连线的大小，再除以起点时的值。头一个线形声阱把团往它那条线上压（沿头一对连线的方向变窄），这个数该大于 1；转过 90° 以后该小于 1。
+- **来回的幅度** = 100 × [ln（头一个线形声阱结束时的长宽比）− ln（转过 90° 的线形声阱结束时的长宽比）]。不动的团是 0。
+- **没散** = 最后一张画面里主体装着主要的团不少于 95 % 的泡（同第 27 节）。
+- 大小"变了百分之几" = 100 × ln（后 ÷ 前），同第 26、27 节。
+
+### 结果
+
+**弄松的 30 次，每一段结束那一刻**（中位数；方括号 = 上下四分位）：
+
+| | 起点 | 弄松以后 | 线形声阱以后 | 弄松以后 | 点形声阱以后 | 弄松以后 | 转过 90° 的线形声阱以后 |
+|---|---|---|---|---|---|---|---|
+| 第几秒 | 0 | 0.10 | 1.12 | 1.22 | 2.24 | 2.35 | 3.37 |
+| 每个粒子挨着几个邻居 | 6.57 | 5.27 [5.22–5.42] | 5.77 [5.69–5.89] | 4.62 [4.46–4.80] | 5.69 [5.63–5.77] | 4.61 [4.50–4.80] | 5.29 [5.11–5.48] |
+| 长宽比 | 1.00 | 1.00 [0.95–1.04] | 1.09 [1.05–1.15] | 0.99 [0.92–1.10] | 0.96 [0.89–1.06] | 0.98 [0.91–1.11] | 0.81 [0.69–0.90] |
+| 沿头一对连线的大小 ÷ 起点时的 | 1.00 | 1.15 | 1.05 | 1.31 | 1.13 | 1.34 | 1.37 |
+| 沿垂直方向的大小 ÷ 起点时的 | 1.00 | 1.13 | 1.15 | 1.32 | 1.07 | 1.27 | 1.06 |
+| 直径 ÷ 起点时的 | 1.00 | 1.13 [1.11–1.14] | 1.10 [1.07–1.11] | 1.32 [1.26–1.36] | 1.11 [1.05–1.15] | 1.31 [1.26–1.42] | 1.22 [1.16–1.28] |
+| 挨着的粒子连成的最大的一块占几成 | 1.00 | 1.00 | 1.00 | 0.89 | 1.00 | 0.81 | 0.98 |
+| 相机看还是一个团（30 次里） | 30 | 30 | 30 | 30 | 30 | 28 | 29 |
+| 团的中心离起点（µm） | 0 | 0.33 | 0.44 | 0.78 | 0.85 | 1.41 | 1.32 |
+
+**不弄松的 30 次**：每个粒子挨着的邻居从头到尾 6.57 个，长宽比 1.00，两个方向的大小、直径都是起点时的 0.99–1.00 倍，30 次相机看都是一个团。来回的幅度 0.7 %（−0.4…+1.5 %），没有一次长宽比大于 1.1 或者小于 1 ÷ 1.1。
+
+**每一段里各变了多少**（弄松的 30 次；每一次自己的 100 × ln（后 ÷ 前），再取中位数；方括号 = 上下四分位）：
+
+| 段 | 沿头一对连线的大小 | 沿垂直方向的大小 | 长宽比 | 厚度 |
+|---|---|---|---|---|
+| 弄松（第 1 步） | +13.6 % [+10.0, +15.0] | +11.9 % [+9.4, +13.9] | −0.3 % | +13.5 % |
+| 线形声阱 | **−8.6 %** [−10.4, −5.9] | +1.2 % [+0.4, +2.5] | +10.0 % [+7.1, +11.6] | −3.6 % |
+| 弄松（第 12 步） | +26.7 % [+18.7, +30.8] | +13.3 % [+7.6, +23.3] | −10.0 % [−18.5, −3.2] | +12.2 % |
+| 点形声阱 | −18.8 % [−23.0, −15.4] | −18.1 % [−22.2, −13.2] | −1.4 % [−4.9, +3.6] | −10.8 % |
+| 弄松（第 23 步） | +16.6 % [+12.8, +25.3] | +19.2 % [+13.9, +23.8] | +4.2 % [−4.0, +8.8] | +12.3 % |
+| 线形声阱，转过 90° | −0.1 % [−2.1, +2.6] | **−21.3 %** [−28.6, −17.1] | −21.5 % [−27.6, −18.7] | −11.6 % |
+
+线形声阱只压它该压的那个方向，另一个方向几乎不变（+1.2 %、−0.1 %）：团是被压窄了，不是被拉长了。第三次压得比第一次多（21.3 % 对 8.6 %），那时团更松（每个粒子挨着 4.61 个，第一次是 5.27 个）、更大（直径是起点的 1.31 倍，第一次是 1.13 倍）。
+
+**弄松的那一步里**：每个粒子挨着的邻居在开声音以后 20 毫秒（第一张画面）就降到 4.72 个，之后声音还开着，又挨回去一些，一步走完时是 5.27 个。和第 27 节看到的一样。
+
+**4 个起点分开看**（弄松的；每个 8 个方向）：
+
+| 起点 | 直径 | 起点时每个粒子挨着 | 算完 | 长宽比：线形声阱以后 / 点形声阱以后 / 转过 90° 的线形声阱以后 | 走完时相机看还是一个团 |
+|---|---|---|---|---|---|
+| 第 169 条运行的第 15 步 | 44.0 µm | 6.49 个 | 8 次 | 1.06 / 0.95 / 0.79 | 8 次 |
+| 第 423 条运行的第 14 步 | 44.8 µm | 6.65 个 | 8 次 | 1.14 / 0.98 / 0.84 | 7 次 |
+| 第 468 条运行的第 4 步 | 41.3 µm | 6.36 个 | 6 次 | 1.10 / 0.91 / 0.86 | 6 次 |
+| 第 48 条运行的第 11 步 | 43.2 µm | 6.57 个 | 8 次 | 1.06 / 0.98 / 0.70 | 8 次 |
+
+4 个起点方向都一样（先大于 1，后小于 1），大小差一些。
+
+### 图和动画（`figures/20261212_cycle_test/`）
+
+| 文件 | 内容 |
+|---|---|
+| `fig_cycle_case.png`、`.pdf` | 蓝 = 弄松的，灰 = 不弄松的对照；线 = 中位数，色带 = 上下四分位；红色的竖条 = 弄松的那一步。a：每个粒子挨着几个邻居随时间；b：长宽比随时间；c：每一次计算一个点，横 = 头一个线形声阱结束时的长宽比，纵 = 转过 90° 的线形声阱结束时的长宽比（右下角那一块 = 先朝一个方向变窄、又朝垂直的方向变窄） |
+| `cycle_case.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，23.4 秒 = 一次计算的 3.37 秒（弄松的步放慢：每 4 毫秒一张；别的步每 20 毫秒一张）。三格同一个放大倍数：弄松的、典型的一次；弄松的、变化最大的一次；第一格同一个起点、同一个方向的对照。上 = 粒子在这一步声压幅值的底色上怎么动（弄松时整格是深色 = 波峰压在团上；声阱时团在浅色的线上或者点上），虚线 = 起点时相机里的轮廓；下 = 每个粒子挨着几个邻居、长宽比随时间，竖线 = 此刻；长宽比的线在相机看团散着的时刻断开 |
+| `CYCLE_TEST.json` | 上面两张表的数、每个起点的数、没算完的是哪几次、动画三格各是哪一次和它的数 |
+
+动画三格按规则挑（不挑好看的）：弄松的、走完时相机看还是一个团的那些次，按来回的幅度排，取排在正中的一次（第 468 条运行的起点，头一对的连线在 33.75°：长宽比 1.14 → 1.21 → 0.83，每个粒子挨着 6.36 → 5.21 个）和最大的一次（第 423 条运行的起点，78.75°：1.15 → 0.99 → 0.56，6.65 → 5.06 个）；对照 = 第一格同一个起点、同一个方向不弄松的那一次（长宽比一直是 1.00–1.03）。
+
+### 核对
+
+- **同一份题目算了两遍，结果逐个数字相同。** 第一遍算完以后给程序加了"把每一步每片喇叭的旋钮存下来"（画动画的底色用），又用最终的程序重算了一遍；两遍的 `CYCLED.npz` 里每一项都相同（差 0）。第一遍的结果留在服务器的 `data/20261212_cycle_test_first_attempt/`。
+- **声压和设计的一样**：弄松时团的中心处 11.6–12.0 kPa，声阱时 0–0.2 kPa（波谷）；竖通道里最大的声压，线形 11.9–12.0 kPa，点形 16.6–18.2 kPa，都低于 30 kPa。
+- **对照不动**，所以弄松的那些次里看到的变化是弄松带来的，不是声阱自己能做到的。
+- **正式开算之前在笔记本上试算了三回**（10 次、4 次、5 次短的计算），第一回发现直径被甩出去的小块撑大的问题，改成只量主体以后才上服务器。
+- **取回笔记本的文件和服务器上的校验值相同**（`CYCLED.npz`、`PLANS.npz`）。
+- 数据图和动画开头、中间、结尾的画面都看过。
+
+### 没算完的 4 次
+
+第 468 条运行的那个起点，头一对是第 4 对、第 8 对的两个方向，弄松的和对照各一次。4 次都是仿真器自己喊停（`PRETRAIN_WALL_GUARD`，第 1 节说过的那条规则）：那一幕里另外一个粒子，沿通道离主要的团 0.77–0.84 mm，漂到了有壁那一段竖通道的尽头。和主要的团没有关系：其中两次是对照，主要的团根本没动。这 4 次不算在上面的数里。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上跑**（用户 12-12 同意）：64 次同时算 15 份，379 秒；一次计算 78 秒（中位数；19–109 秒）。出题、画图、做动画在笔记本上，画图和动画约 2 分钟。
+- **笔记本上有什么**：`data/20261212_cycle_test/` 里是题目（`PLANS.npz`、`PLANS.json`）、汇总（`CYCLED.npz`、`CYCLED.json`）和动画用到的 3 次计算的 `outcome.npz`、`measured.npz`。64 次各自的原始输出只在服务器上。
+
+### 读这些数要知道的几件事
+
+- **只有 4 个压实的中团（41–45 µm），声阱只有 2.75 MHz、强弱 1 一种。** 别的大小、别的弄松和声阱的取法在第 29 节。
+- **大小、长宽比都是按粒子位置算的**，不是相机量的；算法和第 26 节的一样（那里算主要的团的全部粒子，这里只算主体）。两个方向是固定的（头一对的连线和它的垂直方向），团如果转了，这个数会跟着变。
+- **只量主体。** 有小块暂时离开主体时（弄松以后最大的一块只占 0.81–0.89），它不算在大小里。
+- **弄松只做一步、一步 0.102 秒。** 松得最厉害是在头 20 毫秒，步长不一样结果会不一样。
+- **波峰、波谷不跟着团挪。** 这里团只挪了 1 µm 左右，没有影响；挪得远的时候要重新对准。
+- **第三次弄松的音调各次差得多**（0.70–1.10 MHz），因为那时各次团的直径差得多（39.5–62.6 µm）。
+
+**自己的判断。** 第 27 节留下的两件事有了答案。一是够不够松：弄松一步以后每个粒子挨着 5.3 个邻居，声阱就压得动了（被压的方向缩 9 %）；松到 4.6 个时压得更多（21 %）。二是连不连得起来：连得起来，三圈下来 30 次里 29 次还是一个团。不过幅度不大：长宽比在 1.09 和 0.81 之间，第 26 节人为摊开的中团一次能压到 1.49。而且形状攒不起来：每弄松一步，上一次压出来的形状就被抹掉大半，所以多转几圈并不会让条更长；要变得更多，得让每一次压得更多（弄得更松、声阱换个音调或者强弱、压之前多弄松一步），或者换一种弄松时不抹形状的开法。这些在第 29 节里扫。
+
+## 29. "弄松 → 压"的参数扫描：70 种配法，小、中、大的团各 5 个（2026-12-12，仿真在服务器上跑）
+
+**这一节做什么。** 第 28 节只试了一种配法：4 个压实的中团，弄松的"音调 × 直径"取 42、强弱 1，声阱 2.75 MHz、强弱 1。这一节把别的配法扫一遍。第一块把四样参数互相配：弄松的"音调 × 直径"、弄松的强弱、声阱的音调、声阱的强弱（54 种，另加 6 种不弄松的对照）。后面几块在第 28 节那一种配法旁边各换一样（10 种）：弄松时开几片、团上的声压更大、音调不跟着团变、连着弄松两步、不用点形声阱、别的方向。小、中、大的团都算：70 种配法 × 15 个起点 = 1050 次，算完 1010 次。
+
+**结论先说。**
+
+- **最要紧的一样是声阱的强弱。** 声阱开到一对喇叭的波峰 12 kPa，比 6 kPa：来回的幅度（中位数）小团 17 % 对 7 %，中团 25 % 对 3 %，大团 29 % 对 11 %；量形状的时候没散的占 96 % 对 87 %、95 % 对 78 %、77 % 对 47 %。6 kPa 的声阱压不动，也收不拢被弄松的团。12 kPa 是这次扫的最大的一档。
+- **弄松的"音调 × 直径"要按团的大小取。** 小团、中团取 36（这次扫的最小的一档，弄得最松）变得最多：中团 36、42、48 三档的来回的幅度是 41 %、18 %、4 %，可是取 36 时量的时候没散的只有 66 %（42 是 95 %，48 是 99 %）。大团取 36 会散（没散的只有 33 %），取 48（最大的一档，弄得最轻）最稳（86 %）。
+- **声阱的音调（1.5、2.0、2.75 MHz）看不出一致的差别**：小团 9、13、11 %，中团 5、20、11 %，大团 29、19、19 %。
+- **弄松的强弱**：小团、中团越强变得越多，也越容易散；大团团上 6–9 kPa 比 12 kPa 好。
+- **每一档大小都找到了比第 28 节更好的配法**（声阱 12 kPa；声阱的三种音调合在一起，每种 13–15 次）：
+
+| | 挑出来的弄松 | 来回的幅度 | 量的时候没散 | 两个方向都明显变窄 | 第 28 节的弄松（42、12 kPa）：幅度 / 没散 / 两个方向 | 不弄松：幅度 / 两个方向 |
+|---|---|---|---|---|---|---|
+| 小团 | 36、12 kPa | 56 %（14–121 %） | 15 次里 15 次 | 60 % | 16 % / 14 次 / 33 % | 0 % / 13 % |
+| 中团 | 36、6 kPa | 55 %（39–71 %） | 13 次里 13 次 | 62 % | 47 % / 13 次 / 31 % | 1 % / 0 % |
+| 中团 | 36、12 kPa | 84 %（59–92 %） | 13 次里 11 次 | 77 % | 同上 | 同上 |
+| 大团 | 48、6 kPa | 35 %（18–42 %） | 15 次里 15 次 | 53 % | 35 % / 12 次 / 20 % | 11 % / 7 % |
+
+- **弄松时多开几片没有用。** 开 4 片、16 片、一对加垂直那一对兜着，中团来回的幅度是 37 %、38 %、34 %；只开一对、换四个方向是 31–52 %。差别在各个方向本来的起伏之内。团上的声压加到 18 kPa（4 片）也一样（中团 38 %，大团 57 %，四个方向 30–61 %）。
+- **弄松的音调要跟着团变。** 三次弄松都按起点时的直径取，中团掉到 10 %（跟着变是 31–52 %）。
+- **点形声阱那一段不能省。** 去掉它、只在两个垂直的方向之间来回压，中团走完时直径是起点的 1.56 倍（有点形声阱时 1.25 倍），大团不再来回变（6 %）。
+- **连着弄松两步太多了**：中团 5 次里只有 2 次量的时候没散，大团 5 次里 1 次。
+- **同一种配法在不同的起点上差得很多**（小团挑出来的那一格，5 个起点是 −17、56、102、126、136 %）。一格只有 5 个起点，单看一格不可靠，所以上面的数都是把几格合起来算的。
+- **第 28 节的两个弱点还在。** 弄松会抹掉上一次压出来的形状；变得最多的配法也是最容易散的。中团"36、12 kPa"那一种，13 次里只有 4 次从头到尾每一段结束时都是一个团，其余的中途散开过、又被声阱收回来。
+- **挑出来的配法都落在扫的范围的边上**：小团、中团的"音调 × 直径"是最小的一档，大团是最大的一档，声阱的强弱是最大的一档。真正最好的可能在范围外面。
+
+图和动画在 `figures/20261212_cycle_scan/`，数据在 `data/20261212_cycle_scan/`。程序同第 28 节（`planner/cycle.py` 出题和算，`figures/cycle.py` 的 `scan` 画图、做动画、写 `CYCLE_SCAN.json`），设置是 `configs/cycle_scan.json`。
+
+### 扫了什么
+
+- **起点**："音调跟着团走"测试（第 23 节）的全部 15 个起点，不管起点时紧不紧。
+
+| 档 | 直径 | 主要的团有几个粒子 | 起点时每个粒子挨着几个邻居 |
+|---|---|---|---|
+| 小团（5 个） | 20.4–30.1 µm | 9、9、12、12、23 | 4.44–6.09 |
+| 中团（5 个） | 41.3–44.8 µm | 45–77 | 4 个压实的 6.36–6.65（就是第 28 节那 4 个），1 个本来就松的 2.80 |
+| 大团（5 个） | 59.5–81.0 µm | 102–122 | 5.20–5.57 |
+
+- **70 种配法**（每种在 15 个起点上各算一次）：
+
+| 块 | 换的是什么 | 取值 | 几种 |
+|---|---|---|---|
+| 1 | 四样互相配 | 弄松的"音调 × 直径"36、42、48 × 弄松的强弱 0.5、0.75、1（对准点处的波峰 6、9、12 kPa）× 声阱的音调 1.5、2.0、2.75 MHz × 声阱的强弱 0.5、1（一对喇叭的波峰 6、12 kPa） | 54 |
+| 1 | 不弄松的对照 | 每一种声阱（3 种音调 × 2 种强弱）一组 | 6 |
+| 2 | 弄松时开哪几片 | 4 片（头一对和垂直那一对同时到）；16 片（同时到团的中心）；头一对的波峰加垂直那一对的波谷（一边弄松一边兜着）。团上的声压都还是 12 kPa | 3 |
+| 3 | 团上的声压更大 | 4 片，18 kPa | 1 |
+| 4 | 弄松的音调不跟着团变 | 三次弄松都按起点时的直径取 | 1 |
+| 5 | 顺序 | 每次压之前连着弄松两步（36 步）；不用点形声阱，"弄松 1 步 + 线形声阱 7 步"在两个垂直的方向之间来回换两遍（32 步） | 2 |
+| 6 | 头一对的方向 | 第 3、5、7 对（33.75°、168.75°、123.75°）；别的组都用第 1 对（78.75°） | 3 |
+
+- 第 2–6 块除了换的那一样，别的都是第 28 节的配法：42、强弱 1、只开头一对、音调跟着团变、声阱 2.75 MHz、强弱 1、"弄松 → 线 → 弄松 → 点 → 弄松 → 转过 90° 的线"。
+- **弄松实际用到的音调**（表里每 50 kHz 一个，取"音调 × 团此刻的直径"不小于设定值的最低的那个；第一块里）：小团 0.70–2.60 MHz，中团 0.50–1.30 MHz，大团 0.40–1.05 MHz。
+- **声压**：竖通道里最大的声压，弄松时 6.0–18.0 kPa；线形声阱 6.0 或 11.9–12.0 kPa；点形声阱 8.4–10.5 或 16.7–21.0 kPa。都低于 30 kPa 的上限，没有被调小。声阱时起点时团的中心处是 0–0.4 kPa（波谷）。
+
+### 怎么量
+
+同第 28 节（每张画面量主体；长宽比；来回的幅度；没散）。这一节多了三样：
+
+- **量的时候没散**：量长宽比的两个时刻（头一个线形声阱结束、最后一个转过 90° 的线形声阱结束），相机看都是一个团。散着的时候主体只是最大的那一块，量到的不是整个团的形状。大团常这样：动画里那个大团弄松以后有 0.2 秒在相机里是两块，那时算出来的长宽比是 1.75，合回一块以后是 0.91。所以这一节里"来回的幅度"只算量的时候没散的那些次，"两个方向都明显变窄""朝对的方向"也要求量的时候没散。
+- **两个方向都明显变窄**：头一个线形声阱以后长宽比大于 1.1，最后小于 1 ÷ 1.1（同第 28 节），并且量的时候没散。占算完的次数的百分之几。
+- **朝对的方向 / 朝反的方向**：量的时候没散，并且来回的幅度大于 +10 %（先沿头一对的方向变窄、后沿垂直的方向变窄，是声阱要它变的方向）/ 小于 −10 %（反过来）。
+- **合起来看**：一格（一种配法 × 一档大小）只有 5 个起点，所以把几格合起来算中位数和四分位。
+
+### 结果
+
+**每样参数单看**（第一块里弄松的那些次；别的三样各种取法都合在一起。每格 = 来回的幅度的中位数；量的时候没散的占算完的几成；两个方向都明显变窄的占几成）：
+
+| 参数 | 取值 | 小团 | 中团 | 大团 |
+|---|---|---|---|---|
+| 弄松的"音调 × 直径" | 不弄松 | 0 %；100 %；10 % | 1 %；100 %；0 % | 9 %；100 %；3 % |
+| | 36 | 26 %；88 %；27 % | 41 %；66 %；28 % | 17 %；33 %；3 % |
+| | 42 | 9 %；90 %；14 % | 18 %；95 %；18 % | 29 %；67 %；13 % |
+| | 48 | 8 %；97 %；11 % | 4 %；99 %；6 % | 17 %；86 %；24 % |
+| 弄松的强弱（对准点处的波峰） | 0.5（6 kPa） | 7 %；97 %；13 % | 4 %；92 %；21 % | 17 %；69 %；16 % |
+| | 0.75（9 kPa） | 10 %；91 %；19 % | 13 %；86 %；13 % | 28 %；62 %；18 % |
+| | 1（12 kPa） | 15 %；87 %；20 % | 18 %；81 %；19 % | 20 %；54 %；8 % |
+| 声阱的音调 | 1.5 MHz | 9 %；83 %；18 % | 5 %；85 %；13 % | 29 %；60 %；16 % |
+| | 2.0 MHz | 13 %；96 %；17 % | 20 %；88 %；19 % | 19 %；67 %；17 % |
+| | 2.75 MHz | 11 %；96 %；18 % | 11 %；87 %；19 % | 19 %；59 %；9 % |
+| 声阱的强弱（一对喇叭的波峰） | 0.5（6 kPa） | 7 %；87 %；10 % | 3 %；78 %；4 % | 11 %；47 %；6 % |
+| | 1（12 kPa） | 17 %；96 %；25 % | 25 %；95 %；31 % | 29 %；77 %；21 % |
+
+每一行合了 72–135 次（不弄松的那一行 24–30 次）。这张表把好的和差的配法混在一起，所以数都不大；它只用来看每一样参数往哪边好。
+
+**声阱 12 kPa 时，每一种弄松**（声阱的三种音调合在一起。每格 = 来回的幅度的中位数（上下四分位）；量的时候没散的次数 / 算完的次数；两个方向都明显变窄的占算完的几成；朝对的方向 / 朝反的方向各占算完的几成。粗体 = 这一档大小挑出来的）：
+
+| 弄松："音调 × 直径"、对准点处的波峰 | 小团 | 中团 | 大团 |
+|---|---|---|---|
+| 36、6 kPa | 26 %（−14…73）；15 / 15；13 %；60 / 33 | **55 %（39…71）；13 / 13；62 %；92 / 8** | 35 %（3…48）；8 / 15；0 %；33 / 0 |
+| 36、9 kPa | 42 %（8…56）；13 / 15；33 %；60 / 7 | 51 %（39…74）；9 / 13；31 %；62 / 0 | 11 %（0…58）；8 / 15；13 %；27 / 7 |
+| 36、12 kPa | **56 %（14…121）；15 / 15；60 %；80 / 7** | **84 %（59…92）；11 / 13；77 %；85 / 0** | 3 %（1…37）；6 / 15；0 %；13 / 7 |
+| 42、6 kPa | 6 %（−14…55）；15 / 15；13 %；47 / 40 | 30 %（17…37）；13 / 13；38 %；77 / 0 | 16 %（8…28）；14 / 15；7 %；60 / 7 |
+| 42、9 kPa | 17 %（3…50）；15 / 15；33 %；73 / 20 | 18 %（14…41）；13 / 13；15 %；77 / 8 | 41 %（33…59）；11 / 15；33 %；73 / 0 |
+| 42、12 kPa（第 28 节的） | 16 %（−7…82）；14 / 15；33 %；53 / 20 | 47 %（25…58）；13 / 13；31 %；85 / 0 | 35 %（22…44）；12 / 15；20 %；73 / 7 |
+| 48、6 kPa | 16 %（−13…34）；15 / 15；20 %；53 / 33 | 2 %（−1…5）；13 / 13；15 %；23 / 0 | **35 %（18…42）；15 / 15；53 %；93 / 0** |
+| 48、9 kPa | 2 %（−12…21）；14 / 15；7 %；40 / 27 | 8 %（2…18）；13 / 13；8 %；38 / 0 | 22 %（5…45）；15 / 15；40 %；67 / 7 |
+| 48、12 kPa | 12 %（−10…27）；14 / 15；13 %；47 / 27 | 14 %（1…18）；13 / 13；0 %；54 / 0 | 28 %（10…38）；15 / 15；27 %；73 / 7 |
+| 不弄松 | 0 %（−8…33）；15 / 15；13 %；40 / 27 | 1 %（1…4）；12 / 12；0 %；25 / 8 | 11 %（9…19）；15 / 15；7 %；67 / 0 |
+
+- **中团**最清楚：不弄松一点不动；"音调 × 直径"越小变得越多；取 36 时团上 6 kPa 就够了，而且 13 次都没散。
+- **大团**不弄松也会被 12 kPa 的声阱压动一点（11 %，三分之二朝对的方向），和第 26 节看到的一样。弄松以后多出来 20 个百分点左右；弄得重了（36）就散。
+- **小团**不弄松时长宽比自己也乱变（朝对的 40 %、朝反的 27 %；个别起点 −50 %、+157 %）：5 个小团里 4 个本来就没压实（挨着 4.4–5.3 个邻居），而且只有 9–12 个粒子，声阱一压就换了排法。弄松以后朝对的方向的多了（"36、12 kPa"是 80 % 对 7 %），可是小团的数要打折扣看。
+- 不弄松的中团里朝对的方向的那 25 %（12 次里 3 次），都是本来就松的那一个起点（来回的幅度 11–18 %）。
+
+**声阱 6 kPa 时**哪一种弄松都不行：中团 9 种弄松的来回的幅度是 −9…18 %，两个方向都明显变窄的 0–15 %，"音调 × 直径"取 36 时量的时候没散的只有 36–54 %。弄松了却收不回来。
+
+**各换一样的那 10 种**（每档大小 5 个起点；每格 = 来回的幅度的中位数；量的时候没散的次数 / 算完的次数；两个方向都明显变窄的次数）：
+
+| 配法 | 小团 | 中团 | 大团 |
+|---|---|---|---|
+| 第 28 节的配法（第 1 对，78.75°） | 22 %；5 / 5；2 | 52 %；5 / 5；2 | 35 %；4 / 5；1 |
+| 换方向：第 3 对（33.75°） | 67 %；5 / 5；5 | 31 %；5 / 5；1 | 30 %；1 / 5；1 |
+| 换方向：第 5 对（168.75°） | 65 %；5 / 5；3 | 37 %；5 / 5；1 | 61 %；4 / 5；2 |
+| 换方向：第 7 对（123.75°） | 41 %；5 / 5；1 | 46 %；5 / 5；3 | 50 %；4 / 5；2 |
+| 弄松开 4 片 | 51 %；5 / 5；2 | 37 %；5 / 5；3 | 46 %；3 / 5；1 |
+| 弄松开 16 片 | 62 %；5 / 5；3 | 38 %；5 / 5；3 | 33 %；3 / 5；1 |
+| 弄松时垂直那一对兜着 | 45 %；5 / 5；2 | 34 %；4 / 4；2 | 19 %；3 / 5；1 |
+| 4 片，团上 18 kPa | 65 %；5 / 5；4 | 38 %；4 / 5；2 | 57 %；4 / 5；0 |
+| 弄松的音调不跟着团变 | 34 %；5 / 5；2 | **10 %**；5 / 5；2 | 42 %；4 / 5；2 |
+| 连着弄松两步 | 49 %；5 / 5；3 | 105 %；**2 / 5**；2 | 8 %；**1 / 5**；0 |
+| 不用点形声阱，来回压两遍 | 40 %；5 / 5；2 | 50 %；4 / 5；1 | **6 %**；4 / 5；1 |
+
+- 头四行是同一种配法换四个方向，它们之间的差（中团 31–52 %，小团 22–67 %，大团 30–61 %）就是"5 个起点的中位数"本身的起伏。后面几行要比这个起伏大，才算真有差别。
+- 这样看，**开 4 片、16 片、兜着、18 kPa 都没有看得出的好处**。
+- 比起伏差得多的有三处：音调不跟着团变时的中团（10 %）；连着弄松两步时散的多（中团、大团）；不用点形声阱时的大团（6 %）。
+- 不用点形声阱时团越走越大：走完时直径是起点的 1.14、1.56、1.28 倍（小、中、大），第 28 节的配法是 1.05、1.25、1.18 倍。
+
+### 图和动画（`figures/20261212_cycle_scan/`）
+
+| 文件 | 内容 |
+|---|---|
+| `fig_cycle_scan.png`、`.pdf` | 第一块的全部 60 种配法。左、中、右 = 小、中、大的团。纵 = 弄松的"音调 × 直径"和对准点处的波峰，最下一行 = 不弄松；横 = 声阱的音调和一对喇叭的波峰。颜色 = 来回的幅度（量的时候没散的那几次的中位数，不到 3 次的格子不上色）；红色的斜线 = 这一格里有量的时候散着的；黑框 = 画进动画的那一种 |
+| `cycle_scan.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，17.4 秒 = 一次计算的 3.37 秒（每 20 毫秒一张）。三格 = 小、中、大的团各一次，每格自己的放大倍数（各有比例尺）。上 = 粒子在这一步声压幅值的底色上怎么动，虚线 = 起点时相机里的轮廓；下 = 每个粒子挨着几个邻居、长宽比随时间，竖线 = 此刻。长宽比的线在相机看团散着的时刻断开 |
+| `CYCLE_SCAN.json` | 70 种配法 × 三档大小每一格的数；每样参数单看、声阱的三种音调合起来、弄松的 9 种合起来的数；第 28 节的配法四个方向合起来的数；动画三格各是哪一次 |
+
+动画三格按规则挑：每一档大小，在第一块里"算完不少于 4 次、量的时候都没散"的那些格子中，取来回的幅度（中位数）最大的一格，再取这一格里幅度排在正中的那个起点（个数是双数时取靠下的）。
+
+| 格 | 起点 | 配法 | 弄松用的音调 | 长宽比：弄松 / 线 / 弄松 / 点 / 弄松 / 转过 90° 的线以后 | 每个粒子挨着几个邻居（起点 → 最后） |
+|---|---|---|---|---|---|
+| 小团 | 第 5 条运行的第 10 步，20.4 µm，9 个粒子 | 36、12 kPa；声阱 2.75 MHz、12 kPa | 1.80、1.75、1.90 MHz | 1.07 / 2.36 / 2.01 / 0.95 / 1.03 / 0.86 | 4.67 → 4.89 |
+| 中团 | 第 423 条运行的第 14 步，44.8 µm | 36、12 kPa；声阱 2.0 MHz、12 kPa | 0.85、0.70、0.70 MHz | 1.24 / 1.43 / 1.63 / 1.54 / 1.12 / 0.77 | 6.65 → 5.35 |
+| 大团 | 第 65 条运行的第 13 步，81.0 µm | 48、6 kPa；声阱 1.5 MHz、12 kPa | 0.60、0.55、0.60 MHz | 1.73（这一刻散着）/ 1.18 / 1.42（散着）/ 0.93 / 0.94 / 0.81 | 5.50 → 5.77 |
+
+这三格各自那一格的来回的幅度是 102 %、77 %、38 %。它们是 60 格里最高的，带着运气：同一种弄松把声阱的三种音调合起来是 56 %、84 %、35 %（上面的表）。
+
+### 核对
+
+- **扫描里和第 28 节一样的那一种配法，在那 4 个中团上的结果和第 28 节逐个数字相同**（每一步结束时的长宽比、每个粒子挨着几个邻居，差 0；弄松用的音调相同）。两次是分开算的。
+- **声压和设计的一样**（上面"扫了什么"里的范围），没有一步碰到 30 kPa 的上限。
+- **发现并改掉了一处量法的问题**：大团有时在量长宽比的那一刻是散着的，量到的只是最大的那一块。改成只认量的时候没散的那些次以后，"4 片、团上 18 kPa"在大团上原来看着突出的 73 % 变成 57 %，落回四个方向的起伏之内。第 28 节不受影响：那里 30 次在头一个线形声阱结束时都没散，重算以后数字不变。
+- **取回笔记本的文件和服务器上的校验值相同**（`CYCLED.npz`、`CYCLED.json`、`PLANS.npz`、`PLANS.json`，动画用的 3 次计算的 `outcome.npz`、`measured.npz`）。
+- 数据图和动画开头、中间、结尾的画面都看过。
+
+### 没算完的 40 次
+
+都在两个中团的起点上：第 423 条运行的那个 17 次，第 468 条运行的那个 23 次（第 28 节没算完的 4 次也是它）。第一块里 39 次（弄松的、对照的都有），后面几块里 1 次。40 次都是仿真器自己喊停（`PRETRAIN_WALL_GUARD`）。其中 37 次看得到是哪个粒子：那一幕里另外一个团的粒子，起点时离主要的团 0.49–0.73 mm，漂到了有壁那一段竖通道的尽头。另外 3 次最后存下来的那张画面里还没有粒子到尽头（喊停发生在两张画面之间），最靠近尽头的也是那几个远处的粒子。停在第一段 2 次、第二段 31 次、第三段 7 次。这 40 次不算在上面的数里；所以中团每格是 3–5 个起点。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上跑**（用户 12-12 同意）：1050 次同时算 15 份，7251 秒（2 小时 1 分）；一次计算 83 秒（中位数；4–221 秒，大团最慢）。画图、做动画在笔记本上，约半分钟。
+- **笔记本上有什么**：`data/20261212_cycle_scan/` 里是题目（`PLANS.npz`、`PLANS.json`）、汇总（`CYCLED.npz`、`CYCLED.json`）和动画用到的 3 次计算的 `outcome.npz`、`measured.npz`。1050 次各自的原始输出只在服务器上（1.3 GB）。
+
+### 读这些数要知道的几件事
+
+- **一格只有 5 个起点，起点之间差得很多。** 图里单看一格不可靠；黑框那一格是 60 格里挑的最高的，会偏高。结论按合起来的数说。
+- **挑配法和量结果用的是同样的 15 个起点。** 挑出来的那几种在没用过的起点上会怎样，没有试。
+- **小团只有 9–23 个粒子**，长宽比是按粒子位置算的，几个粒子换个位置就变很多；不弄松时它也乱变。小团的数只能看方向。
+- **第一块只用了一个方向（第 1 对）。** 同一种配法换方向，来回的幅度能差 20–45 个百分点。
+- **"量的时候没散"只管两个时刻。** 中途散开、后来又被声阱收回来的也算没散。每一段结束时都没散的要少得多：第一块里弄松的那些次，小团 81 %，中团 74 %，大团 40 %。
+- **小团弄松用的音调高，对准点处的声压比设的低**：强弱 1 时是 7.2–12.0 kPa（中位数 11.0 kPa；低于 10 kPa 的都在 1.3–2.2 MHz），中团、大团是 10.6–12.0 kPa。
+- **来回的幅度只比两个时刻**（头一个线形声阱以后、最后）。形状是在哪一段变出来的，要看长宽比那几个数：大团头一次压常常没压动（"4 片、18 kPa"那一种，5 次里没有一次头一次压到 1.1 以上），变化都在最后一次压。
+- **声阱最强只扫到 12 kPa，"音调 × 直径"只扫了 36–48。**
+- 别的同第 28 节：大小按粒子位置算；只量主体；波峰、波谷不跟着团挪（走完时团的中心离起点，中位数 1.4–2.9 µm，最多 41 µm）。
+
+**自己的判断。** 这次扫描有三处往前走了。一是每一档大小都有了比第 28 节好的配法：中团"两个方向都明显变窄"的从 31 % 到 62–77 %，小团从 33 % 到 60 %，大团从 20 % 到 53 %。二是知道了哪几样要紧、哪几样不要紧：声阱要强；"音调 × 直径"要按团的大小取（小、中团往小取，大团往大取）；声阱的音调、弄松时开几片、头一对的方向不要紧。三是知道了顺序里哪一段不能动：点形声阱不能省，弄松的音调要跟着团变，弄松一步就够。没有往前走的也有两处：形状还是攒不起来；变得多和不散还是互相顶着。还有一件事没有做完：挑出来的配法都在扫的范围的边上，而且只在挑它们用的那 15 个起点上看过。下一步该做的是把这三种配法放到没用过的起点上验证，同时把范围往边外延：小团、中团的"音调 × 直径"往 36 以下取，大团往 48 以上取，声阱的强弱加到 1.5（点形声阱到 25–32 kPa，贴着 30 kPa 的上限；再大就会被调小）。
+
+## 30. "弄松 → 压"的第二轮扫描：把声阱加强，要一眼看得出的形变；中团、大团的结果（2026-12-12 夜至 12-13，仿真在服务器上跑；小团还没算）
+
+**这一节做什么。** 第 29 节挑出来的配法都落在扫的范围的边上，而且只在挑它们用的那 15 个起点上看过。用户 12-12 夜同意再算一轮，并且说"我需要的是明显的形变"。所以这一轮做三件事：把范围往边外延（声阱的强弱从一对喇叭波峰 12 kPa 加到 18、24、30 kPa，"音调 × 直径"从 36–48 延到 24–60）；再挑 27 个没用过的起点，新起点的头一对喇叭在 8 个方向里轮着取；判断的标准从"变了一成"改成"一眼看得出"。一共 42 个起点 × 80 种配法 = 3360 次。**中团（1200 次）和大团（960 次）已全部算过，这一节报告的就是它们；小团的 1200 次只算了 45 次，按用户 12-13 的要求先停着，这一节不报告小团。**
+
+**"一眼看得出"是这样定的**（自己定的标准，用户可以改；改它不用重算）：头一个线形声阱结束时，长宽比变到起点的 1.5 倍以上；最后那个转过 90° 的线形声阱结束时，变到起点的 1.5 分之一以下；这两个时刻相机看都是一个团。下面说"两个方向都明显"就是这三条都满足。
+
+**结论先说。**
+
+- **中团做到了明显的形变。** 先弄松一步（"音调 × 直径"取 36、团上 12 kPa），再用加强了的声阱压：15 个起点里 11 个（73 %）两个方向都明显。头一个方向压完，长宽比的中位数是 1.91–1.95；转过 90° 压完是 0.51–0.56。也就是先变成约 2 倍长，再变成另一个方向约 2 倍长。只看头一个方向，15 个里 14–15 个明显。
+- **要紧的是声阱够强。** 同一种弄松，一对喇叭的声阱 12、18、24、30 kPa："两个方向都明显"的占 7 %、33 %、60 %、73 %。第 29 节的声阱（12 kPa）达不到"一眼看得出"。
+- **三对喇叭合成的声阱，和一对喇叭开到通道的上限一样好，而且每片喇叭都不超过单片的上限。** 一对喇叭开到 30 kPa 是每片 15 kPa，超过了造样本时定的单片上限 6 kPa（用户 12-08 确认的）。三对喇叭（头一对加两边紧挨着的两对）每片最多 6 kPa，合起来在团的位置一样陡：中团 73 % 对 73 %，大团 33 % 对 33 %。
+- **不弄松就压不动。** 压实的中团，声阱开到 30 kPa 或者用三对喇叭，长宽比还是 1.03 → 1.00，15 个起点里没有一个明显。弄松和强声阱两样都要有。
+- **弄松的取法范围很窄。** 中团"音调 × 直径"取 30、36、42、48（团上 12 kPa、声阱开到上限）：53 %、73 %、7–20 %、0 %。取 24 会散（量的时候没散的只有 60–67 %），取 48 以上弄不松。团上 6 kPa 的弄松最多 60 %。
+- **大团还没有可靠的配法。** 最好的两格都只有 33 %（12 个起点里 4 个），新挑的 7 个起点里只有 1 个。只看一个方向好一些：头一个方向明显的最多 58 %，垂直方向最多 75 %。
+- **头一个方向的结果是确定的，第二个方向的结果带着运气。** 挑出来的配法在笔记本上又算了一遍（同样的起点、同样的旋钮，一共 33 次）。头一个线形声阱结束时的长宽比和服务器上的一样（差的中位数是 0.000001）；可是从第二次弄松起两边就走岔了，最后的长宽比差 0.16（中位数），最多差 1.27。中团挑出来的那一种：服务器上 15 个起点里 11 个两个方向都明显，笔记本上 12 个，可是两边结论一样的起点只有 8 个。所以"73 %"说的是做到的机会有多大，不是哪几个起点做得到。
+- **挑配法和量结果用的是同一批起点，数会偏高一点。** 每次留出一个起点、在剩下的起点上挑配法、再看留出的那个：中团 60–73 %，大团 8–17 %。服务器上中团以前的 5 个起点 5 个都行、新挑的 10 个 6 个行；笔记本上再算是 4 个、8 个。所以新起点并不更难，那个差别是运气。
+- **另外试的几样都没有更好**：弄松时团上加到 18 kPa、声阱的音调换成 1.5 MHz、不用点形声阱。朝同一个方向连着做 5 遍，形变不会一遍遍攒起来，中团反而越来越容易散。
+
+| | 挑出来的配法 | 头一个方向压完的长宽比 | 转过 90° 压完的长宽比 | 头一个方向明显 | 垂直方向明显 | 两个方向都明显 | 量的时候没散 | 留出一个起点再挑 |
+|---|---|---|---|---|---|---|---|---|
+| 中团，每片不超过单片上限 | 弄松 36、12 kPa；三对喇叭的声阱 | 1.91（1.62–2.38） | 0.55（0.52–0.63） | 100 % | 73 % | 73 % | 93 % | 73 % |
+| 中团，不管单片上限 | 弄松 36、12 kPa；一对喇叭 30 kPa | 1.95（1.67–2.33） | 0.51（0.42–0.62） | 93 % | 80 % | 73 % | 93 % | 60 % |
+| 大团，每片不超过单片上限 | 弄松 30、12 kPa；三对喇叭的声阱 | 1.97（1.81–2.28） | 0.66（0.37–1.13） | 58 % | 33 % | 33 % | 42 % | 8 % |
+| 大团，不管单片上限 | 弄松 42、12 kPa；一对喇叭 30 kPa | 1.41（1.33–2.08） | 0.63（0.56–0.67） | 42 % | 67 % | 33 % | 92 % | 17 % |
+
+（长宽比是中位数和上下四分位，只算那一刻没散的；百分数是占算完的次数，中团 15 次、大团 12 次。）
+
+图在 `figures/20261212_cycle_extend/`，数据在 `data/20261212_cycle_extend/`。程序同第 28、29 节：`planner/cycle.py`（这一轮加了 `starts` 再挑一批起点、三对喇叭的声阱、`gather` 把已经量完的汇成表、`run` 最后可以写只算哪几次），`figures/cycle.py` 的 `extend` 画图、做动画、写 `CYCLE_EXTEND.json`（最后可以写另算了一遍的那些次在哪个文件夹，动画用它的数）。设置是 `configs/cycle_extend.json`。在笔记本上重算的那些次在 `data/20261212_cycle_extend_movie/`。
+
+### 扫了什么
+
+- **起点**（中团、大团；小团的见 `data/20261212_cycle_extend_starts/PLANS.json`）：
+
+| 档 | 以前的（第 29 节用过的） | 新挑的 | 直径 | 起点时每个粒子挨着几个邻居 |
+|---|---|---|---|---|
+| 中团 | 5 个 | 10 个 | 40.6–49.7 µm | 14 个压实的 5.83–6.80，1 个本来就松的 2.80 |
+| 大团 | 5 个 | 7 个 | 57.6–81.0 µm | 4.87–6.80 |
+
+  新起点按以前的规则从没用过的运行里挑，另加一条：那一幕里所有的粒子离有壁那一段竖通道的两头都不少于 300 µm（大团 250 µm）。第 29 节没算完的 40 次，都是因为远处另一个团的粒子漂到了通道的尽头。按以前的规则，没用过的运行里只够挑出 2 个大团，所以大团的规则放宽了一点（最长的方向 76–100 µm，粒子不多于 400 个），挑到 7 个。
+
+- **头一对喇叭的方向**：以前的起点都用第 1 对（78.75°），和第 29 节一样，好直接对比。新挑的起点在每一档里依次用第 1、2、3 …… 对（8 对的连线各差 22.5°），把 8 个方向都走到。
+- **80 种配法**（每种在每个起点上各算一次；没写的都是：只开头一对弄松、音调跟着团变、声阱 2.75 MHz、"弄松 1 步 → 线形声阱 10 步 → 弄松 1 步 → 点形声阱 10 步 → 弄松 1 步 → 转过 90° 的线形声阱 10 步"，33 步 = 3.37 秒）：
+
+| 块 | 换的是什么 | 取值 | 几种 |
+|---|---|---|---|
+| 1 | 三样互相配 | 弄松的"音调 × 直径"24、30、36、42、48、54、60 × 弄松时团上的声压 6、12 kPa × 一对喇叭的声阱 12、18、24、30 kPa | 56 |
+| 1 | 不弄松的对照 | 声阱四档各一组 | 4 |
+| 2 | 三对喇叭合成的声阱（每片的强弱 1） | 弄松 12 kPa，"音调 × 直径"七档，加一组不弄松 | 8 |
+| 3 | 弄松时团上的声压更大 | 18 kPa；"音调 × 直径"30、36、48、54；声阱 24 kPa | 4 |
+| 4 | 声阱的音调 | 1.5 MHz；弄松 36、48 和不弄松；声阱 24 kPa | 3 |
+| 5 | 朝同一个方向连着做 | "弄松 1 步 + 线形声阱 5 步"做 5 遍（30 步）；弄松 36、48 和不弄松；声阱 24 kPa | 3 |
+| 6 | 不用点形声阱 | "弄松 1 步 + 线形声阱 7 步"在两个垂直的方向之间来回换两遍（32 步）；弄松 36、48；声阱 24 kPa | 2 |
+
+- **三对喇叭合成的声阱是什么。** 线形声阱原来只开一对相对的喇叭，团的位置上有一条声压为零的线，团被往这条线上压。压得多用力，看横着离开这条线时声压涨得多快。把这一对两边紧挨着的两对也打开（连线各偏 22.5°），三对的波谷都对准团的中心：零线的位置不变，声压涨得快到约 2.85 倍，每片喇叭的强弱不用加。强弱 1 时竖通道里最大的声压就到了 30 kPa 的上限，整组旋钮被按比例调小一点（每片 0.85–1.0）。算出来它在离零线 20 µm 处的声压是 4.1–5.9 kPa，和一对喇叭开到 30 kPa 时的 4.2–6.2 kPa 差不多。线形时开 6 片，点形时开 12 片（每片最多 0.79）。
+- **单片的上限。** 造样本时定的是每片喇叭在对准点处最多 6 kPa（强弱 1），一对相对的喇叭波峰处就是 12 kPa。一对喇叭的声阱 18、24、30 kPa 是每片 9、12、15 kPa，超过了这个上限；这三档是为了看"声阱再强会怎样"才扫的。上一节末尾提出"声阱的强弱加到 1.5"时没有说明这一点，这里补上。
+- **弄松实际用到的音调**：中团 0.35–1.60 MHz，大团 0.20–1.30 MHz。
+- **声压**（竖通道里最大的）：弄松时 6.0、11.9–12.0、17.9–18.0 kPa；一对喇叭的线形声阱 11.9–12.0、17.9–18.0、23.9–24.0、29.8–30.0 kPa；点形声阱在 12 kPa 那一档是 16.7–21.0 kPa，18 kPa 那一档是 25.1–30.0 kPa，24、30 kPa 两档都被调小到 30.0 kPa；三对喇叭的线形声阱 28.0–30.0 kPa。
+
+### 怎么量
+
+同第 28、29 节（每张画面量主体；长宽比 = 沿垂直方向的大小 ÷ 沿头一对连线的大小，再除以起点时的值；量的时候没散）。这一节多了两样：
+
+- **一眼看得出**：见上面。头一个方向、垂直方向各自算，也算两个方向都满足的。
+- **留出一个起点再挑**：挑配法和量结果用同一批起点会偏高。所以每次留出一个起点，在剩下的起点上挑"两个方向都明显"占得最多的配法，再看留出的那个起点在这种配法上是不是两个方向都明显。每个起点轮一遍。
+
+### 结果
+
+**1. 声阱一档一档看**（每一档下 14 种弄松合在一起，三对喇叭那一档是 7 种；"最好的弄松"是这一档里"两个方向都明显"占得最多的那一种）：
+
+| 团 | 声阱 | 头一个方向压完的长宽比 | 转过 90° 压完的长宽比 | 两个方向都明显（各种弄松合在一起） | 不弄松 | 这一档里最好的弄松 | 它：两个方向都明显 / 量的时候没散 |
+|---|---|---|---|---|---|---|---|
+| 中团 | 一对 12 kPa | 1.04（1.00–1.22） | 0.99（0.92–1.03） | 1 % | 0 % | 42、12 kPa | 7 % / 93 % |
+| 中团 | 一对 18 kPa | 1.07（1.01–1.35） | 0.96（0.81–1.02） | 6 % | 0 % | 36、12 kPa | 33 % / 93 % |
+| 中团 | 一对 24 kPa | 1.10（1.02–1.48） | 0.93（0.71–1.01） | 12 % | 0 % | 36、12 kPa | 60 % / 100 % |
+| 中团 | 一对 30 kPa | 1.19（1.05–1.59） | 0.89（0.64–1.00） | 18 % | 0 % | 36、12 kPa | 73 % / 93 % |
+| 中团 | 三对 | 1.22（1.08–1.72） | 0.83（0.56–0.97） | 21 % | 0 % | 36、12 kPa | 73 % / 93 % |
+| 大团 | 一对 12 kPa | 1.07（0.98–1.20） | 0.94（0.83–1.07） | 0 % | 0 % | — | 0 % |
+| 大团 | 一对 18 kPa | 1.17（1.02–1.33） | 0.92（0.75–1.03） | 0 % | 0 % | — | 0 % |
+| 大团 | 一对 24 kPa | 1.28（1.10–1.46） | 0.86（0.72–0.96） | 6 % | 0 % | 54、12 kPa | 17 % / 100 % |
+| 大团 | 一对 30 kPa | 1.39（1.18–1.66） | 0.80（0.65–0.90） | 10 % | 0 % | 42、12 kPa | 33 % / 92 % |
+| 大团 | 三对 | 1.46（1.28–1.74） | 0.74（0.63–0.86） | 13 % | 0 % | 30、12 kPa | 33 % / 42 % |
+
+**2. 弄松的"音调 × 直径"一档一档看**（团上 12 kPa；每格 = 两个方向都明显 / 量的时候没散）：
+
+| 团 | 声阱 | 24 | 30 | 36 | 42 | 48 | 54 | 60 | 不弄松 |
+|---|---|---|---|---|---|---|---|---|---|
+| 中团 | 三对 | 13 % / 60 % | 53 % / 73 % | 73 % / 93 % | 7 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % |
+| 中团 | 一对 30 kPa | 20 % / 67 % | 53 % / 67 % | 73 % / 93 % | 20 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % |
+| 中团 | 一对 12 kPa | 0 % / 40 % | 0 % / 40 % | 7 % / 73 % | 7 % / 93 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % |
+| 大团 | 三对 | 0 % / 67 % | 33 % / 42 % | 25 % / 67 % | 17 % / 92 % | 17 % / 100 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % |
+| 大团 | 一对 30 kPa | 0 % / 75 % | 33 % / 50 % | 17 % / 67 % | 33 % / 92 % | 8 % / 100 % | 17 % / 100 % | 8 % / 100 % | 0 % / 100 % |
+| 大团 | 一对 12 kPa | 0 % / 58 % | 0 % / 17 % | 0 % / 33 % | 0 % / 83 % | 0 % / 92 % | 0 % / 100 % | 0 % / 100 % | 0 % / 100 % |
+
+团上 6 kPa 的弄松：中团最好的是"36、6 kPa"配一对 30 kPa 的声阱，60 %；大团都不超过 8 %。全部 60 格在 `fig_cycle_extend`。
+
+**3. 中团挑出来的那一种（弄松 36、12 kPa；三对喇叭的声阱），一段一段看**（15 次的中位数）：
+
+| | 起点 | 弄松 | 线形声阱 | 弄松 | 点形声阱 | 弄松 | 转过 90° 的线形声阱 |
+|---|---|---|---|---|---|---|---|
+| 长宽比 | 1 | 1.10 | 1.91 | 1.18 | 1.20 | 1.11 | 0.56 |
+| 不弄松的对照 | 1 | 1.00 | 1.03 | 1.03 | 1.02 | 1.02 | 1.00 |
+
+- 每个粒子挨着几个邻居：头一次弄松以后 4.56（4.24–4.87），走完时 5.84；不弄松的一直是 6.43。
+- 走完时直径是起点的 1.12 倍（1.04–1.17）；团的中心离起点 1.5 µm（最多 5 µm）。
+- 15 次里 9 次从头到尾每一段结束时都是一个团；另外 5 次中途散开过、又被声阱收回来；1 次最后量的时候散着。
+- **15 个起点一个一个看**：头一个方向压完的长宽比是 1.56–3.17，15 个都明显。转过 90° 以后 11 个到了 1.5 分之一以下（0.41–0.63）；没到的 4 个是 0.76、0.78、0.88 和一个量的时候散着的（0.73）。这 4 个的长宽比也都从 1.5 以上降到了 1 以下（已经朝另一个方向变了），只是没到标准。在笔记本上再算一遍，这 4 个都到了标准（0.53–0.65），另外 3 个没到（0.69、0.71、1.13）：见下面"同一次计算换一台机器再算"。
+
+**4. 大团为什么不行**（看到的现象；原因没有另外验证）：
+
+- **头一次弄松以后，每个粒子挨着的邻居数几乎没变。** 大团起点时每个粒子挨着 5.5 个邻居，"音调 × 直径"取 36–42 弄松一步以后还是 5.5–5.6 个（中团是 6.4 → 4.6）。往小取（24–30）团就散：量的时候没散的只剩 42–75 %。
+- **头一次压得少，最后一次压得多。** "36、12 kPa；一对 30 kPa"这一种：头一个方向明显的 17 %，垂直方向明显的 75 %。到最后一次压的时候团已经被弄松过三次。
+- **不弄松的大团也被强声阱慢慢压扁了一点**：30 kPa 或三对喇叭时，头一个方向压完长宽比是 1.24–1.26（25–42 % 的起点到了 1.5），可是转过去压不回来（0.87–0.90），走完时直径缩到起点的 0.87–0.88 倍。
+
+**5. 第 29 节挑出来的几种配法，放到新起点上**（一对喇叭的声阱 12 kPa、2.75 MHz；"变了一成以上"是第 29 节的标准）：
+
+| 团 | 弄松 | 两个方向都变了一成以上：以前的起点 / 新挑的起点 | 两个方向都明显（1.5 倍）：以前的 / 新挑的 |
+|---|---|---|---|
+| 中团 | 36、12 kPa | 60 % / 50 % | 0 % / 10 % |
+| 中团 | 36、6 kPa | 60 % / 20 % | 0 % / 0 % |
+| 中团 | 42、12 kPa（第 28 节的） | 40 % / 40 % | 20 % / 0 % |
+| 大团 | 48、6 kPa | 40 % / 0 % | 0 % / 0 % |
+| 中团、大团 | 不弄松 | 0 % / 0 % | 0 % / 0 % |
+
+中团的"36、12 kPa"在新起点上大体站得住（60 % 对 50 %）；中团的"36、6 kPa"和大团的"48、6 kPa"站不住。按"一眼看得出"的标准，12 kPa 的声阱下哪一种都不行。
+
+**6. 各换一样**（参照：同一种"音调 × 直径"、弄松 12 kPa、一对喇叭的声阱 24 kPa；每格 = 两个方向都明显）：
+
+| 换了什么 | 中团 36 | 中团的参照 | 大团 36 / 48 | 大团的参照 |
+|---|---|---|---|---|
+| 弄松时团上 18 kPa | 47 % | 60 % | 8 % / 25 % | 17 % / 8 % |
+| 声阱的音调 1.5 MHz | 31 % | 60 % | 20 % / 0 % | 17 % / 8 % |
+| 不用点形声阱 | 27 % | 60 % | 0 % / 0 % | 17 % / 8 % |
+
+弄松时团上 18 kPa 配"音调 × 直径"30：中团量的时候没散的只有 20 %。
+
+**7. 朝同一个方向连着做 5 遍**（一对喇叭的声阱 24 kPa；每一遍线形声阱结束时）：
+
+| 团 | 弄松 | 长宽比（中位数） | 那一刻没散的 | 那一刻明显的 |
+|---|---|---|---|---|
+| 中团 | 36、12 kPa | 1.63、1.93、1.77、2.41、1.85 | 100、93、73、53、60 % | 73、73、40、40、47 % |
+| 中团 | 48、12 kPa | 1.07、1.10、1.08、1.10、1.16 | 都是 100 % | 0、0、7、7、20 % |
+| 中团 | 不弄松 | 1.01、1.02、1.03、1.03、1.03 | 都是 100 % | 都是 0 % |
+| 大团 | 36、12 kPa | 1.11、1.47、1.84、1.83、1.74 | 67、75、67、50、17 % | 0、33、42、42、8 % |
+| 大团 | 48、12 kPa | 1.26、1.34、1.43、1.35、1.35 | 100、100、92、83、75 % | 8、33、33、33、33 % |
+| 大团 | 不弄松 | 1.12、1.16、1.19、1.23、1.24 | 都是 100 % | 0、17、25、25、42 % |
+
+中团第一遍就到了头，再做只是更容易散。大团弄松的那两种到第三遍以后不再长；不弄松的大团每一遍多压扁一点，一直是一个团。
+
+**8. 同一次计算换一台机器再算**（笔记本上重算的 33 次，和服务器上的同一次比；起点、排好的旋钮都一样）：
+
+| | 两边的差别 |
+|---|---|
+| 头一个线形声阱结束时的长宽比 | 差的中位数 0.000001；最多 0.076（一个弄松时就散开的大团） |
+| 头一个方向明显不明显 | 33 次里 33 次结论一样 |
+| 最后的长宽比 | 差的中位数 0.16（四分位 0.11–0.36），最多 1.27 |
+| 两个方向都明显不明显 | 33 次里 23 次结论一样 |
+| 不弄松的 2 次 | 从头到尾一样（团的大小差不到 0.006 µm） |
+| 弄松用的音调（31 次弄松的计算，每次弄松 3 回） | 头两回 31 次全都一样；第三回有 13 次不一样（音调是按当时量的直径取的，团这时两边已经不一样大） |
+
+| 挑出来的配法 | 头一个方向明显：服务器 / 笔记本 | 两个方向都明显：服务器 / 笔记本 | 两边结论一样的起点 |
+|---|---|---|---|
+| 中团（弄松 36、12 kPa；三对喇叭），15 个起点 | 15 / 15 | 11 / 12 | 8 个 |
+| 大团（弄松 30、12 kPa；三对喇叭），12 个起点 | 7 / 7 | 4 / 5 | 11 个 |
+
+两台机器算出来的数本来只差在小数点后十几位。中团在头一个线形声阱结束以前，两边的团的大小在 15 个起点里有 13 个差不到 0.0003 µm（另两个差 0.005 和 0.18 µm）。第二次弄松（团这时已经被压长了）只有一步、0.1 秒，15 个起点里有 11 个就在这一步里差到 1 µm 以上，其余 4 个晚 0.3–1.1 秒，以后各走各的。也就是说：弄松一个已经变了形的团，结果对极小的差别非常敏感。两边做到的比例差不多（中团 11 对 12，大团 4 对 5），所以比例是可信的，具体哪一次做到不可信。
+
+### 图和动画（`figures/20261212_cycle_extend/`）
+
+| 文件 | 内容 |
+|---|---|
+| `fig_cycle_extend.png`、`.pdf` | 左 = 中团，右 = 大团。纵 = 弄松的"音调 × 直径"和团上的声压，最下一行 = 不弄松；横 = 声阱：一对喇叭波峰处 12、18、24、30 kPa，最右一列 = 三对喇叭合成的声阱。颜色和格子里的数 = 算完的那些次里两个方向都明显的占百分之几。黑框 = 这一档里挑出来的那一种；虚线框 = 只在每片不超过单片上限的那些配法里挑出来的那一种 |
+| `fig_cycle_extend_course.png`、`.pdf` | 虚线框那一种配法下，长宽比随时间。细蓝线 = 一个起点一条，相机看团散着的时刻断开；粗蓝线 = 中位数（没散的不到一半的时刻不画）；灰线 = 同一种声阱、不弄松的中位数；红色的竖条 = 弄松的那一步；两条虚线 = 1.5 倍和 1.5 分之一 |
+| `CYCLE_EXTEND.json` | 80 种配法 × 两档大小每一格的数（全部起点、以前的、新挑的分开）；挑出来的配法和留出一个起点的结果；声阱一档一档、第 29 节的配法、三对和一对、各换一样、连着做 5 遍的数；每一档算过、算完几次 |
+
+| `cycle_extend.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，17.4 秒 = 一次计算的 3.37 秒。三格：一个中团用挑出来的配法；同一个中团、同一种声阱、不弄松；一个大团用挑出来的配法。每格自己的放大倍数（各有比例尺）。上 = 粒子在这一步声压幅值的底色上怎么动（底色的上端是 30 kPa），虚线 = 起点时相机里的轮廓；下 = 每个粒子挨着几个邻居、长宽比随时间，竖线 = 此刻。长宽比的线在相机看团散着的时刻断开 |
+
+**动画是在笔记本上重算的**（用户 12-13 同意）。每一次计算存下来的粒子位置只在服务器上，服务器连不上，所以把虚线框那两种配法在全部 27 个中团、大团起点上重算了一遍（`data/20261212_cycle_extend_movie/`），动画里的点和曲线都用重算的数。挑哪个起点按规则：这一种配法算完的起点，按"两个方向里变得少的那一个"从小到大排（量的时候散着的排在最前），取正中的那一个。所以多数做到的中团画出来的是做到的一次，多数没做到的大团画出来的是没做到的一次。
+
+| 格 | 起点 | 配法 | 弄松用的音调 | 长宽比：弄松 / 线 / 弄松 / 点 / 弄松 / 转过 90° 的线以后 | 每个粒子挨着几个邻居（起点 → 最后） |
+|---|---|---|---|---|---|
+| 中团 | 第 422 条运行的第 17 步，45.5 µm，头一对是第 2 对 | 弄松 36、12 kPa；三对喇叭的声阱 | 0.80、0.70、0.75 MHz | 0.84 / 1.62 / 1.05（这一刻相机里是两块）/ 1.31 / 1.16 / 0.50 | 6.44 → 5.78 |
+| 同一个中团，不弄松 | 同上 | 三对喇叭的声阱 | — | 1.00 / 1.01 / 1.01 / 1.04 / 1.05 / 0.99 | 6.44 → 6.52 |
+| 大团 | 第 101 条运行的第 6 步，73.5 µm，头一对是第 7 对 | 弄松 30、12 kPa；三对喇叭的声阱 | 0.45、0.60、0.45 MHz | 0.91 / 1.22 / 1.06 / 1.93 / 1.31 / 0.66；六个时刻里只有点形声阱结束时（1.93）相机里是一个团，别的时刻都是 2–4 块 | 4.87 → 6.57；最后相机里是两块，主体占 85 % |
+
+### 核对
+
+- **和第 29 节重复的 7 种配法，在以前的 10 个中团、大团起点上逐个数字相同**（70 次；每张画面的大小、相机里占的份额、每个粒子挨着几个邻居，差 0；弄松用的音调相同）。两轮是分开算的。
+- **声压和设计的一样**（上面"扫了什么"里的范围），没有一步超过 30 kPa。三对喇叭的声阱每片的强弱最大 1.0（线形，6 片）、0.79（点形，12 片）。
+- **改过的程序没有改动以前的算法**：加三对喇叭之前和之后，以前那几种旋钮（一对、点形、四周挤）算出来的 490 组数逐个相同。
+- **上传之前在笔记本上试算了 4 次**：新起点用的确实是转过去的那一对喇叭；30 kPa 那一档的点形声阱被调小到上限；三对喇叭开的是该开的那 6 片、12 片；和第 29 节重复的那一次，结果和服务器上一轮的相同（大小差 0.00002 µm）。
+- **2205 份结果文件都读得出来**，从临时目录拷进工程以后逐个校验值相同。服务器换了实例，没法再和服务器上的原件对校验值。
+- **笔记本上重算的 33 次和服务器上的同一次比过**（上面第 8 条）：头一个方向一样，后面走岔。
+- 两张图和动画开头、中间、结尾的画面都看过。
+
+### 没算完的、没算的
+
+- **被仿真器中途喊停的 13 次**：中团 7 次（第 423、468、121 条运行的起点），大团 6 次（第 65、470、392、56 条运行的起点）。全部在"声阱 1.5 MHz"那一块，别的 77 种配法在中团、大团上 2079 次都算完了。喊停的原因写在服务器上的原始记录里，现在读不到；第 29 节那 40 次是粒子漂到了通道的尽头。这 13 次不算在上面的数里。
+- **小团**：1200 次里算了 45 次（一个起点的一部分），不够报告。其余 1155 次没有算。
+
+### 用时，在哪里跑的
+
+- **仿真在服务器上跑**（用户 12-12 夜同意），同时算 15 份。22:06（UTC，下同）开始；23:53 服务器的登录端口断了，03:32 恢复时主机重启过、任务被杀，已算完的 430 次还在；03:33 从断点接着算；08:33 第三次断线，这时中团、大团已全部算过。之后一度开了一台新实例（上面没有这些文件）；用户 12-13 定了还用原来那台，写这一节时它还连不上。
+- **一次计算**（各抽了一百多次看）：中团 81 秒（中位数；32–216 秒），大团 164 秒（73–378 秒）。
+- **笔记本上有什么**：`data/20261212_cycle_extend/` 里是题目（`PLANS.npz`、`PLANS.json`）、2205 次各自量出来的数（`executions/case_XXX_gYYYY/measured.npz`，一共 42 MB）和从它们汇出来的 `CYCLED.npz`、`CYCLED.json`。第二次接着算的时候，笔记本每 10 分钟把服务器上已经量完的 `measured.npz` 拉回一份，所以断线以后这些数还在。每一次的原始输出（粒子位置）没有拉回来。
+- **笔记本上重算的 33 次**（同时算 6 份）：7 次 494 秒，25 次 1212 秒，1 次 202 秒。结果在 `data/20261212_cycle_extend_movie/`（含每一次的粒子位置）。
+- 画图、做动画在笔记本上，约 1 分钟。
+
+### 读这些数要知道的几件事
+
+- **"一眼看得出"是自己定的标准**（1.5 倍）。换成别的倍数，百分数会变，哪几样要紧不会变。
+- **一档只有 15 个（中团）、12 个（大团）起点**，一个起点就是 7、8 个百分点。
+- **挑配法和量结果用的是同一批起点**，黑框、虚线框那两格会偏高。"留出一个起点再挑"的数更可信：中团 60–73 %，大团 8–17 %。
+- **同一个起点、同一种配法，换一台机器算，第二个方向的结果就可能不一样**（上面第 8 条）。所以表里"两个方向都明显"的百分数是机会，一个起点一次的成败不说明这个起点好不好；以前的起点和新挑的起点之间的差别也在这个运气之内。
+- **头一对喇叭的方向有没有影响，这一轮看不出来**：以前的 5 个起点都用第 1 对喇叭，新挑的轮着用 8 对，每个方向只有 1–2 个起点。
+- **"量的时候没散"只管两个时刻。** 中团挑出来的那两种，从头到尾每一段结束时都是一个团的只有 60 %、47 %。
+- **一对喇叭的声阱 18 kPa 以上超过了单片的上限**；在单片上限之内能用的强声阱是三对喇叭那一种。
+- **点形声阱在强的几档被调小了**（24、30 kPa 两档和三对喇叭都顶在 30 kPa），所以这几档之间点形声阱那一段其实一样强。
+- **波峰、波谷不跟着团挪**，声阱一直对着起点时团的中心。挑出来的那几种配法，走完时团的中心离起点：中团 1–3 µm，大团 2–5 µm（最多 31 µm）。
+- 别的同第 28、29 节：大小按粒子位置算；只量主体；散着的时候量到的只是最大的一块。
+
+**自己的判断。** 对中团，"明显的形变"有了：弄松一步，再用三对喇叭合成的声阱压，1 秒里变成约 2 倍长，15 个起点 15 个都做到，换一台机器算也一样；再过 2 秒变成另一个方向约 2 倍长，这一步是七八成的机会（两台机器上 15 个里 11 个、12 个），而且每片喇叭都在单片的上限之内。这一轮也说清了它靠什么：不弄松压不动；声阱不够强压不出明显的形变；两样都有才行。要紧的是声阱在团的位置上够陡，开一对还是三对不要紧。弱点有三处。一是弄松的取法范围窄（"音调 × 直径"30–36），偏到 42 就掉到一两成，所以团的直径要量得准。二是第二个方向的结果算不准：弄松一个已经变了形的团，极小的差别就让结果不一样，真的实验里扰动只会更大。所以这样的操控不能靠事先把一长串旋钮排好，得每弄松一次就看一眼团成了什么样，再定下一步。三是大团不行：一步弄不松它，往狠里弄又散。大团该试的是"多弄松几步、每步轻一点"，这一轮没有这样的配法。还有一件事没做：小团没算。
+
+## 31. "整团阻力"的验证测试：把连在一起的一团当成一个实心球算阻力，团跟不跟得上挪动的声阱（2026-12-13，仿真在笔记本上跑）
+
+**这一节做什么。** 用户 12-13 要验证另一处讨论里提出的"整团阻力"这个做法。先说两种算法是什么。水对一个在水里走的东西有阻力，东西越大阻力越大；这里把阻力的大小写成"阻力半径"：同样阻力的实心球的半径。
+
+- **每个粒子各受各的（仿真器现在的算法）**：一个粒子代表 16 个泡泡，它的阻力是这 16 个泡泡各自的阻力加起来，相当于半径约 28 µm 的球（不是粒子互相挨着用的 4.6 µm）。一团粒子被声阱拖着走，阻力就是团里全部泡泡的阻力加起来，好像水能从泡泡之间随便穿过去。
+- **整团阻力**：连在一起的一团在水里走的时候，里面的水是跟着团一起走的，外面的水只看得见团的外形。所以把这一团当成一个差不多大的实心球，整团平移只受这一个球的阻力；团里粒子之间的相对运动（变形）还照原来算。
+
+这一节做三件事：不走时间步，把两种阻力和第三种独立的算法比一比，并算出声阱拉团的力；在仿真器里加一个默认关着的开关，能按整团阻力算；走时间步，让声阱挪一下、或者匀速走，两种算法各算一遍，看团跟得怎么样。
+
+**结论先说。**
+
+- **仿真器现在算出来的整团阻力，是同样大的实心球的 59–159 倍**（中团中位数 87 倍，大团 105 倍）。另一处讨论里粗算的"10–20 倍"偏小：那是按粒子半径 4.6 µm 算的，仿真器里粒子的阻力半径其实约 28 µm。
+- **"当成一个实心球"这个算法本身站得住。** 换一种独立的算法（把团当成一堆粘死的球，算上球和球之间隔着水的相互影响）：它 ÷ 实心球 = 0.96–1.01（中团）、0.87–1.02（大团）。这是在没有壁面的水里比的。
+- **现在的算法下团跟不上声阱，整团阻力下跟得上。** 声阱一共走 163 µm：现在的算法 30 次里没有一次跟到九成（50 µm/s 时中团走到 73–80 %、大团 29–46 %；200 µm/s 时中团 27–62 %、大团 4–15 %）；整团阻力 30 次都跟上了（99.0–100.5 %，50–800 µm/s 都是）。
+- **声阱一下子挪开 20–80 µm**：现在的算法下，中团走完 63 % 要 0.8–1.5 秒，大团 2 秒还没走到（38–56 %）；整团阻力下 10–38 毫秒。快了约两个量级，不是一个量级。
+- **用"阻力 ÷ 声阱的硬度"就能事先估出这个时间**：估的和仿真量到的差 −11 % 到 +60 %（中位数 +5 %）。所以以后要知道团跟不跟得上，不用走时间步，算一下就行。
+- **仿真的小步够细**：小步减半，整团阻力下的结果只差 0.2–2.4 %。
+- **整团阻力让别的事也一起变快了**：浮力把团顶到通道顶只要约 0.1 秒（现在的算法约 7 µm/s，要好几秒）；团会沿着声压为零的那条线横向滑（3.5 秒里最多 71 µm，现在的算法最多 12 µm）。114 次里没有一次把团扯开。
+- **开关在仿真器里默认关着**，关着时结果和以前逐个数字相同。这一节说的"现在的算法"指每个粒子各受各的阻力：第 30 节及以前的结果、12-08 造好的那批样本都是按它算的，没有动。样本生成器的设置里这个开关后来打开了（第 32 节）。
+
+图和动画在 `figures/20261213_drag_test/`，数据在 `data/20261213_drag_test/`。程序：`planner/drag.py`（`plan` 出题并算不走时间步的那部分，`run` 走时间步，`gather` 汇成表），`figures/drag.py` 画图、做动画、写 `DRAG.json`。设置是 `configs/drag_test.json`。仿真器里的开关见下面"仿真器里改了什么"。
+
+### 测了什么
+
+- **起点**：第 30 节的中团、大团起点，团都是原样（压实的，不弄松），头一对喇叭的方向同第 30 节。不走时间步的那部分 27 个都算（15 个中团 40.6–49.7 µm、45–98 个粒子；12 个大团 57.6–81.0 µm、102–170 个粒子）。走时间步的那部分每一档按直径取最小、中间、最大的各一个，共 6 个：中团 40.6、43.2、49.7 µm（46、63、98 个粒子），大团 57.6、69.4、81.0 µm（114、117、115 个粒子）。
+- **声阱**：三对喇叭合成的线形声阱（第 30 节的那一种），2.75 MHz，每片的强弱 1，竖通道里最大的声压顶在 30 kPa。声压为零的那条线垂直于头一对的连线；下面说"声阱在哪儿"，指这条线离团起点时的中心沿连线方向多远。2.75 MHz 相邻两条零线相隔 273 µm，所以声阱离团超过 136 µm 时，团就归下一条零线管了。
+- **不走时间步**：声阱依次放在离团 −120 到 120 µm（每 10 µm 一个）的地方，各算一次力，把团里各粒子受的力加起来，取沿连线方向的那一份。从它得到两个数：**声阱的硬度**（团每离开零线 1 µm，往回拉的力多出多少）和**最大的拉力**。
+- **声阱挪一下**：声阱一开始就放在离团 20、40、80 µm 的地方，然后不动。现在的算法算 20 步（2.04 秒），整团阻力算 3 步（0.306 秒），另有一组整团阻力、仿真小步减半（0.255 毫秒）的。
+- **声阱匀速走**：50、100、200、400、800 µm/s。旋钮每一步（0.102 秒）换一次，所以声阱是一步一跳（每跳 5.1–81.6 µm）；各个速度都一共走 163.2 µm，再停 2 步。两种算法各算一遍。
+- 一共 114 次、1332 步；每 2.04 毫秒存一次粒子位置。
+
+### 怎么量
+
+- **三种阻力半径**（不走时间步）：
+  - 每个粒子各受各的：团里全部泡泡的半径加起来。
+  - 整团当一个实心球：把团里各粒子的中心看成一个椭球，取它三个方向大小的几何平均（√5 × 三个方向标准差的几何平均）；不小于"把全部粒子的体积并成一个球"的半径。
+  - 一堆粘死的球（独立的算法）：每个粒子是一个半径 4.6 µm 的球，球和球之间隔着水的相互影响按 Rotne–Prager–Yamakawa 公式（流体力学里算多个球互相影响的常用近似）写成一张表，解出整团一起走时各球受的力，加起来。三个方向各算一次，取平均。
+- **估出来的两个数**：走完 63 % 要多久 = 阻力 ÷ 声阱的硬度；最快能跟多快 = 最大的拉力 ÷ 阻力。
+- **走时间步时每个存下来的时刻量**：团的中心（按泡泡数加权）沿连线方向、沿零线方向、往上各走了多少；团沿这两个方向的大小；连在一起的最大一块占团的多少（看有没有被扯开）。
+- **声阱挪一下**：头一次走到 63 % 的时刻。**声阱匀速走**：最后团走的距离 ÷ 声阱走的距离；声阱走到头的那一刻团还差多少。
+
+### 结果
+
+**1. 三种阻力半径和声阱的力**（27 个起点；阻力半径是最小–最大和中位数，别的是下四分位 / 中位数 / 上四分位）：
+
+| | 中团（15 个） | 大团（12 个） |
+|---|---|---|
+| 每个粒子各受各的 | 1250–2840 µm（1890） | 2820–4780 µm（3390） |
+| 整团当一个实心球 | 18.5–24.7 µm（21.7） | 28.5–38.8 µm（32.3） |
+| 一堆粘死的球 | 18.6–24.2 µm（21.1） | 28.3–33.7 µm（30.1） |
+| 各受各的 ÷ 实心球 | 59–115（87） | 83–159（105） |
+| 粘死的球 ÷ 实心球 | 0.96–1.01（0.99） | 0.87–1.02（0.96） |
+| 声阱的硬度（µN/m） | 29.9 / 34.1 / 36.4 | 29.8 / 43.1 / 47.3 |
+| 最大的拉力（pN） | 1650 / 2140 / 4640 | 1940 / 4400 / 9420 |
+| 估的：走完 63 % 要多久，现在的算法 | 0.93 / 1.02 / 1.36 秒 | 1.24 / 1.78 / 2.12 秒 |
+| 估的：走完 63 % 要多久，整团阻力 | 11.0 / 11.6 / 13.7 毫秒 | 12.1 / 13.6 / 19.9 毫秒 |
+| 估的：最快能跟多快，现在的算法 | 44 / 75 / 108 µm/s | 32 / 68 / 130 µm/s |
+| 估的：最快能跟多快，整团阻力 | 4.0 / 5.6 / 10.3 mm/s | 3.5 / 6.9 / 15.1 mm/s |
+
+27 个起点的声阱硬度都是正的（团确实被往零线上拉）。
+
+**2. 声阱挪一下**（每个起点三个距离 20、40、80 µm；"估的"见上）：
+
+| 起点 | 现在的算法：估的 | 量到的（三个距离） | 整团阻力：估的 | 量到的 | 小步减半 |
+|---|---|---|---|---|---|
+| 中团 40.6 µm | 0.79 秒 | 0.79、0.82、0.80 秒 | 11.0 毫秒 | 10.9、10.9、10.3 毫秒 | 11.0、11.1、10.5 毫秒 |
+| 中团 43.2 µm | 0.94 秒 | 0.99、1.00、1.12 秒 | 11.0 毫秒 | 11.3、11.3、12.7 毫秒 | 11.5、11.4、12.8 毫秒 |
+| 中团 49.7 µm | 1.32 秒 | 1.46、1.41、1.22 秒 | 11.4 毫秒 | 12.0、11.7、10.2 毫秒 | 12.1、11.8、10.4 毫秒 |
+| 大团 57.6 µm | 1.91 秒 | 2.04 秒时只走到 53、56、53 %（按估的该到 66 %） | 17.0 毫秒 | 27.3、22.6、21.6 毫秒 | 27.4、22.7、21.7 毫秒 |
+| 大团 69.4 µm | 3.15 秒 | 只走到 46、44、38 %（该到 48 %） | 29.7 毫秒 | 31.2、31.0、36.2 毫秒 | 31.3、31.1、36.2 毫秒 |
+| 大团 81.0 µm | 2.59 秒 | 只走到 52、48、39 %（该到 54 %） | 31.3 毫秒 | 33.0、34.3、38.3 毫秒 | 33.1、34.5、39.1 毫秒 |
+
+- 量到的 ÷ 估的：现在的算法 0.92–1.18（走到了 63 % 的 9 次，中位数 1.05）；整团阻力 0.89–1.60（18 次，中位数 1.05）。
+- 小步减半 ÷ 原来的小步：1.002–1.024（18 对，中位数 1.010）。
+- 整团阻力下 0.306 秒结束时团走了声阱挪开距离的 95–101 %。
+
+**3. 声阱匀速走**（一共走 163.2 µm；"走到"= 停 2 步以后团走的距离 ÷ 163.2 µm；"还差"= 声阱走到头的那一刻团离它多远）：
+
+| 声阱的速度 | 现在的算法：中团走到 | 大团走到 | 中团还差 | 大团还差 | 整团阻力：6 个起点走到 | 还差 |
+|---|---|---|---|---|---|---|
+| 50 µm/s | 73–80 % | 29–46 % | 41–53 µm | 95–120 µm | 99.6–100.5 % | −0.8 到 0.7 µm |
+| 100 µm/s | 55–66 % | 15–27 % | 68–86 µm | 126–142 µm | 99.3–100.3 % | −0.4 到 1.3 µm |
+| 200 µm/s | 27–62 % | 4–15 % | 83–126 µm | 143–157 µm | 99.2–100.3 % | −0.1 到 1.6 µm |
+| 400 µm/s | 7–55 % | −3–6 % | 107–149 µm | 155–163 µm | 99.3–100.0 % | 0.0 到 1.5 µm |
+| 800 µm/s | −3–44 % | −4–1 % | 136–159 µm | 161–164 µm | 99.0–100.0 % | 0.0 到 3.7 µm |
+
+- 现在的算法下，中团在 50 µm/s 时是"落后四五十微米跟着走"（约等于速度 × 走完 63 % 要的那 1 秒）；到 100 µm/s 以上越落越远，落后超过 136 µm 就归了后面那条零线，被往回拉（所以有负的数）。这和上面估的"最快能跟多快"对得上：这三个中团是 73–117 µm/s，三个大团是 16–37 µm/s。
+- 整团阻力下，每一跳之后团在十几到几十毫秒里就到了新的零线上，然后等下一跳（动画下面那一格的台阶）。
+
+**4. 整团阻力下另外看到的**：
+
+| | 现在的算法 | 整团阻力 |
+|---|---|---|
+| 沿零线横向滑了多少（走完时；全部各次的最大 / 中位数） | 12.5 / 2.1 µm | 70.6 / 5.0 µm |
+| 其中 50 µm/s 那 6 次（3.47 秒） | 1.5、0.0、3.4、2.5、−5.3、−9.8 µm | 70.6、−21.0、−31.6、−22.1、15.8、−54.3 µm |
+| 往上升（43.2 µm 的那个中团，起点时不贴着通道顶） | 0.1 秒 0.8 µm，1 秒 7.0 µm，3.47 秒 23.9 µm | 0.1 秒 65.6 µm（顶到通道顶），之后不动 |
+| 往上升（另外 5 个起点，起点时已经靠近通道顶） | 1–9 µm | 0.5–10 µm |
+| 连在一起的最大一块占团的多少，有没有比起点时少过 | 没有 | 没有 |
+| 走完时团沿连线方向的大小 ÷ 起点时（50 µm/s 那 6 次） | 0.59–1.02 | 0.63–1.02 |
+
+- 线形声阱沿着零线方向本来就不管团，所以团沿这条线滑不算错；整团阻力下同样的力推得快得多。
+- 81.0 µm 的那个大团起点时按"连在一起"的标准（见下）就是两块（最大一块占 69 %），两种算法下一直如此。
+
+**5. 一次不在这批测试里的试算**（只有一次，不下结论）：把第 30 节挑出来的中团配法（弄松一步，"音调 × 直径"36、团上 12 kPa）在一个 44.0 µm 的中团上的头 2 步，用整团阻力重放了一遍。弄松的那一步变得很猛：80 毫秒里团的中心往下沉了 48 µm，团里粒子沿一个方向的散开程度（标准差）从 10 µm 变到 48 µm，远处有粒子走了 542 µm；现在的算法下同一步团的中心动了不到 1.3 µm，散开程度一直是 9–15 µm。也就是说，第 26–30 节那些"弄松 → 压"的配法是按现在的算法调出来的，换成整团阻力不能直接照搬。
+
+### 仿真器里改了什么（`new_microbubble_aggregation`，没有提交）
+
+- `microbubble/hydrodynamics.py` 加了 `body_drag_force`：把互相挨着的粒子连成块（中心距小于两个半径之和的 1.25 倍就算连着；单个粒子自己是一块）；每一块算出实心球半径；给块里每个粒子补上同一份速度，补完以后整块的平移速度 = 合力 ÷ 实心球的阻力，块里粒子之间的相对运动不变。块贴着通道壁时（缝小于半径的 0.1 倍），补的速度里朝壁里去的那一份不加，不然团会被一个假的力压扁在壁上。
+- `microbubble/integration.py`：任务里写 `"cluster_drag": "body"` 才打开；不写就完全照原来。打开时输出里多一个标签 `CLUSTER_BODY_DRAG`。
+- `docs/MODEL_AND_CALLFLOW.md` 加了一段说明。
+- 本工程：`datagen/simulate.py` 把 `cluster_drag` 这一项传给仿真器；`planner/execute.py` 的 `one_step` 多了一个参数 `simulation`（这一次另外改的仿真设置）。
+
+### 图和动画（`figures/20261213_drag_test/`）
+
+| 文件 | 内容 |
+|---|---|
+| `fig_drag.png`、`.pdf` | a：27 个起点的三种阻力半径对团的直径（纵轴是对数）。b：声阱挪一下以后走完 63 % 用了多久，横 = 估的，纵 = 仿真量到的，斜线 = 两者相等；现在的算法只有走到了 63 % 的 9 次（3 个中团）。c：声阱匀速走，团走的距离 ÷ 声阱走的距离对声阱的速度；每个起点一条细线（中团实线、大团虚线），粗线 = 6 个起点的中位数 |
+| `drag_follow.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，10.9 秒 = 仿真里的 1.02 秒。四格：43.2 µm 的中团、69.4 µm 的大团，各自在两种算法下，声阱以 200 µm/s 走。上 = 粒子在这一步声压幅值的底色上怎么动，黑线 = 声压为零的线，虚线 = 起点时相机里的轮廓；下 = 四个团的中心和声阱（黑色台阶）沿连线方向的位置随时间，竖线 = 此刻 |
+| `DRAG.json` | 图上和这一节用到的数 |
+
+### 核对
+
+- **开关关着时结果和以前逐个数字相同**：把以前在笔记本上算过的一次（`data/20261212_cycle_extend_movie/executions/case_005_g0062`）的头 2 步用改过的仿真器重放，全部粒子位置逐个相同，输出里没有新标签。
+- **`body_drag_force` 单独验过**：一块里每个粒子补的速度相同；整块的速度 = 合力 ÷ 实心球的阻力；单个粒子按自己的球算；贴着壁时朝壁里的那一份不加、离开壁的那一份照加。
+- **"一堆粘死的球"的算法验过**：单个球得到的正好是它自己的阻力；两个挨着的球，沿连线走和横着走的阻力是单个球的 1.231、1.391 倍，书上的精确值是 1.290、1.449 倍（凭记忆，没有另查），低 4–5 %。
+- **估的和量到的对得上**（上面第 2、3 条）：这是两条互相独立的路，一条只用不走时间步的力，一条走时间步。
+- **小步减半结果不变**（差 0.2–2.4 %）。
+- 114 次全部算完，仿真器都没有喊停。数据图和动画开头、中间、结尾的画面都看过。
+
+### 用时，在哪里跑的
+
+- **在笔记本上跑。** 开始前（11:49 UTC）只读地看了一眼服务器，连不上；这个测试量小，就在笔记本上算了。写这一节时（14:50 UTC）服务器又能连上了，约一小时前重启过，空着；没有在上面上传或运行任何东西。
+- 出题和不走时间步的那部分：33 秒。
+- 走时间步：同时算 6 份。头 76 次用了约 23 分钟（约 12:58–13:21，当地时间）；之后程序因为一处写错停了（"小步减半"那一组的一项设置给了两次），等待的提醒没有发现，空等到 15:49 才改好接着算；剩下的 38 次 255 秒。各次仿真用时加起来 6350 秒。
+- 画图、做动画约 1 分钟。`data/20261213_drag_test/` 433 MB（含每一次的粒子位置）；`executions/` 里 5 个带 `_interrupted` 的文件夹是停下时算到一半的，留着没删。
+
+### 读这些数要知道的几件事
+
+- **两种算法都没有算通道壁对整团的额外阻力。** 团被浮力顶在通道顶上，贴着壁滑比在空旷的水里费劲。对一个贴着壁滑的光滑的球，这个额外的倍数是 2–4（凭记忆的文献值，没有另查）；团不是光滑的球。所以真实的阻力在两种算法之间，按这个倍数看离整团阻力近得多。
+- **整团阻力只改了"整块一起平移"。** 整块的转动、两块之间隔着水的相互影响没有算；块里粒子之间的相对运动（变形）还是每个粒子各受各的阻力。
+- **"连着"的标准（1.25 倍）是自己定的。** 团一旦松到超过这个距离，就按几块、甚至单个粒子算；单个粒子在整团阻力下按 4.6 µm 的球算，比现在的算法（28 µm）快约 6 倍。
+- **走时间步的只有 6 个起点**，每档 3 个；团都是压实的、没弄松的。
+- **声阱是一步一跳的。** 一跳超过 136 µm 团就归了别的零线，所以每 0.102 秒换一次旋钮时，声阱最快约 1.3 mm/s，和阻力无关（自己的估算，没有测）。整团阻力下"最快能跟多快"估出来是几个 mm/s，这一节最快只测到 800 µm/s。
+- **"最大的拉力"各个起点差得很大**（27 个起点 683–125000 pN），所以"最快能跟多快"只给了四分位。
+- **另一处讨论里的那次测试**（图案移 188–750 µm、团只动 1–33 µm）的设置这里不知道，没有照着重做。这一节里现在的算法下中团在 50 µm/s 时是跟着走的，只是落后。
+- **以前各节和造好的样本都是按现在的算法算的。** 变形是粒子之间的相对运动，整团阻力原则上不改它；可是上面第 5 条那一次试算说明弄松的那一步会不一样。
+
+**自己的判断。** "整团阻力"这个做法通过了这一轮验证：它和一种独立的算法在没有壁面的水里差不到 13 %；估的和走时间步量到的对得上；小步够细；没有把团扯开。仿真器现在的算法把一个压实的团当成水能随便穿过，整团平移的阻力高了约两个量级，所以以前看到的"压实的团基本不跟着声阱走""团往上浮得很慢"，有一大部分是这个算法造成的，不能当成真实的团的性质。真实的值还差一个通道壁的倍数，仿真定不了；两种算法给出的时间差约 90 倍（中团约 1 秒对约 12 毫秒），在芯片上让声阱挪一下、拍团多久跟上，一次录像就能分出来。"弄松 → 压"的配法和已造好的 9839 条样本都是按现在的算法算的，换算法以后要重新看；用户看完这一节决定预训练改用整团阻力、壁的倍数留到迁移时再调，改了以后的情况在第 32 节。
+
+## 32. 预训练改用"整团阻力"以后：样本生成器的试算，和"弄松 → 压"在整团阻力下重算一遍（2026-12-13，仿真在笔记本和服务器上跑）
+
+**这一节做什么。** 看完第 31 节，用户 12-13 定了两件事、问了一个问题。定的：预训练的仿真改用整团阻力；通道壁对整团的额外阻力先不管，留到迁移（把模型搬到真芯片上）那一步再调。问的：同一组旋钮在以前的算法下只是把团弄松一点，在整团阻力下把团整个甩出去、还扯成了几块，那现在是不是更容易模拟出变形了？
+
+这一节里两种算法的叫法：**以前的算法** = 每个粒子各受各的阻力（第 30 节及以前的结果、12-08 造好的那批样本都是它算的）；**整团阻力** = 连在一起的一团整块平移时只受一个实心球的阻力（第 31 节），生成器现在用它。
+
+做了三件事：把样本生成器的设置改成用整团阻力；用它照原样生成 12 次，看样本变成什么样；把第二轮扫描（第 30 节）里"三对喇叭合成的声阱"那一行在整团阻力下原样重算一遍（8 种弄松 × 27 个中团、大团起点 = 216 次），和以前的结果一个起点对一个起点地比。
+
+**结论先说。**
+
+- **不是更容易了。以前管用的"弄松 → 压"，在整团阻力下基本不管用。** "两个方向都一眼看得出地变了"的起点数：中团最好的那一种弄松（"音调 × 直径"36）从 15 个里 11 个掉到 1 个；大团最好的那一种（30）从 12 个里 4 个掉到 0 个。七种弄松合起来：中团 105 次里 22 次 → 1 次，大团 84 次里 11 次 → 1 次。
+- **不弄松、只用声阱压，两种算法算出来的形变一样。** 27 个起点逐个比，头一个声阱结束时的长宽比，整团阻力 ÷ 以前的算法 = 0.87–1.05，中位数 1.00。整团阻力只是让团多漂了一点（结束时离起点：中团中位数 1.3 → 11.5 µm，大团 1.8 → 21.4 µm）。这和第 31 节说的一致：整团阻力只改整块的平移，不改团里粒子之间的相对运动。
+- **差别全出在弄松的那一步：团被整个甩走了。** 头一次弄松的 0.1 秒里，团的中心离开起点的距离（中位数）：以前的算法 0.2–10 µm，整团阻力 19–486 µm，同一种弄松下大了 27–184 倍。弄松用得越重甩得越远。
+- **甩出去的同时还被扯散。** 头一次弄松结束时相机看还是一个团的：中团最好的那一种弄松从 100 % 掉到 33 %，大团最好的那一种从 33 % 掉到 14 %。
+- **216 次里 29 次（13 %）团里有粒子冲到通道尽头，仿真器按规矩停下**（以前的算法 0 次）；其中 19 次就停在弄松的那 0.1 秒里。不弄松的 27 次没有一次停。
+- **甩得越远，后面的声阱越压不动它。** 整团阻力下弄松过、算完的那些次按头一次弄松挪了多远分三份：挪得最远的那一份里，头一个方向一眼看得出的，中团 29 次里 0 次，大团 23 次里 1 次。声阱一直对着团起点时的位置，团已经不在那儿了。
+- **团松没松，两种算法差不多**（头一次弄松结束时每个粒子挨着几个邻居，中团最好的那一种：4.56 对 4.42）。所以不是"弄松"这件事变了，是整团同时飞走、散开了。
+- **样本生成器在整团阻力下的试算（12 次）**：团一步里挪动的距离大了约 17 倍（粒子一步的位移中位数 4.8 → 84 µm）；12 次里 8 次有粒子冲到通道尽头提前停下（以前 12 次都算完），240 步只得到 125 步；15 % 的样本里有团一步以后就找不到了（走出画面，或者碎到认不出；以前 0）。
+- **同一次计算换一台机器，结果不一样**：6 次在笔记本和服务器上各算了一遍，其中一次从头 20 毫秒起就分开了（头一次弄松挪了 918 对 656 µm）。所以整团阻力下这些百分数只能当机会看。
+
+图和动画在 `figures/20261213_cycle_body/`，数据在 `data/20261213_cycle_body/`（重算）和 `data/20261213_body_drag_trial/`（生成器的试算）。程序同第 28–30 节（`planner/cycle.py` 出题和算，`figures/cycle.py` 的 `body` 画图、做动画、写 `CYCLE_BODY.json`），设置是 `configs/cycle_body.json`。
+
+### 改了什么
+
+- **`configs/generator.json`**：`simulation` 里加了 `"cluster_drag": "body"`。以后用它生成的每一次运行都按整团阻力算，运行自己的 `RUN.json` 里记着这一项；去掉这一项就回到以前的算法。12-08 造好的那批样本（`data/20261208_group_16_clumps_2000/`）没有动，它们的 `RUN.json` 里没有这一项。
+- **`worldmodel/datagen/simulate.py`**：设置里有 `cluster_drag` 就原样交给仿真器。
+- **`worldmodel/planner/execute.py`、`planner/cycle.py`**：从一个存下来的起点接着算时，可以另给几项仿真设置盖在起点那次运行自己的设置上（`configs/cycle_body.json` 的 `simulation`）。这样才能拿 12-08 的起点在整团阻力下接着算。
+- **`planner/cycle.py` 量画面的地方**修了一处：整团阻力下团被甩散以后，相机里装着主要的团最多的那一块有时只剩 2 个粒子，这时"最窄方向的宽度"本该是 0，算出来是 −1e-17 这样的舍入误差，开方出错，程序停下。现在把这种负数当 0。
+- **`worldmodel/figures/cycle.py`**：加了 `body`（两种算法的对照图、四格动画、`CYCLE_BODY.json`）；动画的一格可以从另一个结果文件夹取；长宽比在主体只剩一个粒子时记成没有定义。
+- 仿真器（`new_microbubble_aggregation`，没有提交）里的开关是第 31 节加的，这一节没有再改；`docs/MODEL_AND_CALLFLOW.md` 里那一段补了一句"生成器现在写着它"。
+
+### 样本生成器在整团阻力下的试算
+
+种子 0–11，起点和每一步的旋钮同 12-08 那批样本里的这 12 次，只多开整团阻力。
+
+| | 以前的算法（12-08 的这 12 次） | 整团阻力 |
+|---|---|---|
+| 20 步都算完的 | 12 次 | 4 次（种子 1、5、7、10） |
+| 有粒子冲到通道尽头、提前停下的 | 0 次 | 8 次（停在第 1、1、2、2、2、10、13、14 步之后） |
+| 得到的步数（满的是 240） | 240 | 125 |
+| 粒子一步的位移：中位数、九成以下、九成九以下 | 4.8、26.5、108 µm | 84、418、1139 µm |
+| 样本里有分裂的 | 16 % | 18 % |
+| 交给模型的 4 个团之间有合并的 | 4 % | 10 % |
+| 和 4 个之外的团合并的 | 18 % | 22 % |
+| 4 个团里有团一步以后找不到了的（走出画面，或者碎到认不出） | 0 % | 15 % |
+| 走时间步用的时间 | 240 步 1230 秒（服务器的核） | 125 步 1998 秒（笔记本的核） |
+
+12-08 整批 512 次里提前停下的是 41 次。要得到和那一批差不多多的样本，自己的估算是约 950 次、约 48 个核小时（服务器上约 3 小时）。完整重新生成还没有做，等用户点头。
+
+### "弄松 → 压"重算了什么
+
+第二轮扫描里"三对喇叭合成的声阱"那一行，原样重算：
+
+- **起点**：第二轮的 15 个中团（40.6–49.7 µm）、12 个大团（57.6–81.0 µm），头一对喇叭的方向也相同。
+- **顺序**：弄松 1 步 → 线形声阱 10 步 → 弄松 1 步 → 点形声阱 10 步 → 弄松 1 步 → 转过 90° 的线形声阱 10 步，共 33 步、3.37 秒。
+- **弄松**：一对喇叭的波峰压在团起点时的中心上，团上约 12 kPa；音调按"音调 × 直径"取 24、30、36、42、48、54、60（MHz·µm）七种，另加一组不弄松的对照。
+- **声阱**：2.75 MHz，三对喇叭合成，每片不超过单片上限；也对着团起点时的中心。
+- **只多了一项**：仿真器的整团阻力开关。量法、"一眼看得出"的标准（长宽比变到 1.5 倍以上、垂直方向 1.5 分之一以下，那一刻相机看团没散）都同第 30 节。
+- 以前的算法的数取自第 30 节那次扫描里的同一行（`data/20261212_cycle_extend/` 的 g0060–g0067）。
+
+### 结果
+
+**两个方向都一眼看得出地变了的起点数**（中团每格 15 个起点，大团 12 个；整团阻力下半路停在通道尽头的算"没变成"，括号里是停下的次数）：
+
+| 弄松的"音调 × 直径" | 中团，以前的算法 | 中团，整团阻力 | 大团，以前的算法 | 大团，整团阻力 |
+|---|---|---|---|---|
+| 24 | 2 | 0（停 4） | 0 | 0（停 2） |
+| 30 | 8 | 0（停 3） | 4 | 0（停 5） |
+| 36 | 11 | 1（停 3） | 3 | 0（停 3） |
+| 42 | 1 | 0（停 1） | 2 | 0（停 2） |
+| 48 | 0 | 0（停 2） | 2 | 1（停 0） |
+| 54 | 0 | 0（停 1） | 0 | 0（停 1） |
+| 60 | 0 | 0（停 1） | 0 | 0（停 1） |
+| 不弄松 | 0 | 0（停 0） | 0 | 0（停 0） |
+
+**只看头一个方向**（头一个线形声阱结束时一眼看得出、那一刻没散）的起点数：
+
+| 弄松的"音调 × 直径" | 中团，以前的算法 | 中团，整团阻力 | 大团，以前的算法 | 大团，整团阻力 |
+|---|---|---|---|---|
+| 24 | 4 | 0 | 2 | 0 |
+| 30 | 11 | 1 | 7 | 0 |
+| 36 | 15 | 3 | 5 | 1 |
+| 42 | 5 | 4 | 4 | 1 |
+| 48 | 1 | 1 | 7 | 4 |
+| 54 | 0 | 0 | 5 | 3 |
+| 60 | 0 | 0 | 3 | 2 |
+| 不弄松 | 0 | 0 | 5 | 3 |
+
+大团不弄松时"5 对 3"不是形变变小了：少掉的那两个起点，长宽比正好在 1.5 上下（1.57 对 1.49、1.52 对 1.41）。
+
+**头一次弄松的那一步**（只算算完的那些次；"还是一个团" = 这一步结束时相机里装着主要的团最多的那个团还装着它不少于 95 % 的泡）：
+
+| 弄松的"音调 × 直径" | 团的中心挪了多远，中位数（µm）：以前 → 整团阻力 | 还是一个团的（%）：以前 → 整团阻力 | 每个粒子挨着几个邻居，中位数：以前 → 整团阻力 |
+|---|---|---|---|
+| 中团 24 | 4.5 → 158 | 47 → 27 | 6.21 → 6.19 |
+| 中团 30 | 3.9 → 153 | 47 → 17 | 4.91 → 4.63 |
+| 中团 36 | 0.6 → 59 | 100 → 33 | 4.56 → 4.42 |
+| 中团 42 | 0.4 → 43 | 100 → 93 | 4.99 → 5.11 |
+| 中团 48 | 0.3 → 30 | 100 → 100 | 5.79 → 5.81 |
+| 中团 54 | 0.3 → 24 | 100 → 100 | 6.32 → 6.34 |
+| 中团 60 | 0.2 → 19 | 100 → 100 | 6.44 → 6.42 |
+| 大团 24 | 2.6 → 486 | 75 → 50 | 6.75 → 5.93 |
+| 大团 30 | 9.7 → 314 | 33 → 14 | 5.85 → 4.97 |
+| 大团 36 | 4.5 → 122 | 42 → 22 | 5.60 → 5.23 |
+| 大团 42 | 0.9 → 104 | 83 → 50 | 5.47 → 5.32 |
+| 大团 48 | 0.7 → 67 | 92 → 67 | 5.15 → 5.33 |
+| 大团 54 | 0.6 → 55 | 100 → 100 | 5.26 → 5.44 |
+| 大团 60 | 0.35 → 64 | 100 → 100 | 5.39 → 5.22 |
+
+全部 33 步结束时团离起点（中位数）：以前的算法各种弄松都在 1.4–6.3 µm；整团阻力下中团 19–457 µm、大团 29–630 µm（弄松越重越远）。
+
+**甩得越远，声阱越压不动。** 整团阻力下弄松过、算完的那些次，按头一次弄松把团挪了多远分成三份：
+
+| | 这一份挪了多远（µm） | 次数 | 头一个声阱结束时没散的 | 头一个方向一眼看得出的 | 两个方向都看得出的 |
+|---|---|---|---|---|---|
+| 中团 | 2–31 | 30 | 30 | 1 | 0 |
+| 中团 | 31–63 | 29 | 26 | 8 | 1 |
+| 中团 | 63–620 | 29 | 12 | 0 | 0 |
+| 大团 | 7–61 | 23 | 22 | 7 | 0 |
+| 大团 | 61–140 | 22 | 17 | 3 | 1 |
+| 大团 | 140–918 | 23 | 9 | 1 | 0 |
+
+中团挪得最少的那一份几乎没有变形，是因为那些是弄松得太轻的（"音调 × 直径"48–60），团根本没松，和以前的算法下一样。另有 4 次头一次弄松结束时相机一个团也没看见，29 次停在通道尽头，没有进这张表。
+
+**不弄松的对照（27 个起点）**，同一个起点两种算法逐个比：
+
+| | 以前的算法 | 整团阻力 |
+|---|---|---|
+| 头一个线形声阱结束时的长宽比，中位数 | 1.13 | 1.13 |
+| 同一个起点：整团阻力 ÷ 以前的算法（最小、中位数、最大） | | 0.87、1.00、1.05 |
+| 垂直方向的线形声阱结束时的长宽比，同样的比值 | | 0.80、1.00、1.16 |
+| 结束时离起点，中团（最小、中位数、最大） | 0.4、1.3、4.1 µm | 0.5、11.5、21.1 µm |
+| 结束时离起点，大团 | 0.5、1.8、2.6 µm | 1.6、21.4、40.2 µm |
+
+**停在通道尽头的 29 次**都是仿真器的同一条规矩（团里有粒子的表面离竖通道的一头不到 3.56 µm，`PRETRAIN_WALL_GUARD`）：中团 15 次、大团 14 次；19 次停在某一次弄松的那 0.1 秒里，10 次停在弄松之后的声阱那几步（弄松后 0.05–0.7 秒）。
+
+### 图和动画（`figures/20261213_cycle_body/`）
+
+| 文件 | 画的是什么 |
+|---|---|
+| `fig_cycle_body.png`、`.pdf` | 蓝 = 以前的算法，橙 = 整团阻力；横 = 弄松的"音调 × 直径"，最右 = 不弄松。a、b = 中团、大团：实线 = 两个方向都一眼看得出地变了的占全部起点的百分之几，虚线 = 量长宽比的两个时刻相机看都是一个团的占百分之几。c = 头一次弄松的那一步里团的中心挪了多远（中位数，纵轴是对数；实线 = 中团，虚线 = 大团）。 |
+| `cycle_body.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 1920 × 1080 像素，17.4 秒 = 一次计算的 3.37 秒。四格：一个中团（42.5 µm，弄松 36）、一个大团（60.2 µm，弄松 30），各自在两种算法下走同一套旋钮。每一格看多大一块按粒子走到过的最远处定，所以比例尺不一样：中团 20 µm 对 100 µm，大团 50 µm 对 500 µm。 |
+| `CYCLE_BODY.json` | 上面各表的数，和动画每一格是哪一次、为什么挑它。 |
+
+动画的起点是按规矩挑的：每档大小用第 30 节挑出来的那一种弄松；在整团阻力下算完的那些起点里，取头一次弄松把团挪得不多不少（中位数）的那一个。停在通道尽头的那些次没有画面，画不了，所以动画里看到的不是最猛的。画面里：以前的算法下团留在原地，先被压成一个方向的长条、再压成另一个方向的；整团阻力下，中团在弄松的那一步滑出去约 60 µm，之后被声阱拉成斜的一条，最后有 7 % 的泡离了群（长宽比 2.23、0.39，按"没散要 95 %"的标准差一点，没算成）；大团在弄松的那一步就碎成几块、飞到几百微米外，最后主体只剩 11 % 的泡。
+
+### 核对
+
+- **题目是同一套**：27 个起点、8 种配法和第二轮扫描里那一行逐项相同（出题后核对过）。
+- **不弄松的对照两种算法对得上**（上表）。这说明两边的起点、旋钮、量法是一样的，差别确实来自弄松的那一步。
+- **同样的 6 次在笔记本和服务器上各算了一遍**（起点 10，一个 81 µm 的大团）：一次在同一个时刻（0.0607 秒）停在通道尽头；四次在头一段里逐个数相同（头一次弄松挪了 268.5、212.2、53.9、140.8 µm，两边一样），到第二、三次弄松以后才分开；一次（弄松 24）从第一张画面起就不一样（918 对 656 µm）。表里用的是笔记本上的那一份。
+- **量画面的那处修正验过**：出错的那一次（起点 12、弄松 30）166 张画面全部量出来了，出错的那两张画面里主体确实只有 2 个粒子、只装着团 1.4 % 的泡。
+- 216 次都算了：187 次算完，29 次停在通道尽头，没有别的出错。数据图和动画开头、中间、结尾的画面都看过。
+
+### 用时，在哪里跑的
+
+- **生成器的试算**：笔记本，12 次，各次用时加起来 2207 秒。
+- **重算的 216 次**：笔记本 60 次，服务器 156 次（用户 12-13 同意把剩下的 162 次放到服务器上；其中 6 次两边都算了，用笔记本的）。
+  - 笔记本（同时算 6 份）：先试着 216 次全在笔记本上算，照这个速度要约 2.5 小时，算完一个起点的 8 次就停了，改成只算两档各自最好的那一种弄松和对照（54 次）。这 54 次头一回算了约 9 分钟就因为上面那处量画面的错停了，改好以后重算，49 次用了 2292 秒。各次用时加起来 14424 秒（一次的中位数 218 秒）。
+  - 服务器（同时算 15 份）：16:13（UTC）开始，16:19 端口连不上（主机能 ping 通），16:48 恢复时主机已经重启，算到一半的 15 次没了，已经量完的 15 次都在。把修正过的 `planner/cycle.py` 传上去，重新开算剩下的 147 次，1474 秒算完（17:13）。各次用时加起来 18962 秒（一次的中位数 99 秒）。
+- 画图、做动画约 1 分钟。`data/20261213_cycle_body/` 213 MB：每一次量出来的数，和算完的 188 次的粒子位置（`outcome.npz`）；带 `_interrupted` 的文件夹是停下时算到一半的，留着没删。
+- **服务器上留下的**：`/workspace/new_microbubble_world_model/data/20261213_cycle_body/`（240 MB，含每一段的原始输出）；`/workspace/scratch/cycle_body_20261213/`（启动脚本和两份日志）；`/workspace/scratch/backup_20261213_before_cycle_body/`（上传前那几个程序文件原来的样子）。服务器上换成笔记本这一版的程序文件：仿真器的 `hydrodynamics.py`、`integration.py`，本工程的 `datagen/simulate.py`、`planner/execute.py`、`planner/cycle.py`，另加 `configs/cycle_body.json`。服务器上的 `configs/generator.json` 没有传，还是以前的算法。
+
+### 读这些数要知道的几件事
+
+- **这一轮说的是"以前那套配法原样拿过来不行"，不是"整团阻力下做不出明显的形变"。** 那套配法是在"团基本不挪窝"的仿真里找出来的：弄松和声阱从头到尾都对着团起点时的位置。整团阻力下团会走，配法要重新找。
+- **声阱一直对着起点。** 团被甩出去以后，声阱压的是一块空地，或者只压到团的一角。让每一步都对着团此刻的位置，这一轮没有试。
+- **百分数是机会。** 同一次计算换一台机器就可能不一样（上面"核对"第 3 条）。
+- **每一步只存 5 张画面**（20.4 毫秒一张）。"头一次弄松挪了多远"是这一步结束时量的，中间怎么走的看不细。
+- **半路停下的算"没变成"**，以前的算法下那一行没有停下的，所以两边的分母都是全部起点。
+- **只重算了一行。** 第二轮扫描别的声阱、别的弄松强弱、小团都没有在整团阻力下算。
+- **通道壁对整团的额外阻力没有算**（用户定的：留到迁移时调）。真实的团比这里走得慢一些，按第 31 节的估计慢 2–4 倍，甩得会近一些，但还是比以前的算法远得多。
+- **生成器的试算只有 12 次**，百分数很粗。
+
+**自己的判断。** 对用户的问题，答案是"不是"。整团阻力没有让团更容易变形：只用声阱压时形变和以前一样；它改的是整团挪得快不快。以前"弄松"能成，靠的是团在那 0.1 秒里几乎不挪窝，波峰的力只好把团里的粒子互相推开。自己的理解（没有单独验证）：波峰压在团的中心，对整团来说像把球放在坡顶上，稍微偏一点就往一边滑；以前的算法把整团的阻力算大了约一百倍，团来不及滑；整团阻力下团十几毫秒就滑走，还被扯成几块。同一次计算在两台机器上从头 20 毫秒就分开，也像是坡顶上的球。所以第 28–30 节找到的"弄松 → 压"配法，有一大部分是以前的算法才有的，不能直接当成真实的团的性质；真实的团在两种算法之间、离整团阻力近，更可能是被甩走。要在整团阻力下得到明显的形变，先要回答一个更小的问题：有没有一种弄松能让团留在原地、又不扯散。这只要算"弄松一步"，比算整套 33 步便宜得多。
+
+## 33. 团做大以后压不压得动、弄松管不管用（"团的大小"测试）；大团怎么算得快；一组放 64、128 个泡行不行（2026-12-13，仿真在服务器上跑）
+
+**这一节做什么。** 看完第 32 节，用户 12-13 提了三点：（1）问现在的计算是不是用了"同拍 + 紧凑"的分组；（2）认为"整团阻力下，以前管用的'弄松 → 压'基本不管用了；只用声阱压时，形变和以前一样"是因为团不够大；（3）让参考一份 PDF（`/home/lzy/projects/Claude_微泡簇一阶声辐射力_20261213-1831.pdf`，不要求复现），试试能不能把更大的团算得快，用来验证（2）。计算途中用户又定了三件事：能连上服务器就在服务器上算；团大了以后试试把一组的泡数从 16 提到 64 或 128，像第 11 节比 8、16、32 那样验证；验证时考虑第二份 PDF（`Claude_微泡簇一阶声辐射力_20261213-2029.pdf`）列的六条风险。算到 128 个泡一组那一批的中途，用户让停止计算；下面写的是停下时已经算出来的全部结果，没算的在"读这些数要知道的几件事"里列着。
+
+对（1）的回答：**是的。** 现在全部计算都用"同拍 + 紧凑"分组（`starts.in_step_compact`：按位置和试算出来的振动先后把泡分组，默认 16 个泡一组变成一个粒子，见第 3、11 节）。
+
+这一节的几个叫法：**松 / 紧** = 每个粒子平均挨着几个邻居（刚长出来的团约 3 个，压实以后 6 个以上）。**长宽比** = 团垂直于头一对喇叭连线方向的大小 ÷ 沿连线方向的大小，再除以起点时的值；线形声阱把团往零线上压，这个数该大于 1。**一眼看得出** = 长宽比到 1.5 以上，量的那一刻相机看还是一个团（同第 30 节）。**压实以后的变化** = 线形声阱压了 4 步、团已经压实以后，到这个声阱结束（再 6 步），长宽比又变成了几倍。**漂了多远** = 团的中心离起点时的位置多远；声阱一直对着起点时的位置。**每个泡单独算（标准）** = 不分组，每个泡自己当一个粒子，全部泡联立求解，是这个仿真器能算的最细的一档。**声力核对** = 同一个团，分组算出来的声力和这个标准比。
+
+**结论先说。**
+
+- **想法（2）没有被证实（自己的判断）。** 团做大确实让形变略大一点，但远远不够：16 个泡一组、直径 59–132 µm 的 24 个团，只用声阱压 10 步，长宽比 1.24–1.54，只有 1 个到了"一眼看得出"的 1.5；从 60 µm 到 130 µm 只多了约 0.1（秩相关 0.51，p = 0.014）。再大一档（16000 个泡，直径 122–155 µm，只能用 64、128 个泡一组算）没有跳上去：1.24–1.34（64 个一组）、0.95–1.19（128 个一组）。
+- **压实以后几乎不再变，大小帮不上多少。** 压实以后的变化：16 个一组 1.04–1.17，64 个一组 1.00–1.14，128 个一组 0.98–1.11。新长出来的团那 1.2–1.5 的长宽比，主要是头 2–4 步里趁团还松的时候压出来的。
+- **"弄松 → 压"没有因为团大而管用。** 以前最好的那种弄松（"音调 × 直径"36）把 24 个团全部甩走、扯散（弄松的那一步里甩出 58–1125 µm，越大甩得越远）。轻一些的那种（48）下 24 个里 20 个还是一个团，其中 5 个一眼看得出，全是扁团（直径 73–115 µm；同样的起点只用声阱压是 1.29–1.54），圆球和最大的 131 µm 扁团一个都没有。
+- **大团多出一个新麻烦：线形声阱拦不住它沿零线漂。** 线形声阱结束时团漂了多远：60 µm 的 0–2 µm，105 µm 的圆球 52–57 µm，131 µm 的扁团 55–374 µm，16000 个泡的 140–467 µm（和直径的秩相关 0.83–0.92）。换到点形声阱时，7000、10000 个泡的团全部被甩出 286–705 µm。所以测试的后两段（点形、转过 90° 的线形）对大团无效，这一节只用头一段下结论。
+- **算得快：做了两件事，量到的加速都有限。** ① 仿真器里加了"旧分解 + 迭代修正"（解泡与泡互相影响的那组联立方程时，留着早先的分解、每步只迭代修正；默认关着）。笔记本上量：解方程这一块快 1.8–3.2 倍，整个仿真小步快 1.08–1.32 倍（125–625 个粒子）。服务器上的计时排在最后，没有做。② 造起点时省了内存，16000 个泡的团能造出来了（约 9 GB）。
+- **一组放 64 个泡：10000 个泡的团一次计算从 19–33 分钟降到 7–9 分钟，省下的几乎全是接触步；128 个一组反而比 64 个一组慢**（8–11 分钟）。算声力的那部分不随分组变少（每个泡自己的振动还是一个一个查），组内的泡还要联立解一次，组越大越贵。
+- **大组算出来的形变偏小。** 同一个团、同样的旋钮、只用声阱压，长宽比是 16 个一组的 0.92 倍（64 个一组，中位数；10 %–90 %：0.85–1.00）和 0.89 倍（128 个一组；0.85–0.93）。
+- **大组的声音在压团用的 2.75 MHz 上还行，在弄松用的低音调上不可信。** 声力核对（"想把团压扁的力矩"和标准差多少）：105 µm 的团在 2.75 MHz 的声阱下差 3 %（16）、7 %（64）、7 %（128）；在弄松用的 0.35 MHz 下差 6 %、34 %、39 %。60 µm 的团（只分成 31、16 个粒子）在声阱下就差 33 %、20 %。0.5 MHz 附近三种分组都差得多（39 %–229 %），16 个一组也一样。
+- 所以**不建议把正式的分组改成 64 或 128**（自己的判断）：快得不多，形变偏小，低音调的声音不准，中小的团还分不出 5 层粒子。
+
+图和动画在 `figures/20261213_size_test/`、`figures/20261213_size_groups/`，数据在 `data/20261213_size_*`（见"用时，在哪里跑的"）。程序：`planner/size.py`（造起点、列清单、计时、声力核对），算还是 `planner/cycle.py` 原样算，`figures/size.py` 画图、做动画。设置：`configs/size_starts.json`、`size_cycle.json`、`size_timing.json`、`size_group_064.json`、`size_group_128.json`、`size_forces.json`。
+
+### 起点怎么造
+
+每一种泡数（2000、4000、7000、10000、16000）× 两种形状（圆球；宽约为厚两倍、平躺着的扁团）× 3 个种子各一个起点。团怎么长、泡的大小怎么抽、怎么分组、粘力怎么定，全部照造样本的规则（`starts.clump`、`starts.particles_of`，就是 `make_start` 用的那两段）；不同的只有：只有这一个团，放在竖通道正中间、贴着通道顶；先不出声算一步（0.102 秒），测试从这一步结束时的状态出发。三个种子的头一对喇叭各用一个方向（连线 78.75°、11.25°、146.25°）。
+
+刚长出来的团是**松的**（每个粒子挨着 2.6–3.1 个邻居），第 26–32 节用的起点是按随机旋钮走过几步、已经**压实**的（6 个以上）。所以这一批和以前那一批放在一起比的时候，只比"压实以后的变化"。
+
+| 起点（16 个泡一组） | 粒子数 | 直径（µm） | 厚（µm） |
+|---|---|---|---|
+| 圆球 2000 / 4000 / 7000 / 10000 个泡 | 125 / 250 / 438 / 625 | 59–60 / 73–75 / 88–89 / 104–106 | 同直径 |
+| 扁团 2000 / 4000 / 7000 / 10000 个泡 | 同上 | 72–74 / 94–95 / 113–115 / 130–131 | 39–41 / 51–52 / 60–62 / 70 |
+| 16000 个泡（只在 64、128 个一组的两批里算了） | 250（64）/ 125（128） | 圆球 122–125，扁团 145–155 | 圆球同直径，扁团 74–81 |
+
+分组时要解一张"泡对泡"的联立方程（算每个泡振动的先后），内存随泡数的平方涨：一万个泡 3.5 GB，16000 个约 9 GB，再大就要换造法（见最后"自己的判断"）。
+
+### 怎么算、怎么量
+
+和第 32 节同一套题（`configs/size_cycle.json`）：弄松一步 → 线形声阱 10 步 → 弄松一步 → 点形声阱 10 步 → 弄松一步 → 转过 90° 的线形声阱 10 步；声阱是 2.75 MHz、三对喇叭合成的，强弱 1；整团阻力。每个起点算三次：不弄松（g0000，只用声阱压）、弄松用"音调 × 直径"36（g0001，第 30 节中团最好的那一种）、48（g0002，轻一些）。一次计算每一段最多给 1800 秒。全部用"旧分解 + 迭代修正"算。量法同第 28–32 节（`planner/cycle.py` 每张画面量一次）。
+
+### 结果：只用声阱压（16 个泡一组，24 个起点；图 `fig_size` a、b，动画 `size_trap.mp4`）
+
+| 起点 | 直径（µm） | 线形声阱结束时的长宽比（3 个种子） | 压实以后的变化 | 线形声阱结束时漂了多远（µm） |
+|---|---|---|---|---|
+| 圆球 2000 | 59–60 | 1.24、1.28、1.36 | 1.05–1.06 | 0–1 |
+| 扁团 2000 | 72–74 | 1.29、1.34、1.47 | 1.04–1.16 | 0–2 |
+| 圆球 4000 | 73–75 | 1.28、1.35、1.37 | 1.08–1.13 | 5–11 |
+| 扁团 4000 | 94–95 | 1.30、1.36、1.47 | 1.09–1.14 | 5–24 |
+| 圆球 7000 | 88–89 | 1.33、1.40、1.40 | 1.09–1.10 | 7–18 |
+| 扁团 7000 | 113–115 | 1.42、1.43、1.54 | 1.14–1.16 | 50–76 |
+| 圆球 10000 | 104–106 | 1.34、1.37（第三个没算完） | 1.12、1.12 | 52–57 |
+| 扁团 10000 | 130–131 | 1.32、1.37、1.46 | 1.05–1.17 | 55–374 |
+
+- **趋势有，但小。** 长宽比和直径的秩相关（一个量跟着另一个一起变大的程度，+1 = 总是一起变大，0 = 没关系）：23 个起点 0.51（p = 0.014）；圆球单看 0.53（p = 0.10），扁团单看 0.19（p = 0.56）。"一眼看得出"的 23 个里 1 个（扁团 7000 的一个种子，1.54）。
+- **松的团两步就压实了**（每个粒子挨着的邻居 3 → 6.2 个），之后长宽比涨得很慢。
+- **压实以后的变化**和直径的秩相关：这一批 21 个起点（去掉漂出 100 µm 以上的 2 个）0.72（p = 0.0002）；连同以前那一轮的 27 个压实的起点（40.6–81.0 µm，同样的量法：0.98–1.22，多数 1.00–1.10）一共 48 个，0.76（p < 10⁻⁹）。也就是说团越大、压实以后还能再被压扁一点点，但最大的也只有 1.17 倍。
+- **换到点形声阱以后大团被甩走。** 点形声阱结束时离起点：2000、4000 个泡的全部 0–1 µm；7000、10000 个泡的算完的 11 次全部 286–705 µm。原因（自己的理解）：线形声阱期间大团已经沿零线漂出几十微米，点形声阱的另一对喇叭打开时，团不在它的波谷上。
+
+### 结果：先弄松再压（16 个泡一组；图 `fig_size` c，动画 `size_loosen_36.mp4`、`size_loosen_48.mp4`）
+
+| | 弄松 36 | 弄松 48 |
+|---|---|---|
+| 弄松的那一步里团的中心挪了多远 | 58–1125 µm（圆球 2000：58–323；扁团 4000：724–1125；扁团 10000：700–746） | 多数 1–42 µm；扁团 7000：19–274，扁团 10000：11–120 |
+| 线形声阱结束时相机看还是一个团 | 24 次里 0 次 | 24 次里 20 次 |
+| 其中一眼看得出 | — | 5 次：扁团 2000（2.46、2.74）、扁团 4000（1.58、2.05）、扁团 7000（1.92） |
+| 长宽比（还是一个团的那些） | — | 圆球 1.17–1.47（和只用声阱压一样）；扁团 1.04–2.74 |
+
+弄松 48 下长宽比和直径的秩相关 0.06（20 次）：看不出团越大越好，最大的 131 µm 扁团是 1.04、1.32。
+
+### 大团怎么算得快
+
+**参考的 PDF 说了什么，用了哪一条。** 第一份 PDF 是另一套更简单的线性模型（没有粘力、泡不碰撞）里的做法：团里靠外的泡把里面的泡"挡住"以后，近处的泡逐个算、远处的按组算；团大了把一组做大，让"单元"的个数保持在一千左右。本仿真器早就是"按组算"（16 个泡一组），所以这次做了三件事：把解联立方程那一步做快（下面）；让造起点的程序省内存、能造到 16000 个泡；按用户的要求把一组做到 64、128 个泡（下一小节）。
+
+**"旧分解 + 迭代修正"**（仿真器的运行开关 `coupling_reuse`，默认关着；`forces.KeptFactorisation`）。每个仿真小步要解一组联立方程：每个粒子的振动受别的所有粒子影响，未知数的个数 = 粒子数。以前每个小步都把这张表从头分解一遍（用时随粒子数的三次方涨）。相邻两个小步之间粒子只挪一点点，这张表几乎没变，所以现在留着早先那次分解，每步只在它上面迭代几次修正，并且每次都拿这一步现算的表核对：解的误差不超过 10⁻¹⁰ 才收下，否则重新分解。隔多久主动换一次新的分解按"迭代次数 × 已经用了几步"的计数定，不看时钟，同样的输入每次走的路一样。细节在仿真器的 `docs/MODEL_AND_CALLFLOW.md`。
+
+计时（`planner/size.py timing`，笔记本，单线程，2.75 MHz 线形声阱下 200 个小步，同一个起点先后两种做法各算一遍；`data/20261213_size_timing_laptop/one_thread.json`，图 `fig_size` d）：
+
+| 粒子数（泡数） | 125（2000） | 250（4000） | 438（7000） | 625（10000） |
+|---|---|---|---|---|
+| 一个小步，每步重新分解（毫秒） | 12.8 | 37.2 | 102.0 | 179.8 |
+| 一个小步，旧分解 + 迭代修正 | 11.8 | 31.0 | 80.7 | 136.6 |
+| 整个小步快了几倍 | 1.08 | 1.20 | 1.26 | 1.32 |
+| 其中解方程那一块（毫秒） | 2.3 → 1.3 | 9.8 → 3.5 | 27.7 → 8.8 | 65.1 → 20.6 |
+| 解方程那一块快了几倍 | 1.8 | 2.8 | 3.2 | 3.2 |
+| 每步迭代几次；200 步里重新分解几次 | 5.0；10 | 5.5；13 | 6.0；14 | 5.9；13 |
+| 200 步以后粒子位置和原来最多差 | 5 × 10⁻⁸ nm | 5 × 10⁻⁸ nm | 1.4 × 10⁻⁶ nm | 1.2 × 10⁻⁷ nm |
+
+整个小步只快两三成，是因为解方程只是其中一块：625 个粒子时用了它以后，接触步（粒子互相顶住的那部分计算）59.6 毫秒占 44 %，查每个泡的振动 22.3 毫秒，粒子两两之间的力 20.1 毫秒，解方程 20.6 毫秒。这份计时是早一版的设置（"重新分解一次抵得上 22 次迭代"；测试里用的是 17 + 0.0185 × 粒子数）。文件里另有一行 1250 个粒子的（两个 10000 泡的团并排，只算了"每步重新分解"的 60 个小步，对照没算完就停了），没有用。服务器上的计时排在最后，用户让停止计算时还没有开始。
+
+### 一组放 64、128 个泡（照第 11 节比 8、16、32 的办法；图 `fig_size_groups`，动画 `size_groups.mp4`）
+
+做法：同样的起点编号在三批里是同一个团（核对过全部起点：泡的半径一个不差，位置最多差 0.0002 µm 的舍入误差；10002 号在 16 个一组那批里泡的存放顺序不同，团是同一个）、同样的旋钮，只有"一组几个泡"不同（改动文件 `configs/size_group_064.json`、`size_group_128.json`；分组时的两个长度按立方根跟着变：12.0、15.1 µm）。分出来的组不是整整齐齐的 16、64 或 128 个：16 那一批一组 4–36 个泡，64 那一批 32–107 个，128 那一批 74–187 个。64 个一组那批 90 次全部算了；128 个一组那批算了 63 次（4000 个泡的扁团和 7000、10000、16000 个泡的全部；2000 个泡的和 4000 个泡的圆球没算），用户让停了。
+
+**用时**（服务器，同时算 12–15 份；一次计算 = 33 步旋钮）
+
+| | 16 个一组 | 64 个一组 | 128 个一组 |
+|---|---|---|---|
+| 粒子的直径（µm） | 9.0–9.6 | 14.3–15.3 | 18.0–19.3 |
+| 2000 / 4000 / 7000 / 10000 / 16000 个泡分成几个粒子 | 125 / 250 / 438 / 625 / — | 31 / 62 / 109 / 156 / 250 | 16 / 31 / 55 / 78 / 125 |
+| 一次计算几分钟：2000 个泡 | 1.0 | 1.0–1.3 | 没算 |
+| 　4000 个泡 | 2.5–3.8 | 2.0–2.7 | 3.7–4.2（扁团） |
+| 　7000 个泡 | 8.9–20.9 | 4.2–6.0 | 5.3–7.6 |
+| 　10000 个泡 | 18.7–32.6 | 7.2–9.0 | 8.0–11.3 |
+| 　16000 个泡 | 没算 | 12.4–15.9 | 16.2–20.1 |
+| 同一个 10000 泡的团头一段（2200 个小步）：总共；其中接触步 | 315 秒；184 秒 | 142 秒；15 秒 | 203 秒；4 秒 |
+| 同一个 16000 泡的团头一段 | — | 246 秒；26 秒 | 365 秒；9 秒 |
+
+从 16 到 64，接触步从 184 秒降到 15 秒，其余部分（主要是声力）131 秒 → 127 秒，没有变；到 128，其余部分涨到 199 秒。和第 11 节看到的一样：粒子少到一定程度，时间就不花在粒子两两之间了，查表是每个泡查一次，和分成几组没有关系；组内的泡还要联立解一次，这一步随一组的泡数涨（自己的理解，没有单独计时）。
+
+**第二份 PDF 列的六条，逐条对照**
+
+| PDF 说的风险 | 本仿真器里的情况 | 这次量到的 |
+|---|---|---|
+| ① 声音可能算错：组与组按中心的距离算，整组泡当成感受到同一个外来声压，组越大越不准，"必须先查" | 是这样算的（组内每个泡各查各的表、组内联立解一次；组与组之间按中心） | 声力核对，见下表 |
+| ② 每个单元各受各的阻力时，换了分组时间尺度会变 | 不会：粒子的阻力半径 = 组里各泡半径之和，分组不改每个泡的阻力；整块平移用整团阻力 | 同一个团的长宽比曲线头 0.3 秒三批重合（`fig_size_groups` a），时间尺度没有变 |
+| ③ 粘力要重新换算 | 一直是按"每单位断面拉力相同"换算：粒子之间的粘力 = 6 pN × 两组之间泡对泡的接触数 ÷ 碰着的粒子对数 | 每对粒子的粘力 88–98 pN（16）、317–372 pN（64）、685–890 pN（128） |
+| ④ 形状分得清要团最窄的方向排得下 5 层单元 | — | 16 个一组：24 个起点里 21 个够 5 层；64 个一组：30 个里 14 个（4000 个泡的圆球 3 个里 2 个、7000 个泡以上的圆球、16000 个泡的扁团）；128 个一组：30 个里 6 个（10000、16000 个泡的圆球） |
+| ⑤ 泡这一级的现象看不到了 | 同意；这里只看整团的形状 | — |
+| ⑥ 结果更"颗粒"，要重复 2–3 次 | 每种大小、形状 3 个种子 | 3 个种子之间长宽比差 0.05–0.3，和分组带来的差别（约 0.1）一样大 |
+
+PDF 里另有一条"先做 1 % 扰动测试"没有照做：这里直接拿"每个泡单独算"当标准量差多少，比看对扰动敏不敏感更直接（自己的判断）。
+
+**声力核对**（`planner/size.py forces`；两个团：60 µm 和 105 µm 的圆球；声力 = 声场直接给的力 + 泡与泡之间的力，不算粘力、浮力。表里的数 = 声力对团的两个方向的力矩（Σ 粒子离中心的距离 × 力，沿喇叭连线和垂直于它各一个）合起来和标准差多少，0 = 一样，1 = 差得和力矩本身一样大）
+
+| | 60 µm：16 / 64 / 128 个一组 | 105 µm：16 / 64 / 128 个一组 |
+|---|---|---|
+| 测试里压团用的线形声阱（2.75 MHz） | 0.10 / 0.33 / 0.20 | 0.03 / 0.07 / 0.07 |
+| 测试里弄松用的声音（波峰压在团上；0.6 MHz / 0.35 MHz） | 0.28 / 0.36 / 0.54 | 0.06 / 0.34 / 0.39 |
+| 只开一对、波谷压在团上：0.25 MHz | 0.006 / 0.03 / 0.03 | 0.14 / 0.20 / 0.27 |
+| 　0.5 MHz | 1.80 / 2.29 / 0.90 | 0.39 / 0.71 / 0.82 |
+| 　1 MHz | 0.97 / 0.78 / 0.82 | 0.15 / 0.41 / 0.37 |
+| 　1.5 MHz | 0.44 / 0.68 / 0.70 | 0.19 / 0.38 / 0.31 |
+| 　2 MHz | 0.39 / 0.33 / 0.32 | 0.15 / 0.19 / 0.18 |
+| 　2.75 MHz | 0.11 / 0.35 / 0.20 | 0.05 / 0.13 / 0.14 |
+
+- 105 µm 的团在线形声阱下，整团的合力是标准的 1.02、0.98、0.95 倍（方向差 2–4°），压扁的力矩差一成以内，三种分组都能用。
+- 同一个团、同一个声阱，逐个粒子比"声场直接给的那部分力"差得多：0.66、0.85、0.90（组越大越差，和 PDF 说的方向一致），但这些差别加到整团上互相抵掉了。
+- 0.25–1.5 MHz（团自己的集体频率附近，弄松用的音调在这里）差别最大，16 个一组在 0.5 MHz 也差 0.39–1.8。这条对已经采用的 16 个一组也成立，以前没有量过。
+- 另两个团（131 µm 的扁团、16000 个泡的扁团）的核对排在最后，没有算。算标准很慢：10000 个泡要 401 秒（3 个线程），分组的只要 2–3 秒。
+
+**同一个团、同样的旋钮，形变差多少**（头一个线形声阱结束时的长宽比；只算两批里相机看都是一个团的）
+
+| | 64 ÷ 16 | 128 ÷ 16 |
+|---|---|---|
+| 只用声阱压：对数；比值的中位数（10 %–90 %）；秩相关 | 23 对；0.92（0.85–1.00）；0.21（p = 0.34） | 14 对；0.89（0.85–0.93）；0.50（p = 0.07） |
+| 　其中够 5 层的 | 7 对；0.93 | 2 对；0.89 |
+| 先弄松再压 | 19 对；0.89（0.77–1.32）；0.57 | 10 对；0.94（0.85–1.01）；0.59 |
+| 一眼看得出的次数（16 个一组 → 这一批）：只用声阱压；弄松 48 | 1 → 0；5 → 6 | 1 → 0；5 → 2（只算了 21 个起点） |
+
+大组的长宽比低约一成，而且哪个团变得多、哪个变得少，两批排不到一起（秩相关 0.21）。原因（自己的理解）：这些团的长宽比都挤在 1.2–1.5 之间，三个种子之间的差别和分组带来的差别一样大；大粒子排的层数少，团更"硬"。
+
+**各批里"团越大形变越大"还在不在**（只用声阱压，长宽比和直径的秩相关）
+
+| | 16 个一组 | 64 个一组 | 128 个一组 |
+|---|---|---|---|
+| 起点数；直径范围 | 23；59–132 µm | 29；59–155 µm | 21；94–155 µm |
+| 秩相关 | +0.51（p = 0.014） | +0.04（p = 0.85） | −0.72（p = 0.0002） |
+| 16000 个泡的团的长宽比 | 没算 | 圆球 1.27、1.30、1.34；扁团 1.24、1.33 | 圆球 1.14、1.18、1.19；扁团 0.95、1.16、1.17 |
+| 16000 个泡的团漂了多远（µm） | — | 140–422 | 390–467 |
+
+128 个一组那批里团越大长宽比反而越小，是因为最大的团在线形声阱的 1 秒里已经沿零线漂出 400 µm 上下，离开了声阱对着的地方。
+
+**没算完和提前停下的**：16 个一组 72 次里 2 次没算完（都是 10001 号起点，停在点形声阱那一段：团被甩出去拉成 800 µm 长的一条，接触步越算越慢，一段用满了 1800 秒）；64 个一组 90 次里 7 次、128 个一组 63 次里 8 次提前停下，全部是团里有粒子冲到通道尽头（`PRETRAIN_WALL_GUARD`），15 次里 13 次是弄松 36 的那一组。
+
+### 仿真器和本工程改了什么
+
+- 仿真器（`new_microbubble_aggregation`，没有提交）：`microbubble/forces.py` 加 `KeptFactorisation` 和 `collective_fundamental(..., reuse=)`、`CPUForces(..., coupling_reuse=)`；`microbubble/integration.py` 认任务里的 `coupling_reuse`，运行摘要里记解了几次、迭代几次、分解几次；`microbubble/initial_conditions.py` 的 `irregular_cluster_3d` 里"哪个泡碰着哪些泡"改成用到哪一行才算哪一行（以前先建整张表，泡上万时内存放不下）；`docs/MODEL_AND_CALLFLOW.md` 加了一小节。不写 `coupling_reuse` 时新加的语句一句都不执行，算的还是原来那段代码。
+- `worldmodel/datagen/starts.py`：把"长一个团"（`clump`，可以让压扁的方向竖着）和"分组、定粘力"（`particles_of`）从 `make_start` 里分出来，`planner/size.py` 和造样本共用同一段；`generate.py` 分出 `finish_run`；`simulate.py` 认 `coupling_reuse`、`force_threads`，加了只算一次声力的 `force_model`。
+- `worldmodel/planner/size.py`（新）：`starts` 造起点，`list` 列清单，`timing` 计时，`forces` 声力核对。
+- `worldmodel/figures/size.py`（新）：`test` 画 `fig_size`、三段动画、`SIZE_TEST.json`；`groups` 画 `fig_size_groups`、一段动画、`SIZE_GROUPS.json`。`figures/cycle.py` 的动画一格可以带自己的起点文件夹。
+
+### 图和动画
+
+| 文件 | 画的是什么 |
+|---|---|
+| `figures/20261213_size_test/fig_size.png`、`.pdf` | a = 只用声阱压，线形声阱结束时的长宽比对起点时的直径（蓝圆 = 圆球，橙方 = 扁团，灰圈 = 以前那一轮压实的起点；虚线 = 1.5）。b = 压实以后的变化对压实那一刻的直径（空心 = 已经漂出 100 µm 以上）。c = 先弄松再压（两种弄松各一种颜色；空心 = 量的那一刻不是一个团）。d = 一个仿真小步的用时对粒子数，两种解法，点上的数 = 快了几倍（笔记本）。 |
+| `size_trap.mp4`（另有 `.png`、`.pdf` = 最后一刻） | 四格 = 2000、4000、7000、10000 个泡的圆球（种子 0），只用声阱压，同一套旋钮。每格按粒子走到过的最远处定看多大一块，所以比例尺不一样：前两格 20 µm，后两格 500 µm（团在换点形声阱时被甩了出去）。下面两张小图 = 每个粒子挨着几个邻居、长宽比随时间。 |
+| `size_loosen_36.mp4`、`size_loosen_48.mp4` | 同样四个起点，每个声阱前弄松一步，两种弄松各一段。36：团在头一步就被甩出去、扯散，长宽比量不出来（右下的小图基本是空的）。48：团留在原地，长宽比和不弄松差不多。 |
+| `SIZE_TEST.json` | 上面各表的数、每个起点每一次的数、以前那一轮的对照、计时。 |
+| `figures/20261213_size_groups/fig_size_groups.png`、`.pdf` | a = 同一个 10000 泡的团、只用声阱压，长宽比随时间，三批各一条线。b = 只用声阱压，线形声阱结束时的长宽比：横 = 16 个一组，纵 = 大组，一个点 = 一个起点（空心 = 这一批里团最薄的方向排不下 5 层粒子；斜线 = 两批一样）。c = 先弄松再压，同样的画法。d = 声力核对：力矩和"每个泡单独算"差多少，对音调（线 = 两个团的中位数）。 |
+| `size_groups.mp4` | 三格 = 同一个 10000 泡的团在三批里，只用声阱压。 |
+| `SIZE_GROUPS.json` | 三批的对照数、各批随直径的趋势、声力核对的全部数。 |
+
+### 核对
+
+- 三批里同一个编号是同一个团：16 个一组那批的 24 个起点逐个和另两批比，泡的半径一个不差，位置最多差 0.0002 µm（舍入误差；10002 号泡的存放顺序不同，按位置排好再比是同一个团）；64、128 两批的 30 个起点泡和位置完全相同。（`FORCES_*.json` 里的 `same_bubbles` 在 64、128 两批写着 False，是当时按"分毫不差"比的；程序已改成位置只许差 0.001 µm 以内，这两个文件没有重算。）
+- "旧分解 + 迭代修正"算出的粒子位置和每步重新分解的最多差 1.4 × 10⁻⁶ nm（上面计时表）；测试里它每一步都拿现算的表核对了误差。
+- 16 个一组那批 72 次、64 个一组那批 90 次都算了；提前停下的原因逐个读过（上面）。
+- 数据图、四段动画最后一刻的画面都看过。
+- 没有重做的核对（用户 12-13："不要进行无意义、多余、耗时的验证与测试"）：`make_start` 拆成两段以后造样本的结果是不是和以前逐个数相同，没有重跑；"旧分解 + 迭代修正"没有再拿一条长的运行和原来的比。
+
+### 用时，在哪里跑的
+
+- 全部仿真在服务器上跑（用户 12-13：能连上就在服务器上跑）。18:59（UTC）开始：16 个一组那批 72 次，同时算 12 份，3828 秒；造 64、128 两批的 60 个起点在 19:30–20:13（和上一批同时进行；16000 个泡的一个约 8 分钟）；64 个一组那批 90 次，同时算 15 份，2081 秒；128 个一组那批 20:47 开始，21:29 用户让停，算完 63 次。声力核对两个团约 7 分钟。21:33–21:39 之间服务器有几分钟连不上（那时计算已经停了；主机没有重启），之后恢复。
+- 计时在笔记本上（早先量的那一份）；画图、做动画在笔记本上（服务器没有 Arial 字体），约 5 分钟。
+- 本机的数据：`data/20261213_size_starts/`（16 个一组的 24 个起点，20 MB）、`_size_starts_group_064/`、`_size_starts_group_128/`（各 30 个起点）、`_size_test/`（45 MB）、`_size_test_group_064/`（19 MB）、`_size_test_group_128/`（8.6 MB，63 次）、`_size_forces/`（两个团的声力核对）、`_size_timing_laptop/`、`_size_logs/server/`（服务器上的启动脚本和日志）。各次每一段的原始输出只在服务器上。
+- **服务器上留下的**：`/workspace/new_microbubble_world_model/data/20261213_size_*`（含 128 个一组那批停下时算到一半的 14 个文件夹，没有删）；`/workspace/scratch/size_test_20261213/`（脚本和日志）；`/workspace/scratch/backup_20261213_before_size_test/`（上传前那几个程序文件原来的样子）；16 个一组的文件夹里多两个没用上的 16000 泡扁团起点（16011、16012）。服务器上换成笔记本这一版的程序文件：仿真器的 `forces.py`、`integration.py`、`initial_conditions.py`，本工程的 `datagen/starts.py`、`generate.py`、`simulate.py`、`planner/size.py` 和这一节的几个设置文件。
+
+### 读这些数要知道的几件事
+
+- **最大只到 155 µm。** 16 个一组算到 132 µm，64、128 个一组算到 155 µm。PDF 里说的 250 µm（约 13 万个泡）没有算：现在分组要先解一张"泡对泡"的联立方程，13 万个泡要约 260 GB 内存，造不出来。"团要大到 250 µm 才行"这次既没有证实也没有否定；能说的是 60 → 155 µm 这一段没有看到要变好的苗头，漂走的问题倒是越来越重。
+- **声阱一直对着起点时的位置。** 大团漂出去以后压的是空地。让每一步对着团此刻的位置，这一轮没有试。
+- **新起点是松的，以前的起点是压实的**，两批的长宽比不能直接比，只能比"压实以后的变化"。
+- **后两段（点形、转过 90° 的线形）对 7000 个泡以上的团无效**，没有用它们下结论。
+- **一组 64、128 个泡的两批没有 16 个一组的 16000 泡对照**（用户问过造上万个泡有没有必要，这两档在 16 个一组下停了）；128 个一组那批缺 2000 个泡的 6 个起点和 4000 个泡的 3 个圆球。
+- **声力核对只有两个圆球**，标准本身是这个仿真器的线性联立模型，不是实验。
+- **每种大小、形状只有 3 个种子**，头一对喇叭的方向各不相同；秩相关的 p 值是这么少的点上算的。
+- **服务器上的计时没有做**，"快了几倍"只有笔记本上的数。
+- **同一次计算换一台机器可能不一样**（第 32 节），整团阻力下的次数、百分数只能当机会看。
+
+**自己的判断。** 对（2）：这一轮的数不支持"只是因为团不够大"。只用声阱压，团大一倍多，长宽比只多 0.1，压实以后最多再变 1.17 倍；弄松的那一步照样把团甩走，团越大甩得越远。真正拦着的有两件事，都和大小无关或者随大小变坏：压实的团本身很难再变形（第 26 节就看到"松紧比宽度要紧"）；整团阻力下团会走，而声阱还对着老地方。对（3）：解方程那一步可以做快三倍，但它只占一个小步的三分之一，整体只快两三成；把一组做到 64 个泡能把万泡团快两三倍，代价是形变低一成、低音调的声音不准，128 个一组没有好处。下一步如果还要试更大的团，瓶颈已经不在走时间步，而在造起点（分组时那张"泡对泡"的表）。

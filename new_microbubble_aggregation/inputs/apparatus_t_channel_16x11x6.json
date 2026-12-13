@@ -1,0 +1,46 @@
+{
+ "geometry": {
+  "status": "USER_STATED_GEOMETRY_2026-11-27_T_CHANNEL_BLOCK_16X11X6MM_FLOOR_1MM_ABOVE_BOTTOM__THREE_READINGS_UNCONFIRMED",
+  "sources": [
+   "User 2026-11-27: a new channel to be tested. It keeps the earlier T channel; the whole PDMS block is 6 mm high, 11 mm wide and 16 mm long; the channel is 1 mm above the bottom of the block; the plates are still on the four side faces, their lower edge level with the bottom of the block, and they stand out above the PDMS.",
+   "Read into the user's words, not yet confirmed: (1) 1 mm is the distance from the channel floor to the PDMS bottom face (the convention the user confirmed for inputs/apparatus_t_channel_low.json on 2026-11-24); (2) the 16 mm length lies along the crossbar (x) and the 11 mm width along the stem (y), as for the earlier blocks (14.5 x 8.3 mm), and the T is centred in the block as before; (3) the plates are the same 7 x 8 mm plates with the 7 mm side vertical, each centred on its side face, so they stand 1 mm above the 6 mm high block.",
+   "Derived: the channel is 150 um deep, so its mid-plane is 1.075 mm above the bottom face. The block has its centre 3 mm above the bottom face, 1.925 mm above the channel mid-plane. The plates span 0 ... 7 mm above the bottom face, z = -1.075 ... +5.925 mm in this file's frame, their centres at z = +2.425 mm; the channel mid-plane lies 1.075 mm above their lower edge. The top face is at z = +4.925 mm, the bottom face at z = -1.075 mm. The side faces, and with them the plates' radiating faces, are at x = +-8 mm and y = +-5.5 mm (earlier blocks: +-7.25 mm and +-4.15 mm).",
+   "Everything else as in inputs/apparatus_t_channel.json (user 2026-11-17): T channel 1035 um wide and 150 um deep, crossbar 9.25 mm between port centres along the block length, stem 5.3 mm from the crossbar centreline to its port centre; round ports 0.45 mm open to the top; four STEMINC SMPL7W8T02412WL plates; PZT1 = Y- (faces the stem end), PZT2 = Y+, PZT3 = X-, PZT4 = X+; the stem is the walled segment 'trunk'."
+  ],
+  "frame": "origin on the channel mid-plane, below the block centre (the block centre is at z = +1.925 mm); x along the block length and the crossbar (left = -x), y along the width (crossbar at +y, the stem points to -y), z up (the chip lies flat); seen from above the T stands upright. The channel has the same coordinates as in inputs/apparatus_t_channel.json",
+  "block_dimensions_m": [0.016, 0.011, 0.006],
+  "center_m": [0, 0, 0.001925],
+  "channel_floor_above_bottom_face_m": 0.001,
+  "pzt_above_top_face_m": 0.001,
+  "t_channel": {
+   "plane_z_m": 0.0,
+   "branch_point_m": [0.0, 0.00265],
+   "reference_point_m": [0.0, 0.0, 0.0],
+   "reference_point_use": "on the stem below the block centre, on the channel mid-plane, 2.65 mm from the junction and 2.65 mm from the stem port; the pattern-action reference (as for the earlier chips)",
+   "cross_section": "rectangle: 1035 um wide, 150 um deep",
+   "port_ends": "each arm ends in a half-circle of radius 517.5 um about its port centre; the wall guard (geometry.YChannel) closes each arm at the port-centre plane, half a width short of the real end",
+   "segments": [
+    {"id": "trunk", "port_m": [0.0, -0.00265], "width_m": 0.001035, "depth_m": 0.00015},
+    {"id": "arm_x_minus", "port_m": [-0.004625, 0.00265], "width_m": 0.001035, "depth_m": 0.00015},
+    {"id": "arm_x_plus", "port_m": [0.004625, 0.00265], "width_m": 0.001035, "depth_m": 0.00015}
+   ],
+   "segment_note": "trunk = the stem (the Y chip's trunk role: the walled segment); arm_x_minus / arm_x_plus = the crossbar's left / right arms"
+  },
+  "top_ports": [
+   {"id": "port_trunk", "center_xy_m": [0.0, -0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004925]},
+   {"id": "port_arm_x_minus", "center_xy_m": [-0.004625, 0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004925]},
+   {"id": "port_arm_x_plus", "center_xy_m": [0.004625, 0.00265], "diameter_m": 0.00045, "z_span_m": [0, 0.004925]}
+  ],
+  "pzt_model": "STEMINC SMPL7W8T02412WL rectangular plate, 7 x 8 x 0.2 mm",
+  "pzt": [
+   {"id": "side_y_minus", "label": "PZT1", "afg_channel": "B CH1", "center_local_m": [0, -0.0055, 0.002425], "normal_local": [0, 1, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "side_y_plus", "label": "PZT2", "afg_channel": "B CH2", "center_local_m": [0, 0.0055, 0.002425], "normal_local": [0, -1, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "end_x_minus", "label": "PZT3", "afg_channel": "A CH1", "center_local_m": [-0.008, 0, 0.002425], "normal_local": [1, 0, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]},
+   {"id": "end_x_plus", "label": "PZT4", "afg_channel": "A CH2", "center_local_m": [0.008, 0, 0.002425], "normal_local": [-1, 0, 0], "side_m": [0.007, 0.008], "edge_axis_local": [0, 0, 1]}
+  ],
+  "pzt_size_note": "side_m = [along edge_axis_local (vertical), along the face (horizontal)]. The entries are the whole plates. The upper 1 mm of each plate is above the PDMS top face and touches air, not PDMS",
+  "pzt_order_note": "Same order and ids as inputs/apparatus_t_channel.json (Y-, Y+, X-, X+ = PZT1-PZT4)",
+  "wiring_note": "As inputs/apparatus_t_channel.json (user 2026-11-17): PZT1 (Y-, faces the stem end) and PZT2 (Y+) on AFG B CH1 / CH2; PZT3 (X-, left end of the crossbar) and PZT4 (X+) on AFG A CH1 / CH2",
+  "acoustic_model": "Free-field water sources, as for the earlier chips: Rayleigh integral of each plate (acoustics.WaterSquares), no PDMS, walls, bottom face or reflections. With these entries the whole plate radiates, the part above the PDMS included; the field with only the 6 mm on the PDMS radiating is computed next to it in evidence/20261127_t_channel_16x11x6/"
+ }
+}

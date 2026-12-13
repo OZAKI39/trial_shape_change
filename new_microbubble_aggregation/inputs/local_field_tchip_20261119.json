@@ -1,0 +1,77 @@
+{
+  "description": "Local field in the T-channel chip with the stripe spacing measured on 2026-11-18 (test2, spread-out bubbles at 2.75 MHz, PZT1 + PZT2: 216.5 um; adopted by the user the same day). Same four modes and frame as inputs/local_field_tchip_20261117.json (205 um, kept for the runs of 2026-11-17); only pattern_speed_m_s differs. Read by acoustics.MeasuredStandingWaves through the run config key \"local_field\". Drive amplitudes on these four channels are peak pressures in Pa.",
+  "measured": {
+    "frequency_Hz": 2750000.0,
+    "stripe_spacing_m": 0.0002165,
+    "pattern_speed_m_s": 1190.75,
+    "evidence": "new_microbubble_experiment/customer_workspace/validation/freq_switch_test2_analysis_20261118/RESULTS.json: lattice fit 216.49 um over 10 stripes (upper half of the channel), residual 9.7 um; test1 clusters 215.9 um; at 1.5 MHz the first run gave 393.9 um and test2's merged columns 399.4 um, against 396.9 um from this speed",
+    "pattern_speed_note": "pattern_speed_m_s = 2 x stripe spacing x frequency = 1190.75 m/s. Checked at 2.75 and 1.5 MHz only; at other frequencies the spacing is extrapolated with the same speed."
+  },
+  "frame": "Chip frame of inputs/apparatus_t_channel.json: block centre (0, 0, 0); the stem runs along y (PZT1 at y < 0, PZT2 at y > 0), across the channel is x, z is up. origin y = 0 is the PZT1-PZT2 midplane, where opposite phase puts a node (the experiment could not locate it; the view was near the middle of the stem).",
+  "modes": [
+    {
+      "label": "stem_node",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "sin",
+      "pattern_speed_m_s": 1190.75,
+      "meaning": "stripes across the stem with a node at y = 0 (PZT1 + PZT2 opposite phase)"
+    },
+    {
+      "label": "stem_peak",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "cos",
+      "pattern_speed_m_s": 1190.75,
+      "meaning": "the same stripes with the pressure peak at y = 0 (PZT1 + PZT2 in phase); with stem_node it moves the nodes along the stem"
+    },
+    {
+      "label": "across_node",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "sin",
+      "pattern_speed_m_s": 1190.75,
+      "meaning": "stripes along the stem with a node at x = 0 (PZT3 + PZT4 opposite phase); spacing assumed equal to the stem's, not measured"
+    },
+    {
+      "label": "across_peak",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "cos",
+      "pattern_speed_m_s": 1190.75,
+      "meaning": "stripes along the stem with the pressure peak at x = 0; spacing assumed equal to the stem's, not measured"
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+ "purpose": "大团的“多弄松几步、每步轻一点”：第二轮扫描（configs/cycle_extend.json）里，大团弄松一步以后每个粒子挨着的邻居数几乎没变，弄得再狠又散。这里每次压之前连着弄松 1、2、3、4 步，每一步比以前轻（团上的声压小一些，或者“音调 × 直径”取大一些），看大团能不能被一点一点弄松而不散，再被声阱压出一眼看得出的形状。声阱都用三对喇叭合成的那一种（每片不超过单片的上限）。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "large"
+  ],
+  "touching_min": 0.0,
+  "use": "第二轮扫描的 12 个大团起点（data/20261212_cycle_extend_starts：以前的 5 个加新挑的 7 个），头一对喇叭的方向也同第二轮。"
+ },
+ "sequences": {
+  "loosen_1": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "loosen_2": [
+   [
+    "loosen",
+    2
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "loosen_3": [
+   [
+    "loosen",
+    3
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    3
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    3
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "loosen_4": [
+   [
+    "loosen",
+    4
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    4
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    4
+   ],
+   [
+    "cross",
+    10
+   ]
+  ]
+ },
+ "sequences_use": "loosen_N：每次压之前连着弄松 N 步（每一步开始前都重新量团的直径、重新取音调），然后线形声阱 10 步 / 点形声阱 10 步 / 转过 90° 的线形声阱 10 步。loosen_1 就是以前的 line_point_cross。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    42.0,
+    48.0,
+    54.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_1",
+    "loosen_2",
+    "loosen_3",
+    "loosen_4"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    30.0,
+    36.0,
+    42.0,
+    48.0
+   ],
+   "loosen_strength": [
+    0.75
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_1",
+    "loosen_2",
+    "loosen_3",
+    "loosen_4"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    30.0,
+    36.0,
+    42.0
+   ],
+   "loosen_strength": [
+    0.5
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_1",
+    "loosen_2",
+    "loosen_3",
+    "loosen_4"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_1"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    42.0
+   ],
+   "loosen_strength": [
+    0.75
+   ],
+   "loosen_plates": [
+    "pairs2",
+    "all16"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_2",
+    "loosen_3"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_test.json、configs/cycle_extend.json。声阱都是 fan3、2.75 MHz、每片的强弱 1。第一块：团上约 12 kPa，“音调 × 直径”取 42、48、54（第二轮里这几种弄松一步不散、可是弄得不够松）× 连着弄松 1–4 步 = 12 组。第二块：团上约 9 kPa × 30、36、42、48 × 1–4 步 = 16 组。第三块：团上约 6 kPa × 30、36、42 × 1–4 步 = 12 组。第四块：不弄松的对照 1 组。第五块：从更多的方向弄松（pairs2 = 头一对和垂直那一对的 4 片同时到；all16 = 16 片同时到；团上的声压都还是约 9 kPa）× 36、42 × 连着弄松 2、3 步 = 8 组。一共 49 组。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。"
+}

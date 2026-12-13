@@ -1,0 +1,277 @@
+{
+ "purpose": "“弄松 → 压”的参数扫描用到的全部数：把弄松的音调、弄松的强弱、声阱的音调、声阱的强弱互相配一遍（第一块），再在正中的那一种配法旁边各换一样（开哪几片、连着弄松两步、音调不跟着团变、不用点形声阱来回压两遍、别的方向、更大的声压）。小、中、大的团都算。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "small",
+   "medium",
+   "large"
+  ],
+  "touching_min": 0.0,
+  "use": "“音调跟着团走”测试里三档大小的全部 15 个起点（每档 5 个），不管起点时紧不紧。"
+ },
+ "sequences": {
+  "line_point_cross": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "double": [
+   [
+    "loosen",
+    2
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "alternate": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    7
+   ]
+  ]
+ },
+ "sequences_use": "line_point_cross 同循环测试；double 每次压之前连着弄松两步；alternate 不用点形声阱，线形声阱在两个垂直的方向之间来回换两遍。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    42.0,
+    48.0,
+    0.0
+   ],
+   "loosen_strength": [
+    0.5,
+    0.75,
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    1500000.0,
+    2000000.0,
+    2750000.0
+   ],
+   "trap_strength": [
+    0.5,
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    42.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pairs2",
+    "all16",
+    "hold"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    42.0
+   ],
+   "loosen_strength": [
+    1.5
+   ],
+   "loosen_plates": [
+    "pairs2"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    42.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "start"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    42.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "double",
+    "alternate"
+   ]
+  },
+  {
+   "pairs": [
+    2,
+    4,
+    6
+   ],
+   "loosen_product": [
+    42.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_test.json。第一块：弄松的“音调 × 直径”3 种（另加不弄松的对照）× 弄松的强弱 3 种（团上约 6、9、12 kPa）× 声阱的音调 3 种 × 声阱的强弱 2 种 = 60 组。后面几块都在“42、强弱 1、声阱 2.75 MHz、强弱 1”这一种旁边各换一样：开哪几片（4 片、16 片、一对加垂直那一对的波谷）；4 片、团上约 18 kPa；音调一直按起点时的直径取；连着弄松两步、两个方向来回压两遍；另外 3 个方向。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。"
+}

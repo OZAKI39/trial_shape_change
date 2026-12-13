@@ -1,0 +1,164 @@
+"""读一批样本（dataset.npz），换成训练和检验用的张量。
+
+一条样本 = 一步旋钮：此刻最大的 4 个泡泡团 + 这一步和上一步的旋钮 → 一步以后由这 4 个变来的泡泡团（最多 8 个）。
+另外找出"连着的两条样本"：同一条运行里紧挨着的两步，并且后一步交给模型的那几个团，正好是前一步结束时
+由那 4 个变来的团里面积最大的几个。只有这样的两条，才能让模型从自己第一步的答案出发再答一步、和真实结果比
+（训练时连着算两步）。别的团挤进了最大的 4 个时，第二步的起点里有模型第一步没有答的团，这样的两条不连。
+
+配置里有 practice 时，另外读练习题（datagen.practice 写出的文件）：每条样本里每个团所在位置的标准答案，和另外出的题。
+
+配置的 data.main_clump 为真时读的是"主要的团 + 近邻"的样本（datagen.samples.around_main；文件名写在 data.file）：
+一条样本 = 一步旋钮里的一个主要的团：主要的团 + 离它最近的几个团 + 旋钮 → 一步以后主要的团变成的团。
+这时连着的两条样本按 chain_main 找。
+配置里有 mix_in 时另有每个近邻的标准答案 mixed_true：一步以后由主要的团变来的团里有没有原来在这个近邻里的泡。
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from . import clumps
+
+HERE = Path(__file__).resolve().parents[2]
+DISCS = 16
+KNOB_NUMBERS = 2 + 3 * DISCS  # 音调、时长，每片的强弱、强弱 × cos(先后)、强弱 × sin(先后)
+
+
+def tone_table(data_dir):
+    """这批样本的音调表（Hz），从第一条运行记下的配置里读。"""
+    record = json.loads(next(iter(sorted(Path(data_dir).glob("runs/run_*/RUN.json")))).read_text())
+    tones = record["config"]["knobs"]["tones_Hz"]
+    return np.arange(tones["first"], tones["last"] + tones["step"] / 2, tones["step"], dtype=float)
+
+
+def knob_numbers(tone_Hz, duration_s, strength, timing_rad, cfg):
+    """一步旋钮 → 一串数（KNOB_NUMBERS 个）：音调 ÷ tone_scale_Hz，时长 ÷ duration_scale_s，16 片各自的强弱，
+    强弱 × cos(先后)，强弱 × sin(先后)。关着的那片强弱是 0，这三样都是 0。"""
+    f = cfg["features"]
+    return np.concatenate([(tone_Hz / f["tone_scale_Hz"])[:, None], (duration_s / f["duration_scale_s"])[:, None],
+                           strength, strength * np.cos(timing_rad), strength * np.sin(timing_rad)], axis=1, dtype=np.float32)
+
+
+def tone_index(tone_Hz, tones_Hz):
+    """音调在音调表里的序号。"""
+    return np.abs(tone_Hz[:, None] - tones_Hz[None]).argmin(axis=1)
+
+
+def sound_answer(slope, cfg):
+    """|p|² 的斜率（…, 2；沿、横，Pa²/m）→（练习题要答的 3 个数, 有没有答案）。
+
+    3 个数：斜率的方向（长度为 1 的两个数）和大小（取以 10 为底的对数，减去 size_centre_log10）。
+    旋钮全关着的时候斜率是 0，没有方向，这样的题没有答案。
+    """
+    size = np.hypot(slope[..., 0], slope[..., 1])
+    known = size > 0
+    size = np.where(known, size, 1.0)
+    return np.concatenate([slope / size[..., None], np.log10(size)[..., None] - cfg["practice"]["size_centre_log10"]], axis=-1), known
+
+
+def chain(data):
+    """连着的两条样本。返回（next, next_from）：
+ 
+    next[i]：样本 i 的下一步是哪条样本；没有、或者不连，是 −1。
+    next_from[i, c]：下一步交给模型的第 c 个团，是样本 i 的"之后"里的第几个；没有这个团是 −1。
+    """
+    seed, step = data["seed"], data["step"]
+    where = {(int(s), int(k)): i for i, (s, k) in enumerate(zip(seed, step))}
+    clumps_in = data["before"].shape[1]
+    following = np.full(len(seed), -1)
+    following_from = np.full((len(seed), clumps_in), -1)
+    for i in range(len(seed)):
+        j = where.get((int(seed[i]), int(step[i]) + 1))
+        if j is None:
+            continue
+        after = data["after"][i][data["after_mask"][i]]
+        source = []
+        for c in np.flatnonzero(data["before_mask"][j]):
+            same = np.flatnonzero((after == data["before"][j, c, :after.shape[1]]).all(axis=1))  # 同一张画面上的同一个团：数完全相同
+            source.append(int(same[0]) if len(same) else -1)
+        if source and min(source) >= 0 and len(source) == min(clumps_in, len(after)):
+            following[i] = j
+            following_from[i, :len(source)] = source
+    return following, following_from
+
+
+def chain_main(data):
+    """"主要的团 + 近邻"的样本里连着的两条。返回（next, next_from），形状和含义同 chain：
+
+    next[i]：同一条运行的下一步里，以"样本 i 的主要的团变成的最大的那个团"为主要的团的那条样本；没有是 −1
+             （主要的团没了，或者它变成的团到下一步不在面积最大的几个里）。
+    next_from[i, c]：下一条样本交给模型的第 c 个团，是样本 i 要答的第几个团；不是由样本 i 的主要的团变来的（一般的近邻）是 −1。
+    同一张画面上的同一个团编号相同，所以按编号对。
+    """
+    where = {(int(s), int(k), int(i)): n for n, (s, k, i) in enumerate(zip(data["seed"], data["step"], data["before_id"][:, 0]))}
+    following = np.full(len(data["seed"]), -1)
+    following_from = np.full(data["before_mask"].shape, -1)
+    for i in np.flatnonzero(data["after_mask"][:, 0]):
+        j = where.get((int(data["seed"][i]), int(data["step"][i]) + 1, int(data["after_id"][i, 0])))
+        if j is None:
+            continue
+        following[i] = j
+        for c in np.flatnonzero(data["before_mask"][j]):
+            same = np.flatnonzero(data["after_mask"][i] & (data["after_id"][i] == data["before_id"][j, c]))
+            if len(same):
+                following_from[i, c] = same[0]
+    return following, following_from
+
+
+def load(data_dir, cfg):
+    """一批样本 → dict：
+
+    x          训练用的张量（第一维是样本）
+    next, next_from   连着的两条样本（见 chain）
+    rows       {"train" / "validation" / "test": 样本序号}，按运行划分
+    tones_Hz   音调表
+    data       样本文件（data.file，没写就是 dataset.npz）的原样内容（numpy），检验和画图用
+    practice   另外出的练习题（tone、knobs、place、sound；place 已除以位置的两个刻度）；配置里没有 practice 时是 None
+    配置里有 practice 时 x 里另有 sound（样本 × 团 × 3，练习题的标准答案）和 sound_known（样本 × 团，有这个团并且有答案）。
+    配置里有 mix_in 时 x 里另有 mixed_true（样本 × 近邻，1 = 要答的某个团里有原来在这个近邻里的泡）。
+    """
+    data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
+    tones_Hz = tone_table(data_dir)
+    numbers = data["before"].shape[2] - 2  # 每个泡泡团 8 个数，"之前"的另有上一步挪了多少（2 个数）
+    tone, last_tone = tone_index(data["tone_Hz"], tones_Hz), tone_index(data["last_tone_Hz"], tones_Hz)
+    knobs = knob_numbers(data["tone_Hz"], data["duration_s"], data["strength"], data["timing_rad"], cfg)
+    last_knobs = knob_numbers(data["last_tone_Hz"], data["last_duration_s"], data["last_strength"], data["last_timing_rad"], cfg)
+    last_tone[~data["has_history"]] = len(tones_Hz)  # 第一步没有上一步：用表外的一个序号表示
+    last_knobs[~data["has_history"]] = 0.0
+    number = lambda v: torch.as_tensor(np.asarray(v), dtype=torch.float32)
+    x = dict(
+        before_inside=clumps.to_inside(number(data["before"][:, :, :numbers])), before_move=number(data["before"][:, :, numbers:]),
+        before_has_move=torch.as_tensor(data["before_has_move"]), before_mask=torch.as_tensor(data["before_mask"]),
+        after_inside=clumps.to_inside(number(data["after"])), after_mask=torch.as_tensor(data["after_mask"]),
+        tone=torch.as_tensor(tone), knobs=number(knobs), last_tone=torch.as_tensor(last_tone), last_knobs=number(last_knobs),
+        has_history=torch.as_tensor(data["has_history"]),
+    )
+    if cfg.get("mix_in"):
+        x["mixed_true"] = number(((data["after_from"][:, :, 1:] > 0) & data["after_mask"][:, :, None]).any(axis=1) & data["before_mask"][:, 1:])
+    practice = None
+    if cfg.get("practice"):
+        made = np.load(HERE / cfg["practice"]["file"])
+        answer, known = sound_answer(made["sample_slope"], cfg)
+        x.update(sound=number(answer), sound_known=torch.as_tensor(known & data["before_mask"]))
+        answer, known = sound_answer(made["slope"], cfg)
+        index = made["tone"][known].astype(np.int64)
+        f = cfg["features"]
+        practice = dict(  # 时长不进"听声音"的小网络，这里照样本的时长填
+            tone=torch.as_tensor(index), sound=number(answer[known]),
+            knobs=torch.as_tensor(knob_numbers(tones_Hz[index], np.full(len(index), data["duration_s"][0]), made["strength"][known],
+                                               made["timing_rad"][known], cfg)),
+            place=number(made["place_um"][known] / np.array([f["along_scale_um"], f["across_scale_um"]])))
+    following, following_from = chain_main(data) if cfg["data"].get("main_clump") else chain(data)
+    d = cfg["data"]
+    remainder = data["seed"] % d["seed_modulus"]
+    rows = dict(train=np.flatnonzero((remainder != d["validation_remainder"]) & (remainder != d["test_remainder"])),
+                validation=np.flatnonzero(remainder == d["validation_remainder"]), test=np.flatnonzero(remainder == d["test_remainder"]))
+    return dict(x=x, next=torch.as_tensor(following), next_from=torch.as_tensor(following_from), rows=rows, tones_Hz=tones_Hz, data=data,
+                practice=practice)
+
+
+def take(x, rows):
+    """取出这几条样本，作为网络的一批输入（和它们的真实答案）。"""
+    return {name: values[rows] for name, values in x.items()}

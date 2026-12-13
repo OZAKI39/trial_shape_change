@@ -1,0 +1,393 @@
+{
+ "purpose": "“弄松 → 压”的第二轮扫描用到的全部数：把上一轮（configs/cycle_scan.json）的范围往外延，目标是让团变出一眼看得出的形状。弄松的“音调 × 直径”从 24 到 60，声阱的强弱一直加到竖通道里声压的上限，另加用 6 片、12 片喇叭合成的声阱（每片不超过单片的上限）。起点除了以前的 15 个，再新挑 30 个没用过的。每一块的 use 说明这一块的数做什么用。",
+ "new_starts": [
+  {
+   "long_axis_um": {
+    "small": [
+     30,
+     40
+    ],
+    "medium": [
+     50,
+     62
+    ]
+   },
+   "per_size": 10,
+   "length_over_width_max": 1.25,
+   "solidity_min": 0.95,
+   "nearest_clump_um_min": 100,
+   "wall_margin_um": 100,
+   "end_margin_um": 200,
+   "view_margin_um": 150,
+   "particles_max": 300,
+   "scene_end_margin_um": 300,
+   "seed": 1
+  },
+  {
+   "long_axis_um": {
+    "large": [
+     76,
+     100
+    ]
+   },
+   "per_size": 10,
+   "length_over_width_max": 1.25,
+   "solidity_min": 0.95,
+   "nearest_clump_um_min": 100,
+   "wall_margin_um": 100,
+   "end_margin_um": 200,
+   "view_margin_um": 150,
+   "particles_max": 400,
+   "scene_end_margin_um": 250,
+   "seed": 1
+  }
+ ],
+ "new_starts_use": "新挑的起点，两套规则，都同 configs/pair_test.json 的 starts（以前那 15 个起点就是按它挑的），以前用过的运行不取，每档最多 per_size 个。第一套管小团、中团，只多一条 scene_end_margin_um：起点时这条运行的全部粒子离有壁那一段的两端都不少于这么远（上一轮没算完的 40 次都出在有别的小团离尽头不到 190 微米的两个起点上，别的小团走到尽头仿真器就停）。第二套管大团：按原来的规则没用过的运行只剩 2 条，所以长轴从 78–100 微米放宽到 76–100 微米，一条运行的粒子数从不超过 300 放宽到不超过 400（只影响算得快慢），离尽头的距离放到 250 微米；这样能挑到几个算几个。",
+ "starts": {
+  "sizes": [
+   "small",
+   "medium",
+   "large"
+  ],
+  "touching_min": 0.0,
+  "use": "以前的 15 个起点加新挑的 30 个，三档大小各 15 个，不管起点时紧不紧。以前的起点头一对喇叭还是第 0 对；新挑的在每一档里 8 对轮着用。"
+ },
+ "sequences": {
+  "line_point_cross": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "double": [
+   [
+    "loosen",
+    2
+   ],
+   [
+    "line",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "point",
+    10
+   ],
+   [
+    "loosen",
+    2
+   ],
+   [
+    "cross",
+    10
+   ]
+  ],
+  "alternate": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    7
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "cross",
+    7
+   ]
+  ],
+  "repeat": [
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    5
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    5
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    5
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    5
+   ],
+   [
+    "loosen",
+    1
+   ],
+   [
+    "line",
+    5
+   ]
+  ]
+ },
+ "sequences_use": "line_point_cross 同循环测试；alternate 不用点形声阱，线形声阱在两个垂直的方向之间来回换两遍；double 上一轮用过，这一轮不用；repeat 朝同一个方向连着做 5 遍“弄松一步 → 线形声阱 5 步”，看形状能不能一遍一遍攒起来。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    24.0,
+    30.0,
+    36.0,
+    42.0,
+    48.0,
+    54.0,
+    60.0,
+    0.0
+   ],
+   "loosen_strength": [
+    0.5,
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0,
+    1.5,
+    2.0,
+    2.5
+   ],
+   "trap_plates": [
+    "pair"
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    24.0,
+    30.0,
+    36.0,
+    42.0,
+    48.0,
+    54.0,
+    60.0,
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    30.0,
+    36.0,
+    48.0,
+    54.0
+   ],
+   "loosen_strength": [
+    1.5
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    2.0
+   ],
+   "trap_plates": [
+    "pair"
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    48.0,
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    1500000.0
+   ],
+   "trap_strength": [
+    2.0
+   ],
+   "trap_plates": [
+    "pair"
+   ],
+   "sequence": [
+    "line_point_cross"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    48.0,
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    2.0
+   ],
+   "trap_plates": [
+    "pair"
+   ],
+   "sequence": [
+    "repeat"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    48.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    2.0
+   ],
+   "trap_plates": [
+    "pair"
+   ],
+   "sequence": [
+    "alternate"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_test.json；trap_plates 是声阱开哪几片（pair = 一对；fan3 = 每一对再加两边紧挨着的两对）。第一块：弄松的“音调 × 直径”7 种（24–60，另加不弄松的对照）× 弄松的强弱 2 种（团上约 6、12 kPa）× 声阱的强弱 4 种（一对喇叭波峰处 12、18、24、30 kPa；30 kPa 就是竖通道里声压的上限）= 60 组，声阱 2.75 MHz。第二块：声阱换成 fan3、每片的强弱 1（超过上限的部分按比例调小），弄松的 7 种“音调 × 直径”和对照 = 8 组。后面几块都在“弄松的强弱 1、声阱 2.75 MHz、强弱 2”旁边各换一样：弄松的强弱 1.5（团上约 18 kPa）4 组；声阱 1.5 MHz 3 组；朝同一个方向连着做 5 遍 3 组；不用点形声阱 2 组。一共 80 组。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。"
+}
