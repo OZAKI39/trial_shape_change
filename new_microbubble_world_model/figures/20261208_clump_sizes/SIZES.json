@@ -1,0 +1,147 @@
+{
+ "simulated samples": {
+  "samples": 9279,
+  "four_largest_area_um2_p10_p50_p90": [
+   275.7,
+   621.0,
+   1030.0
+  ],
+  "four_largest_diameter_um_p10_p50_p90": [
+   18.7,
+   28.1,
+   36.2
+  ],
+  "four_largest_area_um2_p99": 1532.9,
+  "other_clumps_area_um2_p10_p50_p90": [
+   84.8,
+   193.9,
+   402.9
+  ],
+  "response_by_area": [
+   {
+    "area_um2": [
+     0.0,
+     300.0
+    ],
+    "clumps": 4568,
+    "split_percent": 0.6,
+    "split_percent_1p0_to_1p5_MHz": 0.2,
+    "median_speed_um_s": 90.8
+   },
+   {
+    "area_um2": [
+     300.0,
+     600.0
+    ],
+    "clumps": 12967,
+    "split_percent": 6.0,
+    "split_percent_1p0_to_1p5_MHz": 10.6,
+    "median_speed_um_s": 41.8
+   },
+   {
+    "area_um2": [
+     600.0,
+     900.0
+    ],
+    "clumps": 12396,
+    "split_percent": 10.5,
+    "split_percent_1p0_to_1p5_MHz": 31.1,
+    "median_speed_um_s": 28.5
+   },
+   {
+    "area_um2": [
+     900.0,
+     null
+    ],
+    "clumps": 7017,
+    "split_percent": 11.8,
+    "split_percent_1p0_to_1p5_MHz": 29.1,
+    "median_speed_um_s": 22.9
+   }
+  ]
+ },
+ "first filling": {
+  "frames": 19,
+  "four_largest_area_um2_p10_p50_p90": [
+   914.9,
+   1236.0,
+   1654.1
+  ],
+  "four_largest_diameter_um_p10_p50_p90": [
+   34.1,
+   39.7,
+   45.9
+  ],
+  "median_area_over_simulated": 1.99,
+  "percent_of_four_largest_below_simulated_p99": 82.9,
+  "other_clumps_area_um2_p10_p50_p90": [
+   45.4,
+   100.0,
+   466.5
+  ],
+  "bubbles_for_the_four_largest_p10_p50_p90_by_extended_fit": [
+   190.0,
+   301.0,
+   470.0
+  ]
+ },
+ "three runs": {
+  "frames": 57,
+  "four_largest_area_um2_p10_p50_p90": [
+   1826.1,
+   2944.6,
+   5009.1
+  ],
+  "four_largest_diameter_um_p10_p50_p90": [
+   48.2,
+   61.2,
+   79.9
+  ],
+  "median_area_over_simulated": 4.74,
+  "percent_of_four_largest_below_simulated_p99": 1.8,
+  "other_clumps_area_um2_p10_p50_p90": [
+   45.4,
+   93.9,
+   945.2
+  ],
+  "bubbles_for_the_four_largest_p10_p50_p90_by_extended_fit": [
+   547.0,
+   1134.0,
+   2551.0
+  ]
+ },
+ "formed clumps": {
+  "frames": 10,
+  "four_largest_area_um2_p10_p50_p90": [
+   2022.7,
+   5386.3,
+   13090.9
+  ],
+  "four_largest_diameter_um_p10_p50_p90": [
+   50.7,
+   82.8,
+   129.1
+  ],
+  "median_area_over_simulated": 8.67,
+  "percent_of_four_largest_below_simulated_p99": 10.0,
+  "other_clumps_area_um2_p10_p50_p90": [
+   45.4,
+   112.1,
+   362.6
+  ],
+  "bubbles_for_the_four_largest_p10_p50_p90_by_extended_fit": [
+   639.0,
+   2850.0,
+   11058.0
+  ]
+ },
+ "area_seen_um2 = c * bubbles^p, fitted on the simulated starts": {
+  "c": 29.384,
+  "p": 0.6551,
+  "clumps": 9661,
+  "bubbles_range": [
+   3,
+   255
+  ]
+ }
+}

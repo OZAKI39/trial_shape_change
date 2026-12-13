@@ -1,0 +1,624 @@
+{
+ "single_disc_pressure_at_aim_kPa": 6.0,
+ "largest_pressure_in_stem_kPa": 30.0,
+ "maps": [
+  {
+   "seed": 392,
+   "step": 15,
+   "tone_Hz": 250000.0,
+   "largest_at_half_height_kPa": 17.90322091135229,
+   "stem_peak_kPa": 17.930154438697205,
+   "median_kPa": 9.689851099879453
+  },
+  {
+   "seed": 304,
+   "step": 6,
+   "tone_Hz": 1150000.0,
+   "largest_at_half_height_kPa": 17.839889340474073,
+   "stem_peak_kPa": 17.795046307560998,
+   "median_kPa": 8.797708505088686
+  },
+  {
+   "seed": 80,
+   "step": 18,
+   "tone_Hz": 2750000.0,
+   "largest_at_half_height_kPa": 17.754193297372485,
+   "stem_peak_kPa": 17.77143411738007,
+   "median_kPa": 6.092791964352096
+  }
+ ],
+ "random_draws": {
+  "per_tone": 4000,
+  "tones": 54,
+  "ratio_median_range": [
+   1.8633374701279948,
+   3.2156190255845547
+  ],
+  "ratio_p90_range": [
+   2.9715368496230137,
+   4.299063179816148
+  ],
+  "ratio_p99_range": [
+   4.199157075188136,
+   5.323440820472777
+  ],
+  "percent_of_draws_above_cap": 1.19,
+  "percent_above_cap_per_tone_range": [
+   0.07,
+   2.25
+  ]
+ },
+ "batch": {
+  "steps": 9332,
+  "percent_of_steps_at_cap": 1.14,
+  "largest_in_stem_kPa": {
+   "p10": 10.99,
+   "median": 17.81,
+   "p90": 24.49
+  },
+  "at_the_bubbles_kPa": {
+   "p10": 2.83,
+   "median": 7.4,
+   "p90": 13.97,
+   "p99": 20.29
+  },
+  "percent_of_bubbles_above_15_kPa": 7.3,
+  "percent_of_bubbles_above_18_kPa": 2.6,
+  "at_the_bubbles_median_per_tone_kPa_range": [
+   6.1928292095945325,
+   8.534969015154857
+  ]
+ },
+ "clumps": {
+  "count": 37122,
+  "split_percent": 7.5,
+  "by_tone_band": [
+   {
+    "tones_MHz": [
+     0.1,
+     0.65
+    ],
+    "clumps": 8428,
+    "split_percent": 0.4,
+    "by_pressure": [
+     {
+      "kPa": [
+       0.0,
+       3.0
+      ],
+      "clumps": 832,
+      "split_percent": 0.2
+     },
+     {
+      "kPa": [
+       3.0,
+       6.0
+      ],
+      "clumps": 1996,
+      "split_percent": 0.5
+     },
+     {
+      "kPa": [
+       6.0,
+       9.0
+      ],
+      "clumps": 2156,
+      "split_percent": 0.5
+     },
+     {
+      "kPa": [
+       9.0,
+       12.0
+      ],
+      "clumps": 1716,
+      "split_percent": 0.1
+     },
+     {
+      "kPa": [
+       12.0,
+       15.0
+      ],
+      "clumps": 969,
+      "split_percent": 0.8
+     },
+     {
+      "kPa": [
+       15.0,
+       18.0
+      ],
+      "clumps": 476,
+      "split_percent": 0.4
+     },
+     {
+      "kPa": [
+       18.0,
+       21.0
+      ],
+      "clumps": 211,
+      "split_percent": 1.4
+     },
+     {
+      "kPa": [
+       21.0,
+       24.0
+      ],
+      "clumps": 54,
+      "split_percent": 0.0
+     },
+     {
+      "kPa": [
+       24.0,
+       27.0
+      ],
+      "clumps": 16,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       27.0,
+       30.0
+      ],
+      "clumps": 2,
+      "split_percent": null
+     }
+    ]
+   },
+   {
+    "tones_MHz": [
+     0.7,
+     0.95
+    ],
+    "clumps": 3896,
+    "split_percent": 10.4,
+    "by_pressure": [
+     {
+      "kPa": [
+       0.0,
+       3.0
+      ],
+      "clumps": 381,
+      "split_percent": 2.4
+     },
+     {
+      "kPa": [
+       3.0,
+       6.0
+      ],
+      "clumps": 914,
+      "split_percent": 6.2
+     },
+     {
+      "kPa": [
+       6.0,
+       9.0
+      ],
+      "clumps": 1043,
+      "split_percent": 11.0
+     },
+     {
+      "kPa": [
+       9.0,
+       12.0
+      ],
+      "clumps": 752,
+      "split_percent": 13.6
+     },
+     {
+      "kPa": [
+       12.0,
+       15.0
+      ],
+      "clumps": 462,
+      "split_percent": 14.3
+     },
+     {
+      "kPa": [
+       15.0,
+       18.0
+      ],
+      "clumps": 229,
+      "split_percent": 16.6
+     },
+     {
+      "kPa": [
+       18.0,
+       21.0
+      ],
+      "clumps": 78,
+      "split_percent": 15.4
+     },
+     {
+      "kPa": [
+       21.0,
+       24.0
+      ],
+      "clumps": 29,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       24.0,
+       27.0
+      ],
+      "clumps": 6,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       27.0,
+       30.0
+      ],
+      "clumps": 2,
+      "split_percent": null
+     }
+    ]
+   },
+   {
+    "tones_MHz": [
+     1.0,
+     1.5
+    ],
+    "clumps": 7432,
+    "split_percent": 19.3,
+    "by_pressure": [
+     {
+      "kPa": [
+       0.0,
+       3.0
+      ],
+      "clumps": 794,
+      "split_percent": 3.5
+     },
+     {
+      "kPa": [
+       3.0,
+       6.0
+      ],
+      "clumps": 1842,
+      "split_percent": 10.4
+     },
+     {
+      "kPa": [
+       6.0,
+       9.0
+      ],
+      "clumps": 1980,
+      "split_percent": 20.1
+     },
+     {
+      "kPa": [
+       9.0,
+       12.0
+      ],
+      "clumps": 1403,
+      "split_percent": 25.9
+     },
+     {
+      "kPa": [
+       12.0,
+       15.0
+      ],
+      "clumps": 808,
+      "split_percent": 31.9
+     },
+     {
+      "kPa": [
+       15.0,
+       18.0
+      ],
+      "clumps": 381,
+      "split_percent": 32.3
+     },
+     {
+      "kPa": [
+       18.0,
+       21.0
+      ],
+      "clumps": 161,
+      "split_percent": 32.3
+     },
+     {
+      "kPa": [
+       21.0,
+       24.0
+      ],
+      "clumps": 43,
+      "split_percent": 32.6
+     },
+     {
+      "kPa": [
+       24.0,
+       27.0
+      ],
+      "clumps": 17,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       27.0,
+       30.0
+      ],
+      "clumps": 3,
+      "split_percent": null
+     }
+    ]
+   },
+   {
+    "tones_MHz": [
+     1.55,
+     2.45
+    ],
+    "clumps": 13184,
+    "split_percent": 6.8,
+    "by_pressure": [
+     {
+      "kPa": [
+       0.0,
+       3.0
+      ],
+      "clumps": 1585,
+      "split_percent": 1.3
+     },
+     {
+      "kPa": [
+       3.0,
+       6.0
+      ],
+      "clumps": 3636,
+      "split_percent": 2.8
+     },
+     {
+      "kPa": [
+       6.0,
+       9.0
+      ],
+      "clumps": 3567,
+      "split_percent": 6.1
+     },
+     {
+      "kPa": [
+       9.0,
+       12.0
+      ],
+      "clumps": 2430,
+      "split_percent": 11.1
+     },
+     {
+      "kPa": [
+       12.0,
+       15.0
+      ],
+      "clumps": 1206,
+      "split_percent": 14.8
+     },
+     {
+      "kPa": [
+       15.0,
+       18.0
+      ],
+      "clumps": 491,
+      "split_percent": 12.6
+     },
+     {
+      "kPa": [
+       18.0,
+       21.0
+      ],
+      "clumps": 191,
+      "split_percent": 15.7
+     },
+     {
+      "kPa": [
+       21.0,
+       24.0
+      ],
+      "clumps": 62,
+      "split_percent": 14.5
+     },
+     {
+      "kPa": [
+       24.0,
+       27.0
+      ],
+      "clumps": 12,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       27.0,
+       30.0
+      ],
+      "clumps": 4,
+      "split_percent": null
+     }
+    ]
+   },
+   {
+    "tones_MHz": [
+     2.5,
+     2.75
+    ],
+    "clumps": 4182,
+    "split_percent": 0.6,
+    "by_pressure": [
+     {
+      "kPa": [
+       0.0,
+       3.0
+      ],
+      "clumps": 542,
+      "split_percent": 0.0
+     },
+     {
+      "kPa": [
+       3.0,
+       6.0
+      ],
+      "clumps": 1297,
+      "split_percent": 0.4
+     },
+     {
+      "kPa": [
+       6.0,
+       9.0
+      ],
+      "clumps": 1107,
+      "split_percent": 0.2
+     },
+     {
+      "kPa": [
+       9.0,
+       12.0
+      ],
+      "clumps": 680,
+      "split_percent": 0.7
+     },
+     {
+      "kPa": [
+       12.0,
+       15.0
+      ],
+      "clumps": 350,
+      "split_percent": 1.4
+     },
+     {
+      "kPa": [
+       15.0,
+       18.0
+      ],
+      "clumps": 150,
+      "split_percent": 3.3
+     },
+     {
+      "kPa": [
+       18.0,
+       21.0
+      ],
+      "clumps": 44,
+      "split_percent": 2.3
+     },
+     {
+      "kPa": [
+       21.0,
+       24.0
+      ],
+      "clumps": 9,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       24.0,
+       27.0
+      ],
+      "clumps": 3,
+      "split_percent": null
+     },
+     {
+      "kPa": [
+       27.0,
+       30.0
+      ],
+      "clumps": 0,
+      "split_percent": null
+     }
+    ]
+   }
+  ]
+ },
+ "other_one_disc_pressures": {
+  "t_chip_strongest_spot_kPa": [
+   15.0,
+   20.0
+  ],
+  "by_one_disc_pressure": [
+   {
+    "one_disc_kPa": 3.0,
+    "largest_in_stem_kPa": {
+     "p10": 5.5,
+     "median": 8.9,
+     "p90": 12.3
+    },
+    "percent_of_steps_scaled_down": 0.0,
+    "percent_of_steps_inside_t_chip_band": 1.3,
+    "percent_of_steps_below_t_chip_band": 98.7
+   },
+   {
+    "one_disc_kPa": 4.0,
+    "largest_in_stem_kPa": {
+     "p10": 7.3,
+     "median": 11.8,
+     "p90": 16.4
+    },
+    "percent_of_steps_scaled_down": 0.0,
+    "percent_of_steps_inside_t_chip_band": 17.2,
+    "percent_of_steps_below_t_chip_band": 81.5
+   },
+   {
+    "one_disc_kPa": 5.0,
+    "largest_in_stem_kPa": {
+     "p10": 9.2,
+     "median": 14.8,
+     "p90": 20.5
+    },
+    "percent_of_steps_scaled_down": 0.1,
+    "percent_of_steps_inside_t_chip_band": 36.1,
+    "percent_of_steps_below_t_chip_band": 51.8
+   },
+   {
+    "one_disc_kPa": 6.0,
+    "largest_in_stem_kPa": {
+     "p10": 11.0,
+     "median": 17.8,
+     "p90": 24.6
+    },
+    "percent_of_steps_scaled_down": 1.3,
+    "percent_of_steps_inside_t_chip_band": 36.2,
+    "percent_of_steps_below_t_chip_band": 30.0
+   },
+   {
+    "one_disc_kPa": 7.0,
+    "largest_in_stem_kPa": {
+     "p10": 12.9,
+     "median": 20.7,
+     "p90": 28.7
+    },
+    "percent_of_steps_scaled_down": 6.8,
+    "percent_of_steps_inside_t_chip_band": 27.6,
+    "percent_of_steps_below_t_chip_band": 17.7
+   },
+   {
+    "one_disc_kPa": 8.0,
+    "largest_in_stem_kPa": {
+     "p10": 14.7,
+     "median": 23.7,
+     "p90": 30.0
+    },
+    "percent_of_steps_scaled_down": 18.5,
+    "percent_of_steps_inside_t_chip_band": 19.2,
+    "percent_of_steps_below_t_chip_band": 10.8
+   },
+   {
+    "one_disc_kPa": 9.0,
+    "largest_in_stem_kPa": {
+     "p10": 16.5,
+     "median": 26.6,
+     "p90": 30.0
+    },
+    "percent_of_steps_scaled_down": 33.7,
+    "percent_of_steps_inside_t_chip_band": 13.2,
+    "percent_of_steps_below_t_chip_band": 6.9
+   },
+   {
+    "one_disc_kPa": 12.0,
+    "largest_in_stem_kPa": {
+     "p10": 22.0,
+     "median": 30.0,
+     "p90": 30.0
+    },
+    "percent_of_steps_scaled_down": 70.0,
+    "percent_of_steps_inside_t_chip_band": 4.6,
+    "percent_of_steps_below_t_chip_band": 2.3
+   }
+  ]
+ }
+}
