@@ -1,0 +1,59 @@
+{
+ "runs": 512,
+ "computing_hours": 5.398217112853794,
+ "share_percent": {
+  "contact": 21.7,
+  "lookup": 11.51,
+  "pair forces": 9.51,
+  "coupling": 6.59,
+  "check": 6.84,
+  "field": 6.25,
+  "camera": 29.42,
+  "other": 8.18
+ },
+ "small_steps_per_full_run": 4000,
+ "ms_per_small_step": {
+  "p5": 1.57,
+  "median": 5.13,
+  "p95": 18.57
+ },
+ "full_run_minutes": {
+  "p5": 0.32,
+  "p25": 0.44,
+  "median": 0.56,
+  "p75": 0.78,
+  "p95": 1.49
+ },
+ "full_runs_share_percent": {
+  "under 3 min": 99.5,
+  "3 to 5 min": 0.5,
+  "over 5 min": 0.0
+ },
+ "by_particles": [
+  {
+   "particles": "0-50",
+   "runs_percent": 16.0,
+   "time_percent": 8.2
+  },
+  {
+   "particles": "50-100",
+   "runs_percent": 35.0,
+   "time_percent": 24.9
+  },
+  {
+   "particles": "100-200",
+   "runs_percent": 34.0,
+   "time_percent": 35.2
+  },
+  {
+   "particles": "200-300",
+   "runs_percent": 12.9,
+   "time_percent": 24.2
+  },
+  {
+   "particles": ">=300",
+   "runs_percent": 2.1,
+   "time_percent": 7.5
+  }
+ ]
+}
