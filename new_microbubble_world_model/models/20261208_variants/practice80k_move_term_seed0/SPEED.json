@@ -1,0 +1,32 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "torch": "2.5.1+cpu",
+ "warm_ups": 5,
+ "repeats": 30,
+ "timings": [
+  {
+   "threads": 1,
+   "samples": 1,
+   "seconds_per_call": 0.0012014035000902368,
+   "seconds_per_sample": 0.0012014035000902368
+  },
+  {
+   "threads": 1,
+   "samples": 1024,
+   "seconds_per_call": 0.21033557750024556,
+   "seconds_per_sample": 0.00020540583740258356
+  },
+  {
+   "threads": 4,
+   "samples": 1,
+   "seconds_per_call": 0.0013671580004483985,
+   "seconds_per_sample": 0.0013671580004483985
+  },
+  {
+   "threads": 4,
+   "samples": 1024,
+   "seconds_per_call": 0.08302072600008614,
+   "seconds_per_sample": 8.107492773445912e-05
+  }
+ ]
+}

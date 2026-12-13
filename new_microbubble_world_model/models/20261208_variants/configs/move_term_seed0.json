@@ -1,0 +1,69 @@
+{
+ "purpose": "响应模型（旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团，写在 8 个格子里）和它的训练。每一块的 use 说明这一块的数做什么用。",
+ "data": {
+  "clumps_in": 4,
+  "slots_out": 8,
+  "seed_modulus": 8,
+  "validation_remainder": 6,
+  "test_remainder": 7,
+  "use": "交给模型的泡泡团最多 clumps_in 个，作答的格子 slots_out 个（和造样本时一致）。按运行划分：种子除以 seed_modulus 的余数等于 validation_remainder 的运行用来挑模型（验证），等于 test_remainder 的留到最后检验（测试），其余用来训练；同一条运行的样本不会分到两边。"
+ },
+ "features": {
+  "along_scale_um": 1000.0,
+  "across_scale_um": 500.0,
+  "area_scale_um2": 1000.0,
+  "length_scale_um": 40.0,
+  "width_scale_um": 30.0,
+  "move_scale_um": 10.0,
+  "gap_scale_um": 100.0,
+  "tone_scale_Hz": 2750000.0,
+  "duration_scale_s": 0.102,
+  "use": "喂进网络之前把各个数除成 1 上下的大小：位置除以 along_scale_um、across_scale_um；面积、长、宽先除以各自的 scale 再取对数；上一步挪了多少、网络写出的位置改动量都以 move_scale_um 为单位；两个团之间的相对位置除以 gap_scale_um；音调除以 tone_scale_Hz，时长除以 duration_scale_s。这些数只管数值大小合适，不改变含义。"
+ },
+ "network": {
+  "width": 128,
+  "tone_width": 32,
+  "message_rounds": 2,
+  "readout_layers": 2,
+  "heads": 4,
+  "point_start": 8.0,
+  "sound_width": 256,
+  "sound_layers": 4,
+  "sound_note": 64,
+  "use": "width：每条笔记、每个格子用多少个数；tone_width：每个音调记成多少个数；message_rounds：泡泡团之间互相传几轮消息；readout_layers：格子读笔记读几遍；heads：每遍读的时候分几路各看各的；point_start：训练开始时第 k 个格子偏向指着第 k 个团的程度（8 = 几乎只指它），这样没训练时的答案就是“每个团都不动”，训练中可以改。sound_width、sound_layers、sound_note：有练习题时网络里多出的“听声音”那一小块（看旋钮和一个团的位置，写出这个位置的声音是什么样）每层多少个数、几层、写成多少个数交给笔记。"
+ },
+ "difference": {
+  "position": 1.0,
+  "area": 1.0,
+  "length": 1.0,
+  "width": 1.0,
+  "direction": 1.0,
+  "waist": 1.0,
+  "solidity": 1.0,
+  "presence_in_pairing": 1.0,
+  "use": "一对泡泡团差多少 = 七项相加，每项乘这里的权重（都取 1）：位置差了几个团身（中心相距 ÷ 真实那个团的等效直径）；面积、长、宽各差了几倍（对数之差的绝对值）；方向（把“多扁 × 朝哪边”记成两个数后相差多少）；腰、实心度各差多少。训练和以后给候选打分用同一个算式。presence_in_pairing：配对时“这一格有没有泡泡团”的把握占多大分量。"
+ },
+ "loss": {
+  "presence": "cross_entropy",
+  "focal_alpha": 0.5,
+  "focal_gamma": 2.0,
+  "move_term": true,
+  "move_floor_um": 1.0,
+  "spread": false,
+  "spread_beta": 0.5,
+  "use": "训练时误差里可以换的几项（配对和“一对团差多少”的算式不变）。presence：“这一格有没有泡泡团”这一项用哪种算法，cross_entropy = 普通的交叉熵，focal = 检测模型常用的 focal loss（答对了而且有把握的格子少算，答错的多算；focal_gamma 取文献的 2；focal_alpha 是“有”和“没有”两边各占多重，文献的 0.25 是给几千个空格子对一个目标用的，这里格子有、没有大约各一半，取 0.5）。move_term：为真时再加一项只管“挪动”：位置差 ÷（这个团真实挪了多远 + move_floor_um），也就是挪动答错了几成；每个团的挪动一样重要，不管团大团小、挪多挪少。spread：为真时每个格子多答一个数“位置我有多大把握”（一个范围），位置这一项改成似然的算法（差得多但自己说了没把握，罚得轻；说有把握却差得多，罚得重；spread_beta 是让它训练得稳的修正数）。"
+ },
+ "training": {
+  "epochs": 60,
+  "batch": 128,
+  "learning_rate": 0.0005,
+  "warmup_epochs": 5,
+  "weight_decay": 0.0001,
+  "second_step_weight": 1.0,
+  "gradient_clip": 1.0,
+  "seed": 0,
+  "threads": 2,
+  "use": "epochs：把训练样本整个过几遍；batch：每次改网络用多少条样本；learning_rate：每次改多大（头 warmup_epochs 遍从小升上来，之后按余弦曲线降到 0）；weight_decay：防止记死样本的收缩量；second_step_weight：第二步（从模型自己第一步的答案出发）的误差占多大分量；gradient_clip：每次改动的总幅度封顶到多少（防止个别样本把网络一下子带偏）；seed：随机数种子；threads：用几个 CPU 线程。留下的是验证误差最小的那一遍的网络。"
+ },
+ "practice": null
+}

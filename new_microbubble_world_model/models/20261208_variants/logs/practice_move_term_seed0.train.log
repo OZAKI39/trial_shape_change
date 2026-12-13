@@ -1,0 +1,80 @@
+practice   1000/20000  error 1.3121  31 s
+practice   2000/20000  error 1.2821  67 s
+practice   3000/20000  error 1.2604  99 s
+practice   4000/20000  error 1.1258  129 s
+practice   5000/20000  error 0.9926  162 s
+practice   6000/20000  error 0.9148  194 s
+practice   7000/20000  error 0.8613  228 s
+practice   8000/20000  error 0.8182  258 s
+practice   9000/20000  error 0.7831  288 s
+practice  10000/20000  error 0.7555  318 s
+practice  11000/20000  error 0.7326  348 s
+practice  12000/20000  error 0.7139  378 s
+practice  13000/20000  error 0.7001  407 s
+practice  14000/20000  error 0.6871  437 s
+practice  15000/20000  error 0.6774  469 s
+practice  16000/20000  error 0.6692  499 s
+practice  17000/20000  error 0.6642  529 s
+practice  18000/20000  error 0.6601  558 s
+practice  19000/20000  error 0.6572  588 s
+practice  20000/20000  error 0.6586  617 s
+epoch    1  train 4.4775  validation 4.1484 (first 1.9054, second 2.2430)  best 1  636 s
+epoch    2  train 3.9198  validation 3.4696 (first 1.5559, second 1.9137)  best 2  655 s
+epoch    3  train 3.4860  validation 3.2174 (first 1.4211, second 1.7963)  best 3  673 s
+epoch    4  train 3.3329  validation 3.0795 (first 1.3545, second 1.7250)  best 4  691 s
+epoch    5  train 3.2638  validation 3.0425 (first 1.3329, second 1.7096)  best 5  708 s
+epoch    6  train 3.2190  validation 3.0064 (first 1.3189, second 1.6875)  best 6  724 s
+epoch    7  train 3.2006  validation 3.0023 (first 1.3196, second 1.6828)  best 7  742 s
+epoch    8  train 3.1888  validation 2.9848 (first 1.3097, second 1.6751)  best 8  760 s
+epoch    9  train 3.1629  validation 2.9734 (first 1.3043, second 1.6691)  best 9  777 s
+epoch   10  train 3.1562  validation 2.9551 (first 1.3009, second 1.6542)  best 10  794 s
+epoch   11  train 3.1233  validation 2.9596 (first 1.3018, second 1.6578)  best 10  811 s
+epoch   12  train 3.0854  validation 2.8971 (first 1.2783, second 1.6189)  best 12  828 s
+epoch   13  train 3.0379  validation 2.8623 (first 1.2599, second 1.6023)  best 13  845 s
+epoch   14  train 2.9960  validation 2.9056 (first 1.2883, second 1.6173)  best 13  861 s
+epoch   15  train 2.9863  validation 2.8485 (first 1.2534, second 1.5952)  best 15  877 s
+epoch   16  train 2.9466  validation 2.8453 (first 1.2517, second 1.5936)  best 16  895 s
+epoch   17  train 2.9061  validation 2.8109 (first 1.2386, second 1.5723)  best 17  912 s
+epoch   18  train 2.8762  validation 2.8165 (first 1.2424, second 1.5741)  best 17  929 s
+epoch   19  train 2.9012  validation 2.8524 (first 1.2542, second 1.5982)  best 17  946 s
+epoch   20  train 2.8869  validation 2.7981 (first 1.2341, second 1.5640)  best 20  963 s
+epoch   21  train 2.8096  validation 2.7975 (first 1.2344, second 1.5631)  best 21  980 s
+epoch   22  train 2.7995  validation 2.8838 (first 1.2696, second 1.6142)  best 21  996 s
+epoch   23  train 2.7576  validation 2.8004 (first 1.2420, second 1.5584)  best 21  1013 s
+epoch   24  train 2.7146  validation 2.7975 (first 1.2340, second 1.5634)  best 24  1031 s
+epoch   25  train 2.6573  validation 2.9730 (first 1.2856, second 1.6874)  best 24  1049 s
+epoch   26  train 2.7085  validation 2.7986 (first 1.2324, second 1.5662)  best 24  1066 s
+epoch   27  train 2.6144  validation 2.8299 (first 1.2407, second 1.5891)  best 24  1084 s
+epoch   28  train 2.5943  validation 2.7721 (first 1.2281, second 1.5441)  best 28  1101 s
+epoch   29  train 2.5608  validation 2.8752 (first 1.2543, second 1.6209)  best 28  1117 s
+epoch   30  train 2.5391  validation 2.7693 (first 1.2276, second 1.5417)  best 30  1134 s
+epoch   31  train 2.4916  validation 2.7775 (first 1.2238, second 1.5537)  best 30  1151 s
+epoch   32  train 2.4659  validation 2.8444 (first 1.2396, second 1.6048)  best 30  1168 s
+epoch   33  train 2.4182  validation 2.8053 (first 1.2322, second 1.5730)  best 30  1185 s
+epoch   34  train 2.3973  validation 2.8295 (first 1.2345, second 1.5950)  best 30  1201 s
+epoch   35  train 2.3802  validation 2.8528 (first 1.2465, second 1.6063)  best 30  1218 s
+epoch   36  train 2.3665  validation 2.8228 (first 1.2478, second 1.5750)  best 30  1236 s
+epoch   37  train 2.3549  validation 2.8472 (first 1.2452, second 1.6021)  best 30  1253 s
+epoch   38  train 2.3141  validation 2.8264 (first 1.2406, second 1.5858)  best 30  1269 s
+epoch   39  train 2.2794  validation 2.8222 (first 1.2348, second 1.5874)  best 30  1286 s
+epoch   40  train 2.2577  validation 2.8193 (first 1.2404, second 1.5789)  best 30  1303 s
+epoch   41  train 2.2337  validation 2.8307 (first 1.2323, second 1.5983)  best 30  1320 s
+epoch   42  train 2.2223  validation 2.8596 (first 1.2503, second 1.6093)  best 30  1336 s
+epoch   43  train 2.2255  validation 2.8362 (first 1.2422, second 1.5940)  best 30  1355 s
+epoch   44  train 2.2102  validation 2.8634 (first 1.2531, second 1.6102)  best 30  1372 s
+epoch   45  train 2.1917  validation 2.8530 (first 1.2487, second 1.6042)  best 30  1389 s
+epoch   46  train 2.1746  validation 2.8705 (first 1.2510, second 1.6195)  best 30  1406 s
+epoch   47  train 2.1573  validation 2.8769 (first 1.2523, second 1.6246)  best 30  1422 s
+epoch   48  train 2.1472  validation 2.8686 (first 1.2474, second 1.6212)  best 30  1439 s
+epoch   49  train 2.1418  validation 2.8817 (first 1.2551, second 1.6267)  best 30  1456 s
+epoch   50  train 2.1312  validation 2.8705 (first 1.2499, second 1.6206)  best 30  1474 s
+epoch   51  train 2.1126  validation 2.8820 (first 1.2553, second 1.6268)  best 30  1490 s
+epoch   52  train 2.1092  validation 2.8858 (first 1.2539, second 1.6319)  best 30  1507 s
+epoch   53  train 2.1034  validation 2.8852 (first 1.2532, second 1.6320)  best 30  1524 s
+epoch   54  train 2.0890  validation 2.8974 (first 1.2579, second 1.6395)  best 30  1541 s
+epoch   55  train 2.0882  validation 2.8967 (first 1.2595, second 1.6372)  best 30  1557 s
+epoch   56  train 2.0878  validation 2.8908 (first 1.2573, second 1.6335)  best 30  1574 s
+epoch   57  train 2.0784  validation 2.8928 (first 1.2580, second 1.6348)  best 30  1591 s
+epoch   58  train 2.0821  validation 2.8963 (first 1.2585, second 1.6378)  best 30  1608 s
+epoch   59  train 2.0765  validation 2.8969 (first 1.2585, second 1.6383)  best 30  1625 s
+epoch   60  train 2.0740  validation 2.8968 (first 1.2585, second 1.6383)  best 30  1642 s

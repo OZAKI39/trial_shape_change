@@ -1,0 +1,1558 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "config": {
+  "purpose": "响应模型（旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团，写在 8 个格子里）和它的训练。每一块的 use 说明这一块的数做什么用。",
+  "data": {
+   "clumps_in": 4,
+   "slots_out": 8,
+   "seed_modulus": 8,
+   "validation_remainder": 6,
+   "test_remainder": 7,
+   "use": "交给模型的泡泡团最多 clumps_in 个，作答的格子 slots_out 个（和造样本时一致）。按运行划分：种子除以 seed_modulus 的余数等于 validation_remainder 的运行用来挑模型（验证），等于 test_remainder 的留到最后检验（测试），其余用来训练；同一条运行的样本不会分到两边。"
+  },
+  "features": {
+   "along_scale_um": 1000.0,
+   "across_scale_um": 500.0,
+   "area_scale_um2": 1000.0,
+   "length_scale_um": 40.0,
+   "width_scale_um": 30.0,
+   "move_scale_um": 10.0,
+   "gap_scale_um": 100.0,
+   "tone_scale_Hz": 2750000.0,
+   "duration_scale_s": 0.102,
+   "use": "喂进网络之前把各个数除成 1 上下的大小：位置除以 along_scale_um、across_scale_um；面积、长、宽先除以各自的 scale 再取对数；上一步挪了多少、网络写出的位置改动量都以 move_scale_um 为单位；两个团之间的相对位置除以 gap_scale_um；音调除以 tone_scale_Hz，时长除以 duration_scale_s。这些数只管数值大小合适，不改变含义。"
+  },
+  "network": {
+   "width": 128,
+   "tone_width": 32,
+   "message_rounds": 2,
+   "readout_layers": 2,
+   "heads": 4,
+   "point_start": 8.0,
+   "sound_width": 256,
+   "sound_layers": 4,
+   "sound_note": 64,
+   "use": "width：每条笔记、每个格子用多少个数；tone_width：每个音调记成多少个数；message_rounds：泡泡团之间互相传几轮消息；readout_layers：格子读笔记读几遍；heads：每遍读的时候分几路各看各的；point_start：训练开始时第 k 个格子偏向指着第 k 个团的程度（8 = 几乎只指它），这样没训练时的答案就是“每个团都不动”，训练中可以改。sound_width、sound_layers、sound_note：有练习题时网络里多出的“听声音”那一小块（看旋钮和一个团的位置，写出这个位置的声音是什么样）每层多少个数、几层、写成多少个数交给笔记。"
+  },
+  "difference": {
+   "position": 1.0,
+   "area": 1.0,
+   "length": 1.0,
+   "width": 1.0,
+   "direction": 1.0,
+   "waist": 1.0,
+   "solidity": 1.0,
+   "presence_in_pairing": 1.0,
+   "use": "一对泡泡团差多少 = 七项相加，每项乘这里的权重（都取 1）：位置差了几个团身（中心相距 ÷ 真实那个团的等效直径）；面积、长、宽各差了几倍（对数之差的绝对值）；方向（把“多扁 × 朝哪边”记成两个数后相差多少）；腰、实心度各差多少。训练和以后给候选打分用同一个算式。presence_in_pairing：配对时“这一格有没有泡泡团”的把握占多大分量。"
+  },
+  "loss": {
+   "presence": "cross_entropy",
+   "focal_alpha": 0.5,
+   "focal_gamma": 2.0,
+   "move_term": true,
+   "move_floor_um": 1.0,
+   "spread": false,
+   "spread_beta": 0.5,
+   "use": "训练时误差里可以换的几项（配对和“一对团差多少”的算式不变）。presence：“这一格有没有泡泡团”这一项用哪种算法，cross_entropy = 普通的交叉熵，focal = 检测模型常用的 focal loss（答对了而且有把握的格子少算，答错的多算；focal_gamma 取文献的 2；focal_alpha 是“有”和“没有”两边各占多重，文献的 0.25 是给几千个空格子对一个目标用的，这里格子有、没有大约各一半，取 0.5）。move_term：为真时再加一项只管“挪动”：位置差 ÷（这个团真实挪了多远 + move_floor_um），也就是挪动答错了几成；每个团的挪动一样重要，不管团大团小、挪多挪少。spread：为真时每个格子多答一个数“位置我有多大把握”（一个范围），位置这一项改成似然的算法（差得多但自己说了没把握，罚得轻；说有把握却差得多，罚得重；spread_beta 是让它训练得稳的修正数）。"
+  },
+  "training": {
+   "epochs": 60,
+   "batch": 128,
+   "learning_rate": 0.0005,
+   "warmup_epochs": 5,
+   "weight_decay": 0.0001,
+   "second_step_weight": 1.0,
+   "gradient_clip": 1.0,
+   "seed": 1,
+   "threads": 2,
+   "use": "epochs：把训练样本整个过几遍；batch：每次改网络用多少条样本；learning_rate：每次改多大（头 warmup_epochs 遍从小升上来，之后按余弦曲线降到 0）；weight_decay：防止记死样本的收缩量；second_step_weight：第二步（从模型自己第一步的答案出发）的误差占多大分量；gradient_clip：每次改动的总幅度封顶到多少（防止个别样本把网络一下子带偏）；seed：随机数种子；threads：用几个 CPU 线程。留下的是验证误差最小的那一遍的网络。"
+  },
+  "practice": null
+ },
+ "torch": "2.5.1+cpu",
+ "seconds": 875.8417499065399,
+ "parameters": 837770,
+ "best_epoch": 53,
+ "best": {
+  "epoch": 53,
+  "train": {
+   "first": 1.1798219331785251,
+   "second": 1.5197739088744449,
+   "first_pairs": 1.0978352667992575,
+   "first_presence": 0.08198666637926771,
+   "second_pairs": 1.4298195608875208,
+   "second_presence": 0.08995434798692402,
+   "total": 2.69959584205297,
+   "objective": 4.206933184673912
+  },
+  "validation": {
+   "first": 1.2498352006077766,
+   "second": 1.586133062839508,
+   "first_pairs": 1.1259427070617676,
+   "first_presence": 0.12389249354600906,
+   "second_pairs": 1.4593714475631714,
+   "second_presence": 0.12676161527633667,
+   "total": 2.8359682634472847,
+   "objective": 4.324440956115723
+  },
+  "seconds": 779.6694688796997
+ },
+ "samples": {
+  "train": 7338,
+  "validation": 1243,
+  "test": 1258
+ },
+ "runs": {
+  "train": 381,
+  "validation": 64,
+  "test": 64
+ },
+ "linked_samples": {
+  "train": 4886,
+  "validation": 808,
+  "test": 893
+ },
+ "practice": null,
+ "history": [
+  {
+   "epoch": 1,
+   "train": {
+    "first": 2.041579321811074,
+    "second": 2.4486391188805565,
+    "first_pairs": 1.3558629594351117,
+    "first_presence": 0.6857163623759621,
+    "second_pairs": 1.7628455747637832,
+    "second_presence": 0.6857935441167731,
+    "total": 4.49021844069163,
+    "objective": 6.037125913720382
+   },
+   "validation": {
+    "first": 1.9360432028770447,
+    "second": 2.2710360884666443,
+    "first_pairs": 1.2886970043182373,
+    "first_presence": 0.6473461985588074,
+    "second_pairs": 1.6238033771514893,
+    "second_presence": 0.647232711315155,
+    "total": 4.207079291343689,
+    "objective": 5.736325263977051
+   },
+   "seconds": 17.251487731933594
+  },
+  {
+   "epoch": 2,
+   "train": {
+    "first": 1.7771731792834766,
+    "second": 2.1866534404587328,
+    "first_pairs": 1.327024151358688,
+    "first_presence": 0.4501490279247886,
+    "second_pairs": 1.7385370961406774,
+    "second_presence": 0.44811634431805525,
+    "total": 3.9638266197422096,
+    "objective": 5.5079375400877835
+   },
+   "validation": {
+    "first": 1.558992326259613,
+    "second": 1.920659214258194,
+    "first_pairs": 1.2715072631835938,
+    "first_presence": 0.2874850630760193,
+    "second_pairs": 1.6259292364120483,
+    "second_presence": 0.29472997784614563,
+    "total": 3.479651540517807,
+    "objective": 5.00529670715332
+   },
+   "seconds": 31.945638418197632
+  },
+  {
+   "epoch": 3,
+   "train": {
+    "first": 1.536813854386932,
+    "second": 1.9602862865778439,
+    "first_pairs": 1.307049088310777,
+    "first_presence": 0.22976476607615487,
+    "second_pairs": 1.7257044921841538,
+    "second_presence": 0.23458179439369,
+    "total": 3.497100140964776,
+    "objective": 5.034991289439954
+   },
+   "validation": {
+    "first": 1.4166419506072998,
+    "second": 1.7919722348451614,
+    "first_pairs": 1.2365881204605103,
+    "first_presence": 0.18005383014678955,
+    "second_pairs": 1.6077219247817993,
+    "second_presence": 0.18425031006336212,
+    "total": 3.2086141854524612,
+    "objective": 4.720314979553223
+   },
+   "seconds": 47.27196979522705
+  },
+  {
+   "epoch": 4,
+   "train": {
+    "first": 1.4482267025792808,
+    "second": 1.8760524341150333,
+    "first_pairs": 1.2823910263546727,
+    "first_presence": 0.16583567622460818,
+    "second_pairs": 1.7021276197935407,
+    "second_presence": 0.17392481432149284,
+    "total": 3.3242791366943143,
+    "objective": 4.852624717511628
+   },
+   "validation": {
+    "first": 1.361375480890274,
+    "second": 1.7365119010210037,
+    "first_pairs": 1.2100403308868408,
+    "first_presence": 0.15133515000343323,
+    "second_pairs": 1.5900827646255493,
+    "second_presence": 0.1464291363954544,
+    "total": 3.0978873819112778,
+    "objective": 4.614773273468018
+   },
+   "seconds": 64.34376215934753
+  },
+  {
+   "epoch": 5,
+   "train": {
+    "first": 1.4134705292812564,
+    "second": 1.8434036524410833,
+    "first_pairs": 1.2701472221759327,
+    "first_presence": 0.14332330710532373,
+    "second_pairs": 1.6910638851031923,
+    "second_presence": 0.1523397673378911,
+    "total": 3.2568741817223397,
+    "objective": 4.788284761863842
+   },
+   "validation": {
+    "first": 1.3286927193403244,
+    "second": 1.6929029673337936,
+    "first_pairs": 1.1910231113433838,
+    "first_presence": 0.1376696079969406,
+    "second_pairs": 1.5558005571365356,
+    "second_presence": 0.137102410197258,
+    "total": 3.021595686674118,
+    "objective": 4.526844024658203
+   },
+   "seconds": 79.4388656616211
+  },
+  {
+   "epoch": 6,
+   "train": {
+    "first": 1.3942705723538733,
+    "second": 1.8375973990350438,
+    "first_pairs": 1.2605471140459965,
+    "first_presence": 0.1337234583078769,
+    "second_pairs": 1.690780146080151,
+    "second_presence": 0.14681725295489295,
+    "total": 3.231867971388917,
+    "objective": 4.758781031558388
+   },
+   "validation": {
+    "first": 1.320577934384346,
+    "second": 1.6824149042367935,
+    "first_pairs": 1.1880208253860474,
+    "first_presence": 0.13255710899829865,
+    "second_pairs": 1.5530235767364502,
+    "second_presence": 0.12939132750034332,
+    "total": 3.0029928386211395,
+    "objective": 4.510774612426758
+   },
+   "seconds": 93.53958916664124
+  },
+  {
+   "epoch": 7,
+   "train": {
+    "first": 1.3844656515539737,
+    "second": 1.8181678107694577,
+    "first_pairs": 1.255185930352462,
+    "first_presence": 0.12927972120151185,
+    "second_pairs": 1.674813333310579,
+    "second_presence": 0.14335447745887855,
+    "total": 3.2026334623234316,
+    "objective": 4.722461871933519
+   },
+   "validation": {
+    "first": 1.3136636912822723,
+    "second": 1.6758640557527542,
+    "first_pairs": 1.1869844198226929,
+    "first_presence": 0.12667927145957947,
+    "second_pairs": 1.5487444400787354,
+    "second_presence": 0.12711961567401886,
+    "total": 2.9895277470350266,
+    "objective": 4.489326000213623
+   },
+   "seconds": 107.73661088943481
+  },
+  {
+   "epoch": 8,
+   "train": {
+    "first": 1.377454104522864,
+    "second": 1.8126382016037639,
+    "first_pairs": 1.2524814699825488,
+    "first_presence": 0.12497263454031526,
+    "second_pairs": 1.6729148459016232,
+    "second_presence": 0.13972335570214087,
+    "total": 3.190092306126628,
+    "objective": 4.710550266399718
+   },
+   "validation": {
+    "first": 1.3065002113580704,
+    "second": 1.6579918265342712,
+    "first_pairs": 1.1819685697555542,
+    "first_presence": 0.12453164160251617,
+    "second_pairs": 1.537567138671875,
+    "second_presence": 0.12042468786239624,
+    "total": 2.9644920378923416,
+    "objective": 4.479881286621094
+   },
+   "seconds": 126.50136756896973
+  },
+  {
+   "epoch": 9,
+   "train": {
+    "first": 1.3711847370130974,
+    "second": 1.7976532502001838,
+    "first_pairs": 1.2467357809083504,
+    "first_presence": 0.12444895610474703,
+    "second_pairs": 1.6563050265897785,
+    "second_presence": 0.14134822361040533,
+    "total": 3.1688379872132812,
+    "objective": 4.687189742138512
+   },
+   "validation": {
+    "first": 1.3092303276062012,
+    "second": 1.6722777336835861,
+    "first_pairs": 1.1835521459579468,
+    "first_presence": 0.1256781816482544,
+    "second_pairs": 1.5412635803222656,
+    "second_presence": 0.1310141533613205,
+    "total": 2.9815080612897873,
+    "objective": 4.479547500610352
+   },
+   "seconds": 142.75851202011108
+  },
+  {
+   "epoch": 10,
+   "train": {
+    "first": 1.366849219067055,
+    "second": 1.7964555506120647,
+    "first_pairs": 1.246054540600693,
+    "first_presence": 0.12079467846636187,
+    "second_pairs": 1.66330297369706,
+    "second_presence": 0.1331525769150048,
+    "total": 3.1633047696791197,
+    "objective": 4.6800351644817155
+   },
+   "validation": {
+    "first": 1.3018787652254105,
+    "second": 1.6545003429055214,
+    "first_pairs": 1.1787900924682617,
+    "first_presence": 0.12308867275714874,
+    "second_pairs": 1.5329278707504272,
+    "second_presence": 0.12157247215509415,
+    "total": 2.956379108130932,
+    "objective": 4.4503092765808105
+   },
+   "seconds": 158.12357592582703
+  },
+  {
+   "epoch": 11,
+   "train": {
+    "first": 1.353100006648323,
+    "second": 1.774222523235438,
+    "first_pairs": 1.2380154990313346,
+    "first_presence": 0.1150845076169884,
+    "second_pairs": 1.6473866471073084,
+    "second_presence": 0.1268358761281298,
+    "total": 3.1273225298837612,
+    "objective": 4.644291221049794
+   },
+   "validation": {
+    "first": 1.2942221909761429,
+    "second": 1.6393985375761986,
+    "first_pairs": 1.1709892749786377,
+    "first_presence": 0.12323291599750519,
+    "second_pairs": 1.5177772045135498,
+    "second_presence": 0.12162133306264877,
+    "total": 2.9336207285523415,
+    "objective": 4.425756931304932
+   },
+   "seconds": 176.7737057209015
+  },
+  {
+   "epoch": 12,
+   "train": {
+    "first": 1.331639946683457,
+    "second": 1.7512816185491127,
+    "first_pairs": 1.2244383316291005,
+    "first_presence": 0.10720161505435642,
+    "second_pairs": 1.6295930670018781,
+    "second_presence": 0.12168855154723451,
+    "total": 3.08292156523257,
+    "objective": 4.600443091308861
+   },
+   "validation": {
+    "first": 1.2807870656251907,
+    "second": 1.6182093024253845,
+    "first_pairs": 1.1564611196517944,
+    "first_presence": 0.1243259459733963,
+    "second_pairs": 1.4947705268859863,
+    "second_presence": 0.1234387755393982,
+    "total": 2.8989963680505753,
+    "objective": 4.393543243408203
+   },
+   "seconds": 191.9954719543457
+  },
+  {
+   "epoch": 13,
+   "train": {
+    "first": 1.3197087309601014,
+    "second": 1.7314923616093503,
+    "first_pairs": 1.2157419919967651,
+    "first_presence": 0.10396673896333627,
+    "second_pairs": 1.6155275190085696,
+    "second_presence": 0.11596484260078062,
+    "total": 3.0512010925694515,
+    "objective": 4.566285995014927
+   },
+   "validation": {
+    "first": 1.268015317618847,
+    "second": 1.6116119921207428,
+    "first_pairs": 1.1497563123703003,
+    "first_presence": 0.1182590052485466,
+    "second_pairs": 1.49061918258667,
+    "second_presence": 0.12099280953407288,
+    "total": 2.8796273097395897,
+    "objective": 4.368319511413574
+   },
+   "seconds": 206.26469087600708
+  },
+  {
+   "epoch": 14,
+   "train": {
+    "first": 1.3155737724481968,
+    "second": 1.737263888774211,
+    "first_pairs": 1.212625199242642,
+    "first_presence": 0.1029485732055547,
+    "second_pairs": 1.6197068963134498,
+    "second_presence": 0.11755699246076115,
+    "total": 3.0528376612224077,
+    "objective": 4.565979259055958
+   },
+   "validation": {
+    "first": 1.293741524219513,
+    "second": 1.6439605504274368,
+    "first_pairs": 1.1682466268539429,
+    "first_presence": 0.12549489736557007,
+    "second_pairs": 1.5165339708328247,
+    "second_presence": 0.12742657959461212,
+    "total": 2.9377020746469498,
+    "objective": 4.427029609680176
+   },
+   "seconds": 221.01399755477905
+  },
+  {
+   "epoch": 15,
+   "train": {
+    "first": 1.3184397210154617,
+    "second": 1.7385918016365745,
+    "first_pairs": 1.216625686277423,
+    "first_presence": 0.10181403473803871,
+    "second_pairs": 1.6227910163109762,
+    "second_presence": 0.1158007853255983,
+    "total": 3.057031522652036,
+    "objective": 4.575379212697347
+   },
+   "validation": {
+    "first": 1.2686808109283447,
+    "second": 1.6160824745893478,
+    "first_pairs": 1.1488349437713623,
+    "first_presence": 0.11984586715698242,
+    "second_pairs": 1.4908204078674316,
+    "second_presence": 0.1252620667219162,
+    "total": 2.8847632855176926,
+    "objective": 4.376440525054932
+   },
+   "seconds": 238.525621175766
+  },
+  {
+   "epoch": 16,
+   "train": {
+    "first": 1.299229105575043,
+    "second": 1.7112632466382103,
+    "first_pairs": 1.2027435386390017,
+    "first_presence": 0.09648556693604118,
+    "second_pairs": 1.6033599272108914,
+    "second_presence": 0.10790331942731873,
+    "total": 3.010492352213253,
+    "objective": 4.5263441738329435
+   },
+   "validation": {
+    "first": 1.273380771279335,
+    "second": 1.6255642473697662,
+    "first_pairs": 1.153842806816101,
+    "first_presence": 0.11953796446323395,
+    "second_pairs": 1.498559832572937,
+    "second_presence": 0.12700441479682922,
+    "total": 2.8989450186491013,
+    "objective": 4.390975475311279
+   },
+   "seconds": 255.4118356704712
+  },
+  {
+   "epoch": 17,
+   "train": {
+    "first": 1.301022130799921,
+    "second": 1.7094685611756224,
+    "first_pairs": 1.201810618241628,
+    "first_presence": 0.09921151255829293,
+    "second_pairs": 1.597739066993981,
+    "second_presence": 0.11172949418164137,
+    "total": 3.0104906919755434,
+    "objective": 4.5231074324825356
+   },
+   "validation": {
+    "first": 1.265109971165657,
+    "second": 1.615672767162323,
+    "first_pairs": 1.1464245319366455,
+    "first_presence": 0.11868543922901154,
+    "second_pairs": 1.4913462400436401,
+    "second_presence": 0.12432652711868286,
+    "total": 2.88078273832798,
+    "objective": 4.371634483337402
+   },
+   "seconds": 272.52504110336304
+  },
+  {
+   "epoch": 18,
+   "train": {
+    "first": 1.2926052743405627,
+    "second": 1.6960538425727893,
+    "first_pairs": 1.1977753294141669,
+    "first_presence": 0.09482994492639575,
+    "second_pairs": 1.5904271895425361,
+    "second_presence": 0.10562665303025329,
+    "total": 2.988659116913352,
+    "objective": 4.501307788648103
+   },
+   "validation": {
+    "first": 1.262437105178833,
+    "second": 1.6101805418729782,
+    "first_pairs": 1.1434260606765747,
+    "first_presence": 0.1190110445022583,
+    "second_pairs": 1.4856185913085938,
+    "second_presence": 0.12456195056438446,
+    "total": 2.872617647051811,
+    "objective": 4.368279933929443
+   },
+   "seconds": 289.4881498813629
+  },
+  {
+   "epoch": 19,
+   "train": {
+    "first": 1.2821197271869893,
+    "second": 1.6990366157863224,
+    "first_pairs": 1.1926882078773098,
+    "first_presence": 0.08943151930967967,
+    "second_pairs": 1.5981526374816895,
+    "second_presence": 0.10088397830463293,
+    "total": 2.981156342973312,
+    "objective": 4.49329405918456
+   },
+   "validation": {
+    "first": 1.2594395875930786,
+    "second": 1.6016913875937462,
+    "first_pairs": 1.1433173418045044,
+    "first_presence": 0.11612224578857422,
+    "second_pairs": 1.4818085432052612,
+    "second_presence": 0.11988284438848495,
+    "total": 2.861130975186825,
+    "objective": 4.353492736816406
+   },
+   "seconds": 309.14220929145813
+  },
+  {
+   "epoch": 20,
+   "train": {
+    "first": 1.2782958674064853,
+    "second": 1.676011875533221,
+    "first_pairs": 1.1891545360548454,
+    "first_presence": 0.08914133135163993,
+    "second_pairs": 1.5772358492801064,
+    "second_presence": 0.09877602625311467,
+    "total": 2.954307742939706,
+    "objective": 4.46509836012857
+   },
+   "validation": {
+    "first": 1.266638070344925,
+    "second": 1.6119545102119446,
+    "first_pairs": 1.1422233581542969,
+    "first_presence": 0.12441471219062805,
+    "second_pairs": 1.4825364351272583,
+    "second_presence": 0.12941807508468628,
+    "total": 2.8785925805568695,
+    "objective": 4.3685302734375
+   },
+   "seconds": 325.311806678772
+  },
+  {
+   "epoch": 21,
+   "train": {
+    "first": 1.2867576215873684,
+    "second": 1.6999624702229834,
+    "first_pairs": 1.1940236708574128,
+    "first_presence": 0.0927339507299557,
+    "second_pairs": 1.5976483257193315,
+    "second_presence": 0.102314144503652,
+    "total": 2.986720091810352,
+    "objective": 4.498837266051979
+   },
+   "validation": {
+    "first": 1.2647662982344627,
+    "second": 1.6017524003982544,
+    "first_pairs": 1.1459850072860718,
+    "first_presence": 0.11878129094839096,
+    "second_pairs": 1.476296305656433,
+    "second_presence": 0.1254560947418213,
+    "total": 2.866518698632717,
+    "objective": 4.359569072723389
+   },
+   "seconds": 339.22311758995056
+  },
+  {
+   "epoch": 22,
+   "train": {
+    "first": 1.2870996833631867,
+    "second": 1.6909951354589379,
+    "first_pairs": 1.1905636620103268,
+    "first_presence": 0.09653602135285996,
+    "second_pairs": 1.5823465460225155,
+    "second_presence": 0.10864858943642232,
+    "total": 2.9780948188221243,
+    "objective": 4.493099819149887
+   },
+   "validation": {
+    "first": 1.268811658024788,
+    "second": 1.618220940232277,
+    "first_pairs": 1.141757607460022,
+    "first_presence": 0.12705405056476593,
+    "second_pairs": 1.4844958782196045,
+    "second_presence": 0.13372506201267242,
+    "total": 2.887032598257065,
+    "objective": 4.3787055015563965
+   },
+   "seconds": 353.04979181289673
+  },
+  {
+   "epoch": 23,
+   "train": {
+    "first": 1.2826531377800725,
+    "second": 1.6908596976284396,
+    "first_pairs": 1.1895884996966313,
+    "first_presence": 0.09306463808344122,
+    "second_pairs": 1.5846096465462132,
+    "second_presence": 0.10625005108222627,
+    "total": 2.973512835408512,
+    "objective": 4.485399731418543
+   },
+   "validation": {
+    "first": 1.3036335557699203,
+    "second": 1.685937538743019,
+    "first_pairs": 1.1716601848602295,
+    "first_presence": 0.13197337090969086,
+    "second_pairs": 1.5489110946655273,
+    "second_presence": 0.13702644407749176,
+    "total": 2.9895710945129395,
+    "objective": 4.4814229011535645
+   },
+   "seconds": 366.7185778617859
+  },
+  {
+   "epoch": 24,
+   "train": {
+    "first": 1.2957558303810002,
+    "second": 1.7037189562331165,
+    "first_pairs": 1.1984985115235312,
+    "first_presence": 0.09725731885746906,
+    "second_pairs": 1.5908253349755939,
+    "second_presence": 0.11289362125752266,
+    "total": 2.9994747866141167,
+    "objective": 4.510615875846462
+   },
+   "validation": {
+    "first": 1.270998403429985,
+    "second": 1.6045082658529282,
+    "first_pairs": 1.1433813571929932,
+    "first_presence": 0.12761704623699188,
+    "second_pairs": 1.470292568206787,
+    "second_presence": 0.13421569764614105,
+    "total": 2.875506669282913,
+    "objective": 4.364708423614502
+   },
+   "seconds": 380.33719301223755
+  },
+  {
+   "epoch": 25,
+   "train": {
+    "first": 1.2938381790330535,
+    "second": 1.6935608491562961,
+    "first_pairs": 1.1941236132069637,
+    "first_presence": 0.09971456582608976,
+    "second_pairs": 1.5805230642619885,
+    "second_presence": 0.11303778489430745,
+    "total": 2.9873990281893494,
+    "objective": 4.500094451402363
+   },
+   "validation": {
+    "first": 1.266081027686596,
+    "second": 1.6265744045376778,
+    "first_pairs": 1.1448420286178589,
+    "first_presence": 0.12123899906873703,
+    "second_pairs": 1.5022951364517212,
+    "second_presence": 0.12427926808595657,
+    "total": 2.8926554322242737,
+    "objective": 4.386871814727783
+   },
+   "seconds": 393.8021197319031
+  },
+  {
+   "epoch": 26,
+   "train": {
+    "first": 1.2802399953729229,
+    "second": 1.6839109687298013,
+    "first_pairs": 1.1856565203583032,
+    "first_presence": 0.09458347501461967,
+    "second_pairs": 1.57553984407793,
+    "second_presence": 0.10837112465187122,
+    "total": 2.964150964102724,
+    "objective": 4.476471946950545
+   },
+   "validation": {
+    "first": 1.2740169763565063,
+    "second": 1.6100700348615646,
+    "first_pairs": 1.1455849409103394,
+    "first_presence": 0.128432035446167,
+    "second_pairs": 1.4733690023422241,
+    "second_presence": 0.13670103251934052,
+    "total": 2.884087011218071,
+    "objective": 4.377137184143066
+   },
+   "seconds": 407.16811537742615
+  },
+  {
+   "epoch": 27,
+   "train": {
+    "first": 1.268891512432642,
+    "second": 1.6699039383807726,
+    "first_pairs": 1.1758854033654196,
+    "first_presence": 0.09300610906722252,
+    "second_pairs": 1.565765753126981,
+    "second_presence": 0.10413818525379165,
+    "total": 2.938795450813415,
+    "objective": 4.451440836253919
+   },
+   "validation": {
+    "first": 1.273012399673462,
+    "second": 1.6237245053052902,
+    "first_pairs": 1.1410157680511475,
+    "first_presence": 0.13199663162231445,
+    "second_pairs": 1.4901143312454224,
+    "second_presence": 0.13361017405986786,
+    "total": 2.896736904978752,
+    "objective": 4.388798236846924
+   },
+   "seconds": 420.77603936195374
+  },
+  {
+   "epoch": 28,
+   "train": {
+    "first": 1.2760924517846943,
+    "second": 1.667152670326463,
+    "first_pairs": 1.1777356747995342,
+    "first_presence": 0.09835677698516009,
+    "second_pairs": 1.5589138729530467,
+    "second_presence": 0.10823879737341613,
+    "total": 2.9432451221111573,
+    "objective": 4.455823413112707
+   },
+   "validation": {
+    "first": 1.2738955691456795,
+    "second": 1.6332376897335052,
+    "first_pairs": 1.1492133140563965,
+    "first_presence": 0.12468225508928299,
+    "second_pairs": 1.5056105852127075,
+    "second_presence": 0.12762710452079773,
+    "total": 2.9071332588791847,
+    "objective": 4.406187534332275
+   },
+   "seconds": 434.4496359825134
+  },
+  {
+   "epoch": 29,
+   "train": {
+    "first": 1.2695781887884725,
+    "second": 1.6657827611555134,
+    "first_pairs": 1.1711627935108386,
+    "first_presence": 0.098415395277634,
+    "second_pairs": 1.5561435891870867,
+    "second_presence": 0.10963917196842662,
+    "total": 2.935360949943986,
+    "objective": 4.447903674945497
+   },
+   "validation": {
+    "first": 1.263503648340702,
+    "second": 1.6174954175949097,
+    "first_pairs": 1.1421434879302979,
+    "first_presence": 0.1213601604104042,
+    "second_pairs": 1.48992919921875,
+    "second_presence": 0.12756621837615967,
+    "total": 2.8809990659356117,
+    "objective": 4.372178077697754
+   },
+   "seconds": 447.75460743904114
+  },
+  {
+   "epoch": 30,
+   "train": {
+    "first": 1.2674449384212494,
+    "second": 1.6546522805695993,
+    "first_pairs": 1.172566872939729,
+    "first_presence": 0.09487806548152053,
+    "second_pairs": 1.5500929334707427,
+    "second_presence": 0.10455934709885664,
+    "total": 2.922097218990849,
+    "objective": 4.432966219751458
+   },
+   "validation": {
+    "first": 1.269892618060112,
+    "second": 1.6324843913316727,
+    "first_pairs": 1.1462069749832153,
+    "first_presence": 0.12368564307689667,
+    "second_pairs": 1.5055674314498901,
+    "second_presence": 0.12691695988178253,
+    "total": 2.9023770093917847,
+    "objective": 4.390887260437012
+   },
+   "seconds": 461.1886157989502
+  },
+  {
+   "epoch": 31,
+   "train": {
+    "first": 1.2532931897593171,
+    "second": 1.636635645831886,
+    "first_pairs": 1.1608002405417592,
+    "first_presence": 0.09249294921755791,
+    "second_pairs": 1.5324832410143132,
+    "second_presence": 0.1041524048175728,
+    "total": 2.889928835591203,
+    "objective": 4.4004208246866865
+   },
+   "validation": {
+    "first": 1.2758141234517097,
+    "second": 1.6392168700695038,
+    "first_pairs": 1.1510790586471558,
+    "first_presence": 0.12473506480455399,
+    "second_pairs": 1.5092147588729858,
+    "second_presence": 0.13000211119651794,
+    "total": 2.9150309935212135,
+    "objective": 4.407382011413574
+   },
+   "seconds": 474.7346887588501
+  },
+  {
+   "epoch": 32,
+   "train": {
+    "first": 1.256701591375627,
+    "second": 1.6372394748032093,
+    "first_pairs": 1.1642329483701472,
+    "first_presence": 0.09246864300547984,
+    "second_pairs": 1.5358935950095194,
+    "second_presence": 0.10134587979368996,
+    "total": 2.8939410661788365,
+    "objective": 4.404651796608641
+   },
+   "validation": {
+    "first": 1.2583258897066116,
+    "second": 1.5910332947969437,
+    "first_pairs": 1.1325373649597168,
+    "first_presence": 0.12578852474689484,
+    "second_pairs": 1.464250087738037,
+    "second_presence": 0.12678320705890656,
+    "total": 2.8493591845035553,
+    "objective": 4.338068008422852
+   },
+   "seconds": 488.6963834762573
+  },
+  {
+   "epoch": 33,
+   "train": {
+    "first": 1.24719398952367,
+    "second": 1.62626784013813,
+    "first_pairs": 1.1589999899529575,
+    "first_presence": 0.08819399957071271,
+    "second_pairs": 1.5284514406271148,
+    "second_presence": 0.0978163995110152,
+    "total": 2.8734618296618,
+    "objective": 4.384798681526854
+   },
+   "validation": {
+    "first": 1.2549391835927963,
+    "second": 1.5977741852402687,
+    "first_pairs": 1.1360193490982056,
+    "first_presence": 0.11891983449459076,
+    "second_pairs": 1.4758145809173584,
+    "second_presence": 0.12195960432291031,
+    "total": 2.852713368833065,
+    "objective": 4.344353199005127
+   },
+   "seconds": 502.4330189228058
+  },
+  {
+   "epoch": 34,
+   "train": {
+    "first": 1.2451865761949306,
+    "second": 1.6296970697871425,
+    "first_pairs": 1.1567598570857132,
+    "first_presence": 0.08842671910921733,
+    "second_pairs": 1.5326289963303952,
+    "second_presence": 0.09706807345674749,
+    "total": 2.8748836459820732,
+    "objective": 4.385282424458286
+   },
+   "validation": {
+    "first": 1.277709811925888,
+    "second": 1.627442143857479,
+    "first_pairs": 1.1534004211425781,
+    "first_presence": 0.12430939078330994,
+    "second_pairs": 1.5036327838897705,
+    "second_presence": 0.12380935996770859,
+    "total": 2.905151955783367,
+    "objective": 4.3974785804748535
+   },
+   "seconds": 516.2670896053314
+  },
+  {
+   "epoch": 35,
+   "train": {
+    "first": 1.2388857981484187,
+    "second": 1.6227865783791793,
+    "first_pairs": 1.1517827061184667,
+    "first_presence": 0.08710309202995217,
+    "second_pairs": 1.5283246354052895,
+    "second_presence": 0.09446194297388981,
+    "total": 2.861672376527598,
+    "objective": 4.372991929974472
+   },
+   "validation": {
+    "first": 1.261221706867218,
+    "second": 1.5920390039682388,
+    "first_pairs": 1.134216547012329,
+    "first_presence": 0.12700515985488892,
+    "second_pairs": 1.458011269569397,
+    "second_presence": 0.13402773439884186,
+    "total": 2.853260710835457,
+    "objective": 4.342044830322266
+   },
+   "seconds": 529.9310295581818
+  },
+  {
+   "epoch": 36,
+   "train": {
+    "first": 1.2410277150440634,
+    "second": 1.6183258876073778,
+    "first_pairs": 1.1572827456290262,
+    "first_presence": 0.08374496941503726,
+    "second_pairs": 1.5260680140110485,
+    "second_presence": 0.09225787359632943,
+    "total": 2.8593536026514412,
+    "objective": 4.369824024668911
+   },
+   "validation": {
+    "first": 1.2612770646810532,
+    "second": 1.5940480083227158,
+    "first_pairs": 1.1362583637237549,
+    "first_presence": 0.12501870095729828,
+    "second_pairs": 1.4644032716751099,
+    "second_presence": 0.1296447366476059,
+    "total": 2.855325073003769,
+    "objective": 4.344875335693359
+   },
+   "seconds": 543.6243658065796
+  },
+  {
+   "epoch": 37,
+   "train": {
+    "first": 1.2316578266521294,
+    "second": 1.604080207776605,
+    "first_pairs": 1.1478309411751597,
+    "first_presence": 0.08382688547696984,
+    "second_pairs": 1.5128681283248098,
+    "second_presence": 0.09121207945179521,
+    "total": 2.8357380344287346,
+    "objective": 4.345155017417774
+   },
+   "validation": {
+    "first": 1.2745277136564255,
+    "second": 1.6266560405492783,
+    "first_pairs": 1.1470789909362793,
+    "first_presence": 0.12744872272014618,
+    "second_pairs": 1.4952828884124756,
+    "second_presence": 0.13137315213680267,
+    "total": 2.9011837542057037,
+    "objective": 4.390538215637207
+   },
+   "seconds": 557.0934391021729
+  },
+  {
+   "epoch": 38,
+   "train": {
+    "first": 1.2354097813367844,
+    "second": 1.6030606560801204,
+    "first_pairs": 1.146944310581475,
+    "first_presence": 0.08846547075530939,
+    "second_pairs": 1.5073781159886144,
+    "second_presence": 0.09568254009150622,
+    "total": 2.838470437416905,
+    "objective": 4.349377803635179
+   },
+   "validation": {
+    "first": 1.2624155133962631,
+    "second": 1.6045961529016495,
+    "first_pairs": 1.1358215808868408,
+    "first_presence": 0.1265939325094223,
+    "second_pairs": 1.470494031906128,
+    "second_presence": 0.13410212099552155,
+    "total": 2.8670116662979126,
+    "objective": 4.356778621673584
+   },
+   "seconds": 570.8270144462585
+  },
+  {
+   "epoch": 39,
+   "train": {
+    "first": 1.2294605440345772,
+    "second": 1.590953463002255,
+    "first_pairs": 1.1441845255985594,
+    "first_presence": 0.08527601843601779,
+    "second_pairs": 1.499170554311652,
+    "second_presence": 0.09178290869060315,
+    "total": 2.8204140070368324,
+    "objective": 4.3302792415284275
+   },
+   "validation": {
+    "first": 1.2619147822260857,
+    "second": 1.6100354045629501,
+    "first_pairs": 1.1416035890579224,
+    "first_presence": 0.1203111931681633,
+    "second_pairs": 1.4852609634399414,
+    "second_presence": 0.12477444112300873,
+    "total": 2.871950186789036,
+    "objective": 4.362752914428711
+   },
+   "seconds": 584.1561553478241
+  },
+  {
+   "epoch": 40,
+   "train": {
+    "first": 1.2227323504916408,
+    "second": 1.5909485359463775,
+    "first_pairs": 1.1380590880126285,
+    "first_presence": 0.08467326247901247,
+    "second_pairs": 1.49996022383372,
+    "second_presence": 0.09098831211265765,
+    "total": 2.8136808864380183,
+    "objective": 4.3225556758412145
+   },
+   "validation": {
+    "first": 1.2671393752098083,
+    "second": 1.6203345507383347,
+    "first_pairs": 1.1431468725204468,
+    "first_presence": 0.12399250268936157,
+    "second_pairs": 1.4919259548187256,
+    "second_presence": 0.12840859591960907,
+    "total": 2.887473925948143,
+    "objective": 4.37702751159668
+   },
+   "seconds": 598.5969867706299
+  },
+  {
+   "epoch": 41,
+   "train": {
+    "first": 1.2213642363224113,
+    "second": 1.5855597141280509,
+    "first_pairs": 1.1359458189261586,
+    "first_presence": 0.08541841739625261,
+    "second_pairs": 1.4943667482911496,
+    "second_presence": 0.09119296583690141,
+    "total": 2.806923950450462,
+    "objective": 4.316783808825309
+   },
+   "validation": {
+    "first": 1.2619173228740692,
+    "second": 1.6012643426656723,
+    "first_pairs": 1.1370108127593994,
+    "first_presence": 0.1249065101146698,
+    "second_pairs": 1.4724225997924805,
+    "second_presence": 0.12884174287319183,
+    "total": 2.8631816655397415,
+    "objective": 4.352936744689941
+   },
+   "seconds": 614.2981486320496
+  },
+  {
+   "epoch": 42,
+   "train": {
+    "first": 1.218258776620292,
+    "second": 1.5796174042972557,
+    "first_pairs": 1.1349402038674605,
+    "first_presence": 0.08331857275283128,
+    "second_pairs": 1.4914575982512088,
+    "second_presence": 0.08815980604604672,
+    "total": 2.7978761809175476,
+    "objective": 4.307250943100243
+   },
+   "validation": {
+    "first": 1.2622320502996445,
+    "second": 1.6120129078626633,
+    "first_pairs": 1.1373753547668457,
+    "first_presence": 0.12485669553279877,
+    "second_pairs": 1.4824234247207642,
+    "second_presence": 0.1295894831418991,
+    "total": 2.8742449581623077,
+    "objective": 4.363630294799805
+   },
+   "seconds": 628.5613462924957
+  },
+  {
+   "epoch": 43,
+   "train": {
+    "first": 1.2108851647690724,
+    "second": 1.5724959795020128,
+    "first_pairs": 1.1292383074760437,
+    "first_presence": 0.08164685729302858,
+    "second_pairs": 1.4822364857322292,
+    "second_presence": 0.09025949376978372,
+    "total": 2.783381144271085,
+    "objective": 4.292123882394088
+   },
+   "validation": {
+    "first": 1.25968337059021,
+    "second": 1.600446179509163,
+    "first_pairs": 1.1349811553955078,
+    "first_presence": 0.12470221519470215,
+    "second_pairs": 1.4713326692581177,
+    "second_presence": 0.12911351025104523,
+    "total": 2.860129550099373,
+    "objective": 4.349494934082031
+   },
+   "seconds": 642.3566663265228
+  },
+  {
+   "epoch": 44,
+   "train": {
+    "first": 1.2028287987045028,
+    "second": 1.5688584184829604,
+    "first_pairs": 1.1198815598822476,
+    "first_presence": 0.08294723882225521,
+    "second_pairs": 1.4790226723018445,
+    "second_presence": 0.08983574618111577,
+    "total": 2.771687217187463,
+    "objective": 4.280642526191578
+   },
+   "validation": {
+    "first": 1.25416699051857,
+    "second": 1.5955714285373688,
+    "first_pairs": 1.1298949718475342,
+    "first_presence": 0.12427201867103577,
+    "second_pairs": 1.469618797302246,
+    "second_presence": 0.12595263123512268,
+    "total": 2.8497384190559387,
+    "objective": 4.339045524597168
+   },
+   "seconds": 656.034111738205
+  },
+  {
+   "epoch": 45,
+   "train": {
+    "first": 1.2040865101050913,
+    "second": 1.5607318570347208,
+    "first_pairs": 1.1215354287833499,
+    "first_presence": 0.08255108132174141,
+    "second_pairs": 1.4693340021267272,
+    "second_presence": 0.09139785490799368,
+    "total": 2.764818367139812,
+    "objective": 4.27366712637115
+   },
+   "validation": {
+    "first": 1.2607669830322266,
+    "second": 1.5992179214954376,
+    "first_pairs": 1.1358280181884766,
+    "first_presence": 0.12493896484375,
+    "second_pairs": 1.4725478887557983,
+    "second_presence": 0.12667003273963928,
+    "total": 2.859984904527664,
+    "objective": 4.350025177001953
+   },
+   "seconds": 669.7955651283264
+  },
+  {
+   "epoch": 46,
+   "train": {
+    "first": 1.2000061265078552,
+    "second": 1.5520924299040384,
+    "first_pairs": 1.1170570547120613,
+    "first_presence": 0.082949071795794,
+    "second_pairs": 1.4631430705388386,
+    "second_presence": 0.08894935936519974,
+    "total": 2.7520985564118936,
+    "objective": 4.260236447317558
+   },
+   "validation": {
+    "first": 1.2585811391472816,
+    "second": 1.5977688133716583,
+    "first_pairs": 1.1366814374923706,
+    "first_presence": 0.12189970165491104,
+    "second_pairs": 1.4730852842330933,
+    "second_presence": 0.12468352913856506,
+    "total": 2.85634995251894,
+    "objective": 4.34486722946167
+   },
+   "seconds": 683.1984176635742
+  },
+  {
+   "epoch": 47,
+   "train": {
+    "first": 1.1936159785510154,
+    "second": 1.5443536917629994,
+    "first_pairs": 1.111335577671988,
+    "first_presence": 0.08228040087902755,
+    "second_pairs": 1.4533869592767013,
+    "second_presence": 0.0909667324862982,
+    "total": 2.737969670314015,
+    "objective": 4.247088746020668
+   },
+   "validation": {
+    "first": 1.2531071230769157,
+    "second": 1.5955971032381058,
+    "first_pairs": 1.1301586627960205,
+    "first_presence": 0.12294846028089523,
+    "second_pairs": 1.4685477018356323,
+    "second_presence": 0.12704940140247345,
+    "total": 2.8487042263150215,
+    "objective": 4.337308883666992
+   },
+   "seconds": 697.1248140335083
+  },
+  {
+   "epoch": 48,
+   "train": {
+    "first": 1.1903447592467593,
+    "second": 1.5356767881465585,
+    "first_pairs": 1.108040083918655,
+    "first_presence": 0.08230467532810412,
+    "second_pairs": 1.4455357622682004,
+    "second_presence": 0.0901410258783583,
+    "total": 2.7260215473933176,
+    "objective": 4.234160711890773
+   },
+   "validation": {
+    "first": 1.2515302672982216,
+    "second": 1.5902628749608994,
+    "first_pairs": 1.1279810667037964,
+    "first_presence": 0.1235492005944252,
+    "second_pairs": 1.461737871170044,
+    "second_presence": 0.1285250037908554,
+    "total": 2.841793142259121,
+    "objective": 4.330352306365967
+   },
+   "seconds": 710.8477976322174
+  },
+  {
+   "epoch": 49,
+   "train": {
+    "first": 1.1903411985881496,
+    "second": 1.541752723552156,
+    "first_pairs": 1.1079547467984652,
+    "first_presence": 0.08238645178968446,
+    "second_pairs": 1.452579372807553,
+    "second_presence": 0.08917335074460297,
+    "total": 2.7320939221403053,
+    "objective": 4.240652803789105
+   },
+   "validation": {
+    "first": 1.250869020819664,
+    "second": 1.5910428911447525,
+    "first_pairs": 1.1252551078796387,
+    "first_presence": 0.12561391294002533,
+    "second_pairs": 1.4642367362976074,
+    "second_presence": 0.12680615484714508,
+    "total": 2.8419119119644165,
+    "objective": 4.331741809844971
+   },
+   "seconds": 724.5710225105286
+  },
+  {
+   "epoch": 50,
+   "train": {
+    "first": 1.185982878401614,
+    "second": 1.529633748426772,
+    "first_pairs": 1.1045886257238555,
+    "first_presence": 0.08139425267775853,
+    "second_pairs": 1.4393240715328015,
+    "second_presence": 0.09030967689397042,
+    "total": 2.715616626828386,
+    "objective": 4.222971422630444
+   },
+   "validation": {
+    "first": 1.2501738667488098,
+    "second": 1.5888902395963669,
+    "first_pairs": 1.1263182163238525,
+    "first_presence": 0.12385565042495728,
+    "second_pairs": 1.4632492065429688,
+    "second_presence": 0.12564103305339813,
+    "total": 2.8390641063451767,
+    "objective": 4.327582359313965
+   },
+   "seconds": 738.3452341556549
+  },
+  {
+   "epoch": 51,
+   "train": {
+    "first": 1.182493264737882,
+    "second": 1.5201803958860405,
+    "first_pairs": 1.100728752320273,
+    "first_presence": 0.08176451241760924,
+    "second_pairs": 1.4297447225503754,
+    "second_presence": 0.09043567333566516,
+    "total": 2.7026736606239226,
+    "objective": 4.210134677719652
+   },
+   "validation": {
+    "first": 1.2525422796607018,
+    "second": 1.6003194451332092,
+    "first_pairs": 1.1287181377410889,
+    "first_presence": 0.12382414191961288,
+    "second_pairs": 1.4729077816009521,
+    "second_presence": 0.12741166353225708,
+    "total": 2.852861724793911,
+    "objective": 4.34144401550293
+   },
+   "seconds": 752.2166049480438
+  },
+  {
+   "epoch": 52,
+   "train": {
+    "first": 1.180747860291025,
+    "second": 1.5153652423698651,
+    "first_pairs": 1.0991376910293311,
+    "first_presence": 0.08161016926169395,
+    "second_pairs": 1.424859132683068,
+    "second_presence": 0.09050610968679712,
+    "total": 2.69611310266089,
+    "objective": 4.2034377800790885
+   },
+   "validation": {
+    "first": 1.2488495409488678,
+    "second": 1.5899628102779388,
+    "first_pairs": 1.125687837600708,
+    "first_presence": 0.12316170334815979,
+    "second_pairs": 1.4635798931121826,
+    "second_presence": 0.12638291716575623,
+    "total": 2.8388123512268066,
+    "objective": 4.327290058135986
+   },
+   "seconds": 765.9434387683868
+  },
+  {
+   "epoch": 53,
+   "train": {
+    "first": 1.1798219331785251,
+    "second": 1.5197739088744449,
+    "first_pairs": 1.0978352667992575,
+    "first_presence": 0.08198666637926771,
+    "second_pairs": 1.4298195608875208,
+    "second_presence": 0.08995434798692402,
+    "total": 2.69959584205297,
+    "objective": 4.206933184673912
+   },
+   "validation": {
+    "first": 1.2498352006077766,
+    "second": 1.586133062839508,
+    "first_pairs": 1.1259427070617676,
+    "first_presence": 0.12389249354600906,
+    "second_pairs": 1.4593714475631714,
+    "second_presence": 0.12676161527633667,
+    "total": 2.8359682634472847,
+    "objective": 4.324440956115723
+   },
+   "seconds": 779.6694688796997
+  },
+  {
+   "epoch": 54,
+   "train": {
+    "first": 1.1779207407513208,
+    "second": 1.5181685863226129,
+    "first_pairs": 1.0960923558787297,
+    "first_presence": 0.08182838487259128,
+    "second_pairs": 1.4279454130875437,
+    "second_presence": 0.09022317323506925,
+    "total": 2.696089327073934,
+    "objective": 4.203071765732347
+   },
+   "validation": {
+    "first": 1.2513143569231033,
+    "second": 1.5915584117174149,
+    "first_pairs": 1.1263760328292847,
+    "first_presence": 0.12493832409381866,
+    "second_pairs": 1.4627963304519653,
+    "second_presence": 0.12876208126544952,
+    "total": 2.842872768640518,
+    "objective": 4.3314313888549805
+   },
+   "seconds": 793.3847756385803
+  },
+  {
+   "epoch": 55,
+   "train": {
+    "first": 1.1763010424349392,
+    "second": 1.5142966802313662,
+    "first_pairs": 1.0944704068334479,
+    "first_presence": 0.08183063560149126,
+    "second_pairs": 1.424772574190508,
+    "second_presence": 0.08952410604085839,
+    "total": 2.6905977226663054,
+    "objective": 4.197482916346767
+   },
+   "validation": {
+    "first": 1.2523503005504608,
+    "second": 1.5875434875488281,
+    "first_pairs": 1.1270599365234375,
+    "first_presence": 0.12529036402702332,
+    "second_pairs": 1.4588252305984497,
+    "second_presence": 0.12871825695037842,
+    "total": 2.839893788099289,
+    "objective": 4.328553199768066
+   },
+   "seconds": 807.0460832118988
+  },
+  {
+   "epoch": 56,
+   "train": {
+    "first": 1.1711889405391718,
+    "second": 1.511945861473418,
+    "first_pairs": 1.0898911660177666,
+    "first_presence": 0.08129777452140524,
+    "second_pairs": 1.4221377383198655,
+    "second_presence": 0.08980812315355267,
+    "total": 2.68313480201259,
+    "objective": 4.190075414222584
+   },
+   "validation": {
+    "first": 1.2524821609258652,
+    "second": 1.5893304347991943,
+    "first_pairs": 1.1271626949310303,
+    "first_presence": 0.1253194659948349,
+    "second_pairs": 1.4611330032348633,
+    "second_presence": 0.12819743156433105,
+    "total": 2.8418125957250595,
+    "objective": 4.330365180969238
+   },
+   "seconds": 820.894659280777
+  },
+  {
+   "epoch": 57,
+   "train": {
+    "first": 1.1747479664913394,
+    "second": 1.5139172362130986,
+    "first_pairs": 1.0932142724070633,
+    "first_presence": 0.08153369408427623,
+    "second_pairs": 1.4242667325756007,
+    "second_presence": 0.08965050363749788,
+    "total": 2.688665202704438,
+    "objective": 4.195558326286182
+   },
+   "validation": {
+    "first": 1.2517855241894722,
+    "second": 1.5882499665021896,
+    "first_pairs": 1.1268945932388306,
+    "first_presence": 0.12489093095064163,
+    "second_pairs": 1.460426926612854,
+    "second_presence": 0.12782303988933563,
+    "total": 2.840035490691662,
+    "objective": 4.328625202178955
+   },
+   "seconds": 834.7460117340088
+  },
+  {
+   "epoch": 58,
+   "train": {
+    "first": 1.1732226263797074,
+    "second": 1.5074183582083176,
+    "first_pairs": 1.0917125804382457,
+    "first_presence": 0.08151004594146159,
+    "second_pairs": 1.417487433082179,
+    "second_presence": 0.08993092512613848,
+    "total": 2.680640984588025,
+    "objective": 4.187155577174404
+   },
+   "validation": {
+    "first": 1.2518828958272934,
+    "second": 1.5890633463859558,
+    "first_pairs": 1.126976490020752,
+    "first_presence": 0.12490640580654144,
+    "second_pairs": 1.4614423513412476,
+    "second_presence": 0.12762099504470825,
+    "total": 2.840946242213249,
+    "objective": 4.329467296600342
+   },
+   "seconds": 848.52072930336
+  },
+  {
+   "epoch": 59,
+   "train": {
+    "first": 1.1754571072626532,
+    "second": 1.5094527700229694,
+    "first_pairs": 1.0938693933319628,
+    "first_presence": 0.0815877139306905,
+    "second_pairs": 1.4192450548473157,
+    "second_presence": 0.09020771517565376,
+    "total": 2.6849098772856226,
+    "objective": 4.191625469609311
+   },
+   "validation": {
+    "first": 1.2527815848588943,
+    "second": 1.588064193725586,
+    "first_pairs": 1.1268298625946045,
+    "first_presence": 0.12595172226428986,
+    "second_pairs": 1.460094928741455,
+    "second_presence": 0.12796926498413086,
+    "total": 2.8408457785844803,
+    "objective": 4.3293938636779785
+   },
+   "seconds": 862.28959608078
+  },
+  {
+   "epoch": 60,
+   "train": {
+    "first": 1.1729858466669132,
+    "second": 1.513484807194848,
+    "first_pairs": 1.0915512358933164,
+    "first_presence": 0.08143461077359684,
+    "second_pairs": 1.4230790786575853,
+    "second_presence": 0.09040572853726253,
+    "total": 2.686470653861761,
+    "objective": 4.193242838508205
+   },
+   "validation": {
+    "first": 1.2528359591960907,
+    "second": 1.5891927927732468,
+    "first_pairs": 1.126877784729004,
+    "first_presence": 0.1259581744670868,
+    "second_pairs": 1.4612295627593994,
+    "second_presence": 0.12796323001384735,
+    "total": 2.8420287519693375,
+    "objective": 4.33060359954834
+   },
+   "seconds": 875.826174736023
+  }
+ ]
+}

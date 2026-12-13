@@ -1,0 +1,46 @@
+plain 30000: update 500/8000 validation cosine 0.006 best 0.006 36 s
+plain 30000: update 1000/8000 validation cosine 0.003 best 0.006 73 s
+plain 30000: update 1500/8000 validation cosine 0.034 best 0.034 111 s
+plain 30000: update 2000/8000 validation cosine 0.071 best 0.071 136 s
+plain 30000: update 2500/8000 validation cosine 0.112 best 0.112 164 s
+plain 30000: update 3000/8000 validation cosine 0.141 best 0.141 197 s
+plain 30000: update 3500/8000 validation cosine 0.170 best 0.170 222 s
+plain 30000: update 4000/8000 validation cosine 0.191 best 0.191 247 s
+plain 30000: update 4500/8000 validation cosine 0.193 best 0.193 281 s
+plain 30000: update 5000/8000 validation cosine 0.202 best 0.202 310 s
+plain 30000: update 5500/8000 validation cosine 0.203 best 0.203 329 s
+plain 30000: update 6000/8000 validation cosine 0.206 best 0.206 344 s
+plain 30000: update 6500/8000 validation cosine 0.208 best 0.208 360 s
+plain 30000: update 7000/8000 validation cosine 0.206 best 0.208 370 s
+plain 30000: update 7500/8000 validation cosine 0.208 best 0.208 379 s
+plain 30000: update 8000/8000 validation cosine 0.208 best 0.208 388 s
+{
+ "reading": "plain",
+ "settings": 30000,
+ "rows": 119992,
+ "updates": 8000,
+ "seconds": 387.7737076282501,
+ "validation_best": 0.2084101140499115,
+ "test_all": {
+  "value": 0.21317197382450104,
+  "low": 0.20123927578753115,
+  "high": 0.22513341523328015
+ },
+ "test_by_band": {
+  "0.1-0.3": {
+   "value": 0.802175760269165,
+   "low": 0.7782347164199332,
+   "high": 0.8260756796824453
+  },
+  "0.35-0.95": {
+   "value": 0.45714595913887024,
+   "low": 0.4341149136611687,
+   "high": 0.47883418632778657
+  },
+  "1-2.75": {
+   "value": 0.03851925581693649,
+   "low": 0.023871294360753473,
+   "high": 0.04989703472304823
+  }
+ }
+}
