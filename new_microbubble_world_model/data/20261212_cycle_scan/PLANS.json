@@ -1,0 +1,451 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "starts_from": "/workspace/new_microbubble_world_model/data/20261211_follow_test",
+ "settings": {
+  "purpose": "“弄松 → 压”的参数扫描用到的全部数：把弄松的音调、弄松的强弱、声阱的音调、声阱的强弱互相配一遍（第一块），再在正中的那一种配法旁边各换一样（开哪几片、连着弄松两步、音调不跟着团变、不用点形声阱来回压两遍、别的方向、更大的声压）。小、中、大的团都算。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "small",
+    "medium",
+    "large"
+   ],
+   "touching_min": 0.0,
+   "use": "“音调跟着团走”测试里三档大小的全部 15 个起点（每档 5 个），不管起点时紧不紧。"
+  },
+  "sequences": {
+   "line_point_cross": [
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     10
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     10
+    ]
+   ],
+   "double": [
+    [
+     "loosen",
+     2
+    ],
+    [
+     "line",
+     10
+    ],
+    [
+     "loosen",
+     2
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "loosen",
+     2
+    ],
+    [
+     "cross",
+     10
+    ]
+   ],
+   "alternate": [
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     7
+    ]
+   ]
+  },
+  "sequences_use": "line_point_cross 同循环测试；double 每次压之前连着弄松两步；alternate 不用点形声阱，线形声阱在两个垂直的方向之间来回换两遍。",
+  "blocks": [
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     36.0,
+     42.0,
+     48.0,
+     0.0
+    ],
+    "loosen_strength": [
+     0.5,
+     0.75,
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     1500000.0,
+     2000000.0,
+     2750000.0
+    ],
+    "trap_strength": [
+     0.5,
+     1.0
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     42.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pairs2",
+     "all16",
+     "hold"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     42.0
+    ],
+    "loosen_strength": [
+     1.5
+    ],
+    "loosen_plates": [
+     "pairs2"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     42.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "start"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     42.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "sequence": [
+     "double",
+     "alternate"
+    ]
+   },
+   {
+    "pairs": [
+     2,
+     4,
+     6
+    ],
+    "loosen_product": [
+     42.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   }
+  ],
+  "blocks_use": "各项的意思同 configs/cycle_test.json。第一块：弄松的“音调 × 直径”3 种（另加不弄松的对照）× 弄松的强弱 3 种（团上约 6、9、12 kPa）× 声阱的音调 3 种 × 声阱的强弱 2 种 = 60 组。后面几块都在“42、强弱 1、声阱 2.75 MHz、强弱 1”这一种旁边各换一样：开哪几片（4 片、16 片、一对加垂直那一对的波谷）；4 片、团上约 18 kPa；音调一直按起点时的直径取；连着弄松两步、两个方向来回压两遍；另外 3 个方向。",
+  "point": 1.0,
+  "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+  "save_every_steps": 40,
+  "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。"
+ },
+ "starts": {
+  "per_size": 5,
+  "long_axis_um": {
+   "small": [
+    30,
+    40
+   ],
+   "medium": [
+    50,
+    62
+   ],
+   "large": [
+    78,
+    100
+   ]
+  },
+  "length_over_width_max": 1.25,
+  "solidity_min": 0.95,
+  "nearest_clump_um_min": 100,
+  "wall_margin_um": 100,
+  "end_margin_um": 200,
+  "view_margin_um": 150,
+  "particles_max": 300,
+  "seed": 0,
+  "use": "起点从正式那一批样本里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里面积最大的团。要求它接近圆（长 ÷ 宽不超过 length_over_width_max、实心度不低于 solidity_min，这样一步以后变扁的方向不是它原来就有的）、离最近的别的团边到边不少于 nearest_clump_um_min、离通道侧壁不少于 wall_margin_um、离有壁那一段的两端不少于 end_margin_um、离画面边不少于 view_margin_um，这条运行的粒子不超过 particles_max 个（计算时间随粒子数的平方涨）。按主要的团的长轴分三档（long_axis_um：正式那一批里最大的团长轴的中位数是 57 微米，5 %–95 % 是 30–93 微米），每档随机取 per_size 个，一条运行最多取一个（seed：随机数种子）。"
+ },
+ "groups": [
+  "g0000",
+  "g0001",
+  "g0002",
+  "g0003",
+  "g0004",
+  "g0005",
+  "g0006",
+  "g0007",
+  "g0008",
+  "g0009",
+  "g0010",
+  "g0011",
+  "g0012",
+  "g0013",
+  "g0014",
+  "g0015",
+  "g0016",
+  "g0017",
+  "g0018",
+  "g0019",
+  "g0020",
+  "g0021",
+  "g0022",
+  "g0023",
+  "g0024",
+  "g0025",
+  "g0026",
+  "g0027",
+  "g0028",
+  "g0029",
+  "g0030",
+  "g0031",
+  "g0032",
+  "g0033",
+  "g0034",
+  "g0035",
+  "g0036",
+  "g0037",
+  "g0038",
+  "g0039",
+  "g0040",
+  "g0041",
+  "g0042",
+  "g0043",
+  "g0044",
+  "g0045",
+  "g0046",
+  "g0047",
+  "g0048",
+  "g0049",
+  "g0050",
+  "g0051",
+  "g0052",
+  "g0053",
+  "g0054",
+  "g0055",
+  "g0056",
+  "g0057",
+  "g0058",
+  "g0059",
+  "g0060",
+  "g0061",
+  "g0062",
+  "g0063",
+  "g0064",
+  "g0065",
+  "g0066",
+  "g0067",
+  "g0068",
+  "g0069"
+ ],
+ "cases": 15,
+ "sizes": [
+  "small",
+  "medium",
+  "large"
+ ],
+ "pairs": [
+  [
+   0,
+   8
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   4,
+   12
+  ],
+  [
+   5,
+   13
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   7,
+   15
+  ]
+ ],
+ "pair_axis_deg": [
+  78.74999999999997,
+  56.25000000000002,
+  33.74999999999998,
+  11.249999999999982,
+  168.74999999999997,
+  146.25000000000003,
+  123.74999999999997,
+  101.25000000000003
+ ],
+ "sequences": [
+  "line_point_cross",
+  "double",
+  "alternate"
+ ],
+ "kinds": [
+  "off",
+  "loosen",
+  "line",
+  "point",
+  "cross"
+ ],
+ "plates": [
+  "pair",
+  "pairs2",
+  "all16",
+  "hold"
+ ],
+ "rules": [
+  "now",
+  "start"
+ ]
+}

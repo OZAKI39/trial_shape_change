@@ -1,0 +1,582 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "starts_from": "/workspace/new_microbubble_world_model/data/20261212_cycle_extend_starts",
+ "settings": {
+  "purpose": "“弄松 → 压”的第二轮扫描用到的全部数：把上一轮（configs/cycle_scan.json）的范围往外延，目标是让团变出一眼看得出的形状。弄松的“音调 × 直径”从 24 到 60，声阱的强弱一直加到竖通道里声压的上限，另加用 6 片、12 片喇叭合成的声阱（每片不超过单片的上限）。起点除了以前的 15 个，再新挑 30 个没用过的。每一块的 use 说明这一块的数做什么用。",
+  "new_starts": [
+   {
+    "long_axis_um": {
+     "small": [
+      30,
+      40
+     ],
+     "medium": [
+      50,
+      62
+     ]
+    },
+    "per_size": 10,
+    "length_over_width_max": 1.25,
+    "solidity_min": 0.95,
+    "nearest_clump_um_min": 100,
+    "wall_margin_um": 100,
+    "end_margin_um": 200,
+    "view_margin_um": 150,
+    "particles_max": 300,
+    "scene_end_margin_um": 300,
+    "seed": 1
+   },
+   {
+    "long_axis_um": {
+     "large": [
+      76,
+      100
+     ]
+    },
+    "per_size": 10,
+    "length_over_width_max": 1.25,
+    "solidity_min": 0.95,
+    "nearest_clump_um_min": 100,
+    "wall_margin_um": 100,
+    "end_margin_um": 200,
+    "view_margin_um": 150,
+    "particles_max": 400,
+    "scene_end_margin_um": 250,
+    "seed": 1
+   }
+  ],
+  "new_starts_use": "新挑的起点，两套规则，都同 configs/pair_test.json 的 starts（以前那 15 个起点就是按它挑的），以前用过的运行不取，每档最多 per_size 个。第一套管小团、中团，只多一条 scene_end_margin_um：起点时这条运行的全部粒子离有壁那一段的两端都不少于这么远（上一轮没算完的 40 次都出在有别的小团离尽头不到 190 微米的两个起点上，别的小团走到尽头仿真器就停）。第二套管大团：按原来的规则没用过的运行只剩 2 条，所以长轴从 78–100 微米放宽到 76–100 微米，一条运行的粒子数从不超过 300 放宽到不超过 400（只影响算得快慢），离尽头的距离放到 250 微米；这样能挑到几个算几个。",
+  "starts": {
+   "sizes": [
+    "small",
+    "medium",
+    "large"
+   ],
+   "touching_min": 0.0,
+   "use": "以前的 15 个起点加新挑的 30 个，三档大小各 15 个，不管起点时紧不紧。以前的起点头一对喇叭还是第 0 对；新挑的在每一档里 8 对轮着用。"
+  },
+  "sequences": {
+   "line_point_cross": [
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     10
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     10
+    ]
+   ],
+   "double": [
+    [
+     "loosen",
+     2
+    ],
+    [
+     "line",
+     10
+    ],
+    [
+     "loosen",
+     2
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "loosen",
+     2
+    ],
+    [
+     "cross",
+     10
+    ]
+   ],
+   "alternate": [
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     7
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "cross",
+     7
+    ]
+   ],
+   "repeat": [
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     5
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     5
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     5
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     5
+    ],
+    [
+     "loosen",
+     1
+    ],
+    [
+     "line",
+     5
+    ]
+   ]
+  },
+  "sequences_use": "line_point_cross 同循环测试；alternate 不用点形声阱，线形声阱在两个垂直的方向之间来回换两遍；double 上一轮用过，这一轮不用；repeat 朝同一个方向连着做 5 遍“弄松一步 → 线形声阱 5 步”，看形状能不能一遍一遍攒起来。",
+  "blocks": [
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     24.0,
+     30.0,
+     36.0,
+     42.0,
+     48.0,
+     54.0,
+     60.0,
+     0.0
+    ],
+    "loosen_strength": [
+     0.5,
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0,
+     1.5,
+     2.0,
+     2.5
+    ],
+    "trap_plates": [
+     "pair"
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     24.0,
+     30.0,
+     36.0,
+     42.0,
+     48.0,
+     54.0,
+     60.0,
+     0.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     1.0
+    ],
+    "trap_plates": [
+     "fan3"
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     30.0,
+     36.0,
+     48.0,
+     54.0
+    ],
+    "loosen_strength": [
+     1.5
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     2.0
+    ],
+    "trap_plates": [
+     "pair"
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     36.0,
+     48.0,
+     0.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     1500000.0
+    ],
+    "trap_strength": [
+     2.0
+    ],
+    "trap_plates": [
+     "pair"
+    ],
+    "sequence": [
+     "line_point_cross"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     36.0,
+     48.0,
+     0.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     2.0
+    ],
+    "trap_plates": [
+     "pair"
+    ],
+    "sequence": [
+     "repeat"
+    ]
+   },
+   {
+    "pairs": [
+     0
+    ],
+    "loosen_product": [
+     36.0,
+     48.0
+    ],
+    "loosen_strength": [
+     1.0
+    ],
+    "loosen_plates": [
+     "pair"
+    ],
+    "loosen_tone": [
+     "now"
+    ],
+    "trap_tone_Hz": [
+     2750000.0
+    ],
+    "trap_strength": [
+     2.0
+    ],
+    "trap_plates": [
+     "pair"
+    ],
+    "sequence": [
+     "alternate"
+    ]
+   }
+  ],
+  "blocks_use": "各项的意思同 configs/cycle_test.json；trap_plates 是声阱开哪几片（pair = 一对；fan3 = 每一对再加两边紧挨着的两对）。第一块：弄松的“音调 × 直径”7 种（24–60，另加不弄松的对照）× 弄松的强弱 2 种（团上约 6、12 kPa）× 声阱的强弱 4 种（一对喇叭波峰处 12、18、24、30 kPa；30 kPa 就是竖通道里声压的上限）= 60 组，声阱 2.75 MHz。第二块：声阱换成 fan3、每片的强弱 1（超过上限的部分按比例调小），弄松的 7 种“音调 × 直径”和对照 = 8 组。后面几块都在“弄松的强弱 1、声阱 2.75 MHz、强弱 2”旁边各换一样：弄松的强弱 1.5（团上约 18 kPa）4 组；声阱 1.5 MHz 3 组；朝同一个方向连着做 5 遍 3 组；不用点形声阱 2 组。一共 80 组。",
+  "point": 1.0,
+  "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+  "save_every_steps": 40,
+  "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。"
+ },
+ "starts": {
+  "per_size": 5,
+  "long_axis_um": {
+   "small": [
+    30,
+    40
+   ],
+   "medium": [
+    50,
+    62
+   ],
+   "large": [
+    78,
+    100
+   ]
+  },
+  "length_over_width_max": 1.25,
+  "solidity_min": 0.95,
+  "nearest_clump_um_min": 100,
+  "wall_margin_um": 100,
+  "end_margin_um": 200,
+  "view_margin_um": 150,
+  "particles_max": 300,
+  "seed": 0,
+  "use": "起点从正式那一批样本里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里面积最大的团。要求它接近圆（长 ÷ 宽不超过 length_over_width_max、实心度不低于 solidity_min，这样一步以后变扁的方向不是它原来就有的）、离最近的别的团边到边不少于 nearest_clump_um_min、离通道侧壁不少于 wall_margin_um、离有壁那一段的两端不少于 end_margin_um、离画面边不少于 view_margin_um，这条运行的粒子不超过 particles_max 个（计算时间随粒子数的平方涨）。按主要的团的长轴分三档（long_axis_um：正式那一批里最大的团长轴的中位数是 57 微米，5 %–95 % 是 30–93 微米），每档随机取 per_size 个，一条运行最多取一个（seed：随机数种子）。"
+ },
+ "groups": [
+  "g0000",
+  "g0001",
+  "g0002",
+  "g0003",
+  "g0004",
+  "g0005",
+  "g0006",
+  "g0007",
+  "g0008",
+  "g0009",
+  "g0010",
+  "g0011",
+  "g0012",
+  "g0013",
+  "g0014",
+  "g0015",
+  "g0016",
+  "g0017",
+  "g0018",
+  "g0019",
+  "g0020",
+  "g0021",
+  "g0022",
+  "g0023",
+  "g0024",
+  "g0025",
+  "g0026",
+  "g0027",
+  "g0028",
+  "g0029",
+  "g0030",
+  "g0031",
+  "g0032",
+  "g0033",
+  "g0034",
+  "g0035",
+  "g0036",
+  "g0037",
+  "g0038",
+  "g0039",
+  "g0040",
+  "g0041",
+  "g0042",
+  "g0043",
+  "g0044",
+  "g0045",
+  "g0046",
+  "g0047",
+  "g0048",
+  "g0049",
+  "g0050",
+  "g0051",
+  "g0052",
+  "g0053",
+  "g0054",
+  "g0055",
+  "g0056",
+  "g0057",
+  "g0058",
+  "g0059",
+  "g0060",
+  "g0061",
+  "g0062",
+  "g0063",
+  "g0064",
+  "g0065",
+  "g0066",
+  "g0067",
+  "g0068",
+  "g0069",
+  "g0070",
+  "g0071",
+  "g0072",
+  "g0073",
+  "g0074",
+  "g0075",
+  "g0076",
+  "g0077",
+  "g0078",
+  "g0079"
+ ],
+ "cases": 42,
+ "sizes": [
+  "small",
+  "medium",
+  "large"
+ ],
+ "pairs": [
+  [
+   0,
+   8
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   4,
+   12
+  ],
+  [
+   5,
+   13
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   7,
+   15
+  ]
+ ],
+ "pair_axis_deg": [
+  78.74999999999997,
+  56.25000000000002,
+  33.74999999999998,
+  11.249999999999982,
+  168.74999999999997,
+  146.25000000000003,
+  123.74999999999997,
+  101.25000000000003
+ ],
+ "sequences": [
+  "line_point_cross",
+  "double",
+  "alternate",
+  "repeat"
+ ],
+ "kinds": [
+  "off",
+  "loosen",
+  "line",
+  "point",
+  "cross"
+ ],
+ "plates": [
+  "pair",
+  "pairs2",
+  "all16",
+  "hold"
+ ],
+ "rules": [
+  "now",
+  "start"
+ ],
+ "traps": [
+  "pair",
+  "fan3"
+ ]
+}

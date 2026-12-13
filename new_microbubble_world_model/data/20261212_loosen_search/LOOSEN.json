@@ -1,0 +1,22 @@
+{
+ "data_dir": "data/20261208_group_16_clumps_2000",
+ "tests": [
+  "data/20261211_pair_direction_test",
+  "data/20261211_hold_test",
+  "data/20261211_follow_test",
+  "data/20261211_squeeze_test",
+  "data/20261212_trap_test"
+ ],
+ "touch_gap_um": 0.5,
+ "particles_min": 10,
+ "batch_rows": 52509,
+ "batch_runs": 475,
+ "test_runs": {
+  "20261211_pair_direction_test": 975,
+  "20261211_hold_test": 375,
+  "20261211_follow_test": 240,
+  "20261211_squeeze_test": 160,
+  "20261212_trap_test": 40
+ },
+ "seconds": 12.744200519000515
+}
