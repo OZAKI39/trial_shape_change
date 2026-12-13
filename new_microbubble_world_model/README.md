@@ -273,7 +273,7 @@ setsid nohup /workspace/envs/microbubble/bin/python -m worldmodel.datagen.genera
 
 同一个种子得到同一个起始状态和同一串旋钮（笔记本和服务器对比过种子 1：旋钮逐位相同，起始位置只差最后一位小数）。之后的运动在两台机器上不保证相同：种子 1 的前 1.04 秒两边一样，之后走岔了（原因没有查）。成批跑时已经有 `RUN.json` 的运行会跳过，所以中断后用同一条命令接着跑；想要更多样本，把 `LAST` 改大再跑一次。每条运行只用一个线程，`WORKERS` 是同时跑几条（服务器配额 15.36 核，用 15）。
 
-同步到 GitHub（仓库 `OZAKI39/trial_shape_change`，2026-12-13 用户要求）：只带运行要用的代码、关键数据和日志，带什么、不带什么写在 `tools/sync_to_github.py` 开头；仓库首页的说明取自 `tools/sync_to_github_README.md`。`GIT_DIR` 是一个只有 git 记录、没有工作文件的文件夹（`git clone --bare` 得到）；不复制源文件，仿真器和实验工程各自的 git 记录不动。
+同步到 GitHub（仓库 `OZAKI39/trial_shape_change`，2026-12-13 用户要求）：只带运行要用的代码、关键数据和日志，带什么、不带什么写在 `tools/sync_to_github.py` 开头；仓库首页的说明取自 `tools/sync_to_github_README.md`。`GIT_DIR` 是一个只有 git 记录、没有工作文件的文件夹（`git clone --bare` 得到）；不复制源文件，仿真器和实验工程各自的 git 记录不动。第一次同步（1444 个文件，约 560 MB）整份一次推不上去（GitHub 返回 408），是把同一份内容分成 16 份、每份不到 40 MB 依次推的；以后只推改过的文件，一次就够。
 
 ```bash
 python3 tools/sync_to_github.py list                       # 只列清单：各部分多少个文件、多少 MB
