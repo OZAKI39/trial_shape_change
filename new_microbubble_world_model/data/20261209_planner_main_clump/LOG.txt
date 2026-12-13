@@ -1,0 +1,60 @@
+==> data/20261209_planner_main_clump/plan_main_clump_seed0.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_main_clump/main_clump_seed0', 'main_clump': True, 'mix_in': False, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 370.85309767723083}
+
+==> data/20261209_planner_main_clump/plan_main_clump_seed1.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_main_clump/main_clump_seed1', 'main_clump': True, 'mix_in': False, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 374.72424578666687}
+
+==> data/20261209_planner_main_clump/plan_main_clump_seed2.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_main_clump/main_clump_seed2', 'main_clump': True, 'mix_in': False, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 356.7973804473877}
+
+==> data/20261209_planner_main_clump/plan_mix_in_seed0.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_mix_in/mix_in_seed0', 'main_clump': True, 'mix_in': True, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 782.6630465984344}
+
+==> data/20261209_planner_main_clump/plan_mix_in_seed1.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_mix_in/mix_in_seed1', 'main_clump': True, 'mix_in': True, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 799.4031133651733}
+
+==> data/20261209_planner_main_clump/plan_mix_in_seed2.log <==
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261209_mix_in/mix_in_seed2', 'main_clump': True, 'mix_in': True, 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 806.2401142120361}
+{'planner': '123/123 done'} 464 s
+{'planner': '122/123 done'} 526 s
+{'planner': '123/123 done'} 603 s
+{'planner': '123/123 done'} 570 s
+{'planner': '122/123 done'} 482 s
+{'planner': '121/123 done'} 501 s
+==> data/20261209_planner_main_clump/judge_first_test.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+replay   counted 123  score median   0.00  main clump apart median   0.00 um  progress median  1.00  | main clump only: score median   0.00  apart median   0.00 um
+planner  counted 122  score median   2.85  main clump apart median   7.31 um  progress median  0.68  | main clump only: score median   0.83  apart median   7.80 um
+first    counted 121  score median   2.94  main clump apart median   9.65 um  progress median  0.36  | main clump only: score median   0.89  apart median   9.75 um
+random   counted 121  score median   4.59  main clump apart median  12.13 um  progress median  0.02  | main clump only: score median   1.44  apart median  12.13 um
+
+==> data/20261209_planner_main_clump/judge_main_clump_seed0.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 119  score median   5.19  main clump apart median   8.53 um  progress median  1.11  | main clump only: score median   0.96  apart median   8.52 um
+
+==> data/20261209_planner_main_clump/judge_main_clump_seed1.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 120  score median   5.85  main clump apart median   8.79 um  progress median  1.03  | main clump only: score median   0.87  apart median   9.08 um
+
+==> data/20261209_planner_main_clump/judge_main_clump_seed2.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 118  score median   5.96  main clump apart median   8.53 um  progress median  0.99  | main clump only: score median   1.04  apart median   8.73 um
+
+==> data/20261209_planner_main_clump/judge_mix_in_seed0.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 120  score median   4.96  main clump apart median   9.06 um  progress median  1.13  | main clump only: score median   0.99  apart median   9.06 um
+
+==> data/20261209_planner_main_clump/judge_mix_in_seed1.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 119  score median   4.17  main clump apart median   7.83 um  progress median  0.88  | main clump only: score median   1.02  apart median   7.83 um
+
+==> data/20261209_planner_main_clump/judge_mix_in_seed2.log <==
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00  | main clump only: score median   1.04  apart median   9.88 um
+planner  counted 120  score median   4.80  main clump apart median   7.64 um  progress median  0.87  | main clump only: score median   0.85  apart median   7.69 um

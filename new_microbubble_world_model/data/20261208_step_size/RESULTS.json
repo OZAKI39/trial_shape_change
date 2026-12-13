@@ -1,0 +1,3248 @@
+{
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "knob_steps": 3,
+ "steps_s": [
+  3.1875e-05,
+  6.375e-05,
+  0.0001275,
+  0.000255,
+  0.00051
+ ],
+ "frame_s": 0.0204,
+ "runs": [
+  {
+   "seed": 0,
+   "step_s": 3.1875e-05,
+   "particles": 73,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 81.55322006699862,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1450000.0,
+    2500000.0,
+    2650000.0
+   ],
+   "stem_peak_Pa": [
+    10950.117816532413,
+    28120.652573645046,
+    19137.802641739967
+   ],
+   "moved_over_radius": {
+    "median": 0.0008845190368258944,
+    "p99": 0.012874057632482273,
+    "p999": 0.051946503379752484,
+    "largest": 0.1590528013285106
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.3020833333333333,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    true
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 9,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 0,
+   "step_s": 6.375e-05,
+   "particles": 73,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 38.24153601800208,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1450000.0,
+    2500000.0,
+    2650000.0
+   ],
+   "stem_peak_Pa": [
+    10950.117816532413,
+    28120.652573645046,
+    19137.802641739967
+   ],
+   "moved_over_radius": {
+    "median": 0.0018570489086920307,
+    "p99": 0.026578617970937978,
+    "p999": 0.10224622018813465,
+    "largest": 0.30869571588749506
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.04166666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 8.645833333333334,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    true
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    true
+   ],
+   "slots_used": [
+    7,
+    4,
+    3
+   ],
+   "clumps_in_view_at_end": 10,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0111,
+     0.0942,
+     0.1721,
+     1.6487,
+     2.4684,
+     2.8905,
+     2.3303,
+     2.6557,
+     3.2978,
+     3.3844,
+     3.2788,
+     3.6269,
+     3.5992,
+     4.1196,
+     4.5188
+    ],
+    "p90": [
+     0.0,
+     0.2236,
+     0.7594,
+     3.5935,
+     6.3418,
+     15.6036,
+     11.5339,
+     11.3864,
+     11.4851,
+     12.199,
+     11.6036,
+     11.7728,
+     10.1432,
+     10.5085,
+     10.8512,
+     11.5483
+    ]
+   }
+  },
+  {
+   "seed": 0,
+   "step_s": 0.0001275,
+   "particles": 73,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 20.127219713991508,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1450000.0,
+    2500000.0,
+    2650000.0
+   ],
+   "stem_peak_Pa": [
+    10950.117816532413,
+    28120.652573645046,
+    19137.802641739967
+   ],
+   "moved_over_radius": {
+    "median": 0.0035343376243889097,
+    "p99": 0.04966681669237489,
+    "p999": 0.20142144702896836,
+    "largest": 0.5975171997808495
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.25,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 35.75,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    true
+   ],
+   "slots_used": [
+    6,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 10,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0318,
+     0.3619,
+     0.8518,
+     3.7546,
+     4.4355,
+     4.6696,
+     4.6193,
+     4.6566,
+     4.5039,
+     4.4457,
+     4.2287,
+     5.597,
+     5.3552,
+     5.3342,
+     5.5489
+    ],
+    "p90": [
+     0.0,
+     0.6905,
+     4.5702,
+     7.7237,
+     10.7886,
+     15.2921,
+     12.6326,
+     10.6369,
+     10.9716,
+     11.0877,
+     10.6225,
+     11.3519,
+     9.8492,
+     9.8605,
+     10.4737,
+     11.8377
+    ]
+   }
+  },
+  {
+   "seed": 0,
+   "step_s": 0.000255,
+   "particles": 73,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 11.586186886008363,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1450000.0,
+    2500000.0,
+    2650000.0
+   ],
+   "stem_peak_Pa": [
+    10950.117816532413,
+    28120.652573645046,
+    19137.802641739967
+   ],
+   "moved_over_radius": {
+    "median": 0.007996130720677546,
+    "p99": 0.11132900681730275,
+    "p999": 0.40114602505953634,
+    "largest": 1.2257256589995733
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 22.833333333333332,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 55.08333333333333,
+   "split": [
+    true,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    true,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    true
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 9,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.07,
+     0.6019,
+     1.2611,
+     3.9365,
+     4.4613,
+     4.0051,
+     4.3316,
+     4.0957,
+     4.2682,
+     4.2641,
+     4.6763,
+     4.7028,
+     5.4053,
+     5.3631,
+     5.8254
+    ],
+    "p90": [
+     0.0,
+     1.2862,
+     5.7689,
+     8.3676,
+     14.1237,
+     22.0263,
+     19.1433,
+     16.3655,
+     15.4963,
+     14.7472,
+     13.4184,
+     13.3236,
+     13.7803,
+     13.9186,
+     13.1804,
+     14.3689
+    ]
+   }
+  },
+  {
+   "seed": 0,
+   "step_s": 0.00051,
+   "particles": 73,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 7.164076498011127,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1450000.0,
+    2500000.0,
+    2650000.0
+   ],
+   "stem_peak_Pa": [
+    10950.117816532413,
+    28120.652573645046,
+    19137.802641739967
+   ],
+   "moved_over_radius": {
+    "median": 0.015934432519646394,
+    "p99": 0.21289577751450242,
+    "p999": 0.8214194854246386,
+    "largest": 2.1305357596855976
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 40.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 98.33333333333333,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    true
+   ],
+   "slots_used": [
+    6,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 9,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.1338,
+     0.7112,
+     1.029,
+     5.4764,
+     6.0623,
+     5.516,
+     5.4637,
+     6.0377,
+     6.1998,
+     6.3414,
+     6.0717,
+     5.5615,
+     6.2139,
+     5.8562,
+     6.5255
+    ],
+    "p90": [
+     0.0,
+     1.9077,
+     6.7247,
+     8.6784,
+     13.0693,
+     19.4692,
+     17.0284,
+     16.2753,
+     16.1204,
+     15.9991,
+     15.8847,
+     16.5011,
+     14.9167,
+     13.7983,
+     13.5465,
+     13.4358
+    ]
+   }
+  },
+  {
+   "seed": 1,
+   "step_s": 3.1875e-05,
+   "particles": 53,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 58.865180483000586,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1300000.0,
+    100000.0,
+    2300000.0
+   ],
+   "stem_peak_Pa": [
+    14887.65222528263,
+    14811.324343536151,
+    21055.51390166649
+   ],
+   "moved_over_radius": {
+    "median": 0.00046280843758631114,
+    "p99": 0.009225168649701259,
+    "p999": 0.017017819716677093,
+    "largest": 0.07639385701560081
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.0,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 1,
+   "step_s": 6.375e-05,
+   "particles": 53,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 28.62023272298393,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1300000.0,
+    100000.0,
+    2300000.0
+   ],
+   "stem_peak_Pa": [
+    14887.65222528263,
+    14811.324343536151,
+    21055.51390166649
+   ],
+   "moved_over_radius": {
+    "median": 0.0009300696760256454,
+    "p99": 0.018354965235065065,
+    "p999": 0.03402001594174923,
+    "largest": 0.1315568123996411
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.08333333333333334,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0045,
+     0.0144,
+     0.0158,
+     0.0183,
+     0.0188,
+     0.0193,
+     0.0199,
+     0.021,
+     0.0207,
+     0.0187,
+     0.1301,
+     0.3063,
+     0.1337,
+     0.2457,
+     0.1094
+    ],
+    "p90": [
+     0.0,
+     0.0246,
+     0.0281,
+     0.0492,
+     0.0472,
+     0.0307,
+     0.0361,
+     0.0456,
+     0.0684,
+     0.0392,
+     0.0403,
+     0.4576,
+     0.8831,
+     0.6519,
+     0.5335,
+     1.0399
+    ]
+   }
+  },
+  {
+   "seed": 1,
+   "step_s": 0.0001275,
+   "particles": 53,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 15.175717291014735,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1300000.0,
+    100000.0,
+    2300000.0
+   ],
+   "stem_peak_Pa": [
+    14887.65222528263,
+    14811.324343536151,
+    21055.51390166649
+   ],
+   "moved_over_radius": {
+    "median": 0.0018244586029687977,
+    "p99": 0.036704449327078274,
+    "p999": 0.06803848173167237,
+    "largest": 0.2292493509515122
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 1.5416666666666667,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0133,
+     0.038,
+     0.0394,
+     0.0442,
+     0.0773,
+     0.0505,
+     0.0554,
+     0.0728,
+     0.0608,
+     0.0535,
+     0.1801,
+     0.4274,
+     0.2695,
+     0.4083,
+     0.4996
+    ],
+    "p90": [
+     0.0,
+     0.0778,
+     0.0834,
+     0.1484,
+     0.2625,
+     0.1836,
+     0.1188,
+     0.1549,
+     0.2458,
+     0.1558,
+     0.1415,
+     0.8061,
+     0.9722,
+     0.799,
+     0.9383,
+     1.5055
+    ]
+   }
+  },
+  {
+   "seed": 1,
+   "step_s": 0.000255,
+   "particles": 53,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 8.817404459987301,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1300000.0,
+    100000.0,
+    2300000.0
+   ],
+   "stem_peak_Pa": [
+    14887.65222528263,
+    14811.324343536151,
+    21055.51390166649
+   ],
+   "moved_over_radius": {
+    "median": 0.0039654595419662455,
+    "p99": 0.07337425228654496,
+    "p999": 0.13596170696295523,
+    "largest": 0.415323404611263
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.16666666666666669,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 34.25,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0309,
+     0.0969,
+     0.1047,
+     0.1195,
+     0.2354,
+     0.2825,
+     0.3975,
+     0.4252,
+     0.2072,
+     0.3193,
+     0.5286,
+     1.242,
+     1.6448,
+     1.6928,
+     1.8368
+    ],
+    "p90": [
+     0.0,
+     0.1983,
+     0.1961,
+     0.325,
+     0.6782,
+     1.2427,
+     1.2966,
+     1.3084,
+     1.4185,
+     1.2934,
+     1.4029,
+     2.7773,
+     3.8698,
+     4.2535,
+     5.0685,
+     4.981
+    ]
+   }
+  },
+  {
+   "seed": 1,
+   "step_s": 0.00051,
+   "particles": 53,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 6.313132712995866,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    1300000.0,
+    100000.0,
+    2300000.0
+   ],
+   "stem_peak_Pa": [
+    14887.65222528263,
+    14811.324343536151,
+    21055.51390166649
+   ],
+   "moved_over_radius": {
+    "median": 0.007597851724241513,
+    "p99": 0.14512004801363823,
+    "p999": 0.2717369834707867,
+    "largest": 0.6001632312216613
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 2.666666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 41.333333333333336,
+   "split": [
+    true,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    5,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0658,
+     0.1757,
+     0.1611,
+     0.1719,
+     0.511,
+     0.6372,
+     0.464,
+     0.5087,
+     0.5214,
+     0.4155,
+     1.1329,
+     2.0382,
+     1.4015,
+     1.747,
+     2.2636
+    ],
+    "p90": [
+     0.0,
+     0.5188,
+     0.4096,
+     0.7003,
+     1.1753,
+     1.8283,
+     1.8166,
+     1.9415,
+     1.8365,
+     1.8253,
+     1.8149,
+     2.8491,
+     3.8618,
+     4.1127,
+     5.2957,
+     5.4566
+    ]
+   }
+  },
+  {
+   "seed": 2,
+   "step_s": 3.1875e-05,
+   "particles": 239,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 320.83254862899776,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2650000.0,
+    1000000.0,
+    800000.0
+   ],
+   "stem_peak_Pa": [
+    20530.72164054817,
+    15010.060247976877,
+    23001.098133573716
+   ],
+   "moved_over_radius": {
+    "median": 0.001655830396309081,
+    "p99": 0.03263187540192438,
+    "p999": 0.09309287267012115,
+    "largest": 1.3715865248356462
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.9479166666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 6.833333333333333,
+   "split": [
+    false,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    false
+   ],
+   "slots_used": [
+    4,
+    6,
+    4
+   ],
+   "clumps_in_view_at_end": 34,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 2,
+   "step_s": 6.375e-05,
+   "particles": 239,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 179.50426763101132,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2650000.0,
+    1000000.0,
+    800000.0
+   ],
+   "stem_peak_Pa": [
+    20530.72164054817,
+    15010.060247976877,
+    23001.098133573716
+   ],
+   "moved_over_radius": {
+    "median": 0.0031860167057121396,
+    "p99": 0.07023206050394733,
+    "p999": 0.17657384025437586,
+    "largest": 2.211341289361751
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 2.895833333333333,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 33.08333333333333,
+   "split": [
+    false,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    false
+   ],
+   "slots_used": [
+    4,
+    6,
+    4
+   ],
+   "clumps_in_view_at_end": 33,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0015,
+     0.0026,
+     0.0035,
+     0.0071,
+     0.0105,
+     0.039,
+     0.1933,
+     0.3933,
+     0.3607,
+     0.1279,
+     0.5096,
+     0.4309,
+     0.5516,
+     0.8768,
+     1.0292
+    ],
+    "p90": [
+     0.0,
+     0.0606,
+     0.0936,
+     0.111,
+     0.1064,
+     0.2066,
+     3.4111,
+     6.9567,
+     9.2031,
+     8.6522,
+     13.7861,
+     31.3159,
+     24.7375,
+     18.7869,
+     14.3337,
+     11.2392
+    ]
+   }
+  },
+  {
+   "seed": 2,
+   "step_s": 0.0001275,
+   "particles": 239,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 80.1359568029875,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2650000.0,
+    1000000.0,
+    800000.0
+   ],
+   "stem_peak_Pa": [
+    20530.72164054817,
+    15010.060247976877,
+    23001.098133573716
+   ],
+   "moved_over_radius": {
+    "median": 0.006623576102267684,
+    "p99": 0.11997830140357071,
+    "p999": 0.3257058606172044,
+    "largest": 2.1673010989645607
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 9.041666666666668,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 69.33333333333334,
+   "split": [
+    false,
+    true,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    true
+   ],
+   "slots_used": [
+    4,
+    7,
+    5
+   ],
+   "clumps_in_view_at_end": 38,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0052,
+     0.0147,
+     0.0161,
+     0.0183,
+     0.0228,
+     0.0644,
+     0.1295,
+     0.1592,
+     0.1916,
+     0.3545,
+     1.0231,
+     2.4447,
+     3.347,
+     5.541,
+     7.5028
+    ],
+    "p90": [
+     0.0,
+     0.1645,
+     0.4038,
+     1.4392,
+     2.068,
+     2.2734,
+     5.9821,
+     7.9966,
+     13.7746,
+     9.5926,
+     12.9733,
+     21.0748,
+     24.4035,
+     30.3717,
+     43.4624,
+     46.7743
+    ]
+   }
+  },
+  {
+   "seed": 2,
+   "step_s": 0.000255,
+   "particles": 239,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 41.191378201998305,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2650000.0,
+    1000000.0,
+    800000.0
+   ],
+   "stem_peak_Pa": [
+    20530.72164054817,
+    15010.060247976877,
+    23001.098133573716
+   ],
+   "moved_over_radius": {
+    "median": 0.012483329275998416,
+    "p99": 0.2590120164562598,
+    "p999": 0.6929292392262753,
+    "largest": 3.8889900836824802
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 56.08333333333333,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 99.66666666666667,
+   "split": [
+    false,
+    true,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    true
+   ],
+   "slots_used": [
+    4,
+    6,
+    5
+   ],
+   "clumps_in_view_at_end": 34,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0087,
+     0.0213,
+     0.0252,
+     0.0225,
+     0.0231,
+     0.1267,
+     0.1583,
+     0.232,
+     0.2805,
+     0.2082,
+     0.6709,
+     1.2808,
+     2.1449,
+     2.2679,
+     3.9814
+    ],
+    "p90": [
+     0.0,
+     0.3523,
+     0.5439,
+     1.2154,
+     2.516,
+     1.7082,
+     7.1454,
+     11.2487,
+     11.4999,
+     9.3075,
+     13.5424,
+     26.628,
+     26.2381,
+     25.445,
+     32.8516,
+     38.6336
+    ]
+   }
+  },
+  {
+   "seed": 2,
+   "step_s": 0.00051,
+   "particles": 239,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 22.79612642599386,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2650000.0,
+    1000000.0,
+    800000.0
+   ],
+   "stem_peak_Pa": [
+    20530.72164054817,
+    15010.060247976877,
+    23001.098133573716
+   ],
+   "moved_over_radius": {
+    "median": 0.02674312712404136,
+    "p99": 0.5549651650955039,
+    "p999": 1.533262812479026,
+    "largest": 5.215768265298714
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 92.16666666666666,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 100.0,
+   "split": [
+    false,
+    true,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    true,
+    true
+   ],
+   "slots_used": [
+    4,
+    7,
+    5
+   ],
+   "clumps_in_view_at_end": 34,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0167,
+     0.0313,
+     0.037,
+     0.0377,
+     0.0321,
+     0.2166,
+     0.4097,
+     0.4285,
+     0.5039,
+     0.3206,
+     0.6958,
+     1.4384,
+     2.2971,
+     3.3603,
+     5.4792
+    ],
+    "p90": [
+     0.0,
+     0.8042,
+     0.9789,
+     2.3521,
+     2.2705,
+     2.5105,
+     9.233,
+     9.4854,
+     8.8021,
+     11.8142,
+     14.0122,
+     20.1854,
+     15.3209,
+     14.4676,
+     16.1223,
+     20.1474
+    ]
+   }
+  },
+  {
+   "seed": 3,
+   "step_s": 3.1875e-05,
+   "particles": 94,
+   "status": "FAIL",
+   "reason": "RuntimeError('PRETRAIN_WALL_GUARD')",
+   "small_steps": 2138,
+   "seconds": 22.668699139991077,
+   "knob_steps_done": 0,
+   "tone_Hz": [
+    950000.0,
+    350000.0,
+    900000.0
+   ],
+   "stem_peak_Pa": [
+    26372.04516048027,
+    13524.636869725979,
+    13919.199851728044
+   ],
+   "moved_over_radius": {
+    "median": 0.0022934001656828382,
+    "p99": 0.034491293842113045,
+    "p999": 0.047813864145929835,
+    "largest": 0.7302584479848632
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.09354536950420954,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.7015902712815716,
+   "apart_from_finest_um": {
+    "median": [
+     0.0
+    ],
+    "p90": [
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 3,
+   "step_s": 6.375e-05,
+   "particles": 94,
+   "status": "FAIL",
+   "reason": "RuntimeError('PRETRAIN_WALL_GUARD')",
+   "small_steps": 1069,
+   "seconds": 11.766412894008681,
+   "knob_steps_done": 0,
+   "tone_Hz": [
+    950000.0,
+    350000.0,
+    900000.0
+   ],
+   "stem_peak_Pa": [
+    26372.04516048027,
+    13524.636869725979,
+    13919.199851728044
+   ],
+   "moved_over_radius": {
+    "median": 0.004592303985743581,
+    "p99": 0.06900046827640402,
+    "p999": 0.09573374158312145,
+    "largest": 0.7535638999132992
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.37418147801683815,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 2.1515434985968196,
+   "apart_from_finest_um": {
+    "median": [
+     0.0
+    ],
+    "p90": [
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 3,
+   "step_s": 0.0001275,
+   "particles": 94,
+   "status": "FAIL",
+   "reason": "RuntimeError('PRETRAIN_WALL_GUARD')",
+   "small_steps": 534,
+   "seconds": 6.143144813016988,
+   "knob_steps_done": 0,
+   "tone_Hz": [
+    950000.0,
+    350000.0,
+    900000.0
+   ],
+   "stem_peak_Pa": [
+    26372.04516048027,
+    13524.636869725979,
+    13919.199851728044
+   ],
+   "moved_over_radius": {
+    "median": 0.009216379998726845,
+    "p99": 0.1381082400811753,
+    "p999": 0.19143228048457495,
+    "largest": 0.8032690949059632
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 1.1235955056179776,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 99.25093632958801,
+   "apart_from_finest_um": {
+    "median": [
+     0.0
+    ],
+    "p90": [
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 3,
+   "step_s": 0.000255,
+   "particles": 94,
+   "status": "FAIL",
+   "reason": "RuntimeError('PRETRAIN_WALL_GUARD')",
+   "small_steps": 267,
+   "seconds": 3.778618929005461,
+   "knob_steps_done": 0,
+   "tone_Hz": [
+    950000.0,
+    350000.0,
+    900000.0
+   ],
+   "stem_peak_Pa": [
+    26372.04516048027,
+    13524.636869725979,
+    13919.199851728044
+   ],
+   "moved_over_radius": {
+    "median": 0.01857030904728972,
+    "p99": 0.276048124389436,
+    "p999": 0.38293774945629083,
+    "largest": 0.9126270216644039
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 69.28838951310861,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 100.0,
+   "apart_from_finest_um": {
+    "median": [
+     0.0
+    ],
+    "p90": [
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 3,
+   "step_s": 0.00051,
+   "particles": 94,
+   "status": "FAIL",
+   "reason": "RuntimeError('PRETRAIN_WALL_GUARD')",
+   "small_steps": 133,
+   "seconds": 2.494806189002702,
+   "knob_steps_done": 0,
+   "tone_Hz": [
+    950000.0,
+    350000.0,
+    900000.0
+   ],
+   "stem_peak_Pa": [
+    26372.04516048027,
+    13524.636869725979,
+    13919.199851728044
+   ],
+   "moved_over_radius": {
+    "median": 0.03730530072508183,
+    "p99": 0.5540414638763119,
+    "p999": 0.763029302835469,
+    "largest": 1.1927744463607677
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 100.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 100.0,
+   "apart_from_finest_um": {
+    "median": [
+     0.0
+    ],
+    "p90": [
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 4,
+   "step_s": 3.1875e-05,
+   "particles": 210,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 281.15920314300456,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    650000.0,
+    1850000.0,
+    1150000.0
+   ],
+   "stem_peak_Pa": [
+    16618.882246515754,
+    18981.782475635748,
+    30000.0
+   ],
+   "moved_over_radius": {
+    "median": 0.0015561331954297326,
+    "p99": 0.028076803557020587,
+    "p999": 0.07478128550002519,
+    "largest": 1.290434224873777
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.4166666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 2.5520833333333335,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    true
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    5
+   ],
+   "clumps_in_view_at_end": 25,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 4,
+   "step_s": 6.375e-05,
+   "particles": 210,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 163.9741693100077,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    650000.0,
+    1850000.0,
+    1150000.0
+   ],
+   "stem_peak_Pa": [
+    16618.882246515754,
+    18981.782475635748,
+    30000.0
+   ],
+   "moved_over_radius": {
+    "median": 0.0032189466526981628,
+    "p99": 0.06230073412235573,
+    "p999": 0.14889954231495361,
+    "largest": 2.4196424827525536
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 1.3958333333333333,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 25.458333333333332,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 22,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0201,
+     0.0201,
+     0.0198,
+     0.0198,
+     0.0201,
+     0.0502,
+     0.0771,
+     0.078,
+     0.117,
+     0.3113,
+     1.9056,
+     4.0437,
+     4.4076,
+     7.7478,
+     9.0609
+    ],
+    "p90": [
+     0.0,
+     0.0675,
+     0.1078,
+     0.1062,
+     0.1092,
+     0.1128,
+     1.0827,
+     2.8131,
+     5.4466,
+     7.1276,
+     9.0625,
+     22.2616,
+     25.9817,
+     25.2354,
+     29.3414,
+     34.1348
+    ]
+   }
+  },
+  {
+   "seed": 4,
+   "step_s": 0.0001275,
+   "particles": 210,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 81.3689141869836,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    650000.0,
+    1850000.0,
+    1150000.0
+   ],
+   "stem_peak_Pa": [
+    16618.882246515754,
+    18981.782475635748,
+    30000.0
+   ],
+   "moved_over_radius": {
+    "median": 0.00674162608978651,
+    "p99": 0.11957527315940872,
+    "p999": 0.2948291021466906,
+    "largest": 2.9773359219402002
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 9.333333333333334,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 40.208333333333336,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    true
+   ],
+   "slots_used": [
+    4,
+    4,
+    5
+   ],
+   "clumps_in_view_at_end": 23,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0778,
+     0.0788,
+     0.086,
+     0.0877,
+     0.0866,
+     0.4659,
+     0.9857,
+     1.4246,
+     1.4266,
+     1.8801,
+     4.4283,
+     6.4003,
+     7.7007,
+     8.1376,
+     9.232
+    ],
+    "p90": [
+     0.0,
+     0.6795,
+     0.3677,
+     0.3938,
+     0.3958,
+     0.9728,
+     2.1794,
+     5.4795,
+     7.6115,
+     9.6308,
+     10.9946,
+     26.7752,
+     34.162,
+     34.5297,
+     38.3077,
+     32.7537
+    ]
+   }
+  },
+  {
+   "seed": 4,
+   "step_s": 0.000255,
+   "particles": 210,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 39.44843491300708,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    650000.0,
+    1850000.0,
+    1150000.0
+   ],
+   "stem_peak_Pa": [
+    16618.882246515754,
+    18981.782475635748,
+    30000.0
+   ],
+   "moved_over_radius": {
+    "median": 0.013302540581158918,
+    "p99": 0.2774777276085963,
+    "p999": 0.5958241819744843,
+    "largest": 3.594232195148119
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 35.41666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 94.08333333333333,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    true
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    6
+   ],
+   "clumps_in_view_at_end": 24,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.1502,
+     0.1526,
+     0.1439,
+     0.1459,
+     0.1681,
+     0.6243,
+     1.0995,
+     2.0305,
+     1.9694,
+     2.5473,
+     4.1517,
+     5.836,
+     8.0779,
+     9.0883,
+     8.9473
+    ],
+    "p90": [
+     0.0,
+     0.9906,
+     1.0905,
+     1.2086,
+     1.3013,
+     1.4578,
+     2.8572,
+     5.2894,
+     7.799,
+     10.4866,
+     11.7859,
+     25.5866,
+     31.7225,
+     31.4861,
+     41.6771,
+     40.8568
+    ]
+   }
+  },
+  {
+   "seed": 4,
+   "step_s": 0.00051,
+   "particles": 210,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 24.574570358003257,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    650000.0,
+    1850000.0,
+    1150000.0
+   ],
+   "stem_peak_Pa": [
+    16618.882246515754,
+    18981.782475635748,
+    30000.0
+   ],
+   "moved_over_radius": {
+    "median": 0.02619236549723595,
+    "p99": 0.554014195894871,
+    "p999": 1.1722773303006817,
+    "largest": 4.892792678188917
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 52.33333333333333,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 100.0,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    true
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    5
+   ],
+   "clumps_in_view_at_end": 24,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.2636,
+     0.227,
+     0.2072,
+     0.2199,
+     0.2421,
+     0.7145,
+     1.433,
+     1.8195,
+     2.1342,
+     2.6469,
+     5.879,
+     7.0488,
+     6.8504,
+     8.2241,
+     11.2088
+    ],
+    "p90": [
+     0.0,
+     1.3623,
+     1.2964,
+     1.3732,
+     1.4261,
+     1.6602,
+     3.368,
+     5.4922,
+     7.5223,
+     9.6613,
+     10.7207,
+     24.8524,
+     27.25,
+     28.0109,
+     35.7448,
+     43.4998
+    ]
+   }
+  },
+  {
+   "seed": 5,
+   "step_s": 3.1875e-05,
+   "particles": 121,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 172.50059195500216,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2700000.0,
+    2000000.0,
+    850000.0
+   ],
+   "stem_peak_Pa": [
+    18663.72809060628,
+    16752.905133974484,
+    21874.121368885233
+   ],
+   "moved_over_radius": {
+    "median": 0.0005914342373520522,
+    "p99": 0.022288147986321293,
+    "p999": 0.06235486586758947,
+    "largest": 0.4952987251182338
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.020833333333333336,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.7395833333333334,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 13,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 5,
+   "step_s": 6.375e-05,
+   "particles": 121,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 94.90870345500298,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2700000.0,
+    2000000.0,
+    850000.0
+   ],
+   "stem_peak_Pa": [
+    18663.72809060628,
+    16752.905133974484,
+    21874.121368885233
+   ],
+   "moved_over_radius": {
+    "median": 0.0012083718814440818,
+    "p99": 0.0444113488471238,
+    "p999": 0.12307668082045195,
+    "largest": 0.7765819495152394
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.3125,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 4.083333333333333,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 13,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0005,
+     0.0029,
+     0.005,
+     0.0065,
+     0.0087,
+     0.018,
+     0.018,
+     0.0177,
+     0.0288,
+     0.04,
+     0.0483,
+     0.0436,
+     0.0414,
+     0.0415,
+     0.0415
+    ],
+    "p90": [
+     0.0,
+     0.0927,
+     0.1175,
+     0.044,
+     0.0507,
+     0.0943,
+     3.6402,
+     6.8012,
+     8.1458,
+     9.3434,
+     6.8039,
+     7.7638,
+     7.3442,
+     6.8212,
+     6.52,
+     6.4759
+    ]
+   }
+  },
+  {
+   "seed": 5,
+   "step_s": 0.0001275,
+   "particles": 121,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 48.691248037008336,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2700000.0,
+    2000000.0,
+    850000.0
+   ],
+   "stem_peak_Pa": [
+    18663.72809060628,
+    16752.905133974484,
+    21874.121368885233
+   ],
+   "moved_over_radius": {
+    "median": 0.002440314529141335,
+    "p99": 0.09701363750113937,
+    "p999": 0.24625316123897695,
+    "largest": 0.8920863657066946
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 1.2916666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 37.958333333333336,
+   "split": [
+    false,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    5,
+    4
+   ],
+   "clumps_in_view_at_end": 16,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0015,
+     0.0029,
+     0.005,
+     0.0059,
+     0.0115,
+     0.0644,
+     0.0649,
+     0.0805,
+     0.1061,
+     0.1198,
+     0.1116,
+     0.1401,
+     0.0725,
+     0.0705,
+     0.068
+    ],
+    "p90": [
+     0.0,
+     0.2549,
+     0.6393,
+     2.8075,
+     3.458,
+     3.6408,
+     6.4165,
+     8.2374,
+     8.4483,
+     9.1005,
+     9.3065,
+     7.2777,
+     7.1919,
+     7.0648,
+     7.0941,
+     7.1315
+    ]
+   }
+  },
+  {
+   "seed": 5,
+   "step_s": 0.000255,
+   "particles": 121,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 24.19466876902152,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2700000.0,
+    2000000.0,
+    850000.0
+   ],
+   "stem_peak_Pa": [
+    18663.72809060628,
+    16752.905133974484,
+    21874.121368885233
+   ],
+   "moved_over_radius": {
+    "median": 0.005061242269382007,
+    "p99": 0.18433948420852098,
+    "p999": 0.47148394518201725,
+    "largest": 1.5881195304170839
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 11.5,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 53.083333333333336,
+   "split": [
+    false,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    5,
+    4
+   ],
+   "clumps_in_view_at_end": 15,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0036,
+     0.0045,
+     0.0078,
+     0.015,
+     0.02,
+     0.0897,
+     0.1136,
+     0.1283,
+     0.152,
+     0.1813,
+     0.4761,
+     0.4298,
+     0.414,
+     0.412,
+     0.418
+    ],
+    "p90": [
+     0.0,
+     0.4374,
+     1.151,
+     2.4315,
+     4.1202,
+     4.585,
+     7.6723,
+     9.0839,
+     9.2513,
+     7.5904,
+     6.8971,
+     7.2878,
+     6.534,
+     6.5725,
+     6.5847,
+     6.593
+    ]
+   }
+  },
+  {
+   "seed": 5,
+   "step_s": 0.00051,
+   "particles": 121,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 14.208607008011313,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2700000.0,
+    2000000.0,
+    850000.0
+   ],
+   "stem_peak_Pa": [
+    18663.72809060628,
+    16752.905133974484,
+    21874.121368885233
+   ],
+   "moved_over_radius": {
+    "median": 0.010057392435076046,
+    "p99": 0.4001113731681853,
+    "p999": 0.9880576802564313,
+    "largest": 3.191627218504017
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 47.66666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 79.83333333333333,
+   "split": [
+    false,
+    true,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    5,
+    4
+   ],
+   "clumps_in_view_at_end": 16,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0085,
+     0.0109,
+     0.0136,
+     0.02,
+     0.026,
+     0.1679,
+     0.1533,
+     0.1704,
+     0.1876,
+     0.2261,
+     0.6073,
+     0.919,
+     0.7569,
+     0.7798,
+     0.8446
+    ],
+    "p90": [
+     0.0,
+     0.9505,
+     2.9719,
+     3.802,
+     4.7875,
+     5.1514,
+     7.2177,
+     9.6387,
+     11.0321,
+     12.7741,
+     12.0061,
+     9.6526,
+     9.3466,
+     9.8305,
+     10.5459,
+     11.0486
+    ]
+   }
+  },
+  {
+   "seed": 6,
+   "step_s": 3.1875e-05,
+   "particles": 274,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 279.6149891260138,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    300000.0,
+    1650000.0,
+    1400000.0
+   ],
+   "stem_peak_Pa": [
+    20156.061006642725,
+    18425.600205420793,
+    13019.936358405419
+   ],
+   "moved_over_radius": {
+    "median": 0.0008670596111813558,
+    "p99": 0.012727370972182314,
+    "p999": 0.029634435038610882,
+    "largest": 0.22254276029801054
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.125,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 49,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 6,
+   "step_s": 6.375e-05,
+   "particles": 274,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 192.5477428130107,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    300000.0,
+    1650000.0,
+    1400000.0
+   ],
+   "stem_peak_Pa": [
+    20156.061006642725,
+    18425.600205420793,
+    13019.936358405419
+   ],
+   "moved_over_radius": {
+    "median": 0.0016464300169258474,
+    "p99": 0.02530152090245427,
+    "p999": 0.06332223192188954,
+    "largest": 0.3775504779918874
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.08333333333333334,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 5.3125,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 49,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.002,
+     0.0016,
+     0.0017,
+     0.0019,
+     0.0019,
+     0.0065,
+     0.0092,
+     0.0357,
+     0.106,
+     0.1017,
+     0.186,
+     0.2476,
+     0.2694,
+     0.3219,
+     0.3269
+    ],
+    "p90": [
+     0.0,
+     0.1225,
+     0.1924,
+     0.1948,
+     0.2248,
+     0.211,
+     0.6051,
+     1.218,
+     2.6134,
+     3.4843,
+     4.7681,
+     7.0259,
+     9.5937,
+     10.2561,
+     12.093,
+     14.2404
+    ]
+   }
+  },
+  {
+   "seed": 6,
+   "step_s": 0.0001275,
+   "particles": 274,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 118.2199563329923,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    300000.0,
+    1650000.0,
+    1400000.0
+   ],
+   "stem_peak_Pa": [
+    20156.061006642725,
+    18425.600205420793,
+    13019.936358405419
+   ],
+   "moved_over_radius": {
+    "median": 0.00326084616464913,
+    "p99": 0.050399610016197034,
+    "p999": 0.11329046468996391,
+    "largest": 0.43886766733045834
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.625,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 20.833333333333336,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 49,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0063,
+     0.005,
+     0.0045,
+     0.0048,
+     0.0048,
+     0.0181,
+     0.032,
+     0.0504,
+     0.0724,
+     0.1187,
+     0.2348,
+     0.2736,
+     0.3004,
+     0.3406,
+     0.3713
+    ],
+    "p90": [
+     0.0,
+     0.2382,
+     0.1058,
+     0.1056,
+     0.1009,
+     0.1011,
+     0.7805,
+     1.2086,
+     2.7948,
+     3.8811,
+     4.8769,
+     9.188,
+     9.001,
+     10.4991,
+     13.9383,
+     13.2184
+    ]
+   }
+  },
+  {
+   "seed": 6,
+   "step_s": 0.000255,
+   "particles": 274,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 61.423306774988305,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    300000.0,
+    1650000.0,
+    1400000.0
+   ],
+   "stem_peak_Pa": [
+    20156.061006642725,
+    18425.600205420793,
+    13019.936358405419
+   ],
+   "moved_over_radius": {
+    "median": 0.006762305901252079,
+    "p99": 0.09735767542515336,
+    "p999": 0.22962217469572893,
+    "largest": 0.6774458986223333
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 9.916666666666666,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 67.41666666666667,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 49,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.013,
+     0.0116,
+     0.011,
+     0.0128,
+     0.0137,
+     0.0441,
+     0.0876,
+     0.0664,
+     0.1736,
+     0.2602,
+     0.3196,
+     0.4993,
+     0.5737,
+     0.7077,
+     0.8653
+    ],
+    "p90": [
+     0.0,
+     0.7789,
+     0.7887,
+     0.8359,
+     1.4886,
+     2.2092,
+     2.8957,
+     3.646,
+     5.4311,
+     6.0237,
+     6.2533,
+     9.9803,
+     11.0609,
+     12.4932,
+     14.4384,
+     14.6302
+    ]
+   }
+  },
+  {
+   "seed": 6,
+   "step_s": 0.00051,
+   "particles": 274,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 29.54297590398346,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    300000.0,
+    1650000.0,
+    1400000.0
+   ],
+   "stem_peak_Pa": [
+    20156.061006642725,
+    18425.600205420793,
+    13019.936358405419
+   ],
+   "moved_over_radius": {
+    "median": 0.013499911963288973,
+    "p99": 0.19286632295448541,
+    "p999": 0.39950716868791536,
+    "largest": 1.3782052755334429
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 32.83333333333333,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 87.5,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 49,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0259,
+     0.0246,
+     0.0223,
+     0.0252,
+     0.0226,
+     0.0591,
+     0.1129,
+     0.0794,
+     0.1665,
+     0.1851,
+     0.2557,
+     0.5389,
+     0.5405,
+     0.5822,
+     0.6825
+    ],
+    "p90": [
+     0.0,
+     0.7767,
+     0.8163,
+     1.1717,
+     1.4909,
+     2.2452,
+     2.8677,
+     3.6104,
+     5.0865,
+     5.5032,
+     5.903,
+     10.9679,
+     12.3113,
+     14.6937,
+     15.3034,
+     14.9587
+    ]
+   }
+  },
+  {
+   "seed": 7,
+   "step_s": 3.1875e-05,
+   "particles": 86,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 9600,
+   "seconds": 103.7038326219772,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2050000.0,
+    2700000.0,
+    1550000.0
+   ],
+   "stem_peak_Pa": [
+    21629.441872071566,
+    12156.301638555566,
+    22688.09065076089
+   ],
+   "moved_over_radius": {
+    "median": 0.0005747908758912885,
+    "p99": 0.01735566714265527,
+    "p999": 0.045921125324614294,
+    "largest": 0.19838076140674346
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 0.3125,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 7,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p90": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "seed": 7,
+   "step_s": 6.375e-05,
+   "particles": 86,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 4800,
+   "seconds": 59.449532434984576,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2050000.0,
+    2700000.0,
+    1550000.0
+   ],
+   "stem_peak_Pa": [
+    21629.441872071566,
+    12156.301638555566,
+    22688.09065076089
+   ],
+   "moved_over_radius": {
+    "median": 0.001118198916437741,
+    "p99": 0.030893002771368586,
+    "p999": 0.07312806915058712,
+    "largest": 0.5069181956573234
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.04166666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 2.1458333333333335,
+   "split": [
+    false,
+    false,
+    true
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    5
+   ],
+   "clumps_in_view_at_end": 8,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0191,
+     0.0521,
+     0.0619,
+     0.126,
+     0.4897,
+     0.5903,
+     0.7695,
+     0.7816,
+     0.9433,
+     1.0712,
+     3.2112,
+     5.5599,
+     7.7447,
+     8.3731,
+     11.0841
+    ],
+    "p90": [
+     0.0,
+     0.0653,
+     0.2679,
+     0.8949,
+     0.9572,
+     2.7656,
+     2.5155,
+     2.423,
+     2.3472,
+     2.5399,
+     2.6752,
+     14.1197,
+     18.9998,
+     20.6282,
+     22.2944,
+     23.2638
+    ]
+   }
+  },
+  {
+   "seed": 7,
+   "step_s": 0.0001275,
+   "particles": 86,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 2400,
+   "seconds": 33.20239422499435,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2050000.0,
+    2700000.0,
+    1550000.0
+   ],
+   "stem_peak_Pa": [
+    21629.441872071566,
+    12156.301638555566,
+    22688.09065076089
+   ],
+   "moved_over_radius": {
+    "median": 0.002257416162256646,
+    "p99": 0.07555556940515923,
+    "p999": 0.16749242127793837,
+    "largest": 0.42825037609454913
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 0.5416666666666667,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 16.833333333333332,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 7,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.0716,
+     0.1363,
+     0.22,
+     0.3683,
+     0.9789,
+     0.871,
+     0.9996,
+     1.1579,
+     1.3724,
+     1.557,
+     4.1246,
+     6.4244,
+     7.2781,
+     9.6238,
+     10.8927
+    ],
+    "p90": [
+     0.0,
+     0.4221,
+     0.8166,
+     1.338,
+     2.0215,
+     3.1613,
+     3.1145,
+     3.1907,
+     3.1128,
+     3.077,
+     3.2383,
+     12.2235,
+     15.2009,
+     18.8707,
+     20.2747,
+     22.9643
+    ]
+   }
+  },
+  {
+   "seed": 7,
+   "step_s": 0.000255,
+   "particles": 86,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 1200,
+   "seconds": 15.313152834016364,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2050000.0,
+    2700000.0,
+    1550000.0
+   ],
+   "stem_peak_Pa": [
+    21629.441872071566,
+    12156.301638555566,
+    22688.09065076089
+   ],
+   "moved_over_radius": {
+    "median": 0.004402095248739991,
+    "p99": 0.13987479239115888,
+    "p999": 0.3225250913413533,
+    "largest": 0.8164118360389009
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 6.75,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 34.416666666666664,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 7,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.1298,
+     0.2027,
+     0.329,
+     0.8083,
+     1.1188,
+     1.1509,
+     1.3176,
+     1.3964,
+     1.5622,
+     1.6998,
+     4.4793,
+     7.1584,
+     7.0967,
+     7.357,
+     8.7964
+    ],
+    "p90": [
+     0.0,
+     0.7004,
+     1.3226,
+     1.9812,
+     2.9498,
+     3.7953,
+     3.783,
+     3.903,
+     4.0649,
+     3.9997,
+     3.9617,
+     13.5249,
+     15.217,
+     17.2498,
+     23.1739,
+     23.8601
+    ]
+   }
+  },
+  {
+   "seed": 7,
+   "step_s": 0.00051,
+   "particles": 86,
+   "status": "PASS",
+   "reason": null,
+   "small_steps": 600,
+   "seconds": 10.709223734011175,
+   "knob_steps_done": 3,
+   "tone_Hz": [
+    2050000.0,
+    2700000.0,
+    1550000.0
+   ],
+   "stem_peak_Pa": [
+    21629.441872071566,
+    12156.301638555566,
+    22688.09065076089
+   ],
+   "moved_over_radius": {
+    "median": 0.00909299685825779,
+    "p99": 0.2803500662381446,
+    "p999": 0.6866128757331594,
+    "largest": 1.7934683267679263
+   },
+   "percent_of_small_steps_with_a_particle_above_0p3_radius": 25.0,
+   "percent_of_small_steps_with_a_particle_above_0p1_radius": 45.666666666666664,
+   "split": [
+    false,
+    false,
+    false
+   ],
+   "merge": [
+    false,
+    false,
+    false
+   ],
+   "merge_with_other": [
+    false,
+    false,
+    false
+   ],
+   "slots_used": [
+    4,
+    4,
+    4
+   ],
+   "clumps_in_view_at_end": 7,
+   "apart_from_finest_um": {
+    "median": [
+     0.0,
+     0.2225,
+     0.2675,
+     0.3108,
+     0.6674,
+     0.7418,
+     0.7737,
+     1.0635,
+     1.312,
+     1.5675,
+     1.7808,
+     4.8419,
+     8.3354,
+     10.9066,
+     9.631,
+     11.3449
+    ],
+    "p90": [
+     0.0,
+     0.8161,
+     1.2473,
+     2.2701,
+     4.2853,
+     4.518,
+     4.3016,
+     4.1495,
+     4.3117,
+     4.4149,
+     4.5214,
+     14.4303,
+     17.3129,
+     19.2823,
+     20.0519,
+     22.3981
+    ]
+   }
+  }
+ ]
+}

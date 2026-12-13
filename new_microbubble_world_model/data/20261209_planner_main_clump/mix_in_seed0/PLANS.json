@@ -1,0 +1,38 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "model_dir": "models/20261209_mix_in/mix_in_seed0",
+ "main_clump": true,
+ "mix_in": true,
+ "settings": {
+  "purpose": "规划程序（给定此刻的泡泡团和想要的泡泡团，在模型里试很多组旋钮，挑出模型认为结果最接近目标的一组）和它的第一次测试用到的全部数。每一块的 use 说明这一块的数做什么用。",
+  "search": {
+   "candidates": 512,
+   "elites": 51,
+   "rounds": 5,
+   "keep_old": 0.1,
+   "seed": 0,
+   "threads": 4,
+   "use": "交叉熵方法（CEM）。第一轮照造样本时的抽法抽 candidates 组候选旋钮（音调 54 个里等概率取一个，每片各以一半的概率打开，开着的强弱 0–1 均匀、先后 0–360° 均匀）；模型给每组候选打分，留下分最好的 elites 组；下一轮照它们的样子重新抽：音调按它们各占几成抽，每片开不开按它们开的比例抽，开着的那片强弱和先后按它们的平均和散开程度抽（keep_old：新抽法里保留上一轮抽法的份额）。共 rounds 轮，最后交出所有轮里分最好的一组。每轮几百组、留一成、5 轮、保留 0.1 是用学出来的模型挑动作时常见的设置（PETS，Chua 等 2018；凭记忆取的数，没有联网核对）。seed：随机数种子；threads：模型用几个 CPU 线程。"
+  },
+  "score": {
+   "unpaired": 3.0,
+   "use": "一组泡泡团离目标多远 = 和目标的泡泡团一一配对（训练用的同一个配对），配上的各对“差多少”（七项相加，见 configs/model.json 的 difference）加起来，没配上的（目标里有而这边没有的、这边有而目标里没有的）每个算 unpaired。分越小越近。给候选打分时“这边”是模型答的团（把握过半的格子），检验时“这边”是仿真器照挑出的旋钮算出来的团。unpaired 取 3：位置差一个团身算 1，少一个团或多一个团按差了三个团身算（我定的数）。"
+  },
+  "test": {
+   "needed_move_um": 5.0,
+   "cases_per_run": 2,
+   "seed": 0,
+   "use": "第一次测试用的案例：测试运行里“只是挪动”的样本（没有分裂、合并，4 个团都还在，之后的个数和之前一样），并且至少有一个团真实挪了 needed_move_um 以上（目标和此刻差得太少就没有什么可挑的）。每条测试运行里随机取最多 cases_per_run 条（seed：随机数种子）。此刻 = 这条样本的“之前”，目标 = 这条样本真实的“之后”。"
+  }
+ },
+ "groups": [
+  "replay",
+  "planner",
+  "first",
+  "random"
+ ],
+ "cases": 123,
+ "runs": 63,
+ "fitting_test_samples": 434,
+ "seconds": 782.6630465984344
+}

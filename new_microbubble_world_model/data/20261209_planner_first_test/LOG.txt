@@ -1,0 +1,850 @@
+123 cases from 434 fitting test samples in 63 runs
+10/123 cases, 85 s
+20/123 cases, 95 s
+30/123 cases, 106 s
+40/123 cases, 120 s
+50/123 cases, 130 s
+60/123 cases, 140 s
+70/123 cases, 151 s
+80/123 cases, 160 s
+90/123 cases, 171 s
+100/123 cases, 182 s
+110/123 cases, 192 s
+120/123 cases, 202 s
+123/123 cases, 205 s
+{'data_dir': '/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'model_dir': 'models/20261208_variants/practice80k_move_term_seed0', 'groups': ['replay', 'planner', 'first', 'random'], 'cases': 123, 'runs': 63, 'fitting_test_samples': 434, 'seconds': 204.60454034805298}
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.64 ms  (cached)
+PRETRAIN case_000_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.74 ms  (cached)
+PRETRAIN case_001_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.39 ms  (cached)
+PRETRAIN case_000_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.23 ms  (cached)
+PRETRAIN case_000_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.40 ms  (cached)
+PRETRAIN case_000_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_random PASS 0.10200000000000001 steps 200
+20/492 done, 45 s
+PRETRAIN case_006_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_010_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_010_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_010_first PASS 0.10200000000000001 steps 200
+40/492 done, 84 s
+PRETRAIN case_010_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_011_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_011_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_011_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_012_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_011_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_012_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_013_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_012_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_012_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_013_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_013_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_013_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_014_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_014_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_014_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_014_random PASS 0.10200000000000001 steps 200
+60/492 done, 121 s
+PRETRAIN case_015_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_015_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_015_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_016_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_015_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_016_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_016_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_017_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_016_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_017_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_017_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_018_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_017_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_018_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_018_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_018_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_019_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_019_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_019_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_019_random PASS 0.10200000000000001 steps 200
+80/492 done, 173 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.43 ms  (cached)
+PRETRAIN case_021_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.19 ms  (cached)
+PRETRAIN case_020_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_021_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.03 ms  (cached)
+PRETRAIN case_020_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_021_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_021_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.04 ms  (cached)
+PRETRAIN case_020_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_022_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.51 ms  (cached)
+PRETRAIN case_020_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_022_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_022_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_022_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_023_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_023_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_023_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_024_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_023_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_024_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_024_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_024_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_025_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_025_planner PASS 0.10200000000000001 steps 200
+100/492 done, 242 s
+PRETRAIN case_025_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_025_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_026_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_026_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_026_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_026_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_027_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_027_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_027_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_027_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_028_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_028_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_029_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_028_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_028_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_029_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_029_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_029_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_030_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_030_planner PASS 0.10200000000000001 steps 200
+120/492 done, 292 s
+PRETRAIN case_030_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_030_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_031_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_031_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_031_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_031_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_032_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_032_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_033_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_032_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_032_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_033_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_033_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_033_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_034_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_034_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_034_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_034_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_035_replay PASS 0.10200000000000001 steps 200
+140/492 done, 327 s
+PRETRAIN case_035_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_035_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_035_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_036_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_036_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_036_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_036_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 20.42 ms  (cached)
+PRETRAIN case_037_replay PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.22 ms  (cached)
+PRETRAIN case_037_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.47 ms  (cached)
+PRETRAIN case_038_replay PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.79 ms  (cached)
+PRETRAIN case_037_planner PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.18 ms  (cached)
+PRETRAIN case_037_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_039_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_039_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.77 ms  (cached)
+PRETRAIN case_039_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_039_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_040_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_038_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.63 ms  (cached)
+PRETRAIN case_040_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_038_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_040_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.28 ms  (cached)
+PRETRAIN case_038_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_040_random PASS 0.10200000000000001 steps 200
+160/492 done, 423 s
+PRETRAIN case_041_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_041_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_041_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.95 ms  (cached)
+PRETRAIN case_041_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_042_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_042_planner PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.37 ms  (cached)
+PRETRAIN case_042_first FAIL 0.07293000000000001 steps 143
+PRETRAIN case_042_random FAIL 0.0714 steps 140
+PRETRAIN case_043_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_043_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.93 ms  (cached)
+PRETRAIN case_043_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_043_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_044_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_044_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_044_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_044_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_045_replay PASS 0.10200000000000001 steps 200
+180/492 done, 459 s
+PRETRAIN case_045_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_045_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_046_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_046_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_046_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_046_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_045_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_047_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_047_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_047_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_047_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_048_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_048_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_048_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_049_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_048_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_049_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_049_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_049_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_050_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_050_planner PASS 0.10200000000000001 steps 200
+200/492 done, 507 s
+PRETRAIN case_050_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_050_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_051_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_051_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_051_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_052_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_051_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_052_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_052_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_052_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_053_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_053_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_053_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_054_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_053_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_054_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_054_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_054_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_055_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_055_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_055_first PASS 0.10200000000000001 steps 200
+220/492 done, 558 s
+PRETRAIN case_055_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_056_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_056_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_056_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_056_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_057_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_057_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_057_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_057_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_058_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_058_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_058_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.91 ms  (cached)
+PRETRAIN case_058_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.55 ms  (cached)
+PRETRAIN case_059_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_059_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_059_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_059_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_060_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_060_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_060_first PASS 0.10200000000000001 steps 200
+240/492 done, 596 s
+PRETRAIN case_060_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.42 ms  (cached)
+PRETRAIN case_061_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_061_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_061_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.50 ms  (cached)
+PRETRAIN case_061_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.65 ms  (cached)
+PRETRAIN case_062_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_062_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_062_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_062_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_063_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_063_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_063_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_063_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.52 ms  (cached)
+PRETRAIN case_064_replay PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.10 ms  (cached)
+PRETRAIN case_064_planner PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.38 ms  (cached)
+PRETRAIN case_064_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.80 ms  (cached)
+PRETRAIN case_064_first PASS 0.10200000000000001 steps 200
+260/492 done, 680 s
+PRETRAIN case_066_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_066_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_066_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_066_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.29 ms  (cached)
+PRETRAIN case_065_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_067_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_067_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_067_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_065_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_067_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_068_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_068_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_068_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_068_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_065_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_069_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_069_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_069_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_069_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_065_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_070_replay PASS 0.10200000000000001 steps 200
+280/492 done, 744 s
+PRETRAIN case_070_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_070_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_070_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_071_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_071_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_072_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_071_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_071_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_072_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_072_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_072_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_073_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_073_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_073_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_073_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_074_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_074_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_074_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_074_first PASS 0.10200000000000001 steps 200
+300/492 done, 823 s
+PRETRAIN case_075_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_076_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_076_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_076_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_076_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_075_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_077_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_077_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_075_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.81 ms  (cached)
+PRETRAIN case_077_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_078_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_078_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_077_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_078_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_078_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_079_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_079_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_075_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_079_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_079_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_080_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.92 ms  (cached)
+PRETRAIN case_080_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_080_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_080_random PASS 0.10200000000000001 steps 200
+320/492 done, 925 s
+PRETRAIN case_081_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_081_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.17 ms  (cached)
+PRETRAIN case_081_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.33 ms  (cached)
+PRETRAIN case_081_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.36 ms  (cached)
+PRETRAIN case_082_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_083_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_082_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_082_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_083_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_083_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_082_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_083_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_084_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_084_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_084_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_085_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_085_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_085_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_084_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_085_random PASS 0.10200000000000001 steps 200
+340/492 done, 994 s
+PRETRAIN case_086_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_086_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_086_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_086_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_087_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_087_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_087_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_087_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_088_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_088_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_088_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_088_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_089_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_089_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_089_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_089_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_090_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_090_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_090_first PASS 0.10200000000000001 steps 200
+360/492 done, 1056 s
+PRETRAIN case_090_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_091_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_091_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_091_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_091_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_092_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_092_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_092_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_092_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_093_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_093_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_093_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_094_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_094_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_093_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_094_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_094_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_095_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_095_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_095_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_095_random PASS 0.10200000000000001 steps 200
+380/492 done, 1110 s
+PRETRAIN case_096_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_096_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_096_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_096_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_097_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_097_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_097_planner PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.92 ms  (cached)
+PRETRAIN case_097_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_098_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_099_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_098_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_099_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_098_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_098_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_099_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_099_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_100_replay PASS 0.10200000000000001 steps 200
+400/492 done, 1166 s
+PRETRAIN case_100_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_100_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_100_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.16 ms  (cached)
+PRETRAIN case_101_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.27 ms  (cached)
+PRETRAIN case_101_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_101_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.38 ms  (cached)
+PRETRAIN case_102_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.13 ms  (cached)
+PRETRAIN case_101_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_102_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_102_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_102_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_103_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_103_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_103_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_103_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_104_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_104_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_104_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_105_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_104_planner PASS 0.10200000000000001 steps 200
+420/492 done, 1225 s
+PRETRAIN case_105_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_105_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_105_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_107_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_106_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_107_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_106_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_106_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_107_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_107_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_108_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_106_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_108_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_108_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_108_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_109_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_109_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_109_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_109_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_110_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_110_planner PASS 0.10200000000000001 steps 200
+440/492 done, 1268 s
+PRETRAIN case_110_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_110_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.13 ms  (cached)
+PRETRAIN case_111_replay PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.39 ms  (cached)
+PRETRAIN case_111_random PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.83 ms  (cached)
+PRETRAIN case_111_planner PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.69 ms  (cached)
+PRETRAIN case_112_replay PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.30 ms  (cached)
+PRETRAIN case_111_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_113_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_113_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_113_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_112_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_113_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_114_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_112_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_114_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_112_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_114_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_114_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_115_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 4.80 ms  (cached)
+PRETRAIN case_115_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_115_first PASS 0.10200000000000001 steps 200
+460/492 done, 1452 s
+PRETRAIN case_115_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_116_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_116_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_117_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_116_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_116_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_117_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_117_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_117_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_118_replay PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.07 ms  (cached)
+PRETRAIN case_118_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_118_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_118_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_119_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_119_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_119_first PASS 0.10200000000000001 steps 200
+PRETRAIN case_119_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_120_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_120_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_120_first PASS 0.10200000000000001 steps 200
+480/492 done, 1495 s
+PRETRAIN case_120_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_121_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_121_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_121_first PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.65 ms  (cached)
+PRETRAIN case_121_random PASS 0.10200000000000001 steps 200
+PRETRAIN case_122_replay PASS 0.10200000000000001 steps 200
+PRETRAIN case_122_planner PASS 0.10200000000000001 steps 200
+PRETRAIN case_122_random PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.46 ms  (cached)
+PRETRAIN case_122_first PASS 0.10200000000000001 steps 200
+492/492 done, 1518 s
+{'replay': '123/123 done', 'planner': '123/123 done', 'first': '122/123 done', 'random': '122/123 done'} 1518 s
+	Command being timed: "/home/lzy/projects/new_microbubble_aggregation/.venv/bin/python -B -m worldmodel.planner.execute configs/site_laptop.json data/20261208_group_16_clumps_2000 data/20261209_planner_first_test 5"
+	User time (seconds): 7788.81
+	System time (seconds): 310.84
+	Percent of CPU this job got: 524%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 25:44.93
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1048336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 364
+	Minor (reclaiming a frame) page faults: 8261031
+	Voluntary context switches: 894207
+	Involuntary context switches: 29896896
+	Swaps: 0
+	File system inputs: 940944
+	File system outputs: 828464
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+cases 123
+still    counted 123  score median   2.57  main clump apart median   9.88 um  progress median  0.00
+replay   counted 123  score median   0.00  main clump apart median   0.00 um  progress median  1.00
+planner  counted 122  score median   2.85  main clump apart median   7.31 um  progress median  0.68
+first    counted 121  score median   2.94  main clump apart median   9.65 um  progress median  0.36
+random   counted 121  score median   4.59  main clump apart median  12.13 um  progress median  0.02
