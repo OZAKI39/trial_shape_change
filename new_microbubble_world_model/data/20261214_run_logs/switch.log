@@ -1,0 +1,13 @@
+ 23:38:37 up  6:50,  0 user,  load average: 14.18, 14.82, 14.79
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 6.22 ms  (cached)
+{'case': 18, 'particles': 77, 'steady_ms': 20.559638000122504, 'source_ms': 3.850666500511579, 'set_frequency_ms': 47.619992999898386, 'first_ms': 15.317822499127942, 'second_ms': 14.083958500123117, 'set_frequency_to_450_kHz_ms': 46.83294200003729, 'set_frequency_to_2750_kHz_ms': 48.40704399975948, 'first_to_450_kHz_ms': 13.642304998938926, 'first_to_2750_kHz_ms': 15.717556998424698}
+{'case': 13, 'particles': 151, 'steady_ms': 21.072430001368048, 'source_ms': 3.520527499858872, 'set_frequency_ms': 67.43835099950957, 'first_ms': 26.11979550056276, 'second_ms': 22.195425501195132, 'set_frequency_to_450_kHz_ms': 67.95904300088296, 'set_frequency_to_2750_kHz_ms': 65.26399700305774, 'first_to_450_kHz_ms': 22.483666998596163, 'first_to_2750_kHz_ms': 30.160453999997117}
+{'case': 5, 'particles': 208, 'steady_ms': 43.75826500108815, 'source_ms': 3.893547000188846, 'set_frequency_ms': 135.398267499113, 'first_ms': 43.09974999887345, 'second_ms': 37.07867299999634, 'set_frequency_to_450_kHz_ms': 131.8508850017679, 'set_frequency_to_2750_kHz_ms': 137.64033199913683, 'first_to_450_kHz_ms': 39.788259000488324, 'first_to_2750_kHz_ms': 48.06733599980362}
+SWITCH_DONE

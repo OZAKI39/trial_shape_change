@@ -27,7 +27,7 @@
 - `models/`：训练好的模型参数（`.pt`）、训练设置和训练日志。
 - `data/`：每一轮试验的清单（`PLANS.*`）、汇总表（`CYCLED.*`、`FOLLOWED.*`、`MEASURED.npz`、`DEFORMED.npz`、`LOOSEN.npz`、`SPECTRUM.npz` 等）、预训练样本汇总（`dataset.npz`、`dataset_main_clump.npz`、`DATASET.json`）、各批的运行日志和启动脚本。
 - `data/20261213_size_starts*/`："团的大小"测试的 84 个起点（2000–16000 个泡的单个大团，三种分组各一批），重算时不用再造。
-- `data/20261214_*/`：12-14 这一轮（主工程 `README.md` 第 34 节）。`20261214_flow_checks/` 是不走时间步的核对；`20261214_drag_rpy/`、`20261214_drag_rpyb/` 是"声阱挪一下"；`20261214_trap_rpy/`、`20261214_loosen_node/`、`20261214_loosen_hold/`、`20261214_loosen_both/` 里一种阻力算法一个文件夹（`body` = 整团阻力，`contact_body` = 只换接触半径，`contact_rpy` = 方案原样，`contact_rpyb` = 最后用的新算法）。名字带 `_no_wall_rule`、`_before_net_force_rule` 的是新算法前两版算出来的，已经作废，留作记录。`20261214_run_scripts/` 是这一轮在服务器上用的启动脚本，和"开关关着时逐位相同"那项核对的脚本、设置。
+- `data/20261214_*/`：12-14 这一轮（主工程 `README.md` 第 34 节）。`20261214_flow_checks/` 是不走时间步的核对；`20261214_drag_rpy/`、`20261214_drag_rpyb/` 是"声阱挪一下"；`20261214_trap_rpy/`、`20261214_loosen_node/`、`20261214_loosen_hold/`、`20261214_loosen_both/` 里一种阻力算法一个文件夹（`body` = 整团阻力，`contact_body` = 只换接触半径，`contact_rpy` = 方案原样，`contact_rpyb` = 最后用的新算法）。名字带 `_no_wall_rule`、`_before_net_force_rule` 的是新算法前两版算出来的，已经作废，留作记录。`20261214_run_scripts/` 是这一轮在服务器上用的启动脚本，和"开关关着时逐位相同"那项核对的脚本、设置；`20261214_run_logs/` 是这些脚本在服务器上跑出来的日志，和脚本同名（`q5_flow.log`、`q6_flow.log` 是 `q5.sh`、`q6b.sh` 里另起的那一个进程写的）。现在用的结果出自：`p1_runs.log`（"声阱挪一下"；方案原样那种算法的声阱对照）、`q2.log` 的后三段（整团阻力、只换接触半径、方案原样三种算法的"弄松一步"）、`q6a.log` 和 `q6b.log`（其余各轮）、`q6_flow.log`（不走时间步的核对）。`q2.log` 的第一段、`q3.log`、`q5.log` 是新算法前两版的，结果已经作废；`p3_runs.log`、`q4.log` 是空的（那两份排队没开始就换掉了）；`*_smoke.log` 是正式算之前的小试算。
 
 **仿真器**
 
@@ -67,7 +67,6 @@ python -m worldmodel.datagen.generate table configs/site_laptop.json     # 先�
 - 同一次计算换一台机器，结果可能不一样（主工程 `README.md` 第 32 节），次数和百分数只能当机会看。
 - 12-13 的"团的大小"测试在 128 个泡一组那一批算到 90 次里的 63 次时停下了，没算的在第 33 节列着。
 - 12-14 这一轮的新阻力算法还只是候选：预训练样本生成器的设置没有改，样本没有重新生成；哪些验证通过、哪些没通过、哪些没算，列在第 34 节开头的表里。
-- 12-14 这一轮的运行日志没有带：它们只在算这些仿真的服务器上，同步的时候服务器连不上。每次运行算没算完、量到的数，在各文件夹的 `CYCLED.json`、`FOLLOWED.json`、`TRAPPED.json`、`SPEEDS.json` 里。
 
 ## 这份同步是怎么做的
 

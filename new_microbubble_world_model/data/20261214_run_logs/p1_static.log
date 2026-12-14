@@ -1,0 +1,121 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.78 ms  (cached)
+1/27 weighed, 2 s
+2/27 weighed, 3 s
+3/27 weighed, 3 s
+4/27 weighed, 4 s
+5/27 weighed, 4 s
+6/27 weighed, 5 s
+7/27 weighed, 10 s
+8/27 weighed, 12 s
+9/27 weighed, 13 s
+10/27 weighed, 17 s
+11/27 weighed, 19 s
+12/27 weighed, 20 s
+13/27 weighed, 21 s
+14/27 weighed, 22 s
+15/27 weighed, 23 s
+16/27 weighed, 28 s
+17/27 weighed, 29 s
+18/27 weighed, 35 s
+19/27 weighed, 36 s
+20/27 weighed, 37 s
+21/27 weighed, 46 s
+22/27 weighed, 52 s
+23/27 weighed, 53 s
+24/27 weighed, 58 s
+25/27 weighed, 64 s
+26/27 weighed, 66 s
+27/27 weighed, 67 s
+27 starts weighed, 126 jobs (378 steps) on starts [18, 4, 13, 22, 6, 5]
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.56 ms  (cached)
+loose 1/24, 1 s
+loose 2/24, 1 s
+loose 3/24, 2 s
+loose 4/24, 3 s
+loose 5/24, 3 s
+loose 6/24, 4 s
+loose 7/24, 5 s
+loose 8/24, 6 s
+loose 9/24, 6 s
+loose 10/24, 7 s
+loose 11/24, 8 s
+loose 12/24, 8 s
+loose 13/24, 9 s
+loose 14/24, 10 s
+loose 15/24, 12 s
+loose 16/24, 13 s
+loose 17/24, 14 s
+loose 18/24, 15 s
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.62 ms  (cached)
+loose 19/24, 16 s
+loose 20/24, 17 s
+loose 21/24, 18 s
+loose 22/24, 20 s
+loose 23/24, 21 s
+loose 24/24, 22 s
+compact 1/27, 22 s
+compact 2/27, 23 s
+compact 3/27, 23 s
+compact 4/27, 23 s
+compact 5/27, 24 s
+compact 6/27, 24 s
+compact 7/27, 26 s
+compact 8/27, 27 s
+compact 9/27, 27 s
+compact 10/27, 28 s
+compact 11/27, 29 s
+compact 12/27, 29 s
+compact 13/27, 30 s
+compact 14/27, 30 s
+compact 15/27, 31 s
+compact 16/27, 32 s
+compact 17/27, 32 s
+compact 18/27, 33 s
+compact 19/27, 34 s
+compact 20/27, 35 s
+compact 21/27, 36 s
+compact 22/27, 37 s
+compact 23/27, 37 s
+compact 24/27, 38 s
+compact 25/27, 39 s
+compact 26/27, 39 s
+compact 27/27, 40 s
+loose 24 starts; diameter 59.0 132.0 
+ translate ÷ each: {'contact': (np.float64(-12.5), np.float64(11.0)), 'body': (np.float64(111.5), np.float64(450.1)), 'contact_body': (np.float64(110.4), np.float64(441.6)), 'rpy': (np.float64(157.1), np.float64(2308.2))} 
+ squeeze ÷ each: {'contact': (np.float64(5.36), np.float64(6.39)), 'body': (np.float64(1.0), np.float64(1.03)), 'contact_body': (np.float64(5.37), np.float64(6.39)), 'rpy': (np.float64(14.91), np.float64(43.36))} 
+ rpy ÷ body (trap): [1.41 1.52 1.43 1.57 1.31 1.33 2.71 1.74 2.18 1.7  2.02 1.77 5.71 4.76
+ 6.12 2.69 2.5  3.57 3.3  6.28 3.32 2.37 2.27 2.32] 
+ uniform force, rpy ÷ solid sphere: [1.19 1.19 1.19 1.18 1.19 1.19 1.19 1.19 1.19 1.19 1.19 1.2  1.19 1.19
+ 1.19 1.2  1.2  1.2  1.2  1.2  1.2  1.2  1.2  1.21] 
+ rpy ms: [ 0.7  0.7  0.7  0.7  0.7  0.7  2.2  2.   2.5  2.6  2.5  2.5  6.1  7.
+  6.3  6.1  6.9  6.6 14.7 13.6 14.  13.8 14.2 14.7]
+compact 27 starts; diameter 41.0 81.0 
+ translate ÷ each: {'contact': (np.float64(4.3), np.float64(7.5)), 'body': (np.float64(33.6), np.float64(191.4)), 'contact_body': (np.float64(33.2), np.float64(188.7)), 'rpy': (np.float64(68.6), np.float64(269.4))} 
+ squeeze ÷ each: {'contact': (np.float64(5.36), np.float64(6.86)), 'body': (np.float64(1.0), np.float64(12.76)), 'contact_body': (np.float64(5.56), np.float64(15.13)), 'rpy': (np.float64(8.97), np.float64(27.89))} 
+ rpy ÷ body (trap): [1.29 1.35 1.19 1.44 1.3  1.63 1.31 1.62 3.09 1.15 1.13 1.32 1.28 1.45
+ 1.35 1.21 1.46 1.31 1.38 1.4  1.53 1.41 1.21 1.89 1.4  2.62 1.6 ] 
+ uniform force, rpy ÷ solid sphere: [1.18 1.19 1.16 1.17 1.17 1.31 1.24 1.21 1.25 1.18 1.18 1.17 1.19 1.18
+ 1.2  1.18 1.19 1.17 1.2  1.17 1.21 1.18 1.23 1.17 1.21 1.25 1.29] 
+ rpy ms: [0.9 0.6 0.3 0.4 0.2 1.8 2.5 2.2 2.5 3.  1.8 1.4 0.3 1.  0.8 3.2 1.2 2.7
+ 0.2 2.5 4.9 4.1 1.8 3.6 4.5 1.1 1.8]
+start 18: unlink at [nan 5.2] um; jump (single, block) x (body, contact_body, rpy):
+ [[ nan  nan  nan]
+ [22.8  3.8  1. ]]
+start 5: unlink at [5.5 5.2] um; jump (single, block) x (body, contact_body, rpy):
+ [[4.5 1.  1. ]
+ [1.1 1.  1. ]]
+STATIC_DONE

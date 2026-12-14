@@ -1,0 +1,32 @@
+14 groups × 6 starts = 84 simulations; steps in all: 84
+starts (index in the follow test, diameter µm, touching neighbours): [(33, 40.6, 5.83), (9, 43.2, 6.57), (28, 49.7, 6.8), (37, 57.6, 6.04), (11, 69.4, 5.54), (10, 81.0, 5.5)]
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.59 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 16.06 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 6.39 ms  (cached)
+PRETRAIN case_000_g0013_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_g0001_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_g0009_step_00 PASS 0.10200000000000001 steps 200
+3/3 done, 184 s
+{'data_dir': '/workspace/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'starts': 6, 'groups': 14, 'simulations': 84, 'simulations_computed': 3, 'simulations_finished': 3, 'workers': 3, 'jobs': 3, 'seconds_wall': 183.8}
+HOLD_SMOKE_DONE
