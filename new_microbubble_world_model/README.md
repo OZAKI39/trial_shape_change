@@ -4669,7 +4669,7 @@ T1 的标准是"粒子间流体相互影响下整团的平移 = 实心球的 1.1
 - 画图、做动画、模型输入的那项核对在笔记本上（服务器没有 Arial 字体，也没有装 PyTorch）。
 - 本机的数据：`data/20261214_round2_wall_static/`（改动 2 不走时间步的核对）、`20261214_round2_drag_wall/`（"声阱挪一下"）、`20261214_round2_batch/`（48 条：两个数据集文件和每条运行的记录、粒子位置、跟踪结果）、`20261214_round2_clean_holds/`（补充的四组，四个子文件夹 `fixed_s0`、`fixed_s1`、`drawn_s0`、`drawn_s1`）。仿真器每一段的原始输出只在服务器上。启动脚本和核对脚本在 `data/20261214_run_scripts/`，都以 `r2_` 开头：`r2_main.sh`、`r2_checks1.sh`、`r2_drag.sh`、`r2_batch.sh`、`r2_clean.sh` 和四个 `r2_clean_*.json`（启动），`r2_identity3.sh`、`r2_identity3_compare.py`、`r2_identity_rpybt.json`（逐位相同的核对；另三种算法用的是同一文件夹里已有的 `identity_body.json`、`identity_each.json`、`identity_rpyb.json`），`r2_unit_identity2.py`（本机 240 个例子），`r2_model_input.py`（模型输入的核对），`r2_batch_numbers.py`（按音调分档的统计）。日志在 `data/20261214_run_logs/`，也都以 `r2_` 开头（`r2_clean_logs/` 里是补充的四组每条运行各一份）。
 - **服务器上留下的**：`/workspace/new_microbubble_world_model/data/20261214_round2_*` 四个文件夹，共约 0.67 GB（`round2_batch` 278 MB、`round2_clean_holds` 296 MB、`round2_drag_wall` 93 MB）；`/workspace/scratch/round2_20261214/`（11 MB：启动脚本、日志、逐位相同核对的输出 `identity/`、两条试跑 `smoke/`、上传前的文件备份 `backup_before/`）。服务器上换成笔记本这一版的文件：仿真器的 `hydrodynamics.py`、`geometry.py`、`integration.py`，本工程 `datagen/` 的 `camera.py`、`designed.py`、`simulate.py`、`samples.py`、`generate.py`，`model/data.py`、`net.py`，`planner/flow.py`，`configs/` 的 `generator.json`、`flow_test.json`、`drag_wall.json` 和三个模型配置；算完以后核对过，和笔记本上的逐字节相同。`figures/adjust.py` 和这份说明文档在服务器上是旧的（图在笔记本上出）。整个盘用了 300 GB 里的 29 GB。现在服务器上没有在算的东西。
-- 仿真器工程的改动没有提交到它自己的仓库。这一轮没有往 GitHub 上的 `OZAKI39/trial_shape_change` 推任何东西（它停在第 35 节那一次）。
+- 仿真器工程的改动没有提交到它自己的仓库。算完以后用户要求把运行相关的代码、关键数据、日志同步到 GitHub 上的 `OZAKI39/trial_shape_change`，照做了（`tools/sync_to_github.py`；这一轮的 48 条小批和另算的四组连每条运行各自的文件一起带，约 65 MB，别的批次照旧只带汇总）。
 
 ### 读这些数要知道的几件事
 
