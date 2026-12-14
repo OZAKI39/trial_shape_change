@@ -1,0 +1,280 @@
+"""阻力算法的“不走时间步”核对：同一份声力，在几种阻力算法下让团平移多快、往零线上压扁多快；一个粒子、一小块粒子
+从团上脱离的那一刻速度跳不跳。
+
+用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境）：
+    python -m worldmodel.planner.flow speeds FLOW_JSON SITE_JSON OUT_DIR   平移、压扁的快慢（OUT_DIR 必须是新文件夹）
+    python -m worldmodel.planner.flow detach FLOW_JSON SITE_JSON OUT_DIR   脱离那一刻的速度（OUT_DIR 是 speeds 用过的那个）
+    python -m worldmodel.planner.flow switching FLOW_JSON SITE_JSON OUT_DIR   换一次音调要多久（OUT_DIR 同上）
+数都在 configs/flow_test.json。
+
+为什么要做：
+    仿真器里一个粒子（一组 16 个泡）的速度 = 它受的力 ÷ 它自己在水里的阻力。原来阻力半径取组内各泡半径之和（约 28 微米），
+    团被拖着整个走时慢了上百倍；“整团阻力”（cluster_drag = body）把连在一起的一块粒子的整体平移改成按实心球算，可是块内
+    粒子之间的相对运动（变形）没有改，还是按 28 微米算。于是平移和变形的快慢差了几十倍。2026-12-14 仿真器加了两个运行开关：
+        particle_drag = contact   粒子的阻力半径用接触半径（约 4.6 微米）
+        cluster_drag = rpy        每个粒子的速度里算上别的粒子带起来的水流（Rotne–Prager–Yamakawa 公式；
+                                  hydrodynamics.interaction_force），平移、变形用同一套算法
+    这里不走时间步，直接用仿真器自己的那几个函数，把几种算法下“没有接触时该有的速度”算出来比。
+
+几种算法（LAWS；速度 = (力 + 附加力) ÷ (6π × 黏度 × 阻力半径)）：
+    each           每个粒子各受各的，阻力半径 = 组内各泡半径之和（最早的算法）
+    contact        每个粒子各受各的，阻力半径 = 接触半径
+    body           整团阻力，阻力半径 = 组内各泡半径之和（2026-12-13 起样本生成器用的）
+    contact_body   整团阻力，阻力半径 = 接触半径
+    rpy            粒子间流体相互影响（这时没有接触的速度和阻力半径取哪种无关）
+    contact_rpyb   粒子间流体相互影响，另把粘在一起（表面相隔不到粘力的作用范围）的一块粒子在算水流时当成不变形的一块：只有整块
+                   受的合力带起水流，附加力整块加起来再按各自的阻力分回去（cluster_drag = rpy_bonded），阻力半径 = 接触半径
+
+speeds（每个起点）：
+    力         simulate.force_model（仿真器在一条运行里算力用的同一个对象）给的声力（主声力 + 泡和泡之间的声力；不含粘力、浮力，
+               它们在压实的团里由接触顶住，不走时间步时算不出来）。声阱 = 三对喇叭合成的线形声阱（同 planner/drag.py）
+    平移       声阱放在离团的中心 offset_um 处，团里各粒子的速度按泡数平均，取沿头一对连线的那一份（微米每秒）
+    压扁       声阱正好压在团的中心，团沿连线方向的大小每秒相对变多少（1/s，负 = 变小；算法同 spectrum.Start.read 的 rate_along）
+    均匀的力   只留主要的团的粒子，每个粒子受同样大的力：rpy 下的平均速度 ÷ 同样大的实心球的速度（实心球的半径同整团阻力），
+               和各粒子的速度 ÷ 平均速度的最小、最大值
+    用时       hydrodynamics.interaction_force、body_drag_force 在这个起点的全部粒子上调用一次要几毫秒（重复 timing_repeats 次取中位数）
+  写出 OUT_DIR/SPEEDS.npz（第一维都是起点，几批起点接在一起）：
+    batch, case                  第几批（SPEEDS.json 的 batches 里第几个）、这一批里第几个起点
+    particles, all_particles, bubbles, diameter_um   主要的团有几个粒子、画面里一共几个粒子、主要的团有几个泡、从上往下看的直径
+    touching                     主要的团每个粒子平均挨着几个邻居
+    each_um, contact_um, body_um     三种阻力半径：组内各泡半径之和加起来、接触半径加起来、整团当成实心球
+    translate_um_s, squeeze_per_s    平移、压扁（起点 × LAWS）
+    uniform_over_solid, uniform_low, uniform_high   均匀的力那三个数
+    rpy_ms, body_ms              用时
+  和 OUT_DIR/FIELDS.npz（画图用）：<批>_<起点>_x_um（主要的团各粒子相对团中心的位置）、_r_um（接触半径）、_axis（连线方向）、
+    _v_<算法>（声阱压在团的中心时各粒子相对整团的速度，微米每秒）
+
+detach（设置里 detach.cases 的那几个起点；只留主要的团的粒子）：
+    要脱离的那一份 = 团沿连线方向最靠外的那个粒子，和离它最近的几个粒子，一共 1、2、4 …… 个（piece_particles；超过团的一半的不算）。
+    把这一份沿连线往外挪开 gap（0 到 gaps_um），只给这一份的每个粒子一个往外的力，别的粒子不受力。量这一份相对其余粒子的
+    速度（沿连线，按粒子平均），写成“每个粒子各受各的、阻力半径取组内各泡半径之和”时的几倍。四种算法：body（现状）、
+    contact_body（只做 1a）、rpy（做了 1b）、contact_rpyb（1a + 1b，粘在一起的粒子当成不变形的一块）。
+    另外照这个速度把这一份一小步一小步挪出去（两份各自当成不变形的一块；不算接触、粘力、声力），得到缝随时间怎么变。
+  写出 OUT_DIR/DETACH.npz：
+    case, piece_particles        哪几个起点；脱离的那一份各有几个粒子
+    piece_radius_um              这一份当成实心球的半径（起点 × 份；团太小分不出这么大的一份时是 NaN，下同）
+    gaps_um, speed               挪开多远；速度是几倍（起点 × 份 × DETACH_LAWS × gap）
+    unlink_um                    挪开多远时这一份和其余粒子不再算连着（起点 × 份；连着 = 有两个粒子中心相隔不到半径之和的 1.25 倍，
+                                 同仿真器的整团阻力）
+    jump                         不再连着的前后一格，速度变成几倍（起点 × 份 × DETACH_LAWS）
+    times_s, gap_um              一小步一小步挪出去：每一刻缝有多大（起点 × 份 × DETACH_LAWS × 时刻）
+    <起点>_x_um, _r_um, _axis, _piece_<几个>   画图用：各粒子相对团中心的位置、接触半径、连线方向、哪些粒子是脱离的那一份
+
+switching（设置里 switching.cases 的那几个起点；“一步里弄松和声阱交替”之前先量的开销）：
+    仿真器每换一次音调，要按新音调重建声场、重算零压响应，并把每个泡的振动带到新音调上（forces.CPUForces.set_frequency）。
+    这里用仿真器算力的同一个对象，在 switching.tones_Hz 的两个音调之间来回换 repeats 次，量：建新音调的声源要多久、
+    set_frequency 要多久、换完以后头一次算力要多久、第二次算力要多久；另量不换音调时算一次力要多久。都取中位数（毫秒）。
+  写出 OUT_DIR/SWITCH.json
+"""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from microbubble.hydrodynamics import BODY_LINK_OVER_SUM, body_drag_force, interaction_force
+from workflows import f10ag
+
+from ..datagen import chip, helmet, simulate
+from . import drag, loosen
+
+LAWS = ("each", "contact", "body", "contact_body", "rpy", "contact_rpyb")
+DETACH_LAWS = ("body", "contact_body", "rpy", "contact_rpyb")
+
+
+def free_velocity(law, x, force, radii_m, members_m, walls, viscosity, bond_gap_m=None):
+    """这种算法下没有接触时每个粒子的速度（粒子 × 3，米每秒）。radii_m：接触半径；members_m：组内各泡半径之和；
+    bond_gap_m：粘力的作用范围（只有名字以 rpyb 结尾的算法用）。"""
+    own = radii_m if law.startswith("contact") else members_m
+    extra = 0.0
+    if law.endswith("body"):
+        extra = body_drag_force(x, force, radii_m, own, walls)
+    if law.endswith("rpy"):
+        extra = interaction_force(x, force, radii_m, own, walls)
+    if law.endswith("rpyb"):
+        extra = interaction_force(x, force, radii_m, own, walls, bond_gap_m)
+    return (force + extra) / (6 * np.pi * viscosity * own[:, None])
+
+
+def solid_radius_m(positions_m, radii_m):
+    """一块粒子当成实心球时的半径（算法同仿真器的 hydrodynamics.body_drag_force；只有一两个粒子时也能算）。"""
+    away = positions_m - positions_m.mean(axis=0)
+    deviations = np.sqrt(np.clip(np.linalg.eigvalsh(away.T @ away / len(away)), 0.0, None))
+    return max(np.sqrt(5) * np.cbrt(deviations.prod()), np.cbrt((radii_m**3).sum()))
+
+
+def squeeze_rate(away, velocity, weights, direction):
+    """团沿 direction 方向的大小每秒相对变多少（1/s）。away：各粒子离团的中心多远；velocity：各粒子的速度。"""
+    relative = velocity - weights @ velocity
+    return weights @ ((away @ direction) * (relative @ direction)) / (weights @ (away @ direction) ** 2)
+
+
+def speeds(flow_json, site_json, out_dir):
+    settings, site = json.loads(Path(flow_json).read_text()), json.loads(Path(site_json).read_text())
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=False)
+    began = time.perf_counter()
+    names = ("batch", "case", "particles", "all_particles", "bubbles", "diameter_um", "touching", "each_um", "contact_um", "body_um",
+             "translate_um_s", "squeeze_per_s", "uniform_over_solid", "uniform_low", "uniform_high", "rpy_ms", "body_ms")
+    rows, fields = {name: [] for name in names}, {}
+    bond_gap_m = f10ag.load_pretrain_policy(Path(site["simulator_root"]))["adhesion"]["range_m"]
+    for b, (label, batch) in enumerate(settings["batches"].items()):
+        plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+        for k in range(len(plans["seed"])):
+            scene = drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"])
+            inside, weights, axis = scene.inside, scene.weights, scene.axis
+            x, radii_m = scene.positions_m, scene.start["radii_m"]
+            members_m = np.bincount(scene.start["member_group"], weights=scene.start["member_radii_m"], minlength=len(radii_m))
+            walls = chip.load_cavity(Path(site["simulator_root"]), scene.cfg["chip"]["apparatus"]).lumen.trunk_walls()
+            forces = simulate.force_model(site, scene.cfg, scene.discs, scene.start, scene.record["start"]["adhesion_force_N"], scene.trap["tone_Hz"])
+            viscosity = forces.physics.viscosity_Pa_s
+            sound = []
+            for one in scene.knobs([0.0, settings["offset_um"]]):         # 声阱压在团的中心、挪开 offset_um
+                forces.control(one["amplitude_Pa_eq"], one["timing_rad"])
+                got = forces(x)
+                sound.append(got["primary_force_N"] + got["secondary_force_N"])
+            forces.response.close()
+            away = x[inside] - scene.centre_m
+            translate, squeeze = [], []
+            for law in LAWS:
+                centred = free_velocity(law, x, sound[0], radii_m, members_m, walls, viscosity, bond_gap_m)[inside]
+                translate.append(weights @ free_velocity(law, x, sound[1], radii_m, members_m, walls, viscosity, bond_gap_m)[inside] @ axis * 1e6)
+                squeeze.append(squeeze_rate(away, centred, weights, axis))
+                fields[f"{label}_{k:02d}_v_{law}"] = ((centred - weights @ centred) * 1e6).astype(np.float32)
+            fields[f"{label}_{k:02d}_x_um"], fields[f"{label}_{k:02d}_r_um"] = (away * 1e6).astype(np.float32), (radii_m[inside] * 1e6).astype(np.float32)
+            fields[f"{label}_{k:02d}_axis"] = axis
+            # 均匀的力：只留主要的团，每个粒子 1 pN，沿连线
+            even = np.tile(1e-12 * axis, (int(inside.sum()), 1))
+            alone = free_velocity("rpy", x[inside], even, radii_m[inside], members_m[inside], None, viscosity) @ axis
+            body_m = solid_radius_m(x[inside], radii_m[inside])
+            solid = even.sum(axis=0) @ axis / (6 * np.pi * viscosity * body_m)
+            took = {}
+            for name, function in (("rpy", interaction_force), ("body", body_drag_force)):
+                laps = []
+                for _ in range(settings["timing_repeats"]):
+                    lap = time.perf_counter()
+                    function(x, sound[1], radii_m, members_m, walls)
+                    laps.append(time.perf_counter() - lap)
+                took[name] = 1e3 * np.median(laps)
+            gap = loosen.surface_gaps(x * 1e6, radii_m * 1e6)
+            touching, _, _, diameter, _ = loosen.state(x * 1e6, gap, inside, scene.bubbles)
+            for name, value in zip(names, (b, k, int(inside.sum()), len(x), int(scene.bubbles[inside].sum()), diameter, touching,
+                                           members_m[inside].sum() * 1e6, radii_m[inside].sum() * 1e6, body_m * 1e6, translate, squeeze,
+                                           alone.mean() / solid, alone.min() / alone.mean(), alone.max() / alone.mean(), took["rpy"], took["body"])):
+                rows[name].append(value)
+            print(f"{label} {k + 1}/{len(plans['seed'])}, {time.perf_counter() - began:.0f} s", flush=True)
+    np.savez_compressed(out_dir / "SPEEDS.npz", **{name: np.array(values) for name, values in rows.items()})
+    np.savez_compressed(out_dir / "FIELDS.npz", **fields)
+    (out_dir / "SPEEDS.json").write_text(json.dumps(dict(
+        test="drag laws without time stepping", settings=settings, batches=list(settings["batches"]), laws=LAWS, bond_gap_m=bond_gap_m,
+        seconds=round(time.perf_counter() - began, 1)), indent=1, ensure_ascii=False) + "\n")
+    table = {name: np.array(values) for name, values in rows.items()}
+    for b, label in enumerate(settings["batches"]):
+        some = table["batch"] == b
+        over = lambda values, law: (values[some, LAWS.index(law)] / values[some, 0])
+        print(label, int(some.sum()), "starts; diameter", table["diameter_um"][some].min().round(0), table["diameter_um"][some].max().round(0),
+              "\n translate ÷ each:", {law: (over(table["translate_um_s"], law).min().round(1), over(table["translate_um_s"], law).max().round(1)) for law in LAWS[1:]},
+              "\n squeeze ÷ each:", {law: (over(table["squeeze_per_s"], law).min().round(2), over(table["squeeze_per_s"], law).max().round(2)) for law in LAWS[1:]},
+              "\n rpy ÷ body (trap):", (over(table["translate_um_s"], "rpy") / over(table["translate_um_s"], "body")).round(2),
+              "\n uniform force, rpy ÷ solid sphere:", table["uniform_over_solid"][some].round(2),
+              "\n rpy ms:", table["rpy_ms"][some].round(1))
+
+
+def detach(flow_json, site_json, out_dir):
+    settings, site = json.loads(Path(flow_json).read_text()), json.loads(Path(site_json).read_text())
+    out_dir, rules = Path(out_dir), settings["detach"]
+    batch = settings["batches"][rules["batch"]]
+    plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+    viscosity = json.loads((Path(batch["plans_dir"]) / "PLANS.json").read_text())["viscosity_Pa_s"]
+    bond_gap_m = f10ag.load_pretrain_policy(Path(site["simulator_root"]))["adhesion"]["range_m"]
+    counts = rules["piece_particles"]
+    gaps_um = np.arange(0.0, rules["gaps_um"] + rules["gap_step_um"] / 2, rules["gap_step_um"])
+    times_s = np.arange(round(rules["duration_s"] / rules["step_s"]) + 1) * rules["step_s"]
+    shape = (len(rules["cases"]), len(counts))
+    table = dict(piece_radius_um=np.full(shape, np.nan), unlink_um=np.full(shape, np.nan),
+                 speed=np.full(shape + (len(DETACH_LAWS), len(gaps_um)), np.nan), jump=np.full(shape + (len(DETACH_LAWS),), np.nan),
+                 gap_um=np.full(shape + (len(DETACH_LAWS), len(times_s)), np.nan))
+    kept = {}
+    for c, k in enumerate(rules["cases"]):
+        scene = drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"])
+        inside, axis = scene.inside, scene.axis
+        x0, radii_m = scene.positions_m[inside], scene.start["radii_m"][inside]
+        members_m = np.bincount(scene.start["member_group"], weights=scene.start["member_radii_m"], minlength=len(inside))[inside]
+        outermost = np.argmax(x0 @ axis)                                 # 沿连线最靠外的那个粒子
+        nearest = np.argsort(np.linalg.norm(x0 - x0[outermost], axis=1), kind="stable")   # 从它自己排起，由近到远
+        kept.update({f"{k:02d}_x_um": (x0 - scene.centre_m) * 1e6, f"{k:02d}_r_um": radii_m * 1e6, f"{k:02d}_axis": axis})
+        for p, count in enumerate(counts):
+            if count > len(x0) // 2:                                     # 这个团太小，分不出这么大的一份
+                continue
+            piece = np.zeros(len(x0), bool)
+            piece[nearest[:count]] = True
+            kept[f"{k:02d}_piece_{count:02d}"] = piece
+            force = np.where(piece[:, None], rules["force_pN"] * 1e-12 * axis, 0.0)
+            unit = rules["force_pN"] * 1e-12 / (6 * np.pi * viscosity * members_m[piece].mean())   # 每个粒子各受各的时这一份的速度
+            reach = BODY_LINK_OVER_SUM * (radii_m[piece][:, None] + radii_m[~piece][None])
+
+            def apart(gap_m, law):
+                """这一份挪开 gap_m 以后：(它相对其余粒子的速度，米每秒；它和其余粒子还连不连着)。"""
+                x = x0 + np.where(piece[:, None], gap_m * axis, 0.0)
+                along = free_velocity(law, x, force, radii_m, members_m, None, viscosity, bond_gap_m) @ axis
+                linked = (np.linalg.norm(x[piece][:, None] - x[~piece][None], axis=-1) < reach).any()
+                return along[piece].mean() - along[~piece].mean(), linked
+
+            table["piece_radius_um"][c, p] = solid_radius_m(x0[piece], radii_m[piece]) * 1e6
+            first = np.flatnonzero([not apart(gap * 1e-6, "rpy")[1] for gap in gaps_um])
+            table["unlink_um"][c, p] = gaps_um[first[0]] if len(first) else np.nan
+            for w, law in enumerate(DETACH_LAWS):
+                table["speed"][c, p, w] = [apart(gap * 1e-6, law)[0] / unit for gap in gaps_um]
+                if len(first) and first[0] > 0:
+                    table["jump"][c, p, w] = table["speed"][c, p, w, first[0]] / table["speed"][c, p, w, first[0] - 1]
+                gap_m = 0.0
+                table["gap_um"][c, p, w, 0] = 0.0
+                for n in range(1, len(times_s)):                         # 一小步一小步挪出去
+                    gap_m += rules["step_s"] * apart(gap_m, law)[0]
+                    table["gap_um"][c, p, w, n] = gap_m * 1e6
+        print(f"start {k} ({len(x0)} particles): pieces {counts}, unlink at {table['unlink_um'][c]} um; largest change between neighbouring gaps, "
+              f"piece x {DETACH_LAWS}:\n", (table["speed"][c, :, :, 1:] / table["speed"][c, :, :, :-1]).max(axis=-1).round(1), flush=True)
+    np.savez_compressed(out_dir / "DETACH.npz", case=np.array(rules["cases"]), piece_particles=np.array(counts), gaps_um=gaps_um, times_s=times_s,
+                        **table, **kept)
+    (out_dir / "DETACH.json").write_text(json.dumps(dict(test="speed of a piece leaving the cluster", settings=settings, laws=DETACH_LAWS,
+                                                         bond_gap_m=bond_gap_m),
+                                                    indent=1, ensure_ascii=False) + "\n")
+
+
+def switching(flow_json, site_json, out_dir):
+    settings, site = json.loads(Path(flow_json).read_text()), json.loads(Path(site_json).read_text())
+    out_dir, rules = Path(out_dir), settings["switching"]
+    batch = settings["batches"][rules["batch"]]
+    plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+
+    def lap(action):
+        began = time.perf_counter()
+        made = action()
+        return 1e3 * (time.perf_counter() - began), made
+
+    rows = []
+    for k in rules["cases"]:
+        scene = drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"])
+        forces = simulate.force_model(site, scene.cfg, scene.discs, scene.start, scene.record["start"]["adhesion_force_N"], scene.trap["tone_Hz"])
+        knobs, x = scene.knobs([0.0])[0], scene.positions_m
+        forces.control(knobs["amplitude_Pa_eq"], knobs["timing_rad"])
+        took = dict(steady=[lap(lambda: forces(x))[0] for _ in range(rules["repeats"])], source=[], set_frequency=[], first=[], second=[])
+        for n in range(2 * rules["repeats"]):                              # 来回换：先换到第一个音调，再换回第二个……
+            ms, source = lap(lambda: helmet.sound_source(scene.discs, rules["tones_Hz"][n % 2], site["field"], site["device"]))
+            took["source"].append(ms)
+            took["set_frequency"].append(lap(lambda: forces.set_frequency(source))[0])
+            forces.control(knobs["amplitude_Pa_eq"], knobs["timing_rad"])
+            took["first"].append(lap(lambda: forces(x))[0])
+            took["second"].append(lap(lambda: forces(x))[0])
+        forces.response.close()
+        rows.append(dict(case=int(k), particles=int(len(x)), **{f"{name}_ms": float(np.median(values)) for name, values in took.items()},
+                         **{f"{name}_to_{rules['tones_Hz'][which] / 1e3:.0f}_kHz_ms": float(np.median(took[name][which::2]))
+                            for name in ("set_frequency", "first") for which in (0, 1)}))
+        print(rows[-1], flush=True)
+    (out_dir / "SWITCH.json").write_text(json.dumps(dict(test="cost of one frequency switch", settings=rules, starts=rows), indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    dict(speeds=speeds, detach=detach, switching=switching)[sys.argv[1]](*sys.argv[2:])

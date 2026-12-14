@@ -1,0 +1,164 @@
+{
+ "test": "whole-cluster drag",
+ "cycle_dir": "data/20261212_cycle_extend",
+ "settings": {
+  "purpose": "“声阱挪一下”在“粒子间流体相互影响 + 粘成一块的粒子当成不变形的一块”（cluster_drag = rpy_bonded）下重算用到的全部数。起点、声阱、挪开的距离都同 configs/drag_rpy.json，只换了算法：配接触半径的那一种，另用减半的仿真小步算一遍。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "per_size": 3,
+   "use": "用“弄松 → 压”第二轮扫描的中团、大团起点（15 个中团、12 个大团）。不走时间步的那部分 27 个都算；走时间步的那部分每一档按起点时的直径取最小、中间、最大的各一个，共 6 个。团都是原样（压实的，不弄松），头一对喇叭的方向同第二轮。"
+  },
+  "trap": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "fan": 1,
+   "use": "三对喇叭合成的线形声阱（pairs.pair_commands 的 fan = 1：头一对和它两边各一对，都是波谷），音调 2.75 MHz，每片的强弱是 strength（单片上限）；竖通道里的声压超过上限时整组按比例调小，同以前。声压为零的线垂直于头一对的连线；“声阱在哪儿”指这条线离团起点时的中心沿连线方向多远。"
+  },
+  "laws": {
+   "contact_rpyb": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact"
+   },
+   "contact_rpyb_fine": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 8
+   },
+   "use": "每一种算法另外改的仿真设置（盖在那条运行自己的仿真设置上）。cluster_drag = rpy_bonded：粒子间流体相互影响，粘在一起的一块粒子在算水流时当成不变形的一块（只有整块的合力带起水流，附加力整块加起来再按各自的阻力分回去）。particle_drag = contact：粒子的阻力半径用接触半径。…_fine = 仿真小步减半（0.255 毫秒），存位置的时刻不变。不配接触半径的那一种没有算（没有人会单独用它）。"
+  },
+  "weigh": {
+   "offsets_um": [
+    -120.0,
+    120.0,
+    10.0
+   ],
+   "use": "不走时间步：声阱依次放在离团的中心 −120 到 120 微米（每 10 微米一个）的地方，各算一次力，把团里各粒子受的力加起来，取沿连线方向的那一份。2.75 MHz 相邻两条零线相隔 273 微米，所以声阱离团超过 136 微米时团归下一条零线管。"
+  },
+  "step": {
+   "offsets_um": [
+    20.0,
+    40.0,
+    80.0
+   ],
+   "laws": {
+    "contact_rpyb": 3,
+    "contact_rpyb_fine": 3
+   },
+   "use": "声阱挪一下：声阱一开始就放在离团的中心这么远的地方，然后不动。laws：每一种算法各算几步（一步 0.102 秒）；整团阻力下团 10–38 毫秒就到了，3 步足够。"
+  },
+  "move": {
+   "speeds_um_s": [],
+   "steps": [],
+   "hold_steps": 2,
+   "laws": [],
+   "use": "声阱匀速走：这一次不算（laws 空着）。"
+  },
+  "save_every_steps": 4,
+  "save_use": "仿真器每 4 个小步（2.04 毫秒）存一次粒子位置，量团的位置用。"
+ },
+ "laws": [
+  "contact_rpyb",
+  "contact_rpyb_fine"
+ ],
+ "kinds": [
+  "step",
+  "move"
+ ],
+ "jobs": [
+  "case_018_contact_rpyb_step_0020",
+  "case_018_contact_rpyb_step_0040",
+  "case_018_contact_rpyb_step_0080",
+  "case_018_contact_rpyb_fine_step_0020",
+  "case_018_contact_rpyb_fine_step_0040",
+  "case_018_contact_rpyb_fine_step_0080",
+  "case_004_contact_rpyb_step_0020",
+  "case_004_contact_rpyb_step_0040",
+  "case_004_contact_rpyb_step_0080",
+  "case_004_contact_rpyb_fine_step_0020",
+  "case_004_contact_rpyb_fine_step_0040",
+  "case_004_contact_rpyb_fine_step_0080",
+  "case_013_contact_rpyb_step_0020",
+  "case_013_contact_rpyb_step_0040",
+  "case_013_contact_rpyb_step_0080",
+  "case_013_contact_rpyb_fine_step_0020",
+  "case_013_contact_rpyb_fine_step_0040",
+  "case_013_contact_rpyb_fine_step_0080",
+  "case_022_contact_rpyb_step_0020",
+  "case_022_contact_rpyb_step_0040",
+  "case_022_contact_rpyb_step_0080",
+  "case_022_contact_rpyb_fine_step_0020",
+  "case_022_contact_rpyb_fine_step_0040",
+  "case_022_contact_rpyb_fine_step_0080",
+  "case_006_contact_rpyb_step_0020",
+  "case_006_contact_rpyb_step_0040",
+  "case_006_contact_rpyb_step_0080",
+  "case_006_contact_rpyb_fine_step_0020",
+  "case_006_contact_rpyb_fine_step_0040",
+  "case_006_contact_rpyb_fine_step_0080",
+  "case_005_contact_rpyb_step_0020",
+  "case_005_contact_rpyb_step_0040",
+  "case_005_contact_rpyb_step_0080",
+  "case_005_contact_rpyb_fine_step_0020",
+  "case_005_contact_rpyb_fine_step_0040",
+  "case_005_contact_rpyb_fine_step_0080"
+ ],
+ "chosen_starts": [
+  18,
+  4,
+  13,
+  22,
+  6,
+  5
+ ],
+ "step_s": 0.102,
+ "viscosity_Pa_s": 0.001,
+ "seconds_weighing": 71.0,
+ "have": 36,
+ "done": 36,
+ "seconds_simulating": 577.5,
+ "workers": 15,
+ "jobs_computed": 36,
+ "seconds_wall": 86.6,
+ "seconds_per_job": [
+  18.0,
+  18.5,
+  18.7,
+  21.2,
+  22.6,
+  22.8,
+  23.1,
+  23.2,
+  23.2,
+  26.2,
+  26.4,
+  26.5,
+  27.5,
+  28.8,
+  28.9,
+  23.9,
+  23.9,
+  24.6,
+  32.9,
+  33.0,
+  34.4,
+  32.3,
+  32.1,
+  32.6,
+  37.1,
+  37.9,
+  38.3,
+  24.2,
+  23.7,
+  25.0,
+  45.9,
+  46.0,
+  48.2,
+  31.2,
+  30.9,
+  31.2
+ ]
+}

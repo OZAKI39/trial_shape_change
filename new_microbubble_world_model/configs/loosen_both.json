@@ -1,0 +1,130 @@
+{
+ "purpose": "“声阱稳住、同时用低音调弄松”的正式做法在几种阻力算法下的测试用到的全部数（修改方案的 3b：同一段里两个音调的声力相加；planner/cycle.py）。起点、量法同 configs/loosen_node.json（T3）：6 个压实的中团、大团起点，每个只算一步（0.102 秒）。弄松的这一步里，除了弄松的声音，同时一直出 2.75 MHz 的点形声阱（三对喇叭合成的，对着起点时团的中心）。同一份设置在几种阻力算法下各算一遍（出题时在命令行最后写 laws 里一种的名字，一种算法一个文件夹）。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "medium",
+   "large"
+  ],
+  "touching_min": 0.0,
+  "cases": [
+   33,
+   9,
+   28,
+   37,
+   11,
+   10
+  ],
+  "use": "STARTS_DIR 用 data/20261212_cycle_extend_starts。cases：只用其中这 6 个起点，就是“整团阻力”测试（README 第 31 节）里走时间步的那 6 个（3 个中团、3 个大团，各取最小、中间、最大），头一对喇叭的方向也相同。写了 cases 时 sizes、touching_min 不起作用。"
+ },
+ "sequences": {
+  "loosen_only": [
+   [
+    "loosen",
+    1
+   ]
+  ]
+ },
+ "sequences_use": "只算弄松的那一步。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    48.0
+   ],
+   "loosen_strength": [
+    1.0,
+    0.5
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "loosen_hold_strength": [
+    0.5,
+    1.0
+   ],
+   "sequence": [
+    "loosen_only"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "node2"
+   ],
+   "loosen_tone": [
+    "dipole"
+   ],
+   "loosen_dipole_factor": [
+    0.9
+   ],
+   "loosen_hold_strength": [
+    0.5,
+    1.0
+   ],
+   "sequence": [
+    "loosen_only"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_extend.json、configs/loosen_node.json。loosen_hold_strength = 同时出的点形声阱的强弱（每片；1 = 和单独用声阱时一样）。两个音调在竖通道里的最大声压之和超过上限（30 kPa）时，两组旋钮一起按比例调小，所以实际的强弱以每一次 measured.npz 里记的为准（step_stem_peak_Pa、step_second_stem_peak_Pa）。第一块 = 波峰压在团上的弄松（“音调 × 直径”36、48；强弱 1、0.5）加声阱（强弱 0.5、1），共 8 组（g0000–g0007，依次 36：弄松 1 配声阱 0.5、1，弄松 0.5 配声阱 0.5、1；48 同样）。第二块 = 在零点上弄松（音调 = 跷跷板频率的 0.9 倍，每片的强弱 1）加声阱 0.5、1（g0008、g0009）。对照（不出声、整步只出点形声阱）在 configs/loosen_hold.json 那一轮里。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍（这一轮没有点形声阱的步；在零点上弄松时垂直那一对的强弱固定和头一对一样）。",
+ "save_every_steps": 8,
+ "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，一步里 26 个时刻，做动画用；量形状仍是每张画面（20.4 毫秒）一次。",
+ "laws": {
+  "body": {
+   "cluster_drag": "body"
+  },
+  "contact_body": {
+   "cluster_drag": "body",
+   "particle_drag": "contact"
+  },
+  "rpy": {
+   "cluster_drag": "rpy"
+  },
+  "contact_rpy": {
+   "cluster_drag": "rpy",
+   "particle_drag": "contact"
+  },
+  "contact_rpyb": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact"
+  },
+  "rpyb": {
+   "cluster_drag": "rpy_bonded"
+  },
+  "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。body = 现状（整团阻力，粒子的阻力半径取组内各泡半径之和）；contact_body = 只做方案的 1a（粒子的阻力半径用接触半径）；contact_rpy = 1a + 1b（再把整团阻力换成粒子间流体相互影响）；rpy = 只做 1b，多算这一种是为了把 1a、1b 各自的作用分开。contact_rpyb、rpyb：cluster_drag = rpy_bonded：粒子间流体相互影响，另把粘在一起（表面相隔不到粘力的作用范围）的一块粒子在算水流时当成不变形的一块——只有整块受的合力带起水流，壁顶住的那一份不算，算出来的附加力整块加起来再按各粒子自己的阻力分回去（方案第 1b 步第 2 处近似的处理；名字里写成 rpyb）。"
+ }
+}

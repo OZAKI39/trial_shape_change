@@ -97,9 +97,16 @@ def draw_knobs(seed, cfg, discs, stem, field, device):
 
 
 def segments(knobs):
-    """旋钮 → 仿真器积分循环要的"指令段"清单（integration.integrate_pretrain 的 segments）。"""
+    """旋钮 → 仿真器积分循环要的"指令段"清单（integration.integrate_pretrain 的 segments）。
+    旋钮里有 second_amplitude_Pa_eq、second_timing_rad（段 × 片）时，其中不全是 0 的那些段同时出第二个音调
+    （仿真器 2026-12-14 起的运行开关；第二个音调是多少由 simulate.run 写进任务）。"""
     starts = np.concatenate([[0.0], np.cumsum(knobs["duration_s"])[:-1]])
-    return [dict(start_s=float(start), duration_s=float(duration), frequency_Hz=float(tone),
-                 amplitude_Pa_equivalent=amplitude.tolist(), phase_rad=timing.tolist())
-            for start, duration, tone, amplitude, timing
-            in zip(starts, knobs["duration_s"], knobs["tone_Hz"], knobs["amplitude_Pa_eq"], knobs["timing_rad"])]
+    out = [dict(start_s=float(start), duration_s=float(duration), frequency_Hz=float(tone),
+                amplitude_Pa_equivalent=amplitude.tolist(), phase_rad=timing.tolist())
+           for start, duration, tone, amplitude, timing
+           in zip(starts, knobs["duration_s"], knobs["tone_Hz"], knobs["amplitude_Pa_eq"], knobs["timing_rad"])]
+    if "second_amplitude_Pa_eq" in knobs:
+        for one, amplitude, timing in zip(out, knobs["second_amplitude_Pa_eq"], knobs["second_timing_rad"]):
+            if np.any(amplitude):
+                one["second_amplitude_Pa_equivalent"], one["second_phase_rad"] = amplitude.tolist(), timing.tolist()
+    return out

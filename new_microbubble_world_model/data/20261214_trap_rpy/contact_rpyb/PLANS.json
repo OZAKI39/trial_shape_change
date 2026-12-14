@@ -1,0 +1,173 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "starts_from": "data/20261211_follow_test",
+ "settings": {
+  "purpose": "“声阱的形状”测试换成新的阻力算法重算用到的全部数（修改方案里另加的那一项对照；planner/trap.py）。起点、旋钮、分段都同 configs/trap_test.json（README 第 26 节：线形声阱 10 步 → 点形声阱 10 步 → 线形声阱 10 步，团原样和摊开各一遍），只多一项 laws：出题时在命令行最后写其中一种算法的名字，这一轮就照它改仿真设置。要看的是：压实的中团原来在声阱下几乎不动，开了“粒子间流体相互影响”以后是不是还不动（方案第 1b 步的第 2 处近似：附加力会放大接触力，粘力相对变弱）；摊开的团是不是压得更快。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "spread": {
+    "medium": [
+     1.0,
+     1.6
+    ],
+    "large": [
+     1.0,
+     2.0
+    ]
+   },
+   "use": "用“音调跟着团走”测试里这几档大小的起点。spread：每一档的团各试这几种摊开的倍数，1 = 原样；大于 1 = 把主要的团里每个粒子（一组 16 个泡）离团的中心的水平距离乘以这个数，高度不变，别的粒子不动（团变宽、变松，泡的个数不变）。中等的团原样约 43 微米宽，摊开 1.6 倍约 69 微米，和大的团原样一样宽；大的团摊开 2 倍约 140 微米，约是 2.75 MHz 半个波长（269 微米）的一半。"
+  },
+  "commands": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "point": 1.0,
+   "pairs": [
+    0,
+    2
+   ],
+   "phases": [
+    [
+     "line",
+     10
+    ],
+    [
+     "point",
+     10
+    ],
+    [
+     "line",
+     10
+    ]
+   ],
+   "use": "音调一直是 tone_Hz。pairs：每个起点试这几对喇叭（两个方向，相差 45°）。line = 只开这一对，两片的强弱都是 strength，先后调成波谷压在主要的团起点时的中心（线形声阱：声压为零的线垂直于这一对的连线）。point = 再加开和它垂直的那一对，强弱是 strength × point，也是波谷压在同一个中心，并和这一对的条纹错开四分之一拍（点形声阱；pairs.pair_commands 的 point）。phases：依次用哪种声阱、各几步（一步 0.102 秒，和造样本时一步一样长）。声阱一直不挪地方，不跟着团走。"
+  },
+  "laws": {
+   "body": {
+    "cluster_drag": "body"
+   },
+   "contact_body": {
+    "cluster_drag": "body",
+    "particle_drag": "contact"
+   },
+   "rpy": {
+    "cluster_drag": "rpy"
+   },
+   "contact_rpy": {
+    "cluster_drag": "rpy",
+    "particle_drag": "contact"
+   },
+   "contact_rpy_fine": {
+    "cluster_drag": "rpy",
+    "particle_drag": "contact",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 16
+   },
+   "contact_rpyb": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact"
+   },
+   "rpyb": {
+    "cluster_drag": "rpy_bonded"
+   },
+   "contact_rpyb_fine": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 16
+   },
+   "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上；起点那些运行自己的设置是“每个粒子各受各的”，第 26 节就是那样算的）。cluster_drag：body = 整团阻力（2026-12-13 起样本生成器用的），rpy = 粒子间流体相互影响。rpy_bonded = 粒子间流体相互影响，另加“粘在一起的一块粒子，附加力整块加起来再按各自的阻力分回去”（方案第 1b 步第 2 处近似的处理；名字里写成 rpyb）。particle_drag = contact：粒子的阻力半径用接触半径。…_fine = 仿真小步减半（0.255 毫秒），存位置的时刻不变，看变形加快以后 0.51 毫秒的小步还够不够细。"
+  },
+  "save_every_steps": 8,
+  "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，30 步里有 751 个时刻，量形状、做动画用（同“保持”测试）。",
+  "simulation": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact"
+  }
+ },
+ "law": "contact_rpyb",
+ "starts": {
+  "per_size": 5,
+  "long_axis_um": {
+   "small": [
+    30,
+    40
+   ],
+   "medium": [
+    50,
+    62
+   ],
+   "large": [
+    78,
+    100
+   ]
+  },
+  "length_over_width_max": 1.25,
+  "solidity_min": 0.95,
+  "nearest_clump_um_min": 100,
+  "wall_margin_um": 100,
+  "end_margin_um": 200,
+  "view_margin_um": 150,
+  "particles_max": 300,
+  "seed": 0,
+  "use": "起点从正式那一批样本里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里面积最大的团。要求它接近圆（长 ÷ 宽不超过 length_over_width_max、实心度不低于 solidity_min，这样一步以后变扁的方向不是它原来就有的）、离最近的别的团边到边不少于 nearest_clump_um_min、离通道侧壁不少于 wall_margin_um、离有壁那一段的两端不少于 end_margin_um、离画面边不少于 view_margin_um，这条运行的粒子不超过 particles_max 个（计算时间随粒子数的平方涨）。按主要的团的长轴分三档（long_axis_um：正式那一批里最大的团长轴的中位数是 57 微米，5 %–95 % 是 30–93 微米），每档随机取 per_size 个，一条运行最多取一个（seed：随机数种子）。"
+ },
+ "groups": [
+  "d0_asis",
+  "d2_asis",
+  "d0_spread",
+  "d2_spread"
+ ],
+ "cases": 10,
+ "sizes": [
+  "small",
+  "medium",
+  "large"
+ ],
+ "pairs": [
+  [
+   0,
+   8
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   4,
+   12
+  ],
+  [
+   5,
+   13
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   7,
+   15
+  ]
+ ],
+ "pair_axis_deg": [
+  78.74999999999997,
+  56.25000000000002,
+  33.74999999999998,
+  11.249999999999982,
+  168.74999999999997,
+  146.25000000000003,
+  123.74999999999997,
+  101.25000000000003
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "purpose": "“弄松一步”在几种阻力算法下的测试用到的全部数（修改方案的 T3；planner/cycle.py）。6 个压实的中团、大团起点，每个只算一步（0.102 秒）弄松，比两种弄松：原来的“波峰压在团上”，和新的“在零点上弄松”（两对喇叭的波谷都压在团上、错开四分之一拍，音调略低于团的跷跷板频率）。同一份设置在几种阻力算法下各算一遍（出题时在命令行最后写 laws 里一种的名字，一种算法一个文件夹）。要看三件事：团的中心挪了多远、每个粒子少挨了几个邻居、相机里还是不是一个团。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "medium",
+   "large"
+  ],
+  "touching_min": 0.0,
+  "cases": [
+   33,
+   9,
+   28,
+   37,
+   11,
+   10
+  ],
+  "use": "STARTS_DIR 用 data/20261212_cycle_extend_starts。cases：只用其中这 6 个起点，就是“整团阻力”测试（README 第 31 节）里走时间步的那 6 个（3 个中团、3 个大团，各取最小、中间、最大），头一对喇叭的方向也相同。写了 cases 时 sizes、touching_min 不起作用。"
+ },
+ "sequences": {
+  "loosen_only": [
+   [
+    "loosen",
+    1
+   ]
+  ]
+ },
+ "sequences_use": "只算弄松的那一步。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    36.0,
+    48.0,
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_only"
+   ]
+  },
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    0.0
+   ],
+   "loosen_strength": [
+    1.0,
+    0.5
+   ],
+   "loosen_plates": [
+    "node2"
+   ],
+   "loosen_tone": [
+    "dipole"
+   ],
+   "loosen_dipole_factor": [
+    0.7,
+    0.8,
+    0.9,
+    0.95
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "loosen_only"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_extend.json。第一块 = 波峰压在团上：头一对的两片，强弱 1（团上约 12 kPa），“音调 × 直径”取 36、48（以前中团、大团各自最管用的两种），另加不出声的对照（g0000、g0001、g0002）。第二块 = 在零点上弄松：loosen_plates = node2（头一对和垂直那一对都是波谷、错开四分之一拍），loosen_tone = dipole（音调 = 团此刻的跷跷板频率 × loosen_dipole_factor，取表里最近的一个），每片的强弱 1 和 0.5，各配 0.7、0.8、0.9、0.95 四种倍数（g0003–g0006 强弱 1，g0007–g0010 强弱 0.5）。这一轮没有声阱的步，trap_… 几项不起作用。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍（这一轮没有点形声阱的步；在零点上弄松时垂直那一对的强弱固定和头一对一样）。",
+ "save_every_steps": 8,
+ "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，一步里 26 个时刻，做动画用；量形状仍是每张画面（20.4 毫秒）一次。",
+ "laws": {
+  "body": {
+   "cluster_drag": "body"
+  },
+  "contact_body": {
+   "cluster_drag": "body",
+   "particle_drag": "contact"
+  },
+  "rpy": {
+   "cluster_drag": "rpy"
+  },
+  "contact_rpy": {
+   "cluster_drag": "rpy",
+   "particle_drag": "contact"
+  },
+  "contact_rpyb": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact"
+  },
+  "rpyb": {
+   "cluster_drag": "rpy_bonded"
+  },
+  "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。body = 现状（整团阻力，粒子的阻力半径取组内各泡半径之和）；contact_body = 只做方案的 1a（粒子的阻力半径用接触半径）；contact_rpy = 1a + 1b（再把整团阻力换成粒子间流体相互影响）；rpy = 只做 1b，多算这一种是为了把 1a、1b 各自的作用分开。contact_rpyb、rpyb：cluster_drag = rpy_bonded：粒子间流体相互影响，另把粘在一起（表面相隔不到粘力的作用范围）的一块粒子在算水流时当成不变形的一块——只有整块受的合力带起水流，壁顶住的那一份不算，算出来的附加力整块加起来再按各粒子自己的阻力分回去（方案第 1b 步第 2 处近似的处理；名字里写成 rpyb）。"
+ }
+}

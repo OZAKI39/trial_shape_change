@@ -1,0 +1,58 @@
+{
+ "test": "cost of one frequency switch",
+ "settings": {
+  "batch": "compact",
+  "cases": [
+   18,
+   13,
+   5
+  ],
+  "tones_Hz": [
+   450000.0,
+   2750000.0
+  ],
+  "repeats": 9,
+  "use": "\u6362\u4e00\u6b21\u97f3\u8c03\u8981\u591a\u4e45\uff08\u201c\u4e00\u6b65\u91cc\u5f04\u677e\u548c\u58f0\u9631\u4ea4\u66ff\u201d\u4e4b\u524d\u5148\u91cf\u7684\u5f00\u9500\uff09\u3002cases\uff1a\u540c detach\u3002tones_Hz\uff1a\u5728\u8fd9\u4e24\u4e2a\u97f3\u8c03\u4e4b\u95f4\u6765\u56de\u6362\uff08\u5f04\u677e\u7528\u7684\u4f4e\u97f3\u8c03\u3001\u58f0\u9631\u7684 2.75 MHz\uff09\uff0c\u6bcf\u4e2a\u65b9\u5411\u6362 repeats \u6b21\u53d6\u4e2d\u4f4d\u6570\u3002"
+ },
+ "starts": [
+  {
+   "case": 18,
+   "particles": 77,
+   "steady_ms": 5.537515000469284,
+   "source_ms": 2.142665998690063,
+   "set_frequency_ms": 11.556465500689228,
+   "first_ms": 5.486003499754588,
+   "second_ms": 5.014971500713727,
+   "set_frequency_to_450_kHz_ms": 11.133027997857425,
+   "set_frequency_to_2750_kHz_ms": 11.86162200247054,
+   "first_to_450_kHz_ms": 5.079718001070432,
+   "first_to_2750_kHz_ms": 6.743402002030052
+  },
+  {
+   "case": 13,
+   "particles": 151,
+   "steady_ms": 994.3857380021655,
+   "source_ms": 5.2329200007079635,
+   "set_frequency_ms": 24.990366999190883,
+   "first_ms": 726.1160020007082,
+   "second_ms": 737.2558624974772,
+   "set_frequency_to_450_kHz_ms": 24.477415998262586,
+   "set_frequency_to_2750_kHz_ms": 25.50331800011918,
+   "first_to_450_kHz_ms": 797.0495499976096,
+   "first_to_2750_kHz_ms": 701.9185089993698
+  },
+  {
+   "case": 5,
+   "particles": 208,
+   "steady_ms": 1190.2764990009018,
+   "source_ms": 4.6839269998599775,
+   "set_frequency_ms": 67.37329750103527,
+   "first_ms": 922.2160375011299,
+   "second_ms": 891.7075469998963,
+   "set_frequency_to_450_kHz_ms": 68.82777999999234,
+   "set_frequency_to_2750_kHz_ms": 65.57327800328494,
+   "first_to_450_kHz_ms": 928.3610349993978,
+   "first_to_2750_kHz_ms": 916.071040002862
+  }
+ ]
+}

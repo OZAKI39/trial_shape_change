@@ -1,0 +1,63 @@
+{
+ "test": "drag laws without time stepping",
+ "settings": {
+  "purpose": "阻力算法的“不走时间步”核对用到的全部数（planner/flow.py）。同一份声力，在几种阻力算法下让团平移多快、往零线上压扁多快（speeds）；一个粒子、一小块粒子从团上脱离的那一刻速度跳不跳（detach）。每一块的 use 说明这一块的数做什么用。",
+  "batches": {
+   "loose": {
+    "data_dir": "data/20261213_size_starts",
+    "plans_dir": "data/20261213_size_starts"
+   },
+   "compact": {
+    "data_dir": "data/20261208_group_16_clumps_2000",
+    "plans_dir": "data/20261214_drag_rpy"
+   }
+  },
+  "batches_use": "两批起点，都是 16 个泡一组。loose =“团的大小”测试造的 24 个大团（2000–10000 个泡，圆球和扁团；data_dir 和 plans_dir 是同一个文件夹）。compact =“整团阻力”测试的 27 个中团、大团起点（正式那批样本里压实的团；plans_dir 用 planner/drag.py plan 写出的文件夹，起点和 2026-12-13 那一次相同）。",
+  "trap": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "fan": 1
+  },
+  "trap_use": "三对喇叭合成的线形声阱，2.75 MHz，每片的强弱 1（同 configs/drag_test.json 的 trap）。",
+  "offset_um": 20.0,
+  "offset_use": "量平移时声阱放在离团的中心沿连线这么远的地方；量压扁时声阱正好压在团的中心。",
+  "timing_repeats": 9,
+  "timing_use": "量 hydrodynamics.interaction_force、body_drag_force 调用一次要多久时，每个起点重复这么多次取中位数。",
+  "detach": {
+   "batch": "compact",
+   "cases": [
+    18,
+    13,
+    5
+   ],
+   "piece_particles": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ],
+   "force_pN": 20.0,
+   "gaps_um": 12.0,
+   "gap_step_um": 0.1,
+   "step_s": 0.00051,
+   "duration_s": 0.204,
+   "use": "脱离那一刻的速度。cases：用 compact 那一批里第几个起点（走时间步的 6 个起点里的 3 个：18、13 = 中团里最小、最大的，5 = 大团里最大的）。piece_particles：脱离的那一份有几个粒子（团沿连线最靠外的那个粒子和离它最近的几个）。把这一份往外挪开 0 到 gaps_um 微米（每 gap_step_um 一格），只给它的每个粒子 force_pN 的力。另外照算出来的速度一小步（step_s，同仿真器的小步）一小步把这一份挪出去，一共 duration_s（两步旋钮那么久）。"
+  }
+ },
+ "batches": [
+  "loose",
+  "compact"
+ ],
+ "laws": [
+  "each",
+  "contact",
+  "body",
+  "contact_body",
+  "rpy",
+  "contact_rpyb"
+ ],
+ "bond_gap_m": 2e-07,
+ "seconds": 364.7
+}

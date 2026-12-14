@@ -1,5 +1,7 @@
 """Local pair-normal lubrication resistance; per-bubble Stokes drag outside the activation range.
 body_drag_force() is the optional whole-cluster drag (run switch cluster_drag = "body", off by default).
+interaction_force() is the optional flow coupling between particles (run switch cluster_drag = "rpy" or "rpy_bonded",
+off by default).
 
 sparse_resistance() is the resistance matrix of the pretraining tier. The frozen dense
 resistance() it reproduces (same pairs, coefficients and blocks) was removed with the frozen
@@ -139,3 +141,99 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
         for w, normal in enumerate(normals):
             added -= np.where(resting[:, w], np.clip(added @ normal, 0.0, None), 0.0)[:, None] * normal
     return drag[:, None] * added[block]
+
+
+def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None):
+    """Extra force (n x 3, N) that gives every particle the velocity it has when the flow set up by all the other
+    particles is counted (run switch cluster_drag = "rpy" or "rpy_bonded", 2026-12-14; off by default).
+
+    Without it every particle moves at force / (6 pi mu drag_radii_m) as if it were alone in the liquid. Here the
+    velocity is that of spheres of radii radii_m (the contact radii) under `force` with the Rotne-Prager-Yamakawa
+    mobility of unequal, non-overlapping spheres i, j at distance r (unit vector e from j to i):
+        6 pi mu v_i = f_i / a_i + sum_j (3 / (4 r)) [(1 + (a_i^2 + a_j^2) / (3 r^2)) f_j + (1 - (a_i^2 + a_j^2) / r^2) (e . f_j) e]
+    Pairs closer than touching are taken as just touching (r = a_i + a_j, direction as it is).
+    The extra force is drag_radii_m v (times 6 pi mu) - force: with each particle's own Stokes drag
+    6 pi mu drag_radii_m the contact step then moves a particle without contacts at exactly this velocity.
+    One rule for the translation of a block and for its deformation, and no blocks: a particle that comes loose
+    keeps its speed (body_drag_force changes the drag the moment a link opens).
+    walls (normals, offsets; fluid side normals . x <= offsets): for a particle whose surface is closer than
+    BODY_WALL_GAP_OVER_RADIUS times its radius to a wall, the part of its extra force that points into that
+    wall is left out (first version, the same idea as in body_drag_force).
+    Approximations: (1) with contacts the contact step still shares out the displacements by each particle's own
+    drag; the full resistance matrix is not given to the contact solver. (2) The extra force therefore scales up
+    the contact forces while the adhesion force keeps its size. (3) Only the far-field coupling through the
+    liquid; the lubrication of near-touching pairs stays in sparse_resistance.
+    bond_gap_m (run switch cluster_drag = "rpy_bonded": the adhesion range; None with "rpy"): the treatment of
+    approximation (2). A force balance held by contacts, adhesion or a wall sets up no flow, but the extra
+    force above is computed from the applied forces alone, without the reactions. Three things then go wrong in
+    a packed cluster. The squeeze of a trap asks for a flow (in along the squeeze, out sideways) that only the
+    adhesion force is left to resist. The adhesion forces themselves, equal and opposite inside the cluster and
+    about 230 pN per particle, drive a flow whose mean over a lopsided cluster is not zero: without sound the
+    cluster moved by itself at up to 340 um/s. And a cluster lying against the channel ceiling is pressed flat
+    by its own buoyancy multiplied by the flow coupling (in 0.1 s without sound, clusters 35-72 um thick became
+    20-25 um thick; 2026-12-14).
+    With bond_gap_m, particles whose surfaces are closer than bond_gap_m are bonded and joined into connected
+    blocks, and a block is rigid as far as the flow goes:
+      - only the summed force of a block drives the flow: it is shared out among the block's particles in
+        proportion to their own drag drag_radii_m, so forces that cancel inside the block (adhesion, the
+        squeezing part of the sound force) set up no flow;
+      - a block rests on a wall when one of its particles is closer to it than BODY_WALL_GAP_OVER_RADIUS times
+        its radius; the part of the block's summed force that points into that wall is carried by the wall and
+        drives no flow either;
+      - the summed extra force of a block is shared out in the same proportion: the block gets one added
+        velocity (the drag-weighted mean of the added velocities of its particles), and the part of it that
+        points into a wall the block rests on is left out, as in body_drag_force.
+    The motion of a block's particles relative to each other is then what it is without the switch (each
+    particle's own force over its own drag), and a block under one force moves like the solid sphere of T1.
+    A particle without a bonded neighbour is a block of one: its own force, its own extra force, the wall rule
+    of the plain switch. The price: a particle that leaves a block changes from the block's added velocity to
+    its own.
+    Cost: grows with n^2 (dense n x n arrays), meant for grouped runs of up to about two thousand particles.
+    """
+    x = np.asarray(x, dtype=float)
+    a = np.asarray(radii_m, dtype=float)
+    f = np.asarray(force, dtype=float)
+    apart = x[:, None, :] - x[None, :, :]
+    distance = np.linalg.norm(apart, axis=2)
+    np.fill_diagonal(distance, 1.0)
+    unit = apart / distance[:, :, None]
+    r = np.maximum(distance, a[:, None] + a[None, :])
+    squares = a[:, None] ** 2 + a[None, :] ** 2
+    same = 0.75 / r * (1 + squares / (3 * r * r))     # the part along f_j
+    along = 0.75 / r * (1 - squares / (r * r))        # the part along the line of centres
+    np.fill_diagonal(same, 0.0)
+    np.fill_diagonal(along, 0.0)
+    drag = np.asarray(drag_radii_m, dtype=float)
+    resting = None
+    if walls is not None:
+        normals, offsets = walls
+        resting = offsets[None, :] - x @ normals.T - a[:, None] < BODY_WALL_GAP_OVER_RADIUS * a[:, None]   # particle x wall
+    if bond_gap_m is not None:
+        from scipy.sparse import csr_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        bonded = distance - a[:, None] - a[None, :] < bond_gap_m
+        np.fill_diagonal(bonded, False)
+        block = connected_components(csr_matrix(bonded), directed=False)[1]
+        block_drag = np.bincount(block, weights=drag)
+
+        def shared(values):
+            # every particle's share, in proportion to its own drag, of its block's summed vector
+            summed = np.stack([np.bincount(block, weights=column) for column in values.T], axis=-1)
+            return drag[:, None] * (summed / block_drag[:, None])[block]
+
+        f = shared(f)   # a bonded block is rigid for the flow: only its summed force drives it
+        if walls is not None:
+            # a block rests on a wall when one of its particles does; what the wall carries drives no flow
+            resting = np.stack([np.bincount(block, weights=column) > 0 for column in resting.T], axis=-1)[block]
+            for w, normal in enumerate(normals):
+                f = f - np.where(resting[:, w], np.clip(f @ normal, 0.0, None), 0.0)[:, None] * normal
+    # velocity times 6 pi mu: the particle's own term + the flow set up by every other particle
+    velocity = f / a[:, None] + same @ f + np.einsum("ij,ij,ijk->ik", along, np.einsum("ijk,jk->ij", unit, f), unit)
+    extra = drag[:, None] * velocity - f
+    if bond_gap_m is not None:
+        extra = shared(extra)
+    if walls is not None:
+        for w, normal in enumerate(normals):
+            extra -= np.where(resting[:, w], np.clip(extra @ normal, 0.0, None), 0.0)[:, None] * normal
+    return extra

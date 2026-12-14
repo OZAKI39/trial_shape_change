@@ -7,6 +7,12 @@
     起始状态  starts.make_start 给的粒子（一组泡一个）
     振动     每个成员泡查共用的大表（vibration.SharedTableResponse），再由仿真器的 GroupedResponse 合成每个粒子的振动
 
+cfg["simulation"] 里另有两项阻力的开关，原样交给仿真器（integration.integrate_pretrain 的说明）：
+    cluster_drag     "body" = 整团阻力；"rpy" = 粒子间流体相互影响（2026-12-14 起）；不写 = 每个粒子各受各的阻力
+    particle_drag    "contact" = 粒子的阻力半径用接触半径（2026-12-14 起；particle_drag_factor = 乘在上面的系数）；不写 = 组内各泡半径之和
+旋钮里有 second_tone_Hz（一个数）、second_amplitude_Pa_eq、second_timing_rad（段 × 片）时，那些段同时出第二个音调（2026-12-14 起；
+“声阱稳住、同时用低音调弄松”用）：这里另建一份第二音调下的粒子振动交给仿真器，仿真器用第二个力计算对象把两个音调的声力相加
+（integration.integrate_pretrain 的说明）。旋钮里没有这几项时和以前逐位相同。
 cfg["simulation"] 里可以多写两项给大团加速用的（不写 = 和以前逐位相同）：
     coupling_reuse   {"tolerance": …, "max_iterations": …, "factorisation_cost": …}：粒子之间联立求解不每个小步重新分解，留着旧分解迭代修正
                      （仿真器 forces.KeptFactorisation）；摘要里的 coupling_reuse 是它的记数
@@ -96,17 +102,27 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
         adhesion_force_N=adhesion_force_N, adhesion_range_m=policy["adhesion"]["range_m"],
     )
     if "cluster_drag" in sim:  # 整团阻力（仿真器的运行开关；configs/generator.json 从 2026-12-13 起开着，配置里不写 = 每个粒子各受各的阻力）
-        task["cluster_drag"] = sim["cluster_drag"]
+        task["cluster_drag"] = sim["cluster_drag"]      # "body" = 整团阻力；"rpy" = 粒子间流体相互影响（2026-12-14 起）
+    for key in ("particle_drag", "particle_drag_factor"):  # 粒子的阻力半径用接触半径（仿真器 2026-12-14 起的运行开关；不写 = 组内各泡半径之和）
+        if key in sim:
+            task[key] = sim[key]
     if "coupling_reuse" in sim:  # 给大团加速用的“旧分解 + 迭代修正”（仿真器的运行开关；不写 = 每个小步都重新分解，和以前逐位相同）
         task["coupling_reuse"] = sim["coupling_reuse"]
     context.response = particle_response(site, sim, start, source, context.physics)
-    # 一个粒子的阻力半径 = 组内各泡半径之和（与仿真器的分组运行相同）
+    second = {}
+    if "second_tone_Hz" in knobs:  # 有的段同时出第二个音调（仿真器 2026-12-14 起的运行开关；旋钮里没有它 = 和以前逐位相同）
+        task["second_frequency_Hz"] = float(knobs["second_tone_Hz"])
+        second = dict(second_response=particle_response(site, sim, start, WaterDiscs(discs, task["second_frequency_Hz"]),
+                                                        Physics(frequency_Hz=task["second_frequency_Hz"])))
+    # 一个粒子的阻力半径 = 组内各泡半径之和（与仿真器的分组运行相同）；任务里写了 particle_drag = contact 时仿真器不用它
     drag_radii_m = np.bincount(start["member_group"], weights=start["member_radii_m"], minlength=len(start["radii_m"]))
     sim_dir = Path(out_dir) / "sim"
     result = integrate_pretrain(task, context, start["positions_m"], start["radii_m"], segments, policy, sim_dir,
-                                identity(root), drag_radii_m)
+                                identity(root), drag_radii_m, **second)
     stats = context.response.stats()
     context.response.close()
+    for response in second.values():
+        response.close()
 
     with h5py.File(sim_dir / "trajectory.h5") as f5:
         times_s, positions_m = f5["time_s"][()], f5["positions_m"][()]

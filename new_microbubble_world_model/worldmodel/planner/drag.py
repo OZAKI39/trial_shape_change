@@ -4,7 +4,8 @@
     python -m worldmodel.planner.drag plan DRAG_JSON SITE_JSON DATA_DIR CYCLE_DIR OUT_DIR   出题，并把不走时间步的那部分算完（OUT_DIR 必须是新文件夹）
     python -m worldmodel.planner.drag run SITE_JSON DATA_DIR OUT_DIR WORKERS                走时间步：一次仿真是一份活，同时算 WORKERS 份
     python -m worldmodel.planner.drag gather OUT_DIR                                        只把已经算完的那些次汇总
-CYCLE_DIR：“弄松 → 压”第二轮扫描的文件夹（用它的中团、大团起点）。数都在 configs/drag_test.json。
+CYCLE_DIR：“弄松 → 压”第二轮扫描的文件夹（用它的中团、大团起点）。数都在 DRAG_JSON：configs/drag_test.json（第一次，2026-12-13），
+configs/drag_rpy.json（2026-12-14：换成“粒子间流体相互影响”再算“声阱挪一下”）。
 
 为什么要做：
     仿真器里每个粒子（一组 16 个泡）各受各的阻力，粒子的阻力半径 = 组内各泡半径之和（等于每个泡各受各的阻力）。一团粒子被
@@ -27,7 +28,9 @@ plan（不走时间步）：
 run（走时间步；每一档大小取 3 个起点，团原样）：
     step    声阱一开始就放在离团的中心 20、40、80 微米处，然后不动
     move    声阱匀速走（一步一跳），一共走 163.2 微米，再停 2 步
-    每一种各用 each、body 算一遍；step 另用 body_fine（整团阻力、仿真小步减半）算一遍，看小步够不够细。
+    用哪几种算法算、各算几步写在 DRAG_JSON 的 step.laws、move.laws；每一种算法另外改哪些仿真设置写在 DRAG_JSON 的 laws
+    （名字随便起，值盖在那条运行自己的仿真设置上）。第一次是 each、body 各算一遍，step 另用 body_fine（整团阻力、仿真小步减半）
+    算一遍，看小步够不够细。
     每存一次位置量一次（2.04 毫秒）：起点时主要的团的那些粒子，按每个粒子代表的泡数加权。
 
 plan 写出 OUT_DIR/PLANS.npz、PLANS.json：
@@ -38,7 +41,7 @@ plan 写出 OUT_DIR/PLANS.npz、PLANS.json：
     offsets_um, force_pN     声阱离团的中心多远；这时整团沿连线方向受的力（起点 × 远近；正 = 朝连线的正方向）
     stiffness_N_m, pull_max_pN   见上（pull_max：声阱在前面、在后面两边各自最大的拉力里小的那个）
     settle_s, fastest_um_s   估出来的回到声阱里要多久、最快能跟多快（起点 × 两种阻力：each、body）
-    job_start, job_law, job_kind, job_value, job_steps, job_trap_um   每一份活：第几个起点、哪种算法（LAWS 里第几种）、哪种测试
+    job_start, job_law, job_kind, job_value, job_steps, job_trap_um   每一份活：第几个起点、哪种算法（PLANS.json 的 laws 里第几种）、哪种测试
                              （KINDS 里第几种）、声阱挪多远（微米）或者走多快（微米每秒）、一共几步、每一步声阱在哪儿（活 × 步，
                              没有的步是 NaN）
 run 写出：
@@ -74,7 +77,6 @@ from microbubble.hydrodynamics import BODY_LINK_OVER_SUM
 from ..datagen import chip, helmet, simulate
 from . import cycle, execute, loosen, pairs
 
-LAWS = ("each", "body", "body_fine")
 KINDS = ("step", "move")
 REACH = 1 - np.exp(-1)             # 走完 63 %：阻力和回复力都不变时，这正好是“阻力 ÷ stiffness”那么久
 EACH = ("strength", "timing_rad", "amplitude_Pa_eq")
@@ -180,26 +182,27 @@ def plan(drag_json, site_json, data_dir, cycle_dir, out_dir):
     for size in wanted:
         ranked = np.flatnonzero(plans["size"] == size)[np.argsort(plans["diameter_at_start_um"][plans["size"] == size], kind="stable")]
         chosen += [int(ranked[round(q)]) for q in np.linspace(0, len(ranked) - 1, settings["starts"]["per_size"])]
+    laws = [name for name in settings["laws"] if name != "use"]
     jobs = []
     for start in chosen:
         for law, steps in settings["step"]["laws"].items():
-            jobs += [(start, LAWS.index(law), 0, offset, np.repeat(offset, steps)) for offset in settings["step"]["offsets_um"]]
+            jobs += [(start, laws.index(law), 0, offset, np.repeat(offset, steps)) for offset in settings["step"]["offsets_um"]]
         for law in settings["move"]["laws"]:
             for speed, steps in zip(settings["move"]["speeds_um_s"], settings["move"]["steps"]):
                 trap_um = speed * step_s * np.minimum(np.arange(steps + settings["move"]["hold_steps"]) + 1, steps)
-                jobs.append((start, LAWS.index(law), 1, speed, trap_um))
+                jobs.append((start, laws.index(law), 1, speed, trap_um))
     longest = max(len(job[4]) for job in jobs)
     job_trap_um = np.full((len(jobs), longest), np.nan)
     for row, job in zip(job_trap_um, jobs):
         row[:len(job[4])] = job[4]
-    names = [f"case_{start:03d}_{LAWS[law]}_{KINDS[kind]}_{value:04.0f}" for start, law, kind, value, _ in jobs]
+    names = [f"case_{start:03d}_{laws[law]}_{KINDS[kind]}_{value:04.0f}" for start, law, kind, value, _ in jobs]
     np.savez_compressed(out_dir / "PLANS.npz", **plans, from_case=cases, offsets_um=offsets_um, save_every_steps=settings["save_every_steps"],
                         **{name: np.array(values) for name, values in rows.items()},
                         job_start=np.array([job[0] for job in jobs]), job_law=np.array([job[1] for job in jobs]),
                         job_kind=np.array([job[2] for job in jobs]), job_value=np.array([job[3] for job in jobs]),
                         job_steps=np.array([len(job[4]) for job in jobs]), job_trap_um=job_trap_um)
     (out_dir / "PLANS.json").write_text(json.dumps(dict(
-        test="whole-cluster drag", cycle_dir=str(cycle_dir), settings=settings, laws=LAWS, kinds=KINDS, jobs=names, chosen_starts=chosen,
+        test="whole-cluster drag", cycle_dir=str(cycle_dir), settings=settings, laws=laws, kinds=KINDS, jobs=names, chosen_starts=chosen,
         step_s=step_s, viscosity_Pa_s=viscosity, seconds_weighing=round(time.perf_counter() - began, 1)), indent=1, ensure_ascii=False))
     print(f"{len(cases)} starts weighed, {len(jobs)} jobs ({int(sum(len(job[4]) for job in jobs))} steps) on starts {chosen}")
 
@@ -218,7 +221,7 @@ def one_run(job):
     if folder.exists():                                                  # 上一次断在半路的：改名留着，重新算
         folder.rename(folder.with_name(folder.name + "_interrupted"))
     result = execute.one_step(scene.site, scene.folder, int(plans["step"][plans["job_start"][j]]), lambda n, now_m: several, folder,
-                              int(plans["save_every_steps"]), steps, None, settings["laws"][LAWS[plans["job_law"][j]]])
+                              int(plans["save_every_steps"]), steps, None, settings["laws"][record["laws"][plans["job_law"][j]]])
     measured = dict(times_s=np.zeros(0), **{name: np.zeros(0) for name in FRAME})
     if result["done"]:
         outcome = np.load(folder / "outcome.npz")

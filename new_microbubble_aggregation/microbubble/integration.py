@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, h5py
 from .analysis import endpoint
 from .contact import sparse_sequential_step
-from .hydrodynamics import sparse_resistance, body_drag_force
+from .hydrodynamics import sparse_resistance, body_drag_force, interaction_force
 from .io import write, sha, clean
 
 
@@ -18,7 +18,7 @@ PRETRAIN_LABELS = [
 ]
 
 
-def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, drag_radii_m=None):
+def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, drag_radii_m=None, second_response=None):
     """
     在给定气泡初始位置、每个泡的半径 radii_m（2026-11-07 起泡大小不一）、分段控制序列（segments，每一段有振幅、相位）、物理上下文 c、策略 policy 下，
     自适应时间步推进气泡位置，计算声场作用力、气泡耦合、接触约束，保存轨迹，输出运行摘要
@@ -28,10 +28,30 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     逐泡模型里每个泡各有自己的阻力，一组泡一起动时阻力是它们的和），radii_m 仍是接触用的半径。None：阻力按 radii_m，与以前相同。
     整团阻力（2026-12-13 起，验证测试用的运行开关，任务里写 "cluster_drag": "body" 才开，不写与以前相同）：连在一起的每一块粒子，
     整块的平移按一个实心球受的阻力算（hydrodynamics.body_drag_force），块内粒子之间的相对运动照旧。
+    粒子间流体相互影响（2026-12-14 起的运行开关，任务里写 "cluster_drag": "rpy" 才开）：每个粒子没有接触时的速度按
+    Rotne–Prager–Yamakawa 公式由全部粒子受的力算出（hydrodynamics.interaction_force），不分块；整团平移和团内变形用同一套算法。
+    写 "cluster_drag": "rpy_bonded" 时另加一条：表面相隔不到粘力作用范围（adhesion_range_m）的粒子算粘在一起，粘成的一块在算水流时
+    当成不变形的一块：只有整块受的合力带起水流（按各粒子自己的阻力分到块内每个粒子上；块内互相抵消的力，比如粘力、声阱里
+    一边往里挤一边往外推的那一份，不带起水流），算出来的附加力也整块加起来、再按各粒子自己的阻力分回去，于是整块多出同一个
+    速度，块内粒子之间的相对运动和不开这个开关时一样（接触、粘力顶住的受力平衡不该带起水流；不加这一条时压实的团在声阱下
+    会像一滴水那样流开，不出声时还会被粘力带着自己漂）。这时壁也按块处理：块里有粒子贴着某面壁时，整块受的合力里指向这面壁的
+    那一份由壁顶住，不拿去算水流（粒子仍按自己的阻力受这份力），整块多出来的速度里指向这面壁的那一份也不加（不加这一条时，
+    靠浮力贴在通道顶上的团会被放大了的浮力压扁）。
+    粒子的阻力半径（2026-12-14 起的运行开关 "particle_drag"）："members"（默认，不写也是它）= 交进来的 drag_radii_m（组内各泡半径之和）；
+    "contact" = 接触半径 radii_m 乘 "particle_drag_factor"（默认 1；留给以后按实验校正），这时不用 drag_radii_m。挤在一起的一组泡，
+    水从外面绕过去、不从缝里穿过。开了以后“分组前后时间尺度一致”不再成立，和逐泡的对照运行不可比（运行标签里写着）。
     旧分解 + 迭代修正（2026-12-13 起，给大团加速用的运行开关，任务里写 "coupling_reuse": {"tolerance": …, "max_iterations": …, "factorisation_cost": …}
     才开，不写与以前逐位相同）：集体耦合的联立方程不每步重新分解（forces.KeptFactorisation）；运行摘要里多一项 coupling_reuse
     （用旧分解解出来的步数、迭代次数、重新分解的次数）。
+    第二个音调（2026-12-14 起的运行开关；交进 second_response、任务里写 "second_frequency_Hz" 才开，不交与以前逐位相同）：两个不同音调的
+    声力按时间平均后可以相加（泡的振动是线性时严格成立；外壳非线性时是近似）。整条运行有一个固定的第二音调；某一段里写了
+    "second_amplitude_Pa_equivalent"、"second_phase_rad" 时，这一段的每个小步用第二个 CPUForces 对象（一直停在第二音调上，
+    振动查 second_response，自己留着声场）再算一次声力（主声力 + 泡间声力；粘力、浮力只在第一个对象里算一次），两份相加后
+    再进整团阻力 / 粒子间流体相互影响和接触步。这些段里力的计算量约翻倍。没有做的：两个音调的声压加起来以后泡的振动幅度
+    变大带来的非线性（两个音调各查各的表）。
     """
+    from dataclasses import replace
+
     from scipy.spatial import cKDTree
     from .forces import CPUForces
     from .acoustics import WaterSquares
@@ -95,6 +115,13 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     R = c.physics.radius_m
     radii = np.asarray(radii_m, dtype=float)
     drag_radii = None if drag_radii_m is None else np.asarray(drag_radii_m, dtype=float)
+    particle_drag = t.get("particle_drag", "members")
+    if particle_drag not in ("members", "contact"):
+        raise ValueError("PRETRAIN particle_drag must be 'members' or 'contact'")
+    if particle_drag == "contact":
+        # 阻力半径 = 接触半径 × 系数；系数是 1 时和“没有分组”走同一条路（drag_radii = None）
+        factor = t.get("particle_drag_factor", 1.0)
+        drag_radii = None if factor == 1.0 else factor * radii
     zeta = 6 * np.pi * c.physics.viscosity_Pa_s * R
     x = np.asarray(initial, dtype=float).copy()
     start = x.copy()
@@ -116,13 +143,38 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         coupling_reuse=t.get("coupling_reuse"),  # 集体耦合的“旧分解 + 迭代修正”（2026-12-13 起；不写 = 每步重新分解）
     )
 
+    # 第二个音调的力计算器（不交 second_response 时没有它，下面循环里那一句也不执行）
+    second_forces = None
+    if second_response is not None:
+        second_Hz = float(t["second_frequency_Hz"])
+        second_forces = CPUForces(
+            second_response,
+            replace(c.physics, frequency_Hz=second_Hz),
+            disc_model(second_Hz),
+            t["coupling"],
+            policy["singular_guard"],
+            wavenumber_rad_m=c.discs.k * second_Hz / c.discs.frequency if t.get("propagation_delay") else 0.0,
+            pair_library=t["pair_library"],
+            radii_m=radii,
+            threads=t["force_threads"],
+            coupling_reuse=t.get("coupling_reuse"),
+        )
+
     # 保存时刻、边界、步长控制参数
     labels = ident["labels"] + PRETRAIN_LABELS
+    if second_forces is not None:
+        labels = labels + ["SECOND_TONE_FORCES_ADDED"]
     if t.get("adhesion_force_N", 0.0) > 0:
         labels = labels + ["PHENOMENOLOGICAL_ADHESION"]
     body_drag = t.get("cluster_drag") == "body"
     if body_drag:
         labels = labels + ["CLUSTER_BODY_DRAG"]
+    flow_coupling = t.get("cluster_drag") in ("rpy", "rpy_bonded")
+    bond_gap = t.get("adhesion_range_m", 0.0) if t.get("cluster_drag") == "rpy_bonded" else None   # 粘在一起的粒子算一块
+    if flow_coupling:
+        labels = labels + ["PARTICLE_FLOW_COUPLING_RPY" if bond_gap is None else "PARTICLE_FLOW_COUPLING_RPY_RIGID_BONDED_BLOCKS"]
+    if particle_drag == "contact":
+        labels = labels + ["PARTICLE_DRAG_CONTACT_RADIUS"]
     T = t["duration"]
     save = t["save_interval_s"]
     dt = cfg["fixed_step_s"]
@@ -181,10 +233,18 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
             # 声场 + 耦合 + 响应，算出每个气泡合力（耗时记入每步记录，2026-11-12 起）
             forces_start = time.perf_counter()
             f = forces(x)
-            # 交给接触步的合力。整团阻力开着时，每一块粒子再加一份让整块按实心球的阻力平移的力（块内相对运动不变）
+            # 交给接触步的合力。整团阻力开着时，每一块粒子再加一份让整块按实心球的阻力平移的力（块内相对运动不变）；
+            # 粒子间流体相互影响开着时，每个粒子再加一份力，让它没有接触时正好走出考虑了别的粒子带起的水流以后的速度
             total_force = f["total_force_N"]
+            if second_forces is not None and "second_amplitude_Pa_equivalent" in seg:
+                # 这一段同时出第二个音调：它的声力（主声力 + 泡间声力）加在第一个音调的合力上
+                second_forces.control(seg["second_amplitude_Pa_equivalent"], seg["second_phase_rad"])
+                total_force = total_force + second_forces(x)["total_force_N"]
             if body_drag:
                 total_force = total_force + body_drag_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls)
+            if flow_coupling:
+                total_force = total_force + interaction_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls,
+                                                              bond_gap)
             forces_s = time.perf_counter() - forces_start
 
             # ============== 2. 稀疏接触约束求解步进：sparse_sequential_step ====================
@@ -207,6 +267,8 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
             # （接触步只在力不是有限数或位置不合法时自己报错，被这项检查拦下的力仍是有限数）
             check_start = time.perf_counter()
             forces.wait_for_singular_value_check()
+            if second_forces is not None and "second_amplitude_Pa_equivalent" in seg:
+                second_forces.wait_for_singular_value_check()
             check_wait_s = time.perf_counter() - check_start
 
             row = dict(
@@ -288,6 +350,14 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         )
         h5["action_phase_rad"] = np.array([segments[i]["phase_rad"] for i in active], float)
         h5["action_frequency_Hz"] = np.array([segments[i]["frequency_Hz"] for i in active], float)
+        if second_forces is not None:
+            # 第二个音调的指令（没有同时出第二个音调的段都是 0）
+            blank = [0.0] * len(segments[0]["amplitude_Pa_equivalent"])
+            h5["action_second_amplitude_Pa_equivalent"] = np.array(
+                [segments[i].get("second_amplitude_Pa_equivalent", blank) for i in active], float
+            )
+            h5["action_second_phase_rad"] = np.array([segments[i].get("second_phase_rad", blank) for i in active], float)
+            h5.attrs["second_frequency_Hz"] = second_Hz
         h5.attrs.update(
             scope="PRETRAIN_TIER",
             coupling=t["coupling"],
@@ -337,6 +407,8 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         accepted_steps=taken,
         fixed_step_s=dt,
         force_evaluations=forces.calls,
+        # 第二个音调的力算了几次（没开这个开关时是 None）
+        second_force_evaluations=None if second_forces is None else second_forces.calls,
         # Gates are recorded, not enforced: steps that did not pass each one (diagnostic only).
         steps_failing_gates={
             g: sum(1 for row in records if not row["gates"].get(g, True))

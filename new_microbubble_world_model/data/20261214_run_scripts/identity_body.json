@@ -1,0 +1,59 @@
+{
+ "purpose": "开关关着时轨迹和改动前是否逐位相同的核对：一个 2000 泡的圆球，线形声阱 2 步。",
+ "starts": {
+  "sizes": [
+   "ball_2000"
+  ],
+  "touching_min": 0.0,
+  "use": "只用 2000 个泡的圆球。"
+ },
+ "sequences": {
+  "short": [
+   [
+    "line",
+    2
+   ]
+  ]
+ },
+ "sequences_use": "同第二轮扫描：弄松 1 步 → 线形声阱 10 步 → 弄松 1 步 → 点形声阱 10 步 → 弄松 1 步 → 转过 90° 的线形声阱 10 步，共 33 步。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "short"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_extend.json。g0000 = 对照（弄松的那几步不出声，只用声阱压），g0001、g0002 = 弄松的“音调 × 直径”取 36、48（以前中团、大团各自最管用的两种；弄松时团上约 12 kPa）。声阱 2.75 MHz、三对喇叭、每片的强弱 1。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。",
+ "simulation": {
+  "cluster_drag": "body"
+ },
+ "simulation_use": "cluster_drag：整团阻力（起点那些运行的设置里本来就开着，这里再写明一遍）。budget_s：一段（从一个弄松的步到下一个弄松的步之前，最多 11 步）最多算这么多秒，超过就停下、记成没算完；625 个粒子的团正常算一段约 400–700 秒。加这个上限是因为整团被很快推走时，接触步要检查的粒子对会暴涨，一个小步能从几十毫秒变成几十秒。coupling_reuse：联立方程用“旧分解 + 迭代修正”来解（仿真器的运行开关，各项的意思见 configs/size_timing.json）；解和每个小步都重新分解时一样，只是算得快。"
+}

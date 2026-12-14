@@ -36,6 +36,7 @@ from .objective import FIELD_MAP
 from .pairs import GREY, LEGEND_ALPHA, TEXT_PT
 from .runs import Run
 
+LAWS = ("each", "body", "body_fine")   # 这张图是给第一次测试（configs/drag_test.json）画的：那一次的三种算法，顺序同它的 PLANS.json
 LAW_COLOURS = dict(each="#0072B2", body="#E69F00")      # 数据图里两种阻力的颜色（Okabe–Ito）
 LAW_WORDS = dict(each="Each particle its own drag", body="Whole-cluster drag")
 SIZE_WORDS = {1: "Medium cluster", 2: "Large cluster"}
@@ -63,12 +64,12 @@ def numbers(table):
             rigid_over_body=spread(table["rigid_um"][at] / table["body_um"][at]),
             stiffness_uN_m=[float(v) for v in np.percentile(table["stiffness_N_m"][at] * 1e6, QUARTILES)],
             pull_max_pN=[float(v) for v in np.percentile(table["pull_max_pN"][at], QUARTILES)],
-            settle_s={law: [float(v) for v in np.percentile(table["settle_s"][at, k], QUARTILES)] for k, law in enumerate(drag.LAWS[:2])},
-            fastest_um_s={law: [float(v) for v in np.percentile(table["fastest_um_s"][at, k], QUARTILES)] for k, law in enumerate(drag.LAWS[:2])})
+            settle_s={law: [float(v) for v in np.percentile(table["settle_s"][at, k], QUARTILES)] for k, law in enumerate(LAWS[:2])},
+            fastest_um_s={law: [float(v) for v in np.percentile(table["fastest_um_s"][at, k], QUARTILES)] for k, law in enumerate(LAWS[:2])})
     law, kind, start = table["job_law"], table["job_kind"], table["job_start"]
     made["jobs"] = dict(all=int(len(law)), computed=int(table["have"].sum()), done=int(table["done"].sum()))
     step = {}
-    for k, name in enumerate(drag.LAWS):
+    for k, name in enumerate(LAWS):
         at = (law == k) & (kind == 0) & table["done"]
         estimate = table["settle_s"][start[at], min(k, 1)]
         step[name] = dict(runs=int(at.sum()), reached=int(np.isfinite(table["reach_s"][at]).sum()), reach_s=spread(table["reach_s"][at][np.isfinite(table["reach_s"][at])]),
@@ -82,7 +83,7 @@ def numbers(table):
     step["fine_over_normal_reach"] = spread([value for one in both.values() for value in one.values()])
     made["step"] = step
     move = {}
-    for k, name in enumerate(drag.LAWS[:2]):
+    for k, name in enumerate(LAWS[:2]):
         move[name] = {}
         for speed in np.unique(table["job_value"][kind == 1]):
             at = (law == k) & (kind == 1) & (table["job_value"] == speed) & table["done"]
@@ -131,7 +132,7 @@ def data_figure(table, out_dir):
 
     ax = axes[2]
     speeds = np.unique(table["job_value"][kind == 1])
-    for k, name in enumerate(drag.LAWS[:2]):
+    for k, name in enumerate(LAWS[:2]):
         every = []
         for s in np.unique(start):
             at = [np.flatnonzero((law == k) & (kind == 1) & (start == s) & (table["job_value"] == speed))[0] for speed in speeds]
@@ -193,7 +194,7 @@ def movie(site, data_dir, drag_dir, table, record, speed, picks, path):
         ax.plot(outline_along, outline_across, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=4)
         across = np.array([-axis[1], axis[0]])
         zero_line, = ax.plot([], [], color=INK, lw=0.9, zorder=5)
-        keys = [Line2D([], [], color=TILE_COLOURS[a], lw=1.6, label=f"{SIZE_WORDS[int(table['size'][start])]},\n{LAW_WORDS[drag.LAWS[k]].lower()}")]
+        keys = [Line2D([], [], color=TILE_COLOURS[a], lw=1.6, label=f"{SIZE_WORDS[int(table['size'][start])]},\n{LAW_WORDS[LAWS[k]].lower()}")]
         options = dict(handles=keys, loc="upper left", bbox_to_anchor=(0.03, 0.97), fancybox=False, facecolor="white", edgecolor="none", borderpad=0.4,
                        labelspacing=0.3, handletextpad=0.5, handlelength=1.3, borderaxespad=0.0, fontsize=TEXT_PT)
         ax.add_artist(ax.legend(frameon=True, framealpha=LEGEND_ALPHA, **options))
@@ -224,7 +225,7 @@ def movie(site, data_dir, drag_dir, table, record, speed, picks, path):
             curve.plot(table["times_s"][j, :n], table["trap_um"][j, :n], color=INK, lw=0.9, zorder=2)
         shows.append(dict(image=image, dot=dot, moved=moved, times_s=times_s, keep=keep, step_of=step_of, fields=fields, zero_line=zero_line,
                           origin=scene.centre_m[[1, 0]] * 1e6, axis=axis, across=across, trap_um=trap_um, reach=3 * half))
-        shown.append(dict(start=int(start), seed=int(table["seed"][start]), step=int(table["step"][start]), job=names[j], law=drag.LAWS[k],
+        shown.append(dict(start=int(start), seed=int(table["seed"][start]), step=int(table["step"][start]), job=names[j], law=LAWS[k],
                           diameter_at_start_um=float(table["diameter_at_start_um"][start]), view_half_um=float(half),
                           share=float(table["share"][j]), lag_um=float(table["lag_um"][j])))
     cursor = curve.axvline(0, color=INK, lw=0.8, zorder=8)

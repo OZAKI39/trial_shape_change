@@ -2,10 +2,12 @@
 看团是不是跟着在长条和圆盘之间变。团原样（紧）和摊开（松）各试一遍。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境）：
-    python -m worldmodel.planner.trap plan TRAP_JSON SITE_JSON DATA_DIR FOLLOW_DIR OUT_DIR   出题（OUT_DIR 必须是新文件夹）
+    python -m worldmodel.planner.trap plan TRAP_JSON SITE_JSON DATA_DIR FOLLOW_DIR OUT_DIR [LAW]   出题（OUT_DIR 必须是新文件夹）
     python -m worldmodel.planner.trap run SITE_JSON DATA_DIR OUT_DIR WORKERS                 算：一个起点的一组是一份活，同时算 WORKERS 份
     python -m worldmodel.planner.pairs measure DATA_DIR OUT_DIR                              量：和“保持”测试同一个程序
-FOLLOW_DIR：“音调跟着团走”测试的文件夹（用它的起点）。数都在 configs/trap_test.json。
+FOLLOW_DIR：“音调跟着团走”测试的文件夹（用它的起点）。数都在 TRAP_JSON：configs/trap_test.json，configs/trap_rpy.json（2026-12-14：
+换一种阻力算法重算）。LAW（可以不写）：TRAP_JSON 的 laws 里一种算法的名字，这一轮另外照它改仿真设置（盖在起点那条运行自己的
+仿真设置上，execute.one_step 的 simulation）；不写 = 都照起点那条运行。
 
 为什么要做：
     前面几个测试是在团自己的跷跷板频率附近“拉”它，团常常从腰上被扯成两坨。这里换一个办法：不拉，用外加的声阱来压。
@@ -24,7 +26,8 @@ FOLLOW_DIR：“音调跟着团走”测试的文件夹（用它的起点）。�
     走一步     execute.one_step 的“一步一定旋钮”：每一步单独交给仿真器，接着上一步结束时的粒子位置往下算
     另算一次力  每一步开始那一刻，用这一步的旋钮原样算一次力（spectrum.Start.as_is），看这一刻的声力想让团怎么变
 
-plan 写出 OUT_DIR/PLANS.npz（起点那几项、pair_axis、save_every_steps 同“保持”测试）和 PLANS.json（组名 d<第几对>_asis、d<第几对>_spread）：
+plan 写出 OUT_DIR/PLANS.npz（起点那几项、pair_axis、save_every_steps 同“保持”测试）和 PLANS.json（组名 d<第几对>_asis、d<第几对>_spread；
+写了 LAW 时另有 law 和 settings.simulation）：
     from_case          每个起点是 FOLLOW_DIR 里的第几个
     steps, step_trap   一共几步；每一步用哪种声阱（0 线形、1 点形）
     group_pair, group_spread   每一组是第几对喇叭、原样（0）还是摊开（1）
@@ -73,8 +76,10 @@ def spread_out(positions_m, inside, weights, factor):
     return out
 
 
-def plan(trap_json, site_json, data_dir, follow_dir, out_dir):
+def plan(trap_json, site_json, data_dir, follow_dir, out_dir, law=None):
     settings = json.loads(Path(trap_json).read_text())
+    if law is not None:
+        settings["simulation"] = settings["laws"][law]
     site = json.loads(Path(site_json).read_text())
     data_dir, follow_dir, out_dir = Path(data_dir), Path(follow_dir), Path(out_dir)
     out_dir.mkdir(parents=True)
@@ -106,7 +111,7 @@ def plan(trap_json, site_json, data_dir, follow_dir, out_dir):
                         pair_axis=first["pair_axis"], from_case=chosen, steps=len(step_trap), step_trap=step_trap,
                         save_every_steps=settings["save_every_steps"], group_pair=np.tile(command["pairs"], len(ARMS)), group_spread=group_spread,
                         spread_factor=factors, width_um=width, gap_to_others_um=others, gap_to_wall_um=wall)
-    kept = dict(data_dir=record["data_dir"], starts_from=str(follow_dir), settings=settings, starts=record["starts"], groups=groups,
+    kept = dict(data_dir=record["data_dir"], starts_from=str(follow_dir), settings=settings, law=law, starts=record["starts"], groups=groups,
                 cases=int(len(chosen)), sizes=record["sizes"], pairs=record["pairs"], pair_axis_deg=record["pair_axis_deg"])
     (out_dir / "PLANS.json").write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n")
     print(len(groups), "groups ×", kept["cases"], "starts =", len(groups) * kept["cases"], "simulations of", len(step_trap), "steps")
@@ -140,7 +145,7 @@ def one_run(job):
 
     result = execute.one_step(one.site, Path(data_dir) / "runs" / f"run_{plans['seed'][case]:06d}", int(plans["step"][case]), choose,
                               out_dir / "executions" / f"case_{case:03d}_{record['groups'][g]}", int(plans["save_every_steps"]),
-                              int(plans["steps"]), start_m)
+                              int(plans["steps"]), start_m, record["settings"].get("simulation"))
     return case, g, result, knobs, log, time.perf_counter() - began
 
 

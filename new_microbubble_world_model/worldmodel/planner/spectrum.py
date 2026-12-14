@@ -84,10 +84,11 @@ PARTS = ("rate_apart", "rate_half")                                           # 
 class Start:
     """一个起点算力要用的全部东西：粒子的位置、哪些在主要的团里、8 对喇叭、仿真器的受力对象（停在音调 tone_Hz 上）。"""
 
-    def __init__(self, site_json, data_dir, test_dir, case, tone_Hz=None):
+    def __init__(self, site_json, data_dir, test_dir, case, tone_Hz=None, strength=None):
+        """strength：commands 算旋钮时每片喇叭的强弱；不写 = 测试文件夹 PLANS.json 的设置里 commands 的 strength。"""
         self.site = json.loads(Path(site_json).read_text())
         plans = np.load(Path(test_dir) / "PLANS.npz")
-        self.strength = json.loads((Path(test_dir) / "PLANS.json").read_text())["settings"]["commands"]["strength"]
+        self.strength = json.loads((Path(test_dir) / "PLANS.json").read_text())["settings"]["commands"]["strength"] if strength is None else strength
         folder = Path(data_dir) / "runs" / f"run_{plans['seed'][case]:06d}"
         record = json.loads((folder / "RUN.json").read_text())
         self.cfg = record["config"]

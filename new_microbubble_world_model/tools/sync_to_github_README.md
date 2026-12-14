@@ -1,10 +1,10 @@
 # trial_shape_change
 
-用声音给微泡泡团"改形状"的仿真试验。这里是三个工程里**运行要用的代码、关键数据和日志**的一份同步，按 2026-12-13 各工程工作目录里的样子。
+用声音给微泡泡团"改形状"的仿真试验。这里是三个工程里**运行要用的代码、关键数据和日志**的一份同步，按 2026-12-14 各工程工作目录里的样子。
 
 ## 从哪里看起
 
-- 想知道做了什么、结果怎样：`new_microbubble_world_model/README.md`。它按节写，一节一轮试验，结论都在每节开头；最新的是第 33 节（团做大以后压不压得动、大团怎么算得快、一组放 64 或 128 个泡行不行）。
+- 想知道做了什么、结果怎样：`new_microbubble_world_model/README.md`。它按节写，一节一轮试验，结论都在每节开头；最新的是第 34 节（照 12-14 的修改方案改阻力的算法：粒子的阻力半径换成接触半径、算上粒子之间互相带起来的水流；粒子离开团时速度的突变；弄松的时候把团留在原地）。这一轮的图和动画在 `new_microbubble_world_model/figures/20261214_drag_laws/`。
 - 想看图和动画：`new_microbubble_world_model/figures/`，一轮试验一个文件夹，文件夹名以日期开头。每个文件夹里的 `.json` 是图上那些数。
 - 想知道仿真器怎么算：`new_microbubble_aggregation/docs/MODEL_AND_CALLFLOW.md`。
 
@@ -12,7 +12,7 @@
 
 | 文件夹 | 是什么 |
 |---|---|
-| `new_microbubble_world_model/` | 主工程。造预训练样本、训练"旋钮 → 泡泡团怎么变"的响应模型、规划器，以及各轮形变试验（一对喇叭压团、音调跟着团走、线形和点形声阱、弄松 → 压、整团阻力、团的大小）的程序、设置、汇总数据、日志、图和动画。 |
+| `new_microbubble_world_model/` | 主工程。造预训练样本、训练"旋钮 → 泡泡团怎么变"的响应模型、规划器，以及各轮形变试验（一对喇叭压团、音调跟着团走、线形和点形声阱、弄松 → 压、整团阻力、团的大小、阻力算法的修改方案问题一到三）的程序、设置、汇总数据、日志、图和动画。 |
 | `new_microbubble_aggregation/` | 仿真器：算每个泡受的声力、泡与泡的接触和粘力、阻力，一小步一小步往前走。主工程调用它。 |
 | `new_microbubble_experiment/experiment/microbubble_tracking/` | 从相机画面里找泡泡团的跟踪程序。只带了主工程用到的 `bubble_tracker.py` 和它的说明。 |
 
@@ -27,6 +27,7 @@
 - `models/`：训练好的模型参数（`.pt`）、训练设置和训练日志。
 - `data/`：每一轮试验的清单（`PLANS.*`）、汇总表（`CYCLED.*`、`FOLLOWED.*`、`MEASURED.npz`、`DEFORMED.npz`、`LOOSEN.npz`、`SPECTRUM.npz` 等）、预训练样本汇总（`dataset.npz`、`dataset_main_clump.npz`、`DATASET.json`）、各批的运行日志和启动脚本。
 - `data/20261213_size_starts*/`："团的大小"测试的 84 个起点（2000–16000 个泡的单个大团，三种分组各一批），重算时不用再造。
+- `data/20261214_*/`：12-14 这一轮（主工程 `README.md` 第 34 节）。`20261214_flow_checks/` 是不走时间步的核对；`20261214_drag_rpy/`、`20261214_drag_rpyb/` 是"声阱挪一下"；`20261214_trap_rpy/`、`20261214_loosen_node/`、`20261214_loosen_hold/`、`20261214_loosen_both/` 里一种阻力算法一个文件夹（`body` = 整团阻力，`contact_body` = 只换接触半径，`contact_rpy` = 方案原样，`contact_rpyb` = 最后用的新算法）。名字带 `_no_wall_rule`、`_before_net_force_rule` 的是新算法前两版算出来的，已经作废，留作记录。`20261214_run_scripts/` 是这一轮在服务器上用的启动脚本，和"开关关着时逐位相同"那项核对的脚本、设置。
 
 **仿真器**
 
@@ -65,6 +66,8 @@ python -m worldmodel.datagen.generate table configs/site_laptop.json     # 先�
 - 这是仿真，不是实验；仿真器是给预训练用的简化模型，看的是趋势。
 - 同一次计算换一台机器，结果可能不一样（主工程 `README.md` 第 32 节），次数和百分数只能当机会看。
 - 12-13 的"团的大小"测试在 128 个泡一组那一批算到 90 次里的 63 次时停下了，没算的在第 33 节列着。
+- 12-14 这一轮的新阻力算法还只是候选：预训练样本生成器的设置没有改，样本没有重新生成；哪些验证通过、哪些没通过、哪些没算，列在第 34 节开头的表里。
+- 12-14 这一轮的运行日志没有带：它们只在算这些仿真的服务器上，同步的时候服务器连不上。每次运行算没算完、量到的数，在各文件夹的 `CYCLED.json`、`FOLLOWED.json`、`TRAPPED.json`、`SPEEDS.json` 里。
 
 ## 这份同步是怎么做的
 

@@ -21,6 +21,9 @@ PLANS.npz 里如果有 steps（大于 1），同一组旋钮连着保持这么�
 每一步开始前把全部粒子此刻的位置交给这个函数，照它交回的旋钮算这一步。这时每一步单独交给仿真器算一次，接着上一步结束时的
 位置往下算（状态只有粒子位置，见下），每一步的原始输出在 executions/case_XXX_<组>/step_XX/sim。这个函数也可以一次交回接下来
 几步的旋钮（一个列表；planner/cycle.py 的“弄松 → 压”测试用）：这几步连成一段交给仿真器，下一次从这几步之后再问它。
+列表里的一项也可以比一步短：多写一项 duration_s（秒，仿真小步的整数倍），这一项就只保持这么久（一步里弄松和声阱交替时用，
+2026-12-14）；列表里各项的时长加起来要是整数步。一项里还可以多写 second_tone_Hz、second_amplitude_Pa_eq、second_timing_rad：
+这一项同时出第二个音调（声源幅值、先后各一片一个数），仿真器把两个音调的声力相加（datagen/simulate.py 的说明）。
 outcome.npz 里另有 frame_owner：新算出来的每一张画面里，每个粒子落在相机画面里哪个泡泡团的轮廓里（编号；0 = 不在任何一个里）。
 
 怎么"从起点出发"：仿真器里一条运行的状态只有粒子的位置（振动是查表，没有记忆），所以把原来那条运行在这一步开始时
@@ -54,7 +57,8 @@ def one_step(site, run_folder, step, knobs, out_dir, save_every_steps=None, step
     save_every_steps：仿真器每隔几个小步存一次粒子位置；不写 = 照原来那条运行（每张画面存一次）。要能整除原来的间隔。
     steps：同一组旋钮连着保持几步（仿真器里是 steps 段一样的旋钮接起来）；大于 1 时整个当成一长步。
     knobs 也可以是一个函数 knobs(n, positions_m)：第 n 步（从 0 数）开始前拿到全部粒子此刻的位置，交回这一步的旋钮，
-    或者一个列表（从第 n 步起接下来几步的旋钮，连成一段交给仿真器；下一次从这几步之后再问）。这时每问一次交给仿真器一次
+    或者一个列表（从第 n 步起接下来几步的旋钮，连成一段交给仿真器；下一次从这几步之后再问；一项里写了 duration_s 就只保持
+    这么久，各项加起来要是整数步）。这时每问一次交给仿真器一次
     （原始输出在 out_dir/step_XX，XX = 这一段的第一步），有一段没算完就停。
     start_m：不写 = 从那条运行在这一步开始时存下的粒子位置出发；写了就从这些位置出发（全部粒子 × 3，米；planner/trap.py 把团
     摊开以后的位置）。这时交给跟踪程序的"这一步之前的画面"也照这些位置画，当作粒子之前一直停在这里。
@@ -77,9 +81,16 @@ def one_step(site, run_folder, step, knobs, out_dir, save_every_steps=None, step
     start = dict(np.load(run_folder / "start.npz"))
     start["positions_m"] = history_m[-1]
 
-    def chained(several):  # 几步的旋钮一步接一步，写成仿真器要的一串
-        return dict(tone_Hz=np.array([one["tone_Hz"] for one in several], float), duration_s=np.repeat(cfg["knobs"]["step_s"], len(several)),
-                    **{name: np.stack([one[name] for one in several]) for name in ("strength", "timing_rad", "amplitude_Pa_eq")})
+    def chained(several):  # 几段旋钮一段接一段，写成仿真器要的一串；一段多长写在它自己的 duration_s 里（不写 = 一步）
+        chain = dict(tone_Hz=np.array([one["tone_Hz"] for one in several], float),
+                     duration_s=np.array([one.get("duration_s", cfg["knobs"]["step_s"]) for one in several]),
+                     **{name: np.stack([one[name] for one in several]) for name in ("strength", "timing_rad", "amplitude_Pa_eq")})
+        both = [one for one in several if "second_tone_Hz" in one]
+        if both:  # 有的段同时出第二个音调（一次交给仿真器的几段里只能有一个第二音调）；没有它的段这两项是 0
+            blank = np.zeros_like(both[0]["second_amplitude_Pa_eq"])
+            chain.update(second_tone_Hz=float(both[0]["second_tone_Hz"]),
+                         **{name: np.stack([one.get(name, blank) for one in several]) for name in ("second_amplitude_Pa_eq", "second_timing_rad")})
+        return chain
 
     root = Path(site["simulator_root"])
     began = time.perf_counter()
@@ -92,10 +103,11 @@ def one_step(site, run_folder, step, knobs, out_dir, save_every_steps=None, step
             start["positions_m"] = dense_m[-1]
             chosen = knobs(n, dense_m[-1])
             several = chosen if isinstance(chosen, list) else [chosen]
+            chain = chained(several)
             times_s, moved_m, summary = simulate.run(site, detailed, cavity, discs, start, record["start"]["adhesion_force_N"],
-                                                     chained(several), out_dir / f"step_{n:02d}", f"{out_dir.name}_step_{n:02d}")
+                                                     chain, out_dir / f"step_{n:02d}", f"{out_dir.name}_step_{n:02d}")
             dense_s, dense_m = np.concatenate([dense_s, dense_s[-1] + times_s[1:]]), np.concatenate([dense_m, moved_m[1:]])
-            n += len(several)
+            n += round(chain["duration_s"].sum() / cfg["knobs"]["step_s"])
     else:
         dense_s, dense_m, summary = simulate.run(site, detailed, cavity, discs, start, record["start"]["adhesion_force_N"],
                                                  chained([knobs] * steps), out_dir, out_dir.name)

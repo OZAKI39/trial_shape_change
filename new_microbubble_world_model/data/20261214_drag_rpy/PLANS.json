@@ -1,0 +1,240 @@
+{
+ "test": "whole-cluster drag",
+ "cycle_dir": "data/20261212_cycle_extend",
+ "settings": {
+  "purpose": "“声阱挪一下”换成新的阻力算法重算用到的全部数（修改方案的 T2；planner/drag.py）。起点、声阱、挪开的距离都同 configs/drag_test.json（2026-12-13 的“整团阻力”测试）：27 个中团、大团起点先不走时间步称一遍，再在其中 6 个起点上把声阱挪开 20、40、80 微米，看团多久回到声阱里。这一次比的是三种算法：整团阻力（body，现状）、粒子间流体相互影响（rpy）、以及它们各自配上“粒子的阻力半径用接触半径”（contact_…）；rpy 的两种另用减半的仿真小步各算一遍。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "per_size": 3,
+   "use": "用“弄松 → 压”第二轮扫描的中团、大团起点（15 个中团、12 个大团）。不走时间步的那部分 27 个都算；走时间步的那部分每一档按起点时的直径取最小、中间、最大的各一个，共 6 个。团都是原样（压实的，不弄松），头一对喇叭的方向同第二轮。"
+  },
+  "trap": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "fan": 1,
+   "use": "三对喇叭合成的线形声阱（pairs.pair_commands 的 fan = 1：头一对和它两边各一对，都是波谷），音调 2.75 MHz，每片的强弱是 strength（单片上限）；竖通道里的声压超过上限时整组按比例调小，同以前。声压为零的线垂直于头一对的连线；“声阱在哪儿”指这条线离团起点时的中心沿连线方向多远。"
+  },
+  "laws": {
+   "body": {
+    "cluster_drag": "body"
+   },
+   "body_fine": {
+    "cluster_drag": "body",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 8
+   },
+   "rpy": {
+    "cluster_drag": "rpy"
+   },
+   "rpy_fine": {
+    "cluster_drag": "rpy",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 8
+   },
+   "contact_body": {
+    "cluster_drag": "body",
+    "particle_drag": "contact"
+   },
+   "contact_rpy": {
+    "cluster_drag": "rpy",
+    "particle_drag": "contact"
+   },
+   "contact_rpy_fine": {
+    "cluster_drag": "rpy",
+    "particle_drag": "contact",
+    "fixed_step_s": 0.000255,
+    "save_every_steps": 8
+   },
+   "use": "每一种算法另外改的仿真设置（盖在那条运行自己的仿真设置上；起点那些运行是 2026-12-08 造的，自己的设置里没有这几项）。cluster_drag：body = 整团阻力，rpy = 粒子间流体相互影响（仿真器 hydrodynamics.interaction_force）。particle_drag = contact：粒子的阻力半径用接触半径（约 4.6 微米），不写 = 组内各泡半径之和（约 28 微米）。…_fine = 仿真小步减半（0.255 毫秒），存位置的时刻不变，用来看 0.51 毫秒的小步够不够细。"
+  },
+  "weigh": {
+   "offsets_um": [
+    -120.0,
+    120.0,
+    10.0
+   ],
+   "use": "不走时间步：声阱依次放在离团的中心 −120 到 120 微米（每 10 微米一个）的地方，各算一次力，把团里各粒子受的力加起来，取沿连线方向的那一份。2.75 MHz 相邻两条零线相隔 273 微米，所以声阱离团超过 136 微米时团归下一条零线管。"
+  },
+  "step": {
+   "offsets_um": [
+    20.0,
+    40.0,
+    80.0
+   ],
+   "laws": {
+    "body": 3,
+    "body_fine": 3,
+    "rpy": 3,
+    "rpy_fine": 3,
+    "contact_body": 3,
+    "contact_rpy": 3,
+    "contact_rpy_fine": 3
+   },
+   "use": "声阱挪一下：声阱一开始就放在离团的中心这么远的地方，然后不动。laws：每一种算法各算几步（一步 0.102 秒）；整团阻力下团 10–38 毫秒就到了，3 步足够。"
+  },
+  "move": {
+   "speeds_um_s": [],
+   "steps": [],
+   "hold_steps": 2,
+   "laws": [],
+   "use": "声阱匀速走：这一次不算（laws 空着）。"
+  },
+  "save_every_steps": 4,
+  "save_use": "仿真器每 4 个小步（2.04 毫秒）存一次粒子位置，量团的位置用。"
+ },
+ "laws": [
+  "body",
+  "body_fine",
+  "rpy",
+  "rpy_fine",
+  "contact_body",
+  "contact_rpy",
+  "contact_rpy_fine"
+ ],
+ "kinds": [
+  "step",
+  "move"
+ ],
+ "jobs": [
+  "case_018_body_step_0020",
+  "case_018_body_step_0040",
+  "case_018_body_step_0080",
+  "case_018_body_fine_step_0020",
+  "case_018_body_fine_step_0040",
+  "case_018_body_fine_step_0080",
+  "case_018_rpy_step_0020",
+  "case_018_rpy_step_0040",
+  "case_018_rpy_step_0080",
+  "case_018_rpy_fine_step_0020",
+  "case_018_rpy_fine_step_0040",
+  "case_018_rpy_fine_step_0080",
+  "case_018_contact_body_step_0020",
+  "case_018_contact_body_step_0040",
+  "case_018_contact_body_step_0080",
+  "case_018_contact_rpy_step_0020",
+  "case_018_contact_rpy_step_0040",
+  "case_018_contact_rpy_step_0080",
+  "case_018_contact_rpy_fine_step_0020",
+  "case_018_contact_rpy_fine_step_0040",
+  "case_018_contact_rpy_fine_step_0080",
+  "case_004_body_step_0020",
+  "case_004_body_step_0040",
+  "case_004_body_step_0080",
+  "case_004_body_fine_step_0020",
+  "case_004_body_fine_step_0040",
+  "case_004_body_fine_step_0080",
+  "case_004_rpy_step_0020",
+  "case_004_rpy_step_0040",
+  "case_004_rpy_step_0080",
+  "case_004_rpy_fine_step_0020",
+  "case_004_rpy_fine_step_0040",
+  "case_004_rpy_fine_step_0080",
+  "case_004_contact_body_step_0020",
+  "case_004_contact_body_step_0040",
+  "case_004_contact_body_step_0080",
+  "case_004_contact_rpy_step_0020",
+  "case_004_contact_rpy_step_0040",
+  "case_004_contact_rpy_step_0080",
+  "case_004_contact_rpy_fine_step_0020",
+  "case_004_contact_rpy_fine_step_0040",
+  "case_004_contact_rpy_fine_step_0080",
+  "case_013_body_step_0020",
+  "case_013_body_step_0040",
+  "case_013_body_step_0080",
+  "case_013_body_fine_step_0020",
+  "case_013_body_fine_step_0040",
+  "case_013_body_fine_step_0080",
+  "case_013_rpy_step_0020",
+  "case_013_rpy_step_0040",
+  "case_013_rpy_step_0080",
+  "case_013_rpy_fine_step_0020",
+  "case_013_rpy_fine_step_0040",
+  "case_013_rpy_fine_step_0080",
+  "case_013_contact_body_step_0020",
+  "case_013_contact_body_step_0040",
+  "case_013_contact_body_step_0080",
+  "case_013_contact_rpy_step_0020",
+  "case_013_contact_rpy_step_0040",
+  "case_013_contact_rpy_step_0080",
+  "case_013_contact_rpy_fine_step_0020",
+  "case_013_contact_rpy_fine_step_0040",
+  "case_013_contact_rpy_fine_step_0080",
+  "case_022_body_step_0020",
+  "case_022_body_step_0040",
+  "case_022_body_step_0080",
+  "case_022_body_fine_step_0020",
+  "case_022_body_fine_step_0040",
+  "case_022_body_fine_step_0080",
+  "case_022_rpy_step_0020",
+  "case_022_rpy_step_0040",
+  "case_022_rpy_step_0080",
+  "case_022_rpy_fine_step_0020",
+  "case_022_rpy_fine_step_0040",
+  "case_022_rpy_fine_step_0080",
+  "case_022_contact_body_step_0020",
+  "case_022_contact_body_step_0040",
+  "case_022_contact_body_step_0080",
+  "case_022_contact_rpy_step_0020",
+  "case_022_contact_rpy_step_0040",
+  "case_022_contact_rpy_step_0080",
+  "case_022_contact_rpy_fine_step_0020",
+  "case_022_contact_rpy_fine_step_0040",
+  "case_022_contact_rpy_fine_step_0080",
+  "case_006_body_step_0020",
+  "case_006_body_step_0040",
+  "case_006_body_step_0080",
+  "case_006_body_fine_step_0020",
+  "case_006_body_fine_step_0040",
+  "case_006_body_fine_step_0080",
+  "case_006_rpy_step_0020",
+  "case_006_rpy_step_0040",
+  "case_006_rpy_step_0080",
+  "case_006_rpy_fine_step_0020",
+  "case_006_rpy_fine_step_0040",
+  "case_006_rpy_fine_step_0080",
+  "case_006_contact_body_step_0020",
+  "case_006_contact_body_step_0040",
+  "case_006_contact_body_step_0080",
+  "case_006_contact_rpy_step_0020",
+  "case_006_contact_rpy_step_0040",
+  "case_006_contact_rpy_step_0080",
+  "case_006_contact_rpy_fine_step_0020",
+  "case_006_contact_rpy_fine_step_0040",
+  "case_006_contact_rpy_fine_step_0080",
+  "case_005_body_step_0020",
+  "case_005_body_step_0040",
+  "case_005_body_step_0080",
+  "case_005_body_fine_step_0020",
+  "case_005_body_fine_step_0040",
+  "case_005_body_fine_step_0080",
+  "case_005_rpy_step_0020",
+  "case_005_rpy_step_0040",
+  "case_005_rpy_step_0080",
+  "case_005_rpy_fine_step_0020",
+  "case_005_rpy_fine_step_0040",
+  "case_005_rpy_fine_step_0080",
+  "case_005_contact_body_step_0020",
+  "case_005_contact_body_step_0040",
+  "case_005_contact_body_step_0080",
+  "case_005_contact_rpy_step_0020",
+  "case_005_contact_rpy_step_0040",
+  "case_005_contact_rpy_step_0080",
+  "case_005_contact_rpy_fine_step_0020",
+  "case_005_contact_rpy_fine_step_0040",
+  "case_005_contact_rpy_fine_step_0080"
+ ],
+ "chosen_starts": [
+  18,
+  4,
+  13,
+  22,
+  6,
+  5
+ ],
+ "step_s": 0.102,
+ "viscosity_Pa_s": 0.001,
+ "seconds_weighing": 67.4
+}

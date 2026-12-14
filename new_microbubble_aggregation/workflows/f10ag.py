@@ -353,7 +353,9 @@ def run_pretrain(root, config_path, cfg, task, out):
     # 分组（2026-12-06 起，"分组前后对比"，用户决定）：起始状态的记录带 "groups" 时，每个粒子代表一组泡。
     # groups 给出每个成员泡属于哪个粒子（member_group）、它的半径（member_radii_m）和起始时刻的位置
     # （member_positions_m，只用到同组成员之间的距离）；粒子的接触半径仍是 start["radii_m"]。
-    # 粒子的阻力取组内各泡半径之和（逐泡模型里每个泡各有自己的阻力）。振动响应两种算法，运行配置 "group_response"：
+    # 粒子的阻力取组内各泡半径之和（逐泡模型里每个泡各有自己的阻力）；运行配置写 "particle_drag": "contact" 时改用接触半径
+    # （2026-12-14 起，见 integration.integrate_pretrain；"particle_drag_factor" 是乘在接触半径上的系数）。
+    # 振动响应两种算法，运行配置 "group_response"：
     #   "members"（默认）：每个成员泡各算一个 APECSS 泡；
     #   "representative"：一组只算一个代表泡（半径取成员的体积平均半径），组内成员都用它的振动。
     # 两种都再经 bubble_response.GroupedResponse 合成每个粒子的振动。没有 groups 的运行与以前相同。
@@ -373,6 +375,9 @@ def run_pretrain(root, config_path, cfg, task, out):
         else:
             apecss_radii, member_source = member_radii, np.arange(len(member_radii))
         task["group_response"] = group_response
+        for key in ("particle_drag", "particle_drag_factor"):
+            if key in cfg:
+                task[key] = cfg[key]
     
     # 图样运行：按参考点处的实际声场设计出图样指令，替换掉前面生成的随机动作。
     # 四枚 PZT 在参考点的声压和声压梯度，决定每一路的幅值和相位（零线或零点从这里出发）：
