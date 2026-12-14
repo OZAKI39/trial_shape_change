@@ -1,0 +1,10 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 3.35 ms  (cached)
+PRETRAIN quiet32_repeat_step_00 PASS 0.10200000000000001 steps 200
+data/20261214_round3_substep/seed34_step07/quiet32_repeat all_steps None 18 s

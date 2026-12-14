@@ -1,0 +1,6539 @@
+{
+ "batch": "data/20261214_round3_batch",
+ "batch_before": "data/20261214_round2_batch",
+ "third_round": {
+  "runs": 48,
+  "runs_started": 48,
+  "runs_not_finished": [],
+  "runs_by_end": {
+   "all_steps": 48,
+   "no_cluster_in_view": 0,
+   "all_particles_left": 0,
+   "stopped_particle_at_an_end": 0,
+   "stopped_particles_overlap": 0,
+   "stopped_other": 0,
+   "not_finished": 0
+  },
+  "runs_that_ran_all_steps_or_ended_by_rule": 48,
+  "samples": 1440,
+  "samples_per_run": 30.0,
+  "samples_with_a_lost_cluster": 111,
+  "lost_clusters": 135,
+  "stretched_clusters_by_designed_share": {
+   "0": {
+    "clusters": 882,
+    "stretched": 205,
+    "share": 0.23242630385487528
+   },
+   "0.25": {
+    "clusters": 643,
+    "stretched": 140,
+    "share": 0.2177293934681182
+   },
+   "0.5": {
+    "clusters": 882,
+    "stretched": 221,
+    "share": 0.25056689342403626
+   },
+   "0.75": {
+    "clusters": 791,
+    "stretched": 193,
+    "share": 0.24399494310998734
+   },
+   "1": {
+    "clusters": 385,
+    "stretched": 92,
+    "share": 0.23896103896103896
+   },
+   "all": {
+    "clusters": 3583,
+    "stretched": 851,
+    "share": 0.23751046608986884
+   }
+  },
+  "samples_by_action": {
+   "random": 743,
+   "line": 240,
+   "cross": 222,
+   "point": 202,
+   "rescue": 33
+  },
+  "designed_steps": 664,
+  "designed_steps_below_2MHz": 160,
+  "designed_steps_below_2MHz_share": 0.24096385542168675,
+  "core_hours_total": 12.016708218034461,
+  "runs_over_400_particles": 13,
+  "core_hours_in_runs_over_400_particles": 9.955681484331112,
+  "share_of_time_in_runs_over_400_particles": 0.8284865791606559,
+  "core_seconds_per_run": {
+   "median": 212.37356445699697,
+   "max": 7811.685612044996
+  },
+  "core_hours_for_a_mass_batch": {
+   "runs": 512,
+   "core_hours": 128.17822099236759
+  },
+  "lost_clusters_by_cause": {
+   "left_the_view": 51,
+   "left_at_an_end": 10,
+   "in_view_not_tracked": 74
+  },
+  "lost_in_view_by_wall_strength": [
+   {
+    "from_strength": 0.0,
+    "below_strength": 0.5,
+    "runs": 18,
+    "samples": 540,
+    "samples_with_a_cluster_lost_in_view": 25,
+    "share": 0.046296296296296294,
+    "clusters_lost_in_view": 29,
+    "samples_with_a_lost_cluster": 43,
+    "clusters_lost": 52
+   },
+   {
+    "from_strength": 0.5,
+    "below_strength": 1.0,
+    "runs": 16,
+    "samples": 480,
+    "samples_with_a_cluster_lost_in_view": 25,
+    "share": 0.052083333333333336,
+    "clusters_lost_in_view": 28,
+    "samples_with_a_lost_cluster": 43,
+    "clusters_lost": 50
+   },
+   {
+    "from_strength": 1.0,
+    "below_strength": 1.5,
+    "runs": 14,
+    "samples": 420,
+    "samples_with_a_cluster_lost_in_view": 13,
+    "share": 0.030952380952380953,
+    "clusters_lost_in_view": 17,
+    "samples_with_a_lost_cluster": 25,
+    "clusters_lost": 33
+   }
+  ],
+  "samples_with_bubbles_leaving_at_an_end": 63,
+  "runs_with_particles_leaving_at_an_end": 25,
+  "particles_that_left_at_an_end": 787,
+  "particles_at_the_start": 13655,
+  "simulator_calls": {
+   "calls": 1896,
+   "ended_by_a_particle_at_an_end": 381,
+   "overhead_share_of_simulation": 0.0053029424748971795
+  },
+  "steps_per_run": 30,
+  "by_tone": [
+   {
+    "band_MHz": "< 1",
+    "samples": 310,
+    "with_a_lost_cluster_share": 0.15806451612903225,
+    "with_a_cluster_lost_in_view_share": 0.08387096774193549,
+    "with_bubbles_leaving_share": 0.11935483870967742,
+    "steps_computed": 310,
+    "simulator_core_hours": 7.165695718394705,
+    "share_of_simulator_time": 0.6129925440769685,
+    "median_seconds_per_step": 11.603172369003005
+   },
+   {
+    "band_MHz": "1\u20132",
+    "samples": 387,
+    "with_a_lost_cluster_share": 0.08527131782945736,
+    "with_a_cluster_lost_in_view_share": 0.05426356589147287,
+    "with_bubbles_leaving_share": 0.05167958656330749,
+    "steps_computed": 387,
+    "simulator_core_hours": 2.251121372133364,
+    "share_of_simulator_time": 0.1925731528604739,
+    "median_seconds_per_step": 6.188113391996012
+   },
+   {
+    "band_MHz": "\u2265 2",
+    "samples": 743,
+    "with_a_lost_cluster_share": 0.039030955585464336,
+    "with_a_cluster_lost_in_view_share": 0.021534320323014805,
+    "with_bubbles_leaving_share": 0.008075370121130552,
+    "steps_computed": 743,
+    "simulator_core_hours": 2.272877649861738,
+    "share_of_simulator_time": 0.19443430306255766,
+    "median_seconds_per_step": 3.052300413008197
+   }
+  ],
+  "random_steps": {
+   "samples": 743,
+   "stem_peak_kPa": {
+    "median": 12.820557935441716,
+    "p5": 2.1329040730643167,
+    "p95": 24.505983133312753
+   },
+   "below_6kPa": 204,
+   "below_6kPa_share": 0.27456258411843876,
+   "below_3kPa_share": 0.11036339165545088,
+   "clusters_over_40um_at_2MHz_and_above_move_um": {
+    "count": 330,
+    "median": 9.587863445281982,
+    "p25": 2.1086844205856323,
+    "p75": 36.71385383605957,
+    "min": 0.0412246398627758,
+    "max": 261.06207275390625
+   },
+   "below_2MHz": {
+    "samples": 537,
+    "with_a_lost_cluster": 49,
+    "share": 0.09124767225325885
+   },
+   "at_full_loudness": 379,
+   "at_full_loudness_share": 0.5100942126514132
+  },
+  "line_holds_aspect_per_step": {
+   "holds": 49,
+   "steps_at_2MHz_and_above": {
+    "count": 156,
+    "median": 1.043769740412662,
+    "p25": 0.992134012255895,
+    "p75": 1.1057544418289433,
+    "min": 0.4229495418185371,
+    "max": 16.871317647289167,
+    "below_0p8": 6
+   },
+   "steps_below_2MHz": {
+    "count": 75,
+    "median": 0.9832927850649859,
+    "p25": 0.8312453177040904,
+    "p75": 1.1760029813681476,
+    "min": 0.15626903507937903,
+    "max": 9.041679250452027,
+    "below_0p8": 17
+   },
+   "high_tone_holds": {
+    "holds": 27,
+    "count": 118,
+    "median": 1.0407596251215883,
+    "p25": 0.9980592011290442,
+    "p75": 1.1011993842614474,
+    "min": 0.4229495418185371,
+    "max": 16.871317647289167,
+    "below_0p8": 3
+   },
+   "other_holds_steps_at_2MHz_and_above": {
+    "count": 38,
+    "median": 1.0562268855956012,
+    "p25": 0.9845412340204547,
+    "p75": 1.2350708382145652,
+    "min": 0.7184585082860214,
+    "max": 5.49181582153138,
+    "below_0p8": 3
+   },
+   "other_holds_steps_below_2MHz": {
+    "count": 75,
+    "median": 0.9832927850649859,
+    "p25": 0.8312453177040904,
+    "p75": 1.1760029813681476,
+    "min": 0.15626903507937903,
+    "max": 9.041679250452027,
+    "below_0p8": 17
+   }
+  },
+  "random_steps_by_loudness": [
+   {
+    "loudness": "1",
+    "samples": 379,
+    "share_of_random_steps": 0.5100942126514132,
+    "stem_peak_kPa_median": 17.689137120426505,
+    "clusters_over_40um_at_2MHz_and_above_move_um": {
+     "count": 171,
+     "median": 28.06922149658203,
+     "p25": 10.112534523010254,
+     "p75": 64.61370086669922,
+     "min": 0.23318497836589813,
+     "max": 261.06207275390625
+    },
+    "below_2MHz": {
+     "samples": 275,
+     "with_a_lost_cluster": 38,
+     "share": 0.13818181818181818
+    },
+    "at_2MHz_and_above": {
+     "samples": 104,
+     "with_a_lost_cluster": 1,
+     "share": 0.009615384615384616
+    },
+    "simulator_seconds_per_step": {
+     "median": 11.230497961005312,
+     "mean": 53.366897941881504,
+     "total_core_hours": 5.618348422214747
+    }
+   },
+   {
+    "loudness": "0.46\u20131",
+    "samples": 125,
+    "share_of_random_steps": 0.16823687752355315,
+    "stem_peak_kPa_median": 11.719688964441547,
+    "clusters_over_40um_at_2MHz_and_above_move_um": {
+     "count": 52,
+     "median": 9.703453540802002,
+     "p25": 3.74582177400589,
+     "p75": 27.054447650909424,
+     "min": 0.2329844981431961,
+     "max": 67.14959716796875
+    },
+    "below_2MHz": {
+     "samples": 87,
+     "with_a_lost_cluster": 8,
+     "share": 0.09195402298850575
+    },
+    "at_2MHz_and_above": {
+     "samples": 38,
+     "with_a_lost_cluster": 0,
+     "share": 0.0
+    },
+    "simulator_seconds_per_step": {
+     "median": 5.126352728009806,
+     "mean": 37.67621485967352,
+     "total_core_hours": 1.308201904849775
+    }
+   },
+   {
+    "loudness": "0.22\u20130.46",
+    "samples": 122,
+    "share_of_random_steps": 0.1641991924629879,
+    "stem_peak_kPa_median": 5.526538156126893,
+    "clusters_over_40um_at_2MHz_and_above_move_um": {
+     "count": 59,
+     "median": 2.939995050430298,
+     "p25": 0.8276999890804291,
+     "p75": 5.344833135604858,
+     "min": 0.2270449548959732,
+     "max": 65.40122985839844
+    },
+    "below_2MHz": {
+     "samples": 89,
+     "with_a_lost_cluster": 2,
+     "share": 0.02247191011235955
+    },
+    "at_2MHz_and_above": {
+     "samples": 33,
+     "with_a_lost_cluster": 0,
+     "share": 0.0
+    },
+    "simulator_seconds_per_step": {
+     "median": 4.40441278849903,
+     "mean": 12.484424027187877,
+     "total_core_hours": 0.4230832586991447
+    }
+   },
+   {
+    "loudness": "0.1\u20130.22",
+    "samples": 117,
+    "share_of_random_steps": 0.15746971736204576,
+    "stem_peak_kPa_median": 2.690783530831194,
+    "clusters_over_40um_at_2MHz_and_above_move_um": {
+     "count": 48,
+     "median": 0.5840297639369965,
+     "p25": 0.3152521848678589,
+     "p75": 1.0564599335193634,
+     "min": 0.0412246398627758,
+     "max": 9.637350082397461
+    },
+    "below_2MHz": {
+     "samples": 86,
+     "with_a_lost_cluster": 1,
+     "share": 0.011627906976744186
+    },
+    "at_2MHz_and_above": {
+     "samples": 31,
+     "with_a_lost_cluster": 0,
+     "share": 0.0
+    },
+    "simulator_seconds_per_step": {
+     "median": 4.759770350006875,
+     "mean": 14.644345519315122,
+     "total_core_hours": 0.47594122937774147
+    }
+   }
+  ],
+  "holds": {
+   "holds_computed": 139,
+   "high_tone_holds": 92,
+   "high_tone_share": 0.6618705035971223,
+   "designed_steps": 664,
+   "designed_steps_in_high_tone_holds_share": 0.6325301204819277,
+   "steps_below_2MHz_in_high_tone_holds": 0,
+   "holds_of_10_steps_or_more": 15,
+   "high_tone_holds_of_10_steps_or_more": 11,
+   "clean_high_tone_line_holds_of_10_steps_or_more": [
+    {
+     "seed": 4,
+     "kind": "cross",
+     "first_step": 9,
+     "steps": 10,
+     "wall_strength": 1.4582470063525668,
+     "diameter_um": 89.20551823964264,
+     "aspect_at_start": 1.3105432177374734,
+     "aspect_after_10_steps_over_start": 2.231296365509322
+    }
+   ],
+   "high_tone_holds_of_10_steps_or_more_expected": {
+    "from_2000_seeds_per_run": 0.269,
+    "from_2000_seeds_for_these_runs": 12.912,
+    "drawn_for_seeds_0_to_47": 11
+   }
+  },
+  "pressed_clusters_hit_by_a_low_tone": {
+   "steps": 105,
+   "in_other_holds": 56,
+   "in_random_steps": 49,
+   "runs": 27,
+   "aspect_after_over_before": {
+    "count": 104,
+    "median": 0.9458593699082389,
+    "p25": 0.735820766552431,
+    "p75": 1.1084608747647535,
+    "min": 0.0017994380400384322,
+    "max": 5.040441777344897
+   },
+   "each": [
+    {
+     "seed": 0,
+     "step": 16,
+     "source": "random_step",
+     "tone_MHz": 0.65,
+     "loudness": 1.0,
+     "diameter_um": 57.24524221842736,
+     "aspect_before": 1.628661565586395,
+     "aspect_after": 5.160046471729566
+    },
+    {
+     "seed": 0,
+     "step": 17,
+     "source": "random_step",
+     "tone_MHz": 0.25,
+     "loudness": 0.11608320558913691,
+     "diameter_um": 605.6769022276397,
+     "aspect_before": 5.160046471729566,
+     "aspect_after": 10.51587802883262
+    },
+    {
+     "seed": 0,
+     "step": 19,
+     "source": "random_step",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 561.5034609070922,
+     "aspect_before": 14.465920084499103,
+     "aspect_after": 4.474553550844182
+    },
+    {
+     "seed": 0,
+     "step": 22,
+     "source": "random_step",
+     "tone_MHz": 0.3,
+     "loudness": 1.0,
+     "diameter_um": 203.6709587649961,
+     "aspect_before": 5.033019574164763,
+     "aspect_after": 5.613709432498109
+    },
+    {
+     "seed": 0,
+     "step": 23,
+     "source": "random_step",
+     "tone_MHz": 1.55,
+     "loudness": 0.1634386087962075,
+     "diameter_um": 186.0714137180276,
+     "aspect_before": 5.613709432498109,
+     "aspect_after": 5.451823017764859
+    },
+    {
+     "seed": 0,
+     "step": 25,
+     "source": "random_step",
+     "tone_MHz": 1.75,
+     "loudness": 1.0,
+     "diameter_um": 166.81831192241484,
+     "aspect_before": 5.054407297210973,
+     "aspect_after": 4.193850621887112
+    },
+    {
+     "seed": 0,
+     "step": 26,
+     "source": "random_step",
+     "tone_MHz": 0.4,
+     "loudness": 0.49384128533321964,
+     "diameter_um": 194.13641749483517,
+     "aspect_before": 4.193850621887112,
+     "aspect_after": 2.6308975508315244
+    },
+    {
+     "seed": 0,
+     "step": 28,
+     "source": "random_step",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 842.7250373375407,
+     "aspect_before": 1.747170976281448,
+     "aspect_after": 2.417541293431219
+    },
+    {
+     "seed": 2,
+     "step": 29,
+     "source": "random_step",
+     "tone_MHz": 1.1,
+     "loudness": 1.0,
+     "diameter_um": 296.9944937124117,
+     "aspect_before": 2.800381786523446,
+     "aspect_after": 2.813442903080428
+    },
+    {
+     "seed": 3,
+     "step": 5,
+     "source": "other_hold",
+     "tone_MHz": 1.1,
+     "loudness": 1.0,
+     "diameter_um": 145.34211116544856,
+     "aspect_before": 1.626572419624262,
+     "aspect_after": 2.9789491900453715
+    },
+    {
+     "seed": 3,
+     "step": 6,
+     "source": "other_hold",
+     "tone_MHz": 0.8,
+     "loudness": 1.0,
+     "diameter_um": 223.7436817584142,
+     "aspect_before": 2.9789491900453715,
+     "aspect_after": 4.340652997388209
+    },
+    {
+     "seed": 3,
+     "step": 7,
+     "source": "random_step",
+     "tone_MHz": 0.6,
+     "loudness": 0.7774103989578586,
+     "diameter_um": 389.40763023063266,
+     "aspect_before": 4.340652997388209,
+     "aspect_after": 3.2497666394215985
+    },
+    {
+     "seed": 3,
+     "step": 8,
+     "source": "random_step",
+     "tone_MHz": 0.75,
+     "loudness": 1.0,
+     "diameter_um": 371.1930599913381,
+     "aspect_before": 3.2497666394215985,
+     "aspect_after": 3.1289347411933495
+    },
+    {
+     "seed": 3,
+     "step": 10,
+     "source": "random_step",
+     "tone_MHz": 1.55,
+     "loudness": 0.6543734017568967,
+     "diameter_um": 344.7614893186245,
+     "aspect_before": 4.1792950586288375,
+     "aspect_after": 5.662415072037712
+    },
+    {
+     "seed": 3,
+     "step": 11,
+     "source": "random_step",
+     "tone_MHz": 1.55,
+     "loudness": 1.0,
+     "diameter_um": 343.3920886437994,
+     "aspect_before": 5.662415072037712,
+     "aspect_after": 2.7889782180195284
+    },
+    {
+     "seed": 3,
+     "step": 12,
+     "source": "random_step",
+     "tone_MHz": 1.6,
+     "loudness": 0.14425208099432518,
+     "diameter_um": 365.28026247378835,
+     "aspect_before": 2.7889782180195284,
+     "aspect_after": 2.7779042218865038
+    },
+    {
+     "seed": 3,
+     "step": 13,
+     "source": "random_step",
+     "tone_MHz": 1.3,
+     "loudness": 0.2307742765736687,
+     "diameter_um": 365.3605183809293,
+     "aspect_before": 2.7779042218865038,
+     "aspect_after": 2.762467315905735
+    },
+    {
+     "seed": 3,
+     "step": 14,
+     "source": "random_step",
+     "tone_MHz": 1.85,
+     "loudness": 1.0,
+     "diameter_um": 366.2972511655457,
+     "aspect_before": 2.762467315905735,
+     "aspect_after": 2.7302199509639857
+    },
+    {
+     "seed": 3,
+     "step": 15,
+     "source": "random_step",
+     "tone_MHz": 0.55,
+     "loudness": 0.29055900607585494,
+     "diameter_um": 329.4541776621418,
+     "aspect_before": 2.7302199509639857,
+     "aspect_after": 2.70796332735442
+    },
+    {
+     "seed": 3,
+     "step": 16,
+     "source": "random_step",
+     "tone_MHz": 0.55,
+     "loudness": 1.0,
+     "diameter_um": 327.4379660074704,
+     "aspect_before": 2.70796332735442,
+     "aspect_after": 2.3458052479721587
+    },
+    {
+     "seed": 3,
+     "step": 17,
+     "source": "random_step",
+     "tone_MHz": 0.5,
+     "loudness": 0.15165140608214492,
+     "diameter_um": 329.23749373332083,
+     "aspect_before": 2.3458052479721587,
+     "aspect_after": 2.334131116971664
+    },
+    {
+     "seed": 3,
+     "step": 19,
+     "source": "random_step",
+     "tone_MHz": 1.05,
+     "loudness": 1.0,
+     "diameter_um": 321.8511559774118,
+     "aspect_before": 2.2160859699039697,
+     "aspect_after": 2.1691340908794885
+    },
+    {
+     "seed": 3,
+     "step": 22,
+     "source": "random_step",
+     "tone_MHz": 0.6,
+     "loudness": 0.7342380348490773,
+     "diameter_um": 316.6752296919546,
+     "aspect_before": 2.3445182395216753,
+     "aspect_after": 1.7456771292272977
+    },
+    {
+     "seed": 3,
+     "step": 23,
+     "source": "random_step",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 305.3405976063401,
+     "aspect_before": 1.7456771292272977,
+     "aspect_after": 1.9135202609420636
+    },
+    {
+     "seed": 3,
+     "step": 24,
+     "source": "random_step",
+     "tone_MHz": 1.65,
+     "loudness": 0.11726927107676996,
+     "diameter_um": 327.8912322592602,
+     "aspect_before": 1.9135202609420636,
+     "aspect_after": 1.909768085346008
+    },
+    {
+     "seed": 4,
+     "step": 19,
+     "source": "random_step",
+     "tone_MHz": 0.95,
+     "loudness": 0.832700831277862,
+     "diameter_um": 74.29999299918624,
+     "aspect_before": 2.93056692343519,
+     "aspect_after": 1.053439042601269
+    },
+    {
+     "seed": 4,
+     "step": 22,
+     "source": "other_hold",
+     "tone_MHz": 1.5,
+     "loudness": 1.0,
+     "diameter_um": 105.79843746847877,
+     "aspect_before": 2.64496159612117,
+     "aspect_after": 2.375107081394302
+    },
+    {
+     "seed": 4,
+     "step": 23,
+     "source": "other_hold",
+     "tone_MHz": 1.65,
+     "loudness": 1.0,
+     "diameter_um": 107.82583203358355,
+     "aspect_before": 2.375107081394302,
+     "aspect_after": 2.174458050043386
+    },
+    {
+     "seed": 4,
+     "step": 24,
+     "source": "other_hold",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 110.51925284084727,
+     "aspect_before": 2.174458050043386,
+     "aspect_after": 1.5866872791936488
+    },
+    {
+     "seed": 4,
+     "step": 28,
+     "source": "other_hold",
+     "tone_MHz": 1.5,
+     "loudness": 1.0,
+     "diameter_um": 132.2001762181435,
+     "aspect_before": 1.591236490486722,
+     "aspect_after": 1.7946560281906383
+    },
+    {
+     "seed": 6,
+     "step": 13,
+     "source": "other_hold",
+     "tone_MHz": 1.95,
+     "loudness": 1.0,
+     "diameter_um": 54.28253683416009,
+     "aspect_before": 2.5519018616688487,
+     "aspect_after": 1.1750510117029223
+    },
+    {
+     "seed": 10,
+     "step": 11,
+     "source": "other_hold",
+     "tone_MHz": 0.75,
+     "loudness": 1.0,
+     "diameter_um": 32.18263533100368,
+     "aspect_before": 2.806269642433163,
+     "aspect_after": 2.533408336437479
+    },
+    {
+     "seed": 15,
+     "step": 15,
+     "source": "random_step",
+     "tone_MHz": 0.2,
+     "loudness": 1.0,
+     "diameter_um": 34.88324916523053,
+     "aspect_before": 1.872376148289882,
+     "aspect_after": 1.4479537373034705
+    },
+    {
+     "seed": 15,
+     "step": 20,
+     "source": "other_hold",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 39.54235237538263,
+     "aspect_before": 1.8643244094831997,
+     "aspect_after": 1.375616532510616
+    },
+    {
+     "seed": 15,
+     "step": 24,
+     "source": "other_hold",
+     "tone_MHz": 1.6,
+     "loudness": 1.0,
+     "diameter_um": 40.28517346398343,
+     "aspect_before": 1.8043057100484892,
+     "aspect_after": 1.3126495978698187
+    },
+    {
+     "seed": 16,
+     "step": 24,
+     "source": "other_hold",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 56.553328716720436,
+     "aspect_before": 6.24179504694672,
+     "aspect_after": 8.721703625893952
+    },
+    {
+     "seed": 16,
+     "step": 25,
+     "source": "other_hold",
+     "tone_MHz": 0.75,
+     "loudness": 1.0,
+     "diameter_um": 64.38547067088072,
+     "aspect_before": 8.721703625893952,
+     "aspect_after": 2.8200285941973515
+    },
+    {
+     "seed": 17,
+     "step": 14,
+     "source": "random_step",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 85.78161009323854,
+     "aspect_before": 2.1839368313194414,
+     "aspect_after": 11.008006443664748
+    },
+    {
+     "seed": 19,
+     "step": 3,
+     "source": "other_hold",
+     "tone_MHz": 1.45,
+     "loudness": 1.0,
+     "diameter_um": 37.962447819802826,
+     "aspect_before": 2.232342924203444,
+     "aspect_after": 1.853744959585021
+    },
+    {
+     "seed": 19,
+     "step": 4,
+     "source": "other_hold",
+     "tone_MHz": 1.6,
+     "loudness": 1.0,
+     "diameter_um": 38.14679368513977,
+     "aspect_before": 1.853744959585021,
+     "aspect_after": 1.6694955826390456
+    },
+    {
+     "seed": 19,
+     "step": 5,
+     "source": "other_hold",
+     "tone_MHz": 1.75,
+     "loudness": 1.0,
+     "diameter_um": 38.342761093515925,
+     "aspect_before": 1.6694955826390456,
+     "aspect_after": 1.6095597381561428
+    },
+    {
+     "seed": 20,
+     "step": 7,
+     "source": "other_hold",
+     "tone_MHz": 0.6,
+     "loudness": 1.0,
+     "diameter_um": 48.77264406753517,
+     "aspect_before": 1.6780635995702784,
+     "aspect_after": 1.6462610842495742
+    },
+    {
+     "seed": 20,
+     "step": 8,
+     "source": "other_hold",
+     "tone_MHz": 1.7,
+     "loudness": 1.0,
+     "diameter_um": 88.62420332827433,
+     "aspect_before": 1.6462610842495742,
+     "aspect_after": 1.055614129680012
+    },
+    {
+     "seed": 20,
+     "step": 10,
+     "source": "other_hold",
+     "tone_MHz": 1.9,
+     "loudness": 1.0,
+     "diameter_um": 78.78320600619756,
+     "aspect_before": 5.764880403097759,
+     "aspect_after": 4.838744989647551
+    },
+    {
+     "seed": 20,
+     "step": 11,
+     "source": "other_hold",
+     "tone_MHz": 1.3,
+     "loudness": 1.0,
+     "diameter_um": 77.14320945964828,
+     "aspect_before": 4.838744989647551,
+     "aspect_after": 3.1091875175538672
+    },
+    {
+     "seed": 20,
+     "step": 12,
+     "source": "other_hold",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 97.74515685148019,
+     "aspect_before": 3.1091875175538672,
+     "aspect_after": 1.18309689615599
+    },
+    {
+     "seed": 21,
+     "step": 2,
+     "source": "other_hold",
+     "tone_MHz": 0.85,
+     "loudness": 1.0,
+     "diameter_um": 43.860224525921836,
+     "aspect_before": 1.898374472729666,
+     "aspect_after": 4.4456408177313005
+    },
+    {
+     "seed": 21,
+     "step": 4,
+     "source": "other_hold",
+     "tone_MHz": 1.85,
+     "loudness": 1.0,
+     "diameter_um": 64.79115871272475,
+     "aspect_before": 7.664893778696031,
+     "aspect_after": 2.976551664322791
+    },
+    {
+     "seed": 21,
+     "step": 7,
+     "source": "other_hold",
+     "tone_MHz": 1.7,
+     "loudness": 1.0,
+     "diameter_um": 57.68523223731291,
+     "aspect_before": 3.7408855383998154,
+     "aspect_after": 2.382209461673521
+    },
+    {
+     "seed": 21,
+     "step": 10,
+     "source": "other_hold",
+     "tone_MHz": 0.7,
+     "loudness": 1.0,
+     "diameter_um": 52.41084930047139,
+     "aspect_before": 3.3203591624225193,
+     "aspect_after": 2.301609809009384
+    },
+    {
+     "seed": 21,
+     "step": 11,
+     "source": "other_hold",
+     "tone_MHz": 0.4,
+     "loudness": 1.0,
+     "diameter_um": 166.71246510595228,
+     "aspect_before": 2.301609809009384,
+     "aspect_after": 5.622650690449146
+    },
+    {
+     "seed": 21,
+     "step": 13,
+     "source": "random_step",
+     "tone_MHz": 0.7,
+     "loudness": 1.0,
+     "diameter_um": 399.6621599975909,
+     "aspect_before": 1.7142605171261303,
+     "aspect_after": 1.5372182666064853
+    },
+    {
+     "seed": 21,
+     "step": 14,
+     "source": "random_step",
+     "tone_MHz": 0.15,
+     "loudness": 1.0,
+     "diameter_um": 407.41539374636915,
+     "aspect_before": 1.5372182666064853,
+     "aspect_after": 1.1088285292428819
+    },
+    {
+     "seed": 21,
+     "step": 18,
+     "source": "other_hold",
+     "tone_MHz": 1.7,
+     "loudness": 1.0,
+     "diameter_um": 210.70256169127268,
+     "aspect_before": 2.7522574565311007,
+     "aspect_after": 3.1294466544196613
+    },
+    {
+     "seed": 21,
+     "step": 19,
+     "source": "other_hold",
+     "tone_MHz": 0.7,
+     "loudness": 1.0,
+     "diameter_um": 239.92091309966392,
+     "aspect_before": 3.1294466544196613,
+     "aspect_after": 4.2315305459363755
+    },
+    {
+     "seed": 21,
+     "step": 20,
+     "source": "other_hold",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 334.8214660171234,
+     "aspect_before": 4.2315305459363755,
+     "aspect_after": 4.798050491047458
+    },
+    {
+     "seed": 21,
+     "step": 21,
+     "source": "random_step",
+     "tone_MHz": 0.7,
+     "loudness": 0.20079828928036178,
+     "diameter_um": 391.30469839368993,
+     "aspect_before": 4.798050491047458,
+     "aspect_after": 4.236769362113075
+    },
+    {
+     "seed": 21,
+     "step": 22,
+     "source": "random_step",
+     "tone_MHz": 0.85,
+     "loudness": 0.14540241723657307,
+     "diameter_um": 350.5980662776793,
+     "aspect_before": 4.236769362113075,
+     "aspect_after": 4.106371963019627
+    },
+    {
+     "seed": 21,
+     "step": 24,
+     "source": "random_step",
+     "tone_MHz": 1.6,
+     "loudness": 1.0,
+     "diameter_um": 348.10431852148565,
+     "aspect_before": 4.189588735280645,
+     "aspect_after": 3.623864658715564
+    },
+    {
+     "seed": 22,
+     "step": 11,
+     "source": "other_hold",
+     "tone_MHz": 1.25,
+     "loudness": 1.0,
+     "diameter_um": 52.60743273342257,
+     "aspect_before": 1.641398145627174,
+     "aspect_after": 1.5039719302164578
+    },
+    {
+     "seed": 22,
+     "step": 12,
+     "source": "other_hold",
+     "tone_MHz": 1.35,
+     "loudness": 1.0,
+     "diameter_um": 191.5946708592068,
+     "aspect_before": 1.5039719302164578,
+     "aspect_after": 1.455153532840745
+    },
+    {
+     "seed": 22,
+     "step": 15,
+     "source": "other_hold",
+     "tone_MHz": 1.95,
+     "loudness": 1.0,
+     "diameter_um": 253.8241500502444,
+     "aspect_before": 5.429214541207214,
+     "aspect_after": 5.484697333353602
+    },
+    {
+     "seed": 22,
+     "step": 16,
+     "source": "other_hold",
+     "tone_MHz": 0.55,
+     "loudness": 1.0,
+     "diameter_um": 213.66002325135167,
+     "aspect_before": 5.484697333353602,
+     "aspect_after": 1.2006743145857566
+    },
+    {
+     "seed": 23,
+     "step": 5,
+     "source": "other_hold",
+     "tone_MHz": 0.45,
+     "loudness": 1.0,
+     "diameter_um": 34.62559158991403,
+     "aspect_before": 1.5320792941248853,
+     "aspect_after": 1.8223515639659438
+    },
+    {
+     "seed": 23,
+     "step": 10,
+     "source": "other_hold",
+     "tone_MHz": 1.35,
+     "loudness": 1.0,
+     "diameter_um": 42.89144102585574,
+     "aspect_before": 1.7237659529405023,
+     "aspect_after": 1.995824995414485
+    },
+    {
+     "seed": 23,
+     "step": 12,
+     "source": "other_hold",
+     "tone_MHz": 1.35,
+     "loudness": 1.0,
+     "diameter_um": 43.023010626184934,
+     "aspect_before": 2.230526952445877,
+     "aspect_after": 2.1530324557875056
+    },
+    {
+     "seed": 23,
+     "step": 13,
+     "source": "other_hold",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 45.37826703535674,
+     "aspect_before": 2.1530324557875056,
+     "aspect_after": 1.999952828227084
+    },
+    {
+     "seed": 24,
+     "step": 3,
+     "source": "other_hold",
+     "tone_MHz": 1.5,
+     "loudness": 1.0,
+     "diameter_um": 32.20109927371811,
+     "aspect_before": 1.8832659482785858,
+     "aspect_after": 1.9012833647333964
+    },
+    {
+     "seed": 24,
+     "step": 18,
+     "source": "other_hold",
+     "tone_MHz": 0.3,
+     "loudness": 1.0,
+     "diameter_um": 551.2569132244577,
+     "aspect_before": 3.301051984963789,
+     "aspect_after": 13.863248753320569
+    },
+    {
+     "seed": 24,
+     "step": 21,
+     "source": "random_step",
+     "tone_MHz": 0.55,
+     "loudness": 0.20178292578640983,
+     "diameter_um": 994.3528707367349,
+     "aspect_before": 15.92787895940205,
+     "aspect_after": 16.199793448571718
+    },
+    {
+     "seed": 24,
+     "step": 22,
+     "source": "random_step",
+     "tone_MHz": 1.9,
+     "loudness": 1.0,
+     "diameter_um": 967.572281136181,
+     "aspect_before": 16.199793448571718,
+     "aspect_after": 12.051893826812908
+    },
+    {
+     "seed": 24,
+     "step": 23,
+     "source": "random_step",
+     "tone_MHz": 1.25,
+     "loudness": 1.0,
+     "diameter_um": 945.8334120269401,
+     "aspect_before": 12.051893826812908,
+     "aspect_after": 5.284287993944075
+    },
+    {
+     "seed": 24,
+     "step": 25,
+     "source": "random_step",
+     "tone_MHz": 1.1,
+     "loudness": 0.5561377576995278,
+     "diameter_um": 1151.5764749280472,
+     "aspect_before": 2.5032914869255825,
+     "aspect_after": 2.5467105290776453
+    },
+    {
+     "seed": 25,
+     "step": 24,
+     "source": "random_step",
+     "tone_MHz": 0.7,
+     "loudness": 0.6983535898200992,
+     "diameter_um": 48.55507258677489,
+     "aspect_before": 1.6172982216753014,
+     "aspect_after": 1.78900139037737
+    },
+    {
+     "seed": 27,
+     "step": 3,
+     "source": "other_hold",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 267.17202320339123,
+     "aspect_before": 9.03326516081631,
+     "aspect_after": NaN
+    },
+    {
+     "seed": 29,
+     "step": 25,
+     "source": "random_step",
+     "tone_MHz": 0.2,
+     "loudness": 0.30615293787318887,
+     "diameter_um": 535.7514317482323,
+     "aspect_before": 43.680984621579356,
+     "aspect_after": 45.63567532984146
+    },
+    {
+     "seed": 29,
+     "step": 26,
+     "source": "random_step",
+     "tone_MHz": 0.4,
+     "loudness": 1.0,
+     "diameter_um": 555.9808183200315,
+     "aspect_before": 45.63567532984146,
+     "aspect_after": 1.4903432710551612
+    },
+    {
+     "seed": 31,
+     "step": 1,
+     "source": "other_hold",
+     "tone_MHz": 0.8,
+     "loudness": 1.0,
+     "diameter_um": 55.08205955359425,
+     "aspect_before": 1.571413041988133,
+     "aspect_after": 1.3800599375058702
+    },
+    {
+     "seed": 36,
+     "step": 23,
+     "source": "other_hold",
+     "tone_MHz": 0.95,
+     "loudness": 1.0,
+     "diameter_um": 94.98801983105929,
+     "aspect_before": 1.5575159606470534,
+     "aspect_after": 1.7797186753129617
+    },
+    {
+     "seed": 36,
+     "step": 24,
+     "source": "other_hold",
+     "tone_MHz": 0.45,
+     "loudness": 1.0,
+     "diameter_um": 162.0140947700626,
+     "aspect_before": 1.7797186753129617,
+     "aspect_after": 3.2220737394220262
+    },
+    {
+     "seed": 36,
+     "step": 29,
+     "source": "other_hold",
+     "tone_MHz": 0.95,
+     "loudness": 1.0,
+     "diameter_um": 1040.3626049515478,
+     "aspect_before": 2.462519915465106,
+     "aspect_after": 3.365275033730751
+    },
+    {
+     "seed": 37,
+     "step": 12,
+     "source": "random_step",
+     "tone_MHz": 1.5,
+     "loudness": 0.3817057817258007,
+     "diameter_um": 49.16518295351669,
+     "aspect_before": 2.0577787025133047,
+     "aspect_after": 2.0243483474683446
+    },
+    {
+     "seed": 37,
+     "step": 13,
+     "source": "random_step",
+     "tone_MHz": 1.3,
+     "loudness": 1.0,
+     "diameter_um": 50.16942322751804,
+     "aspect_before": 2.0243483474683446,
+     "aspect_after": 1.6733409358043818
+    },
+    {
+     "seed": 37,
+     "step": 14,
+     "source": "random_step",
+     "tone_MHz": 0.3,
+     "loudness": 0.8840060826318002,
+     "diameter_um": 53.81238081797415,
+     "aspect_before": 1.6733409358043818,
+     "aspect_after": 2.527612354011564
+    },
+    {
+     "seed": 37,
+     "step": 15,
+     "source": "random_step",
+     "tone_MHz": 0.5,
+     "loudness": 1.0,
+     "diameter_um": 163.7628035138659,
+     "aspect_before": 2.527612354011564,
+     "aspect_after": 4.678301485443986
+    },
+    {
+     "seed": 38,
+     "step": 1,
+     "source": "other_hold",
+     "tone_MHz": 0.45,
+     "loudness": 1.0,
+     "diameter_um": 79.11586078988415,
+     "aspect_before": 1.6687297497057751,
+     "aspect_after": 1.3097232271075883
+    },
+    {
+     "seed": 38,
+     "step": 3,
+     "source": "other_hold",
+     "tone_MHz": 1.4,
+     "loudness": 1.0,
+     "diameter_um": 78.90596780781932,
+     "aspect_before": 1.6274589791535894,
+     "aspect_after": 1.9047631461737675
+    },
+    {
+     "seed": 38,
+     "step": 4,
+     "source": "other_hold",
+     "tone_MHz": 1.9,
+     "loudness": 1.0,
+     "diameter_um": 75.58622107343163,
+     "aspect_before": 1.9047631461737675,
+     "aspect_after": 2.124465165829779
+    },
+    {
+     "seed": 38,
+     "step": 5,
+     "source": "other_hold",
+     "tone_MHz": 0.65,
+     "loudness": 1.0,
+     "diameter_um": 69.71214771502848,
+     "aspect_before": 2.124465165829779,
+     "aspect_after": 1.084228422412299
+    },
+    {
+     "seed": 38,
+     "step": 27,
+     "source": "other_hold",
+     "tone_MHz": 0.2,
+     "loudness": 1.0,
+     "diameter_um": 40.20619216547881,
+     "aspect_before": 1.6408265959501256,
+     "aspect_after": 1.6328998963564867
+    },
+    {
+     "seed": 38,
+     "step": 28,
+     "source": "other_hold",
+     "tone_MHz": 0.25,
+     "loudness": 1.0,
+     "diameter_um": 42.27196492442515,
+     "aspect_before": 1.6328998963564867,
+     "aspect_after": 1.2960984543853415
+    },
+    {
+     "seed": 39,
+     "step": 27,
+     "source": "random_step",
+     "tone_MHz": 1.15,
+     "loudness": 1.0,
+     "diameter_um": 857.6450294165091,
+     "aspect_before": 47.18672389806758,
+     "aspect_after": 25.53706894909118
+    },
+    {
+     "seed": 40,
+     "step": 19,
+     "source": "other_hold",
+     "tone_MHz": 1.9,
+     "loudness": 1.0,
+     "diameter_um": 37.49507570184381,
+     "aspect_before": 979.2584677916869,
+     "aspect_after": 1.7621149379741112
+    },
+    {
+     "seed": 40,
+     "step": 27,
+     "source": "other_hold",
+     "tone_MHz": 1.05,
+     "loudness": 1.0,
+     "diameter_um": 498.74116980328495,
+     "aspect_before": 51.27653648417186,
+     "aspect_after": 86.85232901786941
+    },
+    {
+     "seed": 40,
+     "step": 28,
+     "source": "other_hold",
+     "tone_MHz": 1.85,
+     "loudness": 1.0,
+     "diameter_um": 445.44639962515356,
+     "aspect_before": 86.85232901786941,
+     "aspect_after": 36.22927125127331
+    },
+    {
+     "seed": 40,
+     "step": 29,
+     "source": "other_hold",
+     "tone_MHz": 1.45,
+     "loudness": 1.0,
+     "diameter_um": 504.93497485027586,
+     "aspect_before": 36.22927125127331,
+     "aspect_after": 27.912544406322468
+    },
+    {
+     "seed": 42,
+     "step": 11,
+     "source": "random_step",
+     "tone_MHz": 1.35,
+     "loudness": 0.659382037621144,
+     "diameter_um": 161.92495694963463,
+     "aspect_before": 9.050458402542263,
+     "aspect_after": 4.215317933141902
+    },
+    {
+     "seed": 42,
+     "step": 13,
+     "source": "other_hold",
+     "tone_MHz": 1.95,
+     "loudness": 1.0,
+     "diameter_um": 32.25393886735192,
+     "aspect_before": 2.233375971511568,
+     "aspect_after": 1.5724693429851135
+    },
+    {
+     "seed": 42,
+     "step": 18,
+     "source": "other_hold",
+     "tone_MHz": 0.45,
+     "loudness": 1.0,
+     "diameter_um": 34.41064807039427,
+     "aspect_before": 2.1088442788397783,
+     "aspect_after": 1.32201335632084
+    },
+    {
+     "seed": 45,
+     "step": 20,
+     "source": "random_step",
+     "tone_MHz": 1.85,
+     "loudness": 1.0,
+     "diameter_um": 351.0909284783294,
+     "aspect_before": 10.742747973142244,
+     "aspect_after": 9.137209514470392
+    },
+    {
+     "seed": 45,
+     "step": 22,
+     "source": "random_step",
+     "tone_MHz": 0.65,
+     "loudness": 0.2228757738255559,
+     "diameter_um": 371.76940250103087,
+     "aspect_before": 10.702165887758548,
+     "aspect_after": 3.0314594408279896
+    },
+    {
+     "seed": 45,
+     "step": 27,
+     "source": "random_step",
+     "tone_MHz": 0.4,
+     "loudness": 0.3547697544815719,
+     "diameter_um": 750.1257596756401,
+     "aspect_before": 23.575849761683173,
+     "aspect_after": 23.280049540245386
+    },
+    {
+     "seed": 45,
+     "step": 28,
+     "source": "random_step",
+     "tone_MHz": 1.3,
+     "loudness": 1.0,
+     "diameter_um": 740.2510708435227,
+     "aspect_before": 23.280049540245386,
+     "aspect_after": 19.95726522885369
+    },
+    {
+     "seed": 45,
+     "step": 29,
+     "source": "random_step",
+     "tone_MHz": 1.6,
+     "loudness": 1.0,
+     "diameter_um": 715.9034512216022,
+     "aspect_before": 19.95726522885369,
+     "aspect_after": 20.12157333495329
+    },
+    {
+     "seed": 46,
+     "step": 20,
+     "source": "other_hold",
+     "tone_MHz": 0.35,
+     "loudness": 1.0,
+     "diameter_um": 65.39547959153028,
+     "aspect_before": 1.7266234360899393,
+     "aspect_after": 1.4756003418718167
+    }
+   ]
+  },
+  "cost": {
+   "core_hours_total": 12.016708218034461,
+   "core_hours_per_run_mean": 0.25034808787571794,
+   "simulator_core_hours": 11.689694740389807,
+   "runs_over_400_particles": 13,
+   "share_of_time_in_runs_over_400_particles": 0.8284865791606559,
+   "steps_recomputed_with_a_halved_substep": 0,
+   "of_them_halved_twice": 0,
+   "runs_with_a_recomputed_step": 0,
+   "recomputed_steps": [],
+   "simulator_seconds_discarded": 0.0,
+   "longest_run": {
+    "seed": 41,
+    "particles": 1178,
+    "seconds": 7811.685612044996
+   }
+  }
+ },
+ "second_round": {
+  "runs": 48,
+  "runs_started": 48,
+  "runs_not_finished": [],
+  "runs_by_end": {
+   "all_steps": 47,
+   "no_cluster_in_view": 0,
+   "all_particles_left": 0,
+   "stopped_particle_at_an_end": 0,
+   "stopped_particles_overlap": 1,
+   "stopped_other": 0,
+   "not_finished": 0
+  },
+  "runs_that_ran_all_steps_or_ended_by_rule": 47,
+  "samples": 944,
+  "samples_per_run": 19.666666666666668,
+  "samples_with_a_lost_cluster": 117,
+  "lost_clusters": 160,
+  "stretched_clusters_by_designed_share": {
+   "0": {
+    "clusters": 592,
+    "stretched": 133,
+    "share": 0.22466216216216217
+   },
+   "0.25": {
+    "clusters": 400,
+    "stretched": 73,
+    "share": 0.1825
+   },
+   "0.5": {
+    "clusters": 525,
+    "stretched": 139,
+    "share": 0.26476190476190475
+   },
+   "0.75": {
+    "clusters": 467,
+    "stretched": 100,
+    "share": 0.21413276231263384
+   },
+   "1": {
+    "clusters": 310,
+    "stretched": 57,
+    "share": 0.18387096774193548
+   },
+   "all": {
+    "clusters": 2294,
+    "stretched": 502,
+    "share": 0.21883173496076722
+   }
+  },
+  "samples_by_action": {
+   "random": 505,
+   "line": 147,
+   "cross": 138,
+   "point": 132,
+   "rescue": 22
+  },
+  "designed_steps": 417,
+  "designed_steps_below_2MHz": 117,
+  "designed_steps_below_2MHz_share": 0.2805755395683453,
+  "core_hours_total": 11.595031814793886,
+  "runs_over_400_particles": 13,
+  "core_hours_in_runs_over_400_particles": 9.839311696451672,
+  "share_of_time_in_runs_over_400_particles": 0.848579965420869,
+  "core_seconds_per_run": {
+   "median": 208.21258585649048,
+   "max": 8146.873468468999
+  },
+  "core_hours_for_a_mass_batch": {
+   "runs": 512,
+   "core_hours": 123.68033935780146
+  },
+  "lost_clusters_by_cause": {
+   "left_the_view": 51,
+   "left_at_an_end": 15,
+   "in_view_not_tracked": 94
+  },
+  "lost_in_view_by_wall_strength": [
+   {
+    "from_strength": 0.0,
+    "below_strength": 0.5,
+    "runs": 18,
+    "samples": 360,
+    "samples_with_a_cluster_lost_in_view": 36,
+    "share": 0.1,
+    "clusters_lost_in_view": 46,
+    "samples_with_a_lost_cluster": 59,
+    "clusters_lost": 85
+   },
+   {
+    "from_strength": 0.5,
+    "below_strength": 1.0,
+    "runs": 16,
+    "samples": 304,
+    "samples_with_a_cluster_lost_in_view": 23,
+    "share": 0.0756578947368421,
+    "clusters_lost_in_view": 28,
+    "samples_with_a_lost_cluster": 39,
+    "clusters_lost": 51
+   },
+   {
+    "from_strength": 1.0,
+    "below_strength": 1.5,
+    "runs": 14,
+    "samples": 280,
+    "samples_with_a_cluster_lost_in_view": 15,
+    "share": 0.05357142857142857,
+    "clusters_lost_in_view": 20,
+    "samples_with_a_lost_cluster": 19,
+    "clusters_lost": 24
+   }
+  ],
+  "samples_with_bubbles_leaving_at_an_end": 68,
+  "runs_with_particles_leaving_at_an_end": 33,
+  "particles_that_left_at_an_end": 953,
+  "particles_at_the_start": 13655,
+  "simulator_calls": {
+   "calls": 1401,
+   "ended_by_a_particle_at_an_end": 373,
+   "overhead_share_of_simulation": 0.005121860985323845
+  },
+  "steps_per_run": 20,
+  "by_tone": [
+   {
+    "band_MHz": "< 1",
+    "samples": 219,
+    "with_a_lost_cluster_share": 0.2648401826484018,
+    "with_a_cluster_lost_in_view_share": 0.1506849315068493,
+    "with_bubbles_leaving_share": 0.1643835616438356,
+    "steps_computed": 220,
+    "simulator_core_hours": 7.699622044706909,
+    "share_of_simulator_time": 0.6801291256122447,
+    "median_seconds_per_step": 18.28714140199736
+   },
+   {
+    "band_MHz": "1\u20132",
+    "samples": 264,
+    "with_a_lost_cluster_share": 0.1590909090909091,
+    "with_a_cluster_lost_in_view_share": 0.10984848484848485,
+    "with_bubbles_leaving_share": 0.09848484848484848,
+    "steps_computed": 264,
+    "simulator_core_hours": 1.991273251705271,
+    "share_of_simulator_time": 0.1758947293352385,
+    "median_seconds_per_step": 7.895226606000506
+   },
+   {
+    "band_MHz": "\u2265 2",
+    "samples": 461,
+    "with_a_lost_cluster_share": 0.0368763557483731,
+    "with_a_cluster_lost_in_view_share": 0.026030368763557483,
+    "with_bubbles_leaving_share": 0.013015184381778741,
+    "steps_computed": 461,
+    "simulator_core_hours": 1.6299285806358643,
+    "share_of_simulator_time": 0.14397614505251677,
+    "median_seconds_per_step": 4.143736916987109
+   }
+  ],
+  "random_steps": {
+   "samples": 505,
+   "stem_peak_kPa": {
+    "median": 17.84991495661579,
+    "p5": 9.028396535872249,
+    "p95": 26.842439569252143
+   },
+   "below_6kPa": 4,
+   "below_6kPa_share": 0.007920792079207921,
+   "below_3kPa_share": 0.0039603960396039604,
+   "clusters_over_40um_at_2MHz_and_above_move_um": {
+    "count": 208,
+    "median": 27.400611877441406,
+    "p25": 11.918935298919678,
+    "p75": 51.0899715423584,
+    "min": 0.34071803092956543,
+    "max": 626.7891845703125
+   },
+   "below_2MHz": {
+    "samples": 366,
+    "with_a_lost_cluster": 61,
+    "share": 0.16666666666666666
+   }
+  },
+  "line_holds_aspect_per_step": {
+   "holds": 39,
+   "steps_at_2MHz_and_above": {
+    "count": 136,
+    "median": 1.0521813807886633,
+    "p25": 1.0064824444393146,
+    "p75": 1.2653026897474715,
+    "min": 0.48738130924149253,
+    "max": 6.577547068497372,
+    "below_0p8": 6
+   },
+   "steps_below_2MHz": {
+    "count": 47,
+    "median": 0.8039645612088955,
+    "p25": 0.4564379747341434,
+    "p75": 0.9966438619956997,
+    "min": 0.04037250910470842,
+    "max": 13.623116332720507,
+    "below_0p8": 23
+   }
+  }
+ },
+ "runs": [
+  {
+   "seed": 0,
+   "particles": 358,
+   "designed_share": 0.5,
+   "wall_strength": 0.05829159314627408,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 26,
+   "seconds": 759.3028988470032
+  },
+  {
+   "seed": 1,
+   "particles": 13,
+   "designed_share": 0.75,
+   "wall_strength": 0.5395151488871215,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 32.362718895994476
+  },
+  {
+   "seed": 2,
+   "particles": 520,
+   "designed_share": 0.25,
+   "wall_strength": 0.18082231434342577,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 1957.3690550519968
+  },
+  {
+   "seed": 3,
+   "particles": 403,
+   "designed_share": 0.5,
+   "wall_strength": 1.0233448614124985,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 11,
+   "seconds": 924.637239595002
+  },
+  {
+   "seed": 4,
+   "particles": 749,
+   "designed_share": 0.25,
+   "wall_strength": 1.4582470063525668,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 3059.6210289119917
+  },
+  {
+   "seed": 5,
+   "particles": 44,
+   "designed_share": 0.0,
+   "wall_strength": 0.7687347523059791,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 49.49708495399682
+  },
+  {
+   "seed": 6,
+   "particles": 739,
+   "designed_share": 0.75,
+   "wall_strength": 0.26197111413202706,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 2408.0321178390004
+  },
+  {
+   "seed": 7,
+   "particles": 116,
+   "designed_share": 1.0,
+   "wall_strength": 0.25267186344083775,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 94.38820319299703
+  },
+  {
+   "seed": 8,
+   "particles": 628,
+   "designed_share": 0.0,
+   "wall_strength": 0.19502976737723615,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 3,
+   "seconds": 1595.8209611610073
+  },
+  {
+   "seed": 9,
+   "particles": 649,
+   "designed_share": 0.0,
+   "wall_strength": 0.9748393978822953,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 1801.4080781079974
+  },
+  {
+   "seed": 10,
+   "particles": 17,
+   "designed_share": 1.0,
+   "wall_strength": 0.8680194445061693,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 38.44061910000164
+  },
+  {
+   "seed": 11,
+   "particles": 45,
+   "designed_share": 0.75,
+   "wall_strength": 0.8273074987975114,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 52.86858129600296
+  },
+  {
+   "seed": 12,
+   "particles": 509,
+   "designed_share": 0.0,
+   "wall_strength": 0.5903939411357443,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 36,
+   "seconds": 1960.3407980570046
+  },
+  {
+   "seed": 13,
+   "particles": 205,
+   "designed_share": 0.75,
+   "wall_strength": 0.7009181233576098,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 6,
+   "seconds": 192.30311413899472
+  },
+  {
+   "seed": 14,
+   "particles": 49,
+   "designed_share": 0.25,
+   "wall_strength": 0.3752523965942244,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 18,
+   "seconds": 53.01802607200807
+  },
+  {
+   "seed": 15,
+   "particles": 232,
+   "designed_share": 0.75,
+   "wall_strength": 0.3786625925975185,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 22,
+   "seconds": 347.9289105150092
+  },
+  {
+   "seed": 16,
+   "particles": 142,
+   "designed_share": 0.75,
+   "wall_strength": 1.3326561927498508,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 10,
+   "seconds": 139.32313538600283
+  },
+  {
+   "seed": 17,
+   "particles": 79,
+   "designed_share": 0.75,
+   "wall_strength": 0.24257161254365267,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 74.299093196998
+  },
+  {
+   "seed": 18,
+   "particles": 40,
+   "designed_share": 0.0,
+   "wall_strength": 0.8725458912130771,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 1,
+   "seconds": 48.439027479005745
+  },
+  {
+   "seed": 19,
+   "particles": 266,
+   "designed_share": 0.75,
+   "wall_strength": 0.3610321950693903,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 242.96267009900475
+  },
+  {
+   "seed": 20,
+   "particles": 438,
+   "designed_share": 0.5,
+   "wall_strength": 1.1376688583432784,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 18,
+   "seconds": 1118.8741538680042
+  },
+  {
+   "seed": 21,
+   "particles": 561,
+   "designed_share": 0.5,
+   "wall_strength": 0.6625891149414775,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 2852.3316136130015
+  },
+  {
+   "seed": 22,
+   "particles": 505,
+   "designed_share": 0.75,
+   "wall_strength": 1.0519189045909285,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 18,
+   "seconds": 1693.789171905999
+  },
+  {
+   "seed": 23,
+   "particles": 237,
+   "designed_share": 1.0,
+   "wall_strength": 0.6901468614096611,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 304.0752681580052
+  },
+  {
+   "seed": 24,
+   "particles": 211,
+   "designed_share": 0.5,
+   "wall_strength": 0.03848786081032196,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 46,
+   "seconds": 232.44401477499923
+  },
+  {
+   "seed": 25,
+   "particles": 49,
+   "designed_share": 0.25,
+   "wall_strength": 1.1534883368846727,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 55.12818780000089
+  },
+  {
+   "seed": 26,
+   "particles": 259,
+   "designed_share": 0.0,
+   "wall_strength": 0.4735570866338467,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 10,
+   "seconds": 529.479870273004
+  },
+  {
+   "seed": 27,
+   "particles": 121,
+   "designed_share": 1.0,
+   "wall_strength": 1.2590386271269935,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 96,
+   "seconds": 75.91987319100008
+  },
+  {
+   "seed": 28,
+   "particles": 943,
+   "designed_share": 0.0,
+   "wall_strength": 0.7303241134574956,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 57,
+   "seconds": 4758.332927732001
+  },
+  {
+   "seed": 29,
+   "particles": 301,
+   "designed_share": 0.25,
+   "wall_strength": 0.8541592507746275,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 183,
+   "seconds": 638.8955600570043
+  },
+  {
+   "seed": 30,
+   "particles": 155,
+   "designed_share": 0.5,
+   "wall_strength": 1.2387781317544322,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 10,
+   "seconds": 138.3592676190019
+  },
+  {
+   "seed": 31,
+   "particles": 114,
+   "designed_share": 1.0,
+   "wall_strength": 0.046764776975235456,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 88.61036491699633
+  },
+  {
+   "seed": 32,
+   "particles": 20,
+   "designed_share": 0.75,
+   "wall_strength": 0.3931074678945844,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 36.98185971500061
+  },
+  {
+   "seed": 33,
+   "particles": 64,
+   "designed_share": 0.5,
+   "wall_strength": 0.04348830892603328,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 4,
+   "seconds": 59.193667275001644
+  },
+  {
+   "seed": 34,
+   "particles": 243,
+   "designed_share": 0.5,
+   "wall_strength": 1.2749419135575712,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 54,
+   "seconds": 235.95984786300687
+  },
+  {
+   "seed": 35,
+   "particles": 20,
+   "designed_share": 0.0,
+   "wall_strength": 1.4488284041261215,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 38.007223117005196
+  },
+  {
+   "seed": 36,
+   "particles": 337,
+   "designed_share": 0.5,
+   "wall_strength": 0.9527186160759208,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 78,
+   "seconds": 748.2485778129922
+  },
+  {
+   "seed": 37,
+   "particles": 131,
+   "designed_share": 0.25,
+   "wall_strength": 1.3150546630933748,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 139.678097919008
+  },
+  {
+   "seed": 38,
+   "particles": 793,
+   "designed_share": 1.0,
+   "wall_strength": 1.1440367636811724,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 41,
+   "seconds": 3898.2105857040006
+  },
+  {
+   "seed": 39,
+   "particles": 109,
+   "designed_share": 0.25,
+   "wall_strength": 1.3235977951520637,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 90.7592129889963
+  },
+  {
+   "seed": 40,
+   "particles": 28,
+   "designed_share": 1.0,
+   "wall_strength": 0.23302329450179982,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 43.9621333390096
+  },
+  {
+   "seed": 41,
+   "particles": 1178,
+   "designed_share": 0.0,
+   "wall_strength": 1.3235436347447591,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 2,
+   "seconds": 7811.685612044996
+  },
+  {
+   "seed": 42,
+   "particles": 83,
+   "designed_share": 0.75,
+   "wall_strength": 0.7794460517403845,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 1,
+   "seconds": 65.44331899299868
+  },
+  {
+   "seed": 43,
+   "particles": 278,
+   "designed_share": 0.0,
+   "wall_strength": 0.06368057105677888,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 567.7791674879991
+  },
+  {
+   "seed": 44,
+   "particles": 14,
+   "designed_share": 0.25,
+   "wall_strength": 0.10522365683457252,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 1,
+   "seconds": 31.67356775100052
+  },
+  {
+   "seed": 45,
+   "particles": 92,
+   "designed_share": 0.25,
+   "wall_strength": 0.9447240696393573,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 72.87184153399721
+  },
+  {
+   "seed": 46,
+   "particles": 195,
+   "designed_share": 0.5,
+   "wall_strength": 0.5054202420879954,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 35,
+   "seconds": 125.61075032700319
+  },
+  {
+   "seed": 47,
+   "particles": 373,
+   "designed_share": 0.0,
+   "wall_strength": 0.29653823986559935,
+   "steps_done": 30,
+   "ended": "all_steps",
+   "particles_left": 0,
+   "seconds": 975.4804852460074
+  }
+ ],
+ "clean_long_line_holds": {
+  "rule": "designed holds with perturbation 0, line or turned line trap, aimed at a cluster of at least 30 um, at least 10 consecutive steps computed; in the batch itself only holds of the high-frequency class",
+  "groups": [
+   {
+    "tones": "round2_fixed",
+    "wall_strength": 0.0,
+    "holds": 13,
+    "aspect_after_10_steps_over_start": {
+     "count": 13,
+     "median": 2.4064942258672173,
+     "p25": 1.9067103835654853,
+     "p75": 2.8488814106682048,
+     "min": 1.5002069236591977,
+     "max": 5.322420468769749
+    },
+    "holds_over_1p5": 13,
+    "holds_over_1p2": 13,
+    "first_hold_of_the_run": {
+     "count": 5,
+     "median": 1.8328619878893024,
+     "p25": 1.602961122645647,
+     "p75": 2.2535132544117658,
+     "min": 1.5002069236591977,
+     "max": 2.690288465150334
+    },
+    "later_holds": {
+     "count": 8,
+     "median": 2.644555873500402,
+     "p25": 2.310746898506893,
+     "p75": 3.9557004627106167,
+     "min": 1.9067103835654853,
+     "max": 5.322420468769749
+    }
+   },
+   {
+    "tones": "round2_fixed",
+    "wall_strength": 1.0,
+    "holds": 13,
+    "aspect_after_10_steps_over_start": {
+     "count": 13,
+     "median": 2.470672893416155,
+     "p25": 1.854584253748128,
+     "p75": 3.3899854467894195,
+     "min": 1.5382571294719745,
+     "max": 5.8812746042242745
+    },
+    "holds_over_1p5": 13,
+    "holds_over_1p2": 13,
+    "first_hold_of_the_run": {
+     "count": 5,
+     "median": 1.6825754074844712,
+     "p25": 1.6645323410321364,
+     "p75": 2.2998619406542753,
+     "min": 1.5382571294719745,
+     "max": 2.470672893416155
+    },
+    "later_holds": {
+     "count": 8,
+     "median": 3.201433058028117,
+     "p25": 2.5581961082239753,
+     "p75": 4.093723151685537,
+     "min": 1.854584253748128,
+     "max": 5.8812746042242745
+    }
+   },
+   {
+    "tones": "round2_drawn",
+    "wall_strength": 0.0,
+    "holds": 13,
+    "aspect_after_10_steps_over_start": {
+     "count": 13,
+     "median": 1.2690335517664788,
+     "p25": 0.31701997793265957,
+     "p75": 1.800944916933756,
+     "min": 0.028099541523435762,
+     "max": 6.225692195427025
+    },
+    "holds_over_1p5": 5,
+    "holds_over_1p2": 8,
+    "first_hold_of_the_run": {
+     "count": 5,
+     "median": 1.233408086332671,
+     "p25": 0.6401901868171441,
+     "p75": 1.800944916933756,
+     "min": 0.1682387972775181,
+     "max": 2.293421045215276
+    },
+    "later_holds": {
+     "count": 8,
+     "median": 1.380295542973276,
+     "p25": 0.28695836374463907,
+     "p75": 2.4715969882983053,
+     "min": 0.028099541523435762,
+     "max": 6.225692195427025
+    }
+   },
+   {
+    "tones": "round2_drawn",
+    "wall_strength": 1.0,
+    "holds": 13,
+    "aspect_after_10_steps_over_start": {
+     "count": 13,
+     "median": 1.4207867594188643,
+     "p25": 1.0013560947570386,
+     "p75": 2.238044601530352,
+     "min": 0.4586248954660284,
+     "max": 66.33432818726466
+    },
+    "holds_over_1p5": 6,
+    "holds_over_1p2": 9,
+    "first_hold_of_the_run": {
+     "count": 5,
+     "median": 1.0013560947570386,
+     "p25": 0.8245820716672819,
+     "p75": 1.330366499815806,
+     "min": 0.4586248954660284,
+     "max": 1.372760299149345
+    },
+    "later_holds": {
+     "count": 8,
+     "median": 2.022850793778677,
+     "p25": 1.6197595793390178,
+     "p75": 2.4103570062839523,
+     "min": 0.8684900146849706,
+     "max": 66.33432818726466
+    }
+   },
+   {
+    "tones": "round3_high",
+    "wall_strength": 0.0,
+    "holds": 14,
+    "aspect_after_10_steps_over_start": {
+     "count": 14,
+     "median": 2.9745844314038328,
+     "p25": 2.134182586607751,
+     "p75": 5.611312299079615,
+     "min": 1.380688583719404,
+     "max": 243.75975824200782
+    },
+    "holds_over_1p5": 13,
+    "holds_over_1p2": 14,
+    "first_hold_of_the_run": {
+     "count": 3,
+     "median": 1.6608332437747497,
+     "p25": 1.5808109085532174,
+     "p75": 2.1213460904063255,
+     "min": 1.500788573331685,
+     "max": 2.581858937037901
+    },
+    "later_holds": {
+     "count": 11,
+     "median": 4.233312456665975,
+     "p25": 2.6329868455981664,
+     "p75": 7.277339564217106,
+     "min": 1.380688583719404,
+     "max": 243.75975824200782
+    }
+   },
+   {
+    "tones": "round3_high",
+    "wall_strength": 1.0,
+    "holds": 15,
+    "aspect_after_10_steps_over_start": {
+     "count": 15,
+     "median": 2.317465507844807,
+     "p25": 1.9651991345893096,
+     "p75": 5.227165768678653,
+     "min": 1.2356041996606,
+     "max": 336.4965968348475
+    },
+    "holds_over_1p5": 13,
+    "holds_over_1p2": 15,
+    "first_hold_of_the_run": {
+     "count": 3,
+     "median": 1.81661182621506,
+     "p25": 1.7061285328246747,
+     "p75": 2.0670386670299337,
+     "min": 1.5956452394342893,
+     "max": 2.317465507844807
+    },
+    "later_holds": {
+     "count": 12,
+     "median": 3.313411987285601,
+     "p25": 2.1634352807839097,
+     "p75": 5.8628372414863,
+     "min": 1.2356041996606,
+     "max": 336.4965968348475
+    }
+   },
+   {
+    "tones": "batch",
+    "wall_strength": null,
+    "holds": 1,
+    "aspect_after_10_steps_over_start": {
+     "count": 1,
+     "median": 2.231296365509322,
+     "p25": 2.231296365509322,
+     "p75": 2.231296365509322,
+     "min": 2.231296365509322,
+     "max": 2.231296365509322
+    },
+    "holds_over_1p5": 1,
+    "holds_over_1p2": 1,
+    "first_hold_of_the_run": {
+     "count": 0
+    },
+    "later_holds": {
+     "count": 1,
+     "median": 2.231296365509322,
+     "p25": 2.231296365509322,
+     "p75": 2.231296365509322,
+     "min": 2.231296365509322,
+     "max": 2.231296365509322
+    }
+   }
+  ]
+ },
+ "all_holds": [
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 0,
+   "kind": "line",
+   "first_step": 7,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.8821555382990074,
+   "wall_strength": 0.05829159314627408,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": true,
+   "particles": 27,
+   "diameter_um": 36.19826774357414,
+   "aspect": [
+    0.9091231688280772,
+    0.9735826423921137
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 0,
+   "kind": "cross",
+   "first_step": 8,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.01723541543725804,
+   "wall_strength": 0.05829159314627408,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.3,
+    2.45,
+    2.6,
+    2.4,
+    2.1,
+    2.45,
+    2.3,
+    2.6
+   ],
+   "high_tone": true,
+   "particles": 86,
+   "diameter_um": 50.73482039579217,
+   "aspect": [
+    0.9904319411740424,
+    1.1973796978748692,
+    1.268426596412729,
+    1.4024779455294571,
+    1.4637220863635927,
+    1.4789574697439813,
+    1.517921012793641,
+    1.548368376361933,
+    1.6277382703496366
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "point",
+   "first_step": 5,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 15.660348010216323,
+   "aspect": [
+    1.4279271794742836,
+    0.5777172230922353
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "line",
+   "first_step": 6,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.3162250629167499,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": false,
+   "particles": 4,
+   "diameter_um": 16.008050780054784,
+   "aspect": [
+    0.7029470390087152,
+    1.15773326666969
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "cross",
+   "first_step": 8,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.0,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    2.5,
+    2.35,
+    2.7,
+    2.55,
+    2.55,
+    2.75,
+    2.55,
+    2.5
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 15.17965416613771,
+   "aspect": [
+    0.6983710613367518,
+    1.091417946966699,
+    21.224353213435872,
+    50.668062799469354,
+    108.50979612642169,
+    58.95700550860738,
+    21.410390131999414,
+    204.11860009353717,
+    80.18730007141406,
+    9.798505346753764
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "point",
+   "first_step": 19,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.2715865349701827,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4,
+    2.25,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 19.452913347051982,
+   "aspect": [
+    1.0356306337483387,
+    0.9605283241115886,
+    0.9989011085572062,
+    0.9563615240094883
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "cross",
+   "first_step": 22,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.5,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 14.57522566094583,
+   "aspect": [
+    0.6283217562708725,
+    0.828589288567555,
+    0.9417559414915104,
+    0.9830003574723866
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 1,
+   "kind": "point",
+   "first_step": 29,
+   "steps": 1,
+   "drawn_steps": 3,
+   "perturbation": 0.06282553031959026,
+   "wall_strength": 0.5395151488871215,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 15.43213246193246,
+   "aspect": [
+    0.7972496479635055,
+    1.2125693906308028
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 2,
+   "kind": "cross",
+   "first_step": 22,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 0.18082231434342577,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.45
+   ],
+   "high_tone": false,
+   "particles": 286,
+   "diameter_um": 77.49915109174125,
+   "aspect": [
+    1.0335346927276254,
+    0.9603637680588426
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 3,
+   "kind": "line",
+   "first_step": 3,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.007353974600747715,
+   "wall_strength": 1.0233448614124985,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.95,
+    0.65,
+    1.1,
+    0.8
+   ],
+   "high_tone": false,
+   "particles": 199,
+   "diameter_um": 61.443496638462165,
+   "aspect": [
+    1.0659302158219028,
+    1.2747844085114013,
+    0.6296941588416362,
+    0.3378856571198325,
+    0.2721483179064976
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 3,
+   "kind": "point",
+   "first_step": 26,
+   "steps": 4,
+   "drawn_steps": 10,
+   "perturbation": 0.35545012598794457,
+   "wall_strength": 1.0233448614124985,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.1,
+    2.05,
+    2.0,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 199,
+   "diameter_um": 329.53693806324645,
+   "aspect": [
+    0.4955373914402526,
+    0.40127264758601927,
+    0.3751274149436853,
+    0.36262617566483235,
+    0.36694052517481274
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 4,
+   "kind": "cross",
+   "first_step": 9,
+   "steps": 10,
+   "drawn_steps": 10,
+   "perturbation": 0.0,
+   "wall_strength": 1.4582470063525668,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    2.15,
+    2.05,
+    2.6,
+    2.45,
+    2.55,
+    2.45,
+    2.75,
+    2.55,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 158,
+   "diameter_um": 89.20551823964264,
+   "aspect": [
+    1.3105432177374734,
+    2.9999018001360054,
+    3.050471533591236,
+    2.870384020509884,
+    3.206608325909577,
+    3.1645928926198033,
+    3.1274792244350214,
+    3.0300900642132227,
+    3.0796390986833737,
+    3.0942321758027087,
+    2.924210318580516
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 4,
+   "kind": "line",
+   "first_step": 20,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.0,
+   "wall_strength": 1.4582470063525668,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.4,
+    2.15,
+    1.5,
+    1.65,
+    0.5,
+    2.55,
+    2.4,
+    2.0,
+    1.5
+   ],
+   "high_tone": false,
+   "particles": 158,
+   "diameter_um": 141.7981578957235,
+   "aspect": [
+    0.9592482556807332,
+    1.835623229951323,
+    2.5622929307994147,
+    2.320676252284557,
+    2.11247441540193,
+    1.5580683216758586,
+    1.6821672563225467,
+    1.478458562016382,
+    1.3069775799640857,
+    1.5512719990686432
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 6,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.6935960210708403,
+   "wall_strength": 0.26197111413202706,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.55,
+    2.65,
+    2.4,
+    2.25,
+    2.55,
+    2.55,
+    2.2,
+    2.4,
+    2.0,
+    2.3,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 28,
+   "diameter_um": 33.786493970141734,
+   "aspect": [
+    0.9743468948052617,
+    1.2970869141830539,
+    1.4260254118656617,
+    1.1762921085549651,
+    1.1300247857641241,
+    1.1318290544093998,
+    1.4073383111279265,
+    1.3309714081468316,
+    1.5489466576544801,
+    1.6325655597347142,
+    1.5520891038833937,
+    1.8262061297932832,
+    1.1862539827230345
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 6,
+   "kind": "point",
+   "first_step": 12,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.26197111413202706,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.5,
+    1.95,
+    0.2
+   ],
+   "high_tone": false,
+   "particles": 28,
+   "diameter_um": 37.31970651496215,
+   "aspect": [
+    1.1862539827230345,
+    2.5514822437492675,
+    1.1603880790513381,
+    0.3030252903508323
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 6,
+   "kind": "line",
+   "first_step": 15,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.6305499546829407,
+   "wall_strength": 0.26197111413202706,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.75,
+    2.2,
+    2.35
+   ],
+   "high_tone": true,
+   "particles": 278,
+   "diameter_um": 70.91778485761009,
+   "aspect": [
+    0.9200852810356303,
+    1.049124316909494,
+    1.0810411468782233,
+    1.1267926176833991
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 6,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.0,
+   "wall_strength": 0.26197111413202706,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05,
+    2.4,
+    2.2,
+    2.25,
+    2.05,
+    2.65,
+    2.55,
+    2.35,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 30.074925387353876,
+   "aspect": [
+    1.4597062474325684,
+    0.6520760030831299,
+    0.8795010846585025,
+    1.0382768110943503,
+    1.235017030191344,
+    1.4232678932576963,
+    0.9304980863507488,
+    0.9266837855730657,
+    1.4329536079266538,
+    1.1635916550543541
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 6,
+   "kind": "cross",
+   "first_step": 27,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.05446258633264833,
+   "wall_strength": 0.26197111413202706,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 20.934199927233486,
+   "aspect": [
+    0.8594080196916569,
+    0.8725595059140294
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.035645497219904954,
+   "wall_strength": 0.25267186344083775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.15,
+    2.35,
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 8,
+   "diameter_um": 22.081364224805274,
+   "aspect": [
+    0.9848840572534598,
+    1.1845569628831771,
+    1.149756351306291,
+    1.258969306393849,
+    1.4822001179548423
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "cross",
+   "first_step": 4,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.0,
+   "wall_strength": 0.25267186344083775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    2.6,
+    2.25,
+    2.35,
+    2.75,
+    2.2,
+    2.35,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 8,
+   "diameter_um": 26.76200534617896,
+   "aspect": [
+    0.6746727300088278,
+    1.1304167473284341,
+    1.3174663670870217,
+    1.3137751248962806,
+    1.3389641163859562,
+    1.34938061420785,
+    1.340463831836187,
+    1.3544086539524585,
+    1.536040610834722
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "point",
+   "first_step": 12,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 0.25267186344083775,
+   "tone": "fixed",
+   "tones_MHz": [
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 72,
+   "diameter_um": 58.75247759449074,
+   "aspect": [
+    0.9790646125928774,
+    0.9853018253483604
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "cross",
+   "first_step": 13,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.5867416322016826,
+   "wall_strength": 0.25267186344083775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.1,
+    2.1,
+    2.35,
+    2.55,
+    2.3,
+    2.45,
+    2.35,
+    2.7
+   ],
+   "high_tone": true,
+   "particles": 72,
+   "diameter_um": 54.35845440944451,
+   "aspect": [
+    1.0149174336974798,
+    1.2058959679889723,
+    1.5005010004408332,
+    1.5513142718483444,
+    1.6740281547180766,
+    1.7080886653419765,
+    1.6629259748385894,
+    1.7546529683068885,
+    1.7823055341426768,
+    1.687317598758118
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "point",
+   "first_step": 22,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.5756896964370337,
+   "wall_strength": 0.25267186344083775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 72,
+   "diameter_um": 55.38820728551331,
+   "aspect": [
+    0.5926566526278219,
+    1.3543255814737052
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 7,
+   "kind": "cross",
+   "first_step": 23,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.5961056673889571,
+   "wall_strength": 0.25267186344083775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35,
+    2.2,
+    2.3,
+    2.6,
+    2.5,
+    2.7,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 12,
+   "diameter_um": 26.833988999923427,
+   "aspect": [
+    1.231606486614672,
+    1.365896623672466,
+    1.5570952665147813,
+    1.5003954638826626,
+    1.4291273602568446,
+    1.2960571351102883,
+    1.407453932524301,
+    1.4425694634902988
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 10,
+   "kind": "point",
+   "first_step": 0,
+   "steps": 11,
+   "drawn_steps": 11,
+   "perturbation": 0.9181044756123841,
+   "wall_strength": 0.8680194445061693,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.45,
+    2.4,
+    0.95,
+    2.75,
+    1.9,
+    1.6,
+    1.05,
+    1.65,
+    2.7,
+    1.6
+   ],
+   "high_tone": false,
+   "particles": 8,
+   "diameter_um": 23.38912778994717,
+   "aspect": [
+    1.1053493684177906,
+    1.1599048933291702,
+    0.9927999350676654,
+    0.7803009144571813,
+    0.6932611899274047,
+    0.8669461648115336,
+    0.7892653309894956,
+    1.2121538859697951,
+    1.1816434351084877,
+    0.1924176502425745,
+    1.0322666850663011,
+    1.3819358674132003
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 10,
+   "kind": "line",
+   "first_step": 11,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.7228555905546197,
+   "wall_strength": 0.8680194445061693,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.75
+   ],
+   "high_tone": false,
+   "particles": 8,
+   "diameter_um": 32.18263533100368,
+   "aspect": [
+    1.3819358674132003,
+    0.39472878729799793
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 10,
+   "kind": "cross",
+   "first_step": 12,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.958711148287564,
+   "wall_strength": 0.8680194445061693,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.25,
+    2.55,
+    2.45,
+    2.1,
+    2.6,
+    2.15,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 1,
+   "diameter_um": NaN,
+   "aspect": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 10,
+   "kind": "point",
+   "first_step": 20,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.5751943490050336,
+   "wall_strength": 0.8680194445061693,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05,
+    2.4,
+    2.05,
+    2.4,
+    2.5,
+    2.75,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 1,
+   "diameter_um": NaN,
+   "aspect": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 10,
+   "kind": "cross",
+   "first_step": 27,
+   "steps": 3,
+   "drawn_steps": 12,
+   "perturbation": 0.8704196366147818,
+   "wall_strength": 0.8680194445061693,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.75,
+    2.6,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 8,
+   "diameter_um": 22.125322391097292,
+   "aspect": [
+    0.8979719064909956,
+    0.9057167166845395,
+    0.9330211361211075,
+    0.8518905209494297
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 11,
+   "kind": "point",
+   "first_step": 4,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.9216070959744329,
+   "wall_strength": 0.8273074987975114,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.3,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 16,
+   "diameter_um": 25.789054044317783,
+   "aspect": [
+    0.9045718414636887,
+    0.9217906054811371,
+    0.9926416521577034,
+    1.0415454877892292
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 11,
+   "kind": "cross",
+   "first_step": 7,
+   "steps": 10,
+   "drawn_steps": 10,
+   "perturbation": 0.0697080434902243,
+   "wall_strength": 0.8273074987975114,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.65,
+    2.5,
+    2.3,
+    2.7,
+    2.7,
+    2.45,
+    2.45,
+    2.5,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 16,
+   "diameter_um": 26.771066075943533,
+   "aspect": [
+    0.9601116914467049,
+    0.9851863979309495,
+    1.0968673772087532,
+    1.157370798957559,
+    1.2748107216391082,
+    1.6978374690083762,
+    1.7475296564323846,
+    1.9749714625903976,
+    2.10695305328977,
+    2.1052701959096556,
+    1.8095961543031291
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 11,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 0.8273074987975114,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55
+   ],
+   "high_tone": true,
+   "particles": 16,
+   "diameter_um": 32.63140267407227,
+   "aspect": [
+    0.7248984662502885,
+    1.1809328559222407
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 11,
+   "kind": "line",
+   "first_step": 21,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.3585419999656052,
+   "wall_strength": 0.8273074987975114,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.75,
+    2.15,
+    2.45,
+    2.25,
+    2.25,
+    2.55,
+    2.45,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 16,
+   "diameter_um": 29.819485926760223,
+   "aspect": [
+    1.2048659644238338,
+    1.206693344542799,
+    1.2021100610846234,
+    1.2056608171710148,
+    1.2259797894424478,
+    1.2202516351658506,
+    1.2119319733740819,
+    1.1982446330114473,
+    1.2048520623349606
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 13,
+   "kind": "cross",
+   "first_step": 14,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 0.7009181233576098,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 13.294238114508588,
+   "aspect": [
+    1.5905556061628188,
+    1.161633656945427
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 13,
+   "kind": "line",
+   "first_step": 15,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.4936938454492369,
+   "wall_strength": 0.7009181233576098,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.95,
+    1.3,
+    1.6
+   ],
+   "high_tone": false,
+   "particles": 179,
+   "diameter_um": 60.94126788564877,
+   "aspect": [
+    1.038481512376656,
+    0.9411019204045479,
+    0.9342535291254132,
+    1.0113066530569057
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 13,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.7009181233576098,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.5,
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 179,
+   "diameter_um": 69.86762140211658,
+   "aspect": [
+    1.0113066530569057,
+    1.013144514378554,
+    1.0225443527268734,
+    1.02850300703566
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 13,
+   "kind": "line",
+   "first_step": 23,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.34659140179076775,
+   "wall_strength": 0.7009181233576098,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7,
+    2.4,
+    2.05,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 179,
+   "diameter_um": 73.6516420154082,
+   "aspect": [
+    0.9762011205912117,
+    1.1294379001303971,
+    1.4040333829058196,
+    1.3650445170830856,
+    1.4651881858106843
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 13,
+   "kind": "cross",
+   "first_step": 28,
+   "steps": 2,
+   "drawn_steps": 7,
+   "perturbation": 0.057391557340652044,
+   "wall_strength": 0.7009181233576098,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 179,
+   "diameter_um": 74.07141988596173,
+   "aspect": [
+    0.7186133541943439,
+    0.8304528043273357,
+    0.9200583050032608
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 14,
+   "kind": "line",
+   "first_step": 16,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 0.3752523965942244,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.15,
+    2.05,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 2,
+   "diameter_um": NaN,
+   "aspect": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 15,
+   "kind": "point",
+   "first_step": 1,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.20308256970765193,
+   "wall_strength": 0.3786625925975185,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.75,
+    2.55
+   ],
+   "high_tone": true,
+   "particles": 11,
+   "diameter_um": 27.729194051065672,
+   "aspect": [
+    1.2896464114233241,
+    1.165671816388963,
+    1.1966713552697925,
+    1.3312842408962768
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 15,
+   "kind": "cross",
+   "first_step": 4,
+   "steps": 11,
+   "drawn_steps": 11,
+   "perturbation": 0.0,
+   "wall_strength": 0.3786625925975185,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    2.7,
+    2.75,
+    2.55,
+    2.25,
+    2.75,
+    2.6,
+    2.2,
+    2.0,
+    2.05,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 11,
+   "diameter_um": 28.053949411398843,
+   "aspect": [
+    0.7511543885825298,
+    0.8072828694366423,
+    0.9117068577933408,
+    1.0629784089092924,
+    1.1640472221340679,
+    1.2582217673055833,
+    1.288836747386938,
+    1.3148680407181514,
+    1.3455233450415909,
+    1.5605289342604813,
+    1.7254308908515947,
+    1.6940950828255605
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 15,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.04474352026071016,
+   "wall_strength": 0.3786625925975185,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 27.791409893841273,
+   "aspect": [
+    0.7697524702113971,
+    0.7563226624779287
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 15,
+   "kind": "line",
+   "first_step": 19,
+   "steps": 10,
+   "drawn_steps": 10,
+   "perturbation": 0.4294515332073654,
+   "wall_strength": 0.3786625925975185,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.45,
+    0.5,
+    2.6,
+    0.35,
+    0.9,
+    1.6,
+    1.4,
+    1.85,
+    2.3,
+    0.3
+   ],
+   "high_tone": false,
+   "particles": 15,
+   "diameter_um": 27.559575556607818,
+   "aspect": [
+    0.7563226624779287,
+    0.5412595059149057,
+    0.7270192177207777,
+    0.7313438925172607,
+    0.8780856311566929,
+    0.9853269607632908,
+    1.2931072727869002,
+    1.1541815490294856,
+    0.881920619031102,
+    1.1547369897950535,
+    1.108913594970017
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 15,
+   "kind": "point",
+   "first_step": 29,
+   "steps": 1,
+   "drawn_steps": 9,
+   "perturbation": 0.016393691084108153,
+   "wall_strength": 0.3786625925975185,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 30.72015203984785,
+   "aspect": [
+    1.108913594970017,
+    1.250093458221731
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 16,
+   "kind": "point",
+   "first_step": 0,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.6827986466843288,
+   "wall_strength": 1.3326561927498508,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7,
+    2.35,
+    2.55,
+    2.05,
+    2.3,
+    2.1,
+    2.55,
+    2.55,
+    2.5,
+    2.4,
+    2.45,
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 44,
+   "diameter_um": 43.47168729331988,
+   "aspect": [
+    1.0698473651784857,
+    1.0736268241943432,
+    1.020936289382859,
+    1.011998030602643,
+    0.9749743821718104,
+    1.0707016752117728,
+    0.9964833488606282,
+    1.0251032838283296,
+    1.0050902434669975,
+    0.9677077186051197,
+    0.9313453328606403,
+    0.8663898736730066,
+    0.8211142852417708
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 16,
+   "kind": "cross",
+   "first_step": 15,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.698285069380872,
+   "wall_strength": 1.3326561927498508,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": true,
+   "particles": 44,
+   "diameter_um": 38.96525368261458,
+   "aspect": [
+    1.0877586025054637,
+    1.07115767356042
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 16,
+   "kind": "line",
+   "first_step": 18,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.3202080951554843,
+   "wall_strength": 1.3326561927498508,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 44,
+   "diameter_um": 44.10830909861143,
+   "aspect": [
+    0.9412059255163745,
+    1.1774589122469208,
+    1.3714895994802612
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 16,
+   "kind": "point",
+   "first_step": 20,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.6719513078582173,
+   "wall_strength": 1.3326561927498508,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.95,
+    2.05,
+    1.9,
+    0.95,
+    0.35,
+    0.75,
+    1.3,
+    0.65,
+    2.5
+   ],
+   "high_tone": false,
+   "particles": 5,
+   "diameter_um": 19.299451182391905,
+   "aspect": [
+    0.7879320114454874,
+    0.8662450351618779,
+    1.10040790311048,
+    0.7006497183350797,
+    1.1542712264217048,
+    1.7720851136721956,
+    0.9115959006700849,
+    1.5081577734015823,
+    0.477700299493926,
+    0.44978564744422145
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 17,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.22746080776387978,
+   "wall_strength": 0.24257161254365267,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.8,
+    2.4,
+    1.6,
+    1.1
+   ],
+   "high_tone": false,
+   "particles": 19,
+   "diameter_um": 29.547592177284468,
+   "aspect": [
+    1.2663015815543253,
+    0.7626051506592171,
+    0.9116018891294009,
+    1.0251859605629507,
+    0.8806134721646318
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 17,
+   "kind": "cross",
+   "first_step": 6,
+   "steps": 6,
+   "drawn_steps": 6,
+   "perturbation": 0.17028032372186463,
+   "wall_strength": 0.24257161254365267,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    2.25,
+    2.7,
+    2.5,
+    2.2,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 19,
+   "diameter_um": 30.59693025435908,
+   "aspect": [
+    0.9780862132115342,
+    1.0773012626700695,
+    1.191460986076918,
+    1.220255223389419,
+    1.2108931082088223,
+    1.2296561603704064,
+    1.342047401554394
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 17,
+   "kind": "point",
+   "first_step": 17,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 0.24257161254365267,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.75,
+    1.85,
+    2.1,
+    2.3
+   ],
+   "high_tone": false,
+   "particles": 19,
+   "diameter_um": 1285.914723629645,
+   "aspect": [
+    0.7882879905358314,
+    0.6271994860223038,
+    0.6475126251733735,
+    0.6369009188516569,
+    0.6551616209744866
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 17,
+   "kind": "cross",
+   "first_step": 22,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.19147664690338695,
+   "wall_strength": 0.24257161254365267,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 19,
+   "diameter_um": 828.0346836649283,
+   "aspect": [
+    1.5453793989745552,
+    1.5057809008662433,
+    1.4863651431294762
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 17,
+   "kind": "point",
+   "first_step": 24,
+   "steps": 6,
+   "drawn_steps": 7,
+   "perturbation": 0.8088323590123877,
+   "wall_strength": 0.24257161254365267,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.45,
+    0.55,
+    2.35,
+    1.75,
+    0.65,
+    2.55
+   ],
+   "high_tone": false,
+   "particles": 19,
+   "diameter_um": 839.8974616188389,
+   "aspect": [
+    0.6727821926007658,
+    0.8667350953938634,
+    1.2016552639645561,
+    1.1492035854843874,
+    1.1518128308311548,
+    1.0729132794716827,
+    1.0870156386855319
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 19,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.2588640427083504,
+   "wall_strength": 0.3610321950693903,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.95,
+    1.7,
+    0.75,
+    1.45,
+    1.6,
+    1.75,
+    2.0,
+    2.45,
+    2.65
+   ],
+   "high_tone": false,
+   "particles": 16,
+   "diameter_um": 29.85551825291799,
+   "aspect": [
+    1.0425693544646109,
+    1.1632517585629008,
+    1.0397160624905015,
+    1.9477820757069655,
+    1.7011923375654179,
+    1.5970164208587145,
+    1.5852283575278698,
+    1.3254006924619675,
+    1.3196210756713493,
+    1.3279710479117808
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 19,
+   "kind": "cross",
+   "first_step": 14,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.1588048029906608,
+   "wall_strength": 0.3610321950693903,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4,
+    2.1,
+    2.7,
+    2.6,
+    2.55,
+    2.3,
+    2.6,
+    2.6,
+    2.55,
+    2.35,
+    2.7,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 129,
+   "diameter_um": 72.33948071245926,
+   "aspect": [
+    1.807191757539808,
+    1.994079630175303,
+    2.015338322537298,
+    2.1037531444959185,
+    2.2037680762693936,
+    2.247459098643414,
+    2.3096702541113743,
+    2.3569271577117297,
+    2.4493129900978223,
+    2.5608669878750905,
+    2.608825891363239,
+    2.692261304648864,
+    2.65240674910943
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 19,
+   "kind": "line",
+   "first_step": 26,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.7480100360787814,
+   "wall_strength": 0.3610321950693903,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.5,
+    2.45,
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 100,
+   "diameter_um": 80.77741129136496,
+   "aspect": [
+    0.45364708285306155,
+    1.3910936128042553,
+    1.638778208797572,
+    1.856333010982295,
+    1.5665725142936267
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 20,
+   "kind": "cross",
+   "first_step": 6,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.0,
+   "wall_strength": 1.1376688583432784,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    0.6,
+    1.7,
+    2.2,
+    1.9,
+    1.3,
+    0.35,
+    0.5,
+    1.3,
+    1.0,
+    1.5,
+    1.5
+   ],
+   "high_tone": false,
+   "particles": 45,
+   "diameter_um": 63.483694715523335,
+   "aspect": [
+    0.5714142723806641,
+    1.5190864955210277,
+    1.6174505529437402,
+    1.025903132081991,
+    5.634071052126474,
+    4.799722174045723,
+    2.533451920195223,
+    0.8653903966922528,
+    2.522990702304954,
+    2.4778267021639966,
+    5.5965600752855975,
+    27.855904800408663,
+    33.3442630116057
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 21,
+   "kind": "cross",
+   "first_step": 2,
+   "steps": 10,
+   "drawn_steps": 10,
+   "perturbation": 0.29300203146660797,
+   "wall_strength": 0.6625891149414775,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.85,
+    2.65,
+    1.85,
+    2.65,
+    2.05,
+    1.7,
+    2.65,
+    2.0,
+    0.7,
+    0.4
+   ],
+   "high_tone": false,
+   "particles": 32,
+   "diameter_um": 43.86022452592184,
+   "aspect": [
+    1.6027693383100907,
+    4.402888137198719,
+    6.637146693594584,
+    2.976523611766944,
+    5.047856225922662,
+    3.6266752541187017,
+    2.3815148612357016,
+    3.640892497568246,
+    3.315910258507367,
+    0.5819423991288596,
+    5.261736515161682
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 21,
+   "kind": "line",
+   "first_step": 17,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.2547786469768636,
+   "wall_strength": 0.6625891149414775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4,
+    1.7,
+    0.7,
+    0.35
+   ],
+   "high_tone": false,
+   "particles": 32,
+   "diameter_um": 201.37617745006867,
+   "aspect": [
+    0.38537054381575475,
+    0.37881644225489475,
+    0.36892615976704507,
+    0.3995551562928303,
+    0.4285666738418397
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 21,
+   "kind": "point",
+   "first_step": 27,
+   "steps": 3,
+   "drawn_steps": 12,
+   "perturbation": 0.15824045942187015,
+   "wall_strength": 0.6625891149414775,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.75,
+    2.25,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 17.887928097618506,
+   "aspect": [
+    0.8647994567705152,
+    1.008913572225567,
+    1.1374277344395711,
+    0.9475408289646394
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 22,
+   "kind": "cross",
+   "first_step": 5,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.4132597412883774,
+   "wall_strength": 1.0519189045909285,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35,
+    2.5,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 69,
+   "diameter_um": 41.00497637852422,
+   "aspect": [
+    1.285699942659081,
+    1.1943114216189674,
+    1.2322043220897747,
+    1.2314664923027603
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 22,
+   "kind": "line",
+   "first_step": 8,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.35172891206515067,
+   "wall_strength": 1.0519189045909285,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    0.8,
+    2.15,
+    1.25,
+    1.35,
+    2.1,
+    0.3,
+    1.95,
+    0.55
+   ],
+   "high_tone": false,
+   "particles": 69,
+   "diameter_um": 44.17570085774756,
+   "aspect": [
+    0.8120399590654445,
+    1.0249684981256615,
+    0.8458837277054106,
+    1.4754080530663802,
+    1.4507580936069495,
+    1.4025127064891307,
+    1.0536467916797942,
+    0.5237056826877934,
+    0.7775434161739039,
+    1.1610795187450629
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 22,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 6,
+   "drawn_steps": 6,
+   "perturbation": 0.0,
+   "wall_strength": 1.0519189045909285,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.25,
+    2.65,
+    2.15,
+    2.35,
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 69,
+   "diameter_um": 185.8447305493415,
+   "aspect": [
+    1.143071879735754,
+    1.1537252399910785,
+    1.124176327461955,
+    1.1510578237924458,
+    1.1150956666590137,
+    1.1359012741777983,
+    1.1167173163062354
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 22,
+   "kind": "cross",
+   "first_step": 27,
+   "steps": 3,
+   "drawn_steps": 12,
+   "perturbation": 0.4767709310470477,
+   "wall_strength": 1.0519189045909285,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.2,
+    2.6
+   ],
+   "high_tone": true,
+   "particles": 196,
+   "diameter_um": 65.00548362187514,
+   "aspect": [
+    1.086381228586452,
+    1.0816154607590873,
+    1.0912572039842547,
+    1.100070439655312
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "point",
+   "first_step": 0,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.9785461619990957,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.6,
+    2.4,
+    2.45
+   ],
+   "high_tone": false,
+   "particles": 10,
+   "diameter_um": 25.346346123558362,
+   "aspect": [
+    1.0222379043868013,
+    1.0770143046478002,
+    1.0707467978456173,
+    1.2560496362930382
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "line",
+   "first_step": 3,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.0,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.15,
+    2.25,
+    0.45,
+    2.5,
+    2.1,
+    1.9,
+    0.8
+   ],
+   "high_tone": false,
+   "particles": 10,
+   "diameter_um": 21.63358609594884,
+   "aspect": [
+    1.2560496362930382,
+    0.628746853219623,
+    0.6735620700353465,
+    0.554424985783201,
+    0.8494926885014215,
+    1.0017404925271487,
+    0.9932449448620434,
+    0.8856939448904844
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "cross",
+   "first_step": 10,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.35,
+    2.1,
+    1.35,
+    0.35
+   ],
+   "high_tone": false,
+   "particles": 10,
+   "diameter_um": 42.89144102585574,
+   "aspect": [
+    1.1290581873896062,
+    1.0730771041889633,
+    1.3708122979435666,
+    1.459234987379965,
+    0.8867238915578642
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "line",
+   "first_step": 14,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.1036074047249047,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.55
+   ],
+   "high_tone": true,
+   "particles": 6,
+   "diameter_um": 33.156138742474084,
+   "aspect": [
+    0.963879830024262,
+    16.261922786154415,
+    35.8704492707583
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "cross",
+   "first_step": 16,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.0,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.0
+   ],
+   "high_tone": true,
+   "particles": 6,
+   "diameter_um": 22.403138788693795,
+   "aspect": [
+    0.02787810078574073,
+    0.4131660261933594,
+    5.0167410185762
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.0,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.95,
+    1.8
+   ],
+   "high_tone": false,
+   "particles": 6,
+   "diameter_um": 12.103316009268827,
+   "aspect": [
+    0.1993325938686406,
+    3.544131534097075,
+    1.113725134734259
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "cross",
+   "first_step": 20,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.3963943069282303,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.3,
+    2.1,
+    2.25,
+    2.25,
+    2.65,
+    2.05,
+    2.7,
+    2.4,
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 6,
+   "diameter_um": 19.473536780715868,
+   "aspect": [
+    0.8978876105176575,
+    11.06259949034934,
+    21.237046662341747,
+    52.66448699768851,
+    1.3272704909714415,
+    2.523195180126437,
+    2.7140504461234367,
+    1.6855474123821361,
+    2.2652075407135515,
+    2.282749333168405
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 23,
+   "kind": "line",
+   "first_step": 29,
+   "steps": 1,
+   "drawn_steps": 3,
+   "perturbation": 0.2612563752592627,
+   "wall_strength": 0.6901468614096611,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35
+   ],
+   "high_tone": true,
+   "particles": 6,
+   "diameter_um": 21.298834499904956,
+   "aspect": [
+    0.43806824756006935,
+    1.258622240685412
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 24,
+   "kind": "cross",
+   "first_step": 2,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.1456703581561103,
+   "wall_strength": 0.03848786081032196,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    1.5,
+    2.45,
+    2.0
+   ],
+   "high_tone": false,
+   "particles": 18,
+   "diameter_um": 31.637431431043506,
+   "aspect": [
+    1.8973815136511463,
+    1.8512199478228715,
+    1.7743210230394477,
+    1.940131715160977,
+    1.9402136940255168
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 24,
+   "kind": "line",
+   "first_step": 8,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.6600529021525956,
+   "wall_strength": 0.03848786081032196,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 18,
+   "diameter_um": 33.18332600376126,
+   "aspect": [
+    0.6766517050598391,
+    0.9029681844715765,
+    0.9892180018352238
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 24,
+   "kind": "point",
+   "first_step": 12,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.8126326775775229,
+   "wall_strength": 0.03848786081032196,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.4,
+    2.6,
+    0.95,
+    1.6,
+    2.7,
+    2.2,
+    0.3,
+    2.1
+   ],
+   "high_tone": false,
+   "particles": 18,
+   "diameter_um": 654.8946865951816,
+   "aspect": [
+    0.5126506531762066,
+    0.6220968647612342,
+    0.5314680763457982,
+    0.2690524728824362,
+    0.2226146885895373,
+    0.23617789550157053,
+    0.3114541859722802,
+    0.0746404596053527,
+    0.08805848428825314
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 24,
+   "kind": "cross",
+   "first_step": 27,
+   "steps": 3,
+   "drawn_steps": 12,
+   "perturbation": 0.7812337661927924,
+   "wall_strength": 0.03848786081032196,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    2.4,
+    2.5
+   ],
+   "high_tone": true,
+   "particles": 18,
+   "diameter_um": 1139.4603396902337,
+   "aspect": [
+    2.3865171963989904,
+    2.287579655862789,
+    2.135415651501003,
+    1.9738662335225214
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 25,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 1.1534883368846727,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.7,
+    2.1,
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 34,
+   "diameter_um": 42.609913763838776,
+   "aspect": [
+    1.2465938989441485,
+    1.1642142245409117,
+    1.048189827088122,
+    0.9678778679305838,
+    0.9351727216913432
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "cross",
+   "first_step": 0,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.0,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35
+   ],
+   "high_tone": true,
+   "particles": 15,
+   "diameter_um": 26.637570581888138,
+   "aspect": [
+    0.9146825442080068,
+    1.112309969786868
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "line",
+   "first_step": 1,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.6020084078227873,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    1.05,
+    0.5,
+    1.55,
+    0.4,
+    2.7,
+    2.25,
+    2.65
+   ],
+   "high_tone": false,
+   "particles": 15,
+   "diameter_um": 25.807630836034402,
+   "aspect": [
+    0.8990299711074352,
+    1.2627606818582344,
+    0.15521281969715664,
+    0.30700273582028687,
+    0.6095306055432144,
+    1.03278435261681,
+    1.1705807824903423,
+    1.9668004082974755,
+    10.594711745708706
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "point",
+   "first_step": 9,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.8260468029340351,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 3,
+   "diameter_um": 12.422250206665431,
+   "aspect": [
+    0.1714319534503168,
+    2.0397015957078133
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "cross",
+   "first_step": 10,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.7171132361494129,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    2.7,
+    2.5,
+    2.7
+   ],
+   "high_tone": true,
+   "particles": 3,
+   "diameter_um": 12.499056730161213,
+   "aspect": [
+    0.4902677931440172,
+    3.054006757870982,
+    63.32996209990347,
+    2.0559977998291075,
+    31.661834230969983
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "line",
+   "first_step": 14,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.8821915549827665,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7,
+    1.0,
+    1.5,
+    1.6,
+    0.15,
+    2.4,
+    2.1,
+    2.35
+   ],
+   "high_tone": false,
+   "particles": 3,
+   "diameter_um": 12.784775177417602,
+   "aspect": [
+    0.03158376715338403,
+    1.9117172315920636,
+    0.6321647226015451,
+    2.3929735788141517,
+    4.21867189607025,
+    3.690450754264104,
+    20.93392604876961,
+    8.038419086347606,
+    4.412552094442534
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "cross",
+   "first_step": 22,
+   "steps": 6,
+   "drawn_steps": 6,
+   "perturbation": 0.6666529737772908,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    2.55,
+    2.2,
+    2.55,
+    2.4,
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 3,
+   "diameter_um": 13.367474001139792,
+   "aspect": [
+    0.2266262196109747,
+    7.517688131988537,
+    20.384190060152708,
+    26.65807620315929,
+    147.75608337135063,
+    3.0162058779034355,
+    1.7431857922727347
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 27,
+   "kind": "point",
+   "first_step": 28,
+   "steps": 2,
+   "drawn_steps": 3,
+   "perturbation": 0.5874326466287968,
+   "wall_strength": 1.2590386271269935,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.3,
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 6,
+   "diameter_um": 16.08171985774103,
+   "aspect": [
+    0.6333137580898929,
+    1.1563186295398489,
+    1.5177969041232193
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 29,
+   "kind": "line",
+   "first_step": 9,
+   "steps": 10,
+   "drawn_steps": 10,
+   "perturbation": 0.7370354819253616,
+   "wall_strength": 0.8541592507746275,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    2.3,
+    2.6,
+    2.7,
+    2.65,
+    2.55,
+    2.1,
+    2.1,
+    2.2,
+    2.6
+   ],
+   "high_tone": true,
+   "particles": 8,
+   "diameter_um": 17.698462409329686,
+   "aspect": [
+    1.066613757866782,
+    1.2884531066796452,
+    1.6007771698143414,
+    2.279002701597814,
+    1.2725028392848645,
+    1.1235796406984855,
+    1.3585451809247038,
+    1.4386817769728464,
+    1.2713031089114932,
+    1.3344445072143791,
+    1.4686459919445576
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 29,
+   "kind": "point",
+   "first_step": 27,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.8541592507746275,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.5,
+    2.0,
+    0.2
+   ],
+   "high_tone": false,
+   "particles": 8,
+   "diameter_um": 1266.494446037006,
+   "aspect": [
+    0.8739315536672199,
+    0.8725028955305287,
+    1.0070671576388328,
+    4.960622981080418
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 30,
+   "kind": "point",
+   "first_step": 2,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.31773392310539583,
+   "wall_strength": 1.2387781317544322,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.65,
+    2.5,
+    1.75
+   ],
+   "high_tone": false,
+   "particles": 8,
+   "diameter_um": 17.73861046496264,
+   "aspect": [
+    1.0622998561005095,
+    1.0273331121161366,
+    0.9744807662678525,
+    1.1878401244889838
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 30,
+   "kind": "line",
+   "first_step": 5,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.0,
+   "wall_strength": 1.2387781317544322,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.65,
+    2.55,
+    2.2,
+    2.7,
+    2.0,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 8,
+   "diameter_um": 22.399284438296448,
+   "aspect": [
+    1.1878401244889838,
+    1.3110990082316487,
+    1.4105452222213248,
+    1.4175475732474376,
+    1.3088133145078888,
+    1.4128469143611102,
+    1.370750395638741,
+    1.5667183791666672
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 30,
+   "kind": "point",
+   "first_step": 19,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.0,
+   "wall_strength": 1.2387781317544322,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4,
+    2.1
+   ],
+   "high_tone": true,
+   "particles": 20,
+   "diameter_um": 36.79605602539452,
+   "aspect": [
+    0.8003590426392853,
+    0.8748929553534295,
+    1.0512612326890363
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 30,
+   "kind": "line",
+   "first_step": 21,
+   "steps": 9,
+   "drawn_steps": 10,
+   "perturbation": 0.10468775231745664,
+   "wall_strength": 1.2387781317544322,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7,
+    2.55,
+    2.55,
+    2.25,
+    2.25,
+    2.15,
+    2.05,
+    2.6,
+    2.5
+   ],
+   "high_tone": true,
+   "particles": 20,
+   "diameter_um": 20.276315533401338,
+   "aspect": [
+    1.0512612326890363,
+    1.6262639157651857,
+    1.9358776211494337,
+    2.0822995008466028,
+    2.1953325826866714,
+    2.2814010374501343,
+    3.003574241523226,
+    3.327185433774995,
+    5.885453937620579,
+    6.235992625981662
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "cross",
+   "first_step": 0,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.75,
+    0.8,
+    1.3
+   ],
+   "high_tone": false,
+   "particles": 29,
+   "diameter_um": 35.03766843638733,
+   "aspect": [
+    1.0493047011425436,
+    0.6423847621952216,
+    0.7541892669525689,
+    0.7581782804519569
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "point",
+   "first_step": 3,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.4174201152210929,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.6,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 29,
+   "diameter_um": 46.58878927084878,
+   "aspect": [
+    1.3189509984431251,
+    1.2648188814498575,
+    1.186753170345882,
+    1.2535588961229562
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "line",
+   "first_step": 6,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.4063552542971921,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    1.0,
+    2.6,
+    2.0,
+    1.95,
+    0.15,
+    0.3,
+    2.4,
+    2.5
+   ],
+   "high_tone": false,
+   "particles": 29,
+   "diameter_um": 40.52229376166177,
+   "aspect": [
+    1.2535588961229562,
+    1.3111838083420828,
+    1.6315336593791834,
+    1.7985026174963221,
+    1.4223783900340063,
+    1.2623817370330217,
+    1.1262647755218982,
+    0.9535811545906577,
+    1.0058178187950095,
+    0.9790314959827588
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "point",
+   "first_step": 15,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.3506690954726511,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.35,
+    2.0,
+    2.7
+   ],
+   "high_tone": true,
+   "particles": 66,
+   "diameter_um": 43.009146784709564,
+   "aspect": [
+    1.122601521874062,
+    0.826210603406567,
+    0.9911993372963158,
+    0.9932103702447707
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "cross",
+   "first_step": 18,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    2.15,
+    2.65,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 66,
+   "diameter_um": 43.2043322979372,
+   "aspect": [
+    1.0068360439627266,
+    1.1270878207070123,
+    1.1968447886758877,
+    1.2824559573798426,
+    1.3646113800978543
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "line",
+   "first_step": 22,
+   "steps": 6,
+   "drawn_steps": 6,
+   "perturbation": 0.0,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.4,
+    0.95,
+    2.4,
+    2.1,
+    0.4,
+    1.9
+   ],
+   "high_tone": false,
+   "particles": 2,
+   "diameter_um": NaN,
+   "aspect": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "cross",
+   "first_step": 28,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.8380244600108498,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 2,
+   "diameter_um": NaN,
+   "aspect": [
+    NaN,
+    NaN
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 31,
+   "kind": "point",
+   "first_step": 29,
+   "steps": 1,
+   "drawn_steps": 2,
+   "perturbation": 0.1671481199451672,
+   "wall_strength": 0.046764776975235456,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": true,
+   "particles": 66,
+   "diameter_um": 48.34658349909059,
+   "aspect": [
+    0.7602561758932811,
+    0.9455376915785467
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "point",
+   "first_step": 0,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.019144663975360077,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.3,
+    2.75,
+    2.6
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 17.428868823611143,
+   "aspect": [
+    1.046435509584413,
+    0.8923422266752449,
+    0.2768931288122783,
+    3.0724266767736452
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "line",
+   "first_step": 3,
+   "steps": 11,
+   "drawn_steps": 11,
+   "perturbation": 0.6329583909759309,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.55,
+    2.25,
+    2.75,
+    2.55,
+    2.1,
+    2.5,
+    2.25,
+    2.75,
+    2.05,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 12.182154564794255,
+   "aspect": [
+    3.0724266767736452,
+    1.1865579972383387,
+    1.0510189925458941,
+    1.0552872392955512,
+    1.0327956186241496,
+    1.1479773363143326,
+    1.5267337155633043,
+    0.8496337438267304,
+    0.7832342145460808,
+    0.9417073731606787,
+    0.7634440580874041,
+    1.135912060130972
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "point",
+   "first_step": 17,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.0,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.65,
+    2.65,
+    2.15,
+    2.75,
+    2.55,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 15.326135658159286,
+   "aspect": [
+    0.9031536342741864,
+    1.0332641274899554,
+    1.140877222521056,
+    0.8905466362512993,
+    1.1110044673642507,
+    0.8672030227086404,
+    1.1575262805630202,
+    1.047900690531326
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "line",
+   "first_step": 24,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.0,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.4,
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 16.395898196519507,
+   "aspect": [
+    1.047900690531326,
+    0.7885731762938527,
+    1.0094482513780683,
+    1.882105805599162
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "cross",
+   "first_step": 28,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.10086001233252961,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.15
+   ],
+   "high_tone": false,
+   "particles": 4,
+   "diameter_um": 15.053581160651495,
+   "aspect": [
+    1.1766301744073944,
+    0.02042034380825358
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 32,
+   "kind": "line",
+   "first_step": 29,
+   "steps": 1,
+   "drawn_steps": 10,
+   "perturbation": 0.7407774869167767,
+   "wall_strength": 0.3931074678945844,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": true,
+   "particles": 4,
+   "diameter_um": 479.7801107062283,
+   "aspect": [
+    48.97077196103896,
+    20.712165563421493
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 33,
+   "kind": "cross",
+   "first_step": 13,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.3991288928371759,
+   "wall_strength": 0.04348830892603328,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.65,
+    2.75,
+    0.65
+   ],
+   "high_tone": false,
+   "particles": 9,
+   "diameter_um": 18.377288860614403,
+   "aspect": [
+    1.1435116392532085,
+    0.9869786646367433,
+    1.085610914358891,
+    1.20688683813295
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 33,
+   "kind": "point",
+   "first_step": 16,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.0,
+   "wall_strength": 0.04348830892603328,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.2,
+    2.35,
+    2.1,
+    2.15,
+    2.5,
+    2.7,
+    2.7,
+    2.2,
+    2.2,
+    2.7,
+    2.2
+   ],
+   "high_tone": true,
+   "particles": 9,
+   "diameter_um": 19.18261590593777,
+   "aspect": [
+    0.8285780973028065,
+    0.9601977079330573,
+    0.9833114187533103,
+    1.203530066138298,
+    0.7683384137846617,
+    1.2529060963369525,
+    0.9697813037602679,
+    1.1198658764830887,
+    1.2952918828428455,
+    0.817851092692262,
+    0.8779304466108232,
+    0.9865723683575296,
+    1.1719715982035164
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 34,
+   "kind": "cross",
+   "first_step": 25,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.9013789195902401,
+   "wall_strength": 1.2749419135575712,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.25,
+    2.75,
+    2.05,
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 11,
+   "diameter_um": 25.30445468233226,
+   "aspect": [
+    0.8428043095812401,
+    1.5205748208691117,
+    1.5411660264985299,
+    0.9593286057967554,
+    0.7773782813623408
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 36,
+   "kind": "line",
+   "first_step": 6,
+   "steps": 12,
+   "drawn_steps": 12,
+   "perturbation": 0.16065359515252486,
+   "wall_strength": 0.9527186160759208,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05,
+    2.7,
+    2.25,
+    2.3,
+    2.2,
+    2.25,
+    2.1,
+    2.35,
+    2.45,
+    2.7,
+    2.15,
+    2.75
+   ],
+   "high_tone": true,
+   "particles": 32,
+   "diameter_um": 30.511108934855848,
+   "aspect": [
+    0.9264194287461126,
+    0.9706839616055494,
+    1.0062092033507206,
+    1.0039727443669633,
+    1.0240264868091418,
+    1.0686027899258583,
+    1.1677407778971314,
+    1.2630320337149863,
+    1.2640571472593776,
+    1.2728782321573733,
+    1.3326386035333642,
+    1.2851835578423954,
+    1.348555110737192
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 36,
+   "kind": "point",
+   "first_step": 18,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.31877228722567474,
+   "wall_strength": 0.9527186160759208,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.85,
+    1.75,
+    2.45,
+    0.3,
+    0.5,
+    0.95,
+    0.45
+   ],
+   "high_tone": false,
+   "particles": 163,
+   "diameter_um": 70.75569099722135,
+   "aspect": [
+    1.1770837013158801,
+    1.1771781083766706,
+    1.06688302720139,
+    1.0959661695630942,
+    1.090782699032418,
+    1.3390669626652332,
+    0.8797622326215805,
+    1.7946362957877438
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 36,
+   "kind": "line",
+   "first_step": 25,
+   "steps": 5,
+   "drawn_steps": 11,
+   "perturbation": 0.2841784125234631,
+   "wall_strength": 0.9527186160759208,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.0,
+    2.1,
+    0.3,
+    1.7,
+    0.95
+   ],
+   "high_tone": false,
+   "particles": 156,
+   "diameter_um": 913.4290218675886,
+   "aspect": [
+    1.7946362957877438,
+    3.739494741360123,
+    3.9551675110862403,
+    0.618070210534756,
+    0.8347696604383764,
+    0.9396000516907465
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 37,
+   "kind": "cross",
+   "first_step": 8,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.0,
+   "wall_strength": 1.3150546630933748,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.2,
+    2.3,
+    2.2,
+    2.55
+   ],
+   "high_tone": true,
+   "particles": 59,
+   "diameter_um": 42.93070293566662,
+   "aspect": [
+    1.0718136193128045,
+    1.2929528207608443,
+    1.6643330675840713,
+    1.7553039041394152,
+    2.0573353013486644
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 37,
+   "kind": "line",
+   "first_step": 26,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.48107269992608215,
+   "wall_strength": 1.3150546630933748,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7
+   ],
+   "high_tone": true,
+   "particles": 59,
+   "diameter_um": 335.24106436268437,
+   "aspect": [
+    1.0376192582052883,
+    0.9285399796376981
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 37,
+   "kind": "cross",
+   "first_step": 27,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.18952985882016482,
+   "wall_strength": 1.3150546630933748,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.5,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 59,
+   "diameter_um": 353.7871380666928,
+   "aspect": [
+    1.076959551477993,
+    1.075780042394954,
+    1.003871860142985
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.004324140924551689,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.4,
+    0.45,
+    1.2,
+    1.4,
+    1.9,
+    0.65,
+    0.55
+   ],
+   "high_tone": false,
+   "particles": 97,
+   "diameter_um": 56.48657171976683,
+   "aspect": [
+    1.2132826929370075,
+    0.819046055302027,
+    0.7765882303358755,
+    1.6166438272367365,
+    1.904341686291827,
+    2.1244083724790013,
+    0.9792060261666409,
+    1.0847980030452946
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "point",
+   "first_step": 7,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.8001078583665943,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.4
+   ],
+   "high_tone": false,
+   "particles": 95,
+   "diameter_um": 113.26715106035742,
+   "aspect": [
+    1.0847980030452946,
+    0.9683987973494865
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "line",
+   "first_step": 8,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.2956635931511672,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.15,
+    2.25
+   ],
+   "high_tone": false,
+   "particles": 95,
+   "diameter_um": 106.28639971941736,
+   "aspect": [
+    0.9683987973494865,
+    0.9597950568889505,
+    0.9494165542514343
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "point",
+   "first_step": 10,
+   "steps": 11,
+   "drawn_steps": 11,
+   "perturbation": 0.4069997253220955,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.5,
+    2.55,
+    2.3,
+    2.0,
+    2.55,
+    2.35,
+    2.55,
+    2.1,
+    2.2,
+    2.35,
+    2.15
+   ],
+   "high_tone": true,
+   "particles": 95,
+   "diameter_um": 73.56196699762096,
+   "aspect": [
+    0.9494165542514343,
+    1.5841296802529974,
+    1.5525759752701374,
+    1.5193063214208138,
+    1.6302486478506952,
+    1.2842751814486018,
+    1.1492538042624703,
+    0.5849811840423342,
+    0.6403161696124469,
+    0.5664380006398668,
+    0.5596555562295726,
+    0.604433701276804
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "cross",
+   "first_step": 21,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.08798641354520587,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.7,
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 25,
+   "diameter_um": 29.991810167933398,
+   "aspect": [
+    1.1203239140361365,
+    1.1483363902790482,
+    1.3132392037081646
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 38,
+   "kind": "line",
+   "first_step": 23,
+   "steps": 7,
+   "drawn_steps": 9,
+   "perturbation": 0.2842567163153661,
+   "wall_strength": 1.1440367636811724,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    0.3,
+    0.8,
+    2.0,
+    0.2,
+    0.25,
+    2.15
+   ],
+   "high_tone": false,
+   "particles": 25,
+   "diameter_um": 32.916783905273604,
+   "aspect": [
+    0.7614758965284634,
+    0.8088910382349743,
+    0.8952252146060833,
+    0.7494940572783075,
+    0.8646465262536902,
+    0.8494737821208233,
+    0.850823140668902,
+    0.8591701757745082
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 39,
+   "kind": "point",
+   "first_step": 16,
+   "steps": 8,
+   "drawn_steps": 8,
+   "perturbation": 0.9110907522344167,
+   "wall_strength": 1.3235977951520637,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.3,
+    2.0,
+    2.5,
+    2.65,
+    2.15,
+    2.45,
+    2.25,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 16,
+   "diameter_um": 23.61099143437042,
+   "aspect": [
+    1.2100563934943933,
+    1.170622642895237,
+    1.1806833266656513,
+    1.1700654889049968,
+    1.3244659277346587,
+    0.9621047689104316,
+    0.8380881884852104,
+    1.2242242681209456,
+    1.0707939082819247
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "line",
+   "first_step": 0,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.25535898524880685,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.5,
+    2.45
+   ],
+   "high_tone": true,
+   "particles": 5,
+   "diameter_um": 23.24192897350214,
+   "aspect": [
+    1.100475569107716,
+    1.7260325932582945,
+    1.0409502059882394
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "point",
+   "first_step": 2,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.7247576117767682,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.5
+   ],
+   "high_tone": true,
+   "particles": 5,
+   "diameter_um": 16.132558768605524,
+   "aspect": [
+    1.0409502059882394,
+    1.0403932967125111
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "line",
+   "first_step": 3,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.40104323401121056,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.6,
+    2.75,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 5,
+   "diameter_um": 16.073724716639582,
+   "aspect": [
+    1.0403932967125111,
+    1.7141691484958537,
+    8.120071354931474,
+    3.7389336424925275,
+    4.47404876712909
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "cross",
+   "first_step": 7,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.6398086354984531,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05,
+    2.25,
+    2.5
+   ],
+   "high_tone": true,
+   "particles": 5,
+   "diameter_um": 20.8384603813145,
+   "aspect": [
+    0.2235111980332035,
+    2.8707394802706823,
+    43.51406078950308,
+    26.342285398845586
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "line",
+   "first_step": 10,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.0,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.65,
+    2.25,
+    2.1,
+    2.3,
+    2.45,
+    2.4,
+    2.7,
+    2.65,
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 5,
+   "diameter_um": 24.845958639739905,
+   "aspect": [
+    0.03796177836733268,
+    58.00641603065254,
+    63.186927769026404,
+    34.53450865626339,
+    60.50873966329248,
+    66.30302353460722,
+    68.82603850376636,
+    57.92160099734811,
+    61.93182805203079,
+    70.09554944290448
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "point",
+   "first_step": 19,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.32558159562983047,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.9,
+    1.9,
+    1.6
+   ],
+   "high_tone": false,
+   "particles": 5,
+   "diameter_um": 37.49507570184381,
+   "aspect": [
+    70.09554944290448,
+    1.735351205839754,
+    1.2663237666331897,
+    2.5443664629325378
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 40,
+   "kind": "cross",
+   "first_step": 22,
+   "steps": 8,
+   "drawn_steps": 12,
+   "perturbation": 0.7963308515383779,
+   "wall_strength": 0.23302329450179982,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.1,
+    1.35,
+    2.2,
+    1.35,
+    0.8,
+    1.05,
+    1.85,
+    1.45
+   ],
+   "high_tone": false,
+   "particles": 5,
+   "diameter_um": 17.660420597946906,
+   "aspect": [
+    0.3930251457753609,
+    0.22063375498759408,
+    0.11047710060844665,
+    6.615198110261165,
+    0.14600318405266954,
+    0.25085823506315347,
+    0.3404024624479123,
+    0.27107814788297624,
+    0.29536306770846693
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "point",
+   "first_step": 0,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.01636194217807896,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.55,
+    2.2,
+    2.3
+   ],
+   "high_tone": true,
+   "particles": 7,
+   "diameter_um": 21.59696082473704,
+   "aspect": [
+    1.2223292776268837,
+    1.8801111518083877,
+    1.2702345995132613,
+    0.9474575220627409
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "cross",
+   "first_step": 6,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.4179644919480714,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": true,
+   "particles": 7,
+   "diameter_um": 25.85089336151812,
+   "aspect": [
+    0.809031900255333,
+    1.4641256895726873
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "point",
+   "first_step": 8,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.3500994306314458,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.7,
+    2.4,
+    2.7
+   ],
+   "high_tone": false,
+   "particles": 20,
+   "diameter_um": 36.59120685700453,
+   "aspect": [
+    0.9896684864811066,
+    2.863897168439388,
+    10.03350491394304,
+    4.506512341747372
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "cross",
+   "first_step": 13,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.1076641611303879,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    1.95,
+    1.2,
+    1.35
+   ],
+   "high_tone": false,
+   "particles": 20,
+   "diameter_um": 32.25393886735192,
+   "aspect": [
+    0.8738807889533854,
+    1.4146216457166696,
+    1.1912478375859386,
+    1.6039077890600721
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "line",
+   "first_step": 16,
+   "steps": 4,
+   "drawn_steps": 4,
+   "perturbation": 0.3213545514906626,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.1,
+    0.45,
+    2.75
+   ],
+   "high_tone": false,
+   "particles": 20,
+   "diameter_um": 37.26737623876107,
+   "aspect": [
+    0.623477239041294,
+    1.9602913288583237,
+    2.1088442757419616,
+    0.7836521244695338,
+    0.8678212796038148
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 42,
+   "kind": "point",
+   "first_step": 22,
+   "steps": 8,
+   "drawn_steps": 12,
+   "perturbation": 0.19265452028023378,
+   "wall_strength": 0.7794460517403845,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.1,
+    2.2,
+    2.6,
+    2.35,
+    2.0,
+    2.1,
+    2.45,
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 20,
+   "diameter_um": 31.90748858031856,
+   "aspect": [
+    1.2074192974567963,
+    1.0466768748757813,
+    0.965516996284635,
+    0.8396546631385053,
+    0.840795187462609,
+    0.8170502956859118,
+    0.761037078257457,
+    0.8044400045878674,
+    0.8618389871149968
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 45,
+   "kind": "line",
+   "first_step": 6,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.9791370147565532,
+   "wall_strength": 0.9447240696393573,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.0,
+    2.4
+   ],
+   "high_tone": true,
+   "particles": 47,
+   "diameter_um": 43.54746460018126,
+   "aspect": [
+    1.1891836487005185,
+    0.932730526551914,
+    1.0264547601577898
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 45,
+   "kind": "point",
+   "first_step": 8,
+   "steps": 7,
+   "drawn_steps": 7,
+   "perturbation": 0.6571003796788959,
+   "wall_strength": 0.9447240696393573,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.15,
+    2.2,
+    2.45,
+    2.25,
+    2.45,
+    2.6,
+    2.65
+   ],
+   "high_tone": true,
+   "particles": 47,
+   "diameter_um": 40.17991367407009,
+   "aspect": [
+    1.0264547601577898,
+    0.9701703885345782,
+    0.8957277749568366,
+    0.9102772920841052,
+    0.9182642089041708,
+    0.9255680582284201,
+    0.9225195021126203,
+    0.945628175762701
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 46,
+   "kind": "line",
+   "first_step": 2,
+   "steps": 3,
+   "drawn_steps": 3,
+   "perturbation": 0.7002111337951779,
+   "wall_strength": 0.5054202420879954,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.45,
+    2.4,
+    2.25
+   ],
+   "high_tone": true,
+   "particles": 56,
+   "diameter_um": 39.347712792766856,
+   "aspect": [
+    1.0579253628306597,
+    1.1449823705329971,
+    1.2234417175043286,
+    1.3207893064161655
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 46,
+   "kind": "cross",
+   "first_step": 7,
+   "steps": 1,
+   "drawn_steps": 1,
+   "perturbation": 0.4945322098864555,
+   "wall_strength": 0.5054202420879954,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.05
+   ],
+   "high_tone": false,
+   "particles": 56,
+   "diameter_um": 40.84304465466954,
+   "aspect": [
+    1.0394003775798595,
+    1.06559745720976
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 46,
+   "kind": "line",
+   "first_step": 11,
+   "steps": 2,
+   "drawn_steps": 2,
+   "perturbation": 0.8581938391457146,
+   "wall_strength": 0.5054202420879954,
+   "tone": "drawn",
+   "tones_MHz": [
+    0.3,
+    2.4
+   ],
+   "high_tone": false,
+   "particles": 56,
+   "diameter_um": 40.654633387568666,
+   "aspect": [
+    1.010628103736904,
+    0.9977784098633772,
+    1.0436087058188825
+   ]
+  },
+  {
+   "folder": "20261214_round3_batch",
+   "seed": 46,
+   "kind": "cross",
+   "first_step": 15,
+   "steps": 9,
+   "drawn_steps": 9,
+   "perturbation": 0.5858903188163139,
+   "wall_strength": 0.5054202420879954,
+   "tone": "drawn",
+   "tones_MHz": [
+    2.6,
+    2.45,
+    2.35,
+    0.9,
+    1.65,
+    0.35,
+    1.65,
+    2.15,
+    0.65
+   ],
+   "high_tone": false,
+   "particles": 56,
+   "diameter_um": 56.5993865585071,
+   "aspect": [
+    1.299949106186997,
+    1.4158985435151437,
+    1.2641698870079168,
+    1.292523600146279,
+    1.2806362449169153,
+    1.2743569010181746,
+    1.2278504954499987,
+    1.267664240384005,
+    1.2569560633073704,
+    1.5113465582877201
+   ]
+  }
+ ],
+ "draw_checks": {
+  "knobs_without_loudness_equal_to_before": {
+   "20_steps": {
+    "seeds": 48,
+    "arrays_that_differ": 0
+   },
+   "30_steps": {
+    "seeds": 48,
+    "arrays_that_differ": 0
+   }
+  },
+  "knobs_with_loudness": {
+   "seeds": 48,
+   "steps_per_run": 30,
+   "arrays_unchanged_of_tone_on_timing_duration": "192 of 192",
+   "steps_at_full_loudness": 725,
+   "their_strength_amplitude_peak_scale_unchanged": "2900 of 2900",
+   "steps_below_full_loudness": 715,
+   "stem_peak_kPa": {
+    "median": 12.464563876060744,
+    "p5": 2.12704302790988,
+    "p95": 24.94037383073581,
+    "share_below_6kPa": 0.28402777777777777,
+    "share_below_3kPa": 0.12222222222222222
+   }
+  },
+  "plans_20_steps": {
+   "seeds": 2000,
+   "steps_per_run": 20,
+   "by_share": [
+    {
+     "share_drawn": 0,
+     "seeds": 383,
+     "designed_share_mean": 0.0,
+     "designed_share_standard_error": 0.0,
+     "rescue_share_mean": 0.0,
+     "chance_per_draw": 0.0
+    },
+    {
+     "share_drawn": 0.25,
+     "seeds": 436,
+     "designed_share_mean": 0.2552752293577982,
+     "designed_share_standard_error": 0.010910724299390205,
+     "rescue_share_mean": 0.02305045871559633,
+     "chance_per_draw": 0.0686667451903662
+    },
+    {
+     "share_drawn": 0.5,
+     "seeds": 408,
+     "designed_share_mean": 0.49264705882352944,
+     "designed_share_standard_error": 0.011125248066105773,
+     "rescue_share_mean": 0.03946078431372549,
+     "chance_per_draw": 0.18726323543799017
+    },
+    {
+     "share_drawn": 0.75,
+     "seeds": 384,
+     "designed_share_mean": 0.7549479166666667,
+     "designed_share_standard_error": 0.007469476143428605,
+     "rescue_share_mean": 0.042317708333333336,
+     "chance_per_draw": 0.4300322627628268
+    },
+    {
+     "share_drawn": 1,
+     "seeds": 389,
+     "designed_share_mean": 1.0,
+     "designed_share_standard_error": 0.0,
+     "rescue_share_mean": 0.0,
+     "chance_per_draw": 1.0
+    }
+   ],
+   "steps_by_class": {
+    "random": 0.4832,
+    "designed": 0.4956,
+    "rescue": 0.0212
+   },
+   "holds": 4050,
+   "holds_per_run": 2.025,
+   "high_tone_holds_share": 0.5982716049382716,
+   "designed_steps_in_high_tone_holds_share": 0.6006860371267151,
+   "steps_below_2MHz_in_high_tone_holds": 0,
+   "designed_steps_below_2MHz_share": 0.2824858757062147,
+   "designed_steps_below_2MHz_share_in_other_holds": 0.7074279939363315,
+   "holds_drawn_long": 2016,
+   "of_them_cut_short_by_the_run_end": 728,
+   "per_run": {
+    "holds_of_10_steps_or_more": 0.2725,
+    "high_tone_holds_of_10_steps_or_more": 0.162,
+    "clean_high_tone_line_holds_of_10_steps_or_more": 0.0275,
+    "random_steps": 9.664,
+    "random_steps_at_full_loudness": 4.846
+   },
+   "in_seeds_0_to_47": {
+    "holds_of_10_steps_or_more": 12,
+    "high_tone_holds_of_10_steps_or_more": 9,
+    "clean_high_tone_line_holds_of_10_steps_or_more": 2
+   },
+   "loudness_of_random_steps": {
+    "steps": 19328,
+    "share_at_1": 0.5014486754966887,
+    "share_0.100_to_0.215": 0.16576986754966888,
+    "share_0.215_to_0.464": 0.16551117549668873,
+    "share_0.464_to_1.000": 0.16727028145695363,
+    "lowest": 0.10000663327440816,
+    "highest_below_1": 0.9997911991791966
+   },
+   "loudness_of_all_drawn_steps": {
+    "steps": 40000,
+    "share_at_1": 0.50075
+   }
+  },
+  "plans_30_steps": {
+   "seeds": 2000,
+   "steps_per_run": 30,
+   "by_share": [
+    {
+     "share_drawn": 0,
+     "seeds": 383,
+     "designed_share_mean": 0.0,
+     "designed_share_standard_error": 0.0,
+     "rescue_share_mean": 0.0,
+     "chance_per_draw": 0.0
+    },
+    {
+     "share_drawn": 0.25,
+     "seeds": 436,
+     "designed_share_mean": 0.2489296636085627,
+     "designed_share_standard_error": 0.009134499482935652,
+     "rescue_share_mean": 0.022553516819571864,
+     "chance_per_draw": 0.06416027797587764
+    },
+    {
+     "share_drawn": 0.5,
+     "seeds": 408,
+     "designed_share_mean": 0.49199346405228755,
+     "designed_share_standard_error": 0.009398228605839701,
+     "rescue_share_mean": 0.0397875816993464,
+     "chance_per_draw": 0.17706241371635256
+    },
+    {
+     "share_drawn": 0.75,
+     "seeds": 384,
+     "designed_share_mean": 0.7592881944444444,
+     "designed_share_standard_error": 0.006089395801144301,
+     "rescue_share_mean": 0.04140625,
+     "chance_per_draw": 0.41477513239530195
+    },
+    {
+     "share_drawn": 1,
+     "seeds": 389,
+     "designed_share_mean": 1.0,
+     "designed_share_standard_error": 0.0,
+     "rescue_share_mean": 0.0,
+     "chance_per_draw": 1.0
+    }
+   ],
+   "steps_by_class": {
+    "random": 0.4841,
+    "designed": 0.49491666666666667,
+    "rescue": 0.020983333333333333
+   },
+   "holds": 5752,
+   "holds_per_run": 2.876,
+   "high_tone_holds_share": 0.5977051460361613,
+   "designed_steps_in_high_tone_holds_share": 0.5957568614244823,
+   "steps_below_2MHz_in_high_tone_holds": 0,
+   "designed_steps_below_2MHz_share": 0.28641185384744905,
+   "designed_steps_below_2MHz_share_in_other_holds": 0.7085138287237588,
+   "holds_drawn_long": 2886,
+   "of_them_cut_short_by_the_run_end": 711,
+   "per_run": {
+    "holds_of_10_steps_or_more": 0.4595,
+    "high_tone_holds_of_10_steps_or_more": 0.269,
+    "clean_high_tone_line_holds_of_10_steps_or_more": 0.042,
+    "random_steps": 14.523,
+    "random_steps_at_full_loudness": 7.263
+   },
+   "in_seeds_0_to_47": {
+    "holds_of_10_steps_or_more": 15,
+    "high_tone_holds_of_10_steps_or_more": 11,
+    "clean_high_tone_line_holds_of_10_steps_or_more": 2
+   },
+   "loudness_of_random_steps": {
+    "steps": 29046,
+    "share_at_1": 0.5001032844453626,
+    "share_0.100_to_0.215": 0.16522068443159127,
+    "share_0.215_to_0.464": 0.1661846725883082,
+    "share_0.464_to_1.000": 0.168491358534738,
+    "lowest": 0.10001507448974266,
+    "highest_below_1": 0.9997911991791966
+   },
+   "loudness_of_all_drawn_steps": {
+    "steps": 60000,
+    "share_at_1": 0.49998333333333334
+   }
+  }
+ },
+ "movies": [
+  19,
+  26
+ ]
+}

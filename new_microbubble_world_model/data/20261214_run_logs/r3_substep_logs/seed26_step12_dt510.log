@@ -1,0 +1,28 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.07 ms  (cached)
+PRETRAIN dt510_step_00 PARTICLES_AT_END 0.00408 steps 8
+PRETRAIN dt510_step_00_c01 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c02 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c03 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c04 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c05 PARTICLES_AT_END 0.0061200000000000004 steps 12
+PRETRAIN dt510_step_00_c06 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c07 PASS 0.0102 steps 20
+PRETRAIN dt510_step_00_c08 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN dt510_step_00_c09 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN dt510_step_00_c10 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c11 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN dt510_step_00_c12 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c13 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c14 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt510_step_00_c15 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN dt510_step_00_c16 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN dt510_step_00_c17 PASS 0.01785 steps 35
+PRETRAIN dt510_step_00_c18 PASS 0.061200000000000004 steps 120
+data/20261214_round3_substep/seed26_step12/dt510 all_steps None 37 s

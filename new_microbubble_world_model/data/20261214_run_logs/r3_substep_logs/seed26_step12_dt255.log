@@ -1,0 +1,25 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.14 ms  (cached)
+PRETRAIN dt255_step_00 PARTICLES_AT_END 0.02091 steps 82
+PRETRAIN dt255_step_00_c01 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt255_step_00_c02 PARTICLES_AT_END 0.01632 steps 64
+PRETRAIN dt255_step_00_c03 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c04 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c05 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt255_step_00_c06 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c07 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c08 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c09 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt255_step_00_c10 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c11 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt255_step_00_c12 PARTICLES_AT_END 0.000255 steps 1
+PRETRAIN dt255_step_00_c13 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN dt255_step_00_c14 PASS 0.0017850000000000001 steps 7
+PRETRAIN dt255_step_00_c15 PASS 0.061200000000000004 steps 240
+data/20261214_round3_substep/seed26_step12/dt255 all_steps None 37 s

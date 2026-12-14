@@ -9,7 +9,8 @@
 样本读 DATA_DIR 里 MODEL_CONFIG_JSON 的 data.file 那个文件（没写就是 dataset.npz）。
 写出 OUT_DIR/practice.npz 和 OUT_DIR/PRACTICE.json（说明）：
     sample_slope                      这个文件里每条样本、交给模型的每个团所在位置的标准答案（样本 × 团 × 2）
-    tone, strength, timing_rad        另外出的题：旋钮按造样本的抽法重新抽（音调是音调表里的序号）
+    tone, strength, timing_rad        另外出的题：旋钮按造样本的抽法重新抽（音调是音调表里的序号；样本的配置里有 knobs.loudness
+                                      时，强弱也按同样的概率和范围乘上总音量，见 helmet.py）
     place_um, slope                   这些题各自的位置（取自训练运行里泡泡团真实出现过的位置）和标准答案
 另外出多少道题由 MODEL_CONFIG_JSON 里 practice.settings 定。
 """
@@ -73,6 +74,8 @@ def main(model_config_json, data_dir, out_dir):
     on = rng.random((count, len(discs))) < cfg["knobs"]["on_probability"]
     strength, timing = on * rng.random(on.shape), on * rng.uniform(0.0, 2 * np.pi, on.shape)
     place = pool[rng.integers(len(pool), size=count)]
+    if "loudness" in cfg["knobs"]:  # 造样本时随机步有总音量：练习题的强弱也乘上（在别的数都抽完以后抽，前面抽到的数不变）
+        strength = strength * helmet.loudness(rng, cfg["knobs"]["loudness"], count)[:, None]
     slope = slope_at(tones[tone], strength, timing, place[:, None], cfg, discs)[:, 0]
     np.savez(out_dir / "practice.npz", sample_slope=sample_slope.astype(np.float32), tone=tone.astype(np.int16),
              strength=strength.astype(np.float32), timing_rad=timing.astype(np.float32), place_um=place.astype(np.float32),

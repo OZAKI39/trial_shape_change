@@ -1,0 +1,206 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.58 ms  (cached)
+{
+ "knobs_without_loudness_equal_to_before": {
+  "20_steps": {
+   "seeds": 48,
+   "arrays_that_differ": 0
+  },
+  "30_steps": {
+   "seeds": 48,
+   "arrays_that_differ": 0
+  }
+ },
+ "knobs_with_loudness": {
+  "seeds": 48,
+  "steps_per_run": 30,
+  "arrays_unchanged_of_tone_on_timing_duration": "192 of 192",
+  "steps_at_full_loudness": 725,
+  "their_strength_amplitude_peak_scale_unchanged": "2900 of 2900",
+  "steps_below_full_loudness": 715,
+  "stem_peak_kPa": {
+   "median": 12.464563876060744,
+   "p5": 2.12704302790988,
+   "p95": 24.94037383073581,
+   "share_below_6kPa": 0.28402777777777777,
+   "share_below_3kPa": 0.12222222222222222
+  }
+ },
+ "plans_20_steps": {
+  "seeds": 2000,
+  "steps_per_run": 20,
+  "by_share": [
+   {
+    "share_drawn": 0,
+    "seeds": 383,
+    "designed_share_mean": 0.0,
+    "designed_share_standard_error": 0.0,
+    "rescue_share_mean": 0.0,
+    "chance_per_draw": 0.0
+   },
+   {
+    "share_drawn": 0.25,
+    "seeds": 436,
+    "designed_share_mean": 0.2552752293577982,
+    "designed_share_standard_error": 0.010910724299390205,
+    "rescue_share_mean": 0.02305045871559633,
+    "chance_per_draw": 0.0686667451903662
+   },
+   {
+    "share_drawn": 0.5,
+    "seeds": 408,
+    "designed_share_mean": 0.49264705882352944,
+    "designed_share_standard_error": 0.011125248066105773,
+    "rescue_share_mean": 0.03946078431372549,
+    "chance_per_draw": 0.18726323543799017
+   },
+   {
+    "share_drawn": 0.75,
+    "seeds": 384,
+    "designed_share_mean": 0.7549479166666667,
+    "designed_share_standard_error": 0.007469476143428605,
+    "rescue_share_mean": 0.042317708333333336,
+    "chance_per_draw": 0.4300322627628268
+   },
+   {
+    "share_drawn": 1,
+    "seeds": 389,
+    "designed_share_mean": 1.0,
+    "designed_share_standard_error": 0.0,
+    "rescue_share_mean": 0.0,
+    "chance_per_draw": 1.0
+   }
+  ],
+  "steps_by_class": {
+   "random": 0.4832,
+   "designed": 0.4956,
+   "rescue": 0.0212
+  },
+  "holds": 4050,
+  "holds_per_run": 2.025,
+  "high_tone_holds_share": 0.5982716049382716,
+  "designed_steps_in_high_tone_holds_share": 0.6006860371267151,
+  "steps_below_2MHz_in_high_tone_holds": 0,
+  "designed_steps_below_2MHz_share": 0.2824858757062147,
+  "designed_steps_below_2MHz_share_in_other_holds": 0.7074279939363315,
+  "holds_drawn_long": 2016,
+  "of_them_cut_short_by_the_run_end": 728,
+  "per_run": {
+   "holds_of_10_steps_or_more": 0.2725,
+   "high_tone_holds_of_10_steps_or_more": 0.162,
+   "clean_high_tone_line_holds_of_10_steps_or_more": 0.0275,
+   "random_steps": 9.664,
+   "random_steps_at_full_loudness": 4.846
+  },
+  "in_seeds_0_to_47": {
+   "holds_of_10_steps_or_more": 12,
+   "high_tone_holds_of_10_steps_or_more": 9,
+   "clean_high_tone_line_holds_of_10_steps_or_more": 2
+  },
+  "loudness_of_random_steps": {
+   "steps": 19328,
+   "share_at_1": 0.5014486754966887,
+   "share_0.100_to_0.215": 0.16576986754966888,
+   "share_0.215_to_0.464": 0.16551117549668873,
+   "share_0.464_to_1.000": 0.16727028145695363,
+   "lowest": 0.10000663327440816,
+   "highest_below_1": 0.9997911991791966
+  },
+  "loudness_of_all_drawn_steps": {
+   "steps": 40000,
+   "share_at_1": 0.50075
+  }
+ },
+ "plans_30_steps": {
+  "seeds": 2000,
+  "steps_per_run": 30,
+  "by_share": [
+   {
+    "share_drawn": 0,
+    "seeds": 383,
+    "designed_share_mean": 0.0,
+    "designed_share_standard_error": 0.0,
+    "rescue_share_mean": 0.0,
+    "chance_per_draw": 0.0
+   },
+   {
+    "share_drawn": 0.25,
+    "seeds": 436,
+    "designed_share_mean": 0.2489296636085627,
+    "designed_share_standard_error": 0.009134499482935652,
+    "rescue_share_mean": 0.022553516819571864,
+    "chance_per_draw": 0.06416027797587764
+   },
+   {
+    "share_drawn": 0.5,
+    "seeds": 408,
+    "designed_share_mean": 0.49199346405228755,
+    "designed_share_standard_error": 0.009398228605839701,
+    "rescue_share_mean": 0.0397875816993464,
+    "chance_per_draw": 0.17706241371635256
+   },
+   {
+    "share_drawn": 0.75,
+    "seeds": 384,
+    "designed_share_mean": 0.7592881944444444,
+    "designed_share_standard_error": 0.006089395801144301,
+    "rescue_share_mean": 0.04140625,
+    "chance_per_draw": 0.41477513239530195
+   },
+   {
+    "share_drawn": 1,
+    "seeds": 389,
+    "designed_share_mean": 1.0,
+    "designed_share_standard_error": 0.0,
+    "rescue_share_mean": 0.0,
+    "chance_per_draw": 1.0
+   }
+  ],
+  "steps_by_class": {
+   "random": 0.4841,
+   "designed": 0.49491666666666667,
+   "rescue": 0.020983333333333333
+  },
+  "holds": 5752,
+  "holds_per_run": 2.876,
+  "high_tone_holds_share": 0.5977051460361613,
+  "designed_steps_in_high_tone_holds_share": 0.5957568614244823,
+  "steps_below_2MHz_in_high_tone_holds": 0,
+  "designed_steps_below_2MHz_share": 0.28641185384744905,
+  "designed_steps_below_2MHz_share_in_other_holds": 0.7085138287237588,
+  "holds_drawn_long": 2886,
+  "of_them_cut_short_by_the_run_end": 711,
+  "per_run": {
+   "holds_of_10_steps_or_more": 0.4595,
+   "high_tone_holds_of_10_steps_or_more": 0.269,
+   "clean_high_tone_line_holds_of_10_steps_or_more": 0.042,
+   "random_steps": 14.523,
+   "random_steps_at_full_loudness": 7.263
+  },
+  "in_seeds_0_to_47": {
+   "holds_of_10_steps_or_more": 15,
+   "high_tone_holds_of_10_steps_or_more": 11,
+   "clean_high_tone_line_holds_of_10_steps_or_more": 2
+  },
+  "loudness_of_random_steps": {
+   "steps": 29046,
+   "share_at_1": 0.5001032844453626,
+   "share_0.100_to_0.215": 0.16522068443159127,
+   "share_0.215_to_0.464": 0.1661846725883082,
+   "share_0.464_to_1.000": 0.168491358534738,
+   "lowest": 0.10001507448974266,
+   "highest_below_1": 0.9997911991791966
+  },
+  "loudness_of_all_drawn_steps": {
+   "steps": 60000,
+   "share_at_1": 0.49998333333333334
+  }
+ }
+}
+DRAW_CHECKS_DONE

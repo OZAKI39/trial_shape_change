@@ -1,0 +1,111 @@
+{
+ "seed": 34,
+ "step": 7,
+ "arm": "dt255",
+ "fixed_step_s": 0.000255,
+ "save_every_steps": 80,
+ "tone_Hz": 400000.0,
+ "stem_peak_Pa": 11612.374871390626,
+ "step_class": 0,
+ "wall_strength": 1.2749419135575712,
+ "particles": 243,
+ "particles_at_start": 243,
+ "view_centre_y_m": -0.0013642723400324947,
+ "camera": {
+  "um_per_px": 1.740515958821037,
+  "shape_px": [
+   720,
+   1280
+  ],
+  "background_grey": 195.0,
+  "swarm_over_background": 0.5,
+  "blur_sigma_px": 1.1990864189308206,
+  "noise_sd": 1.34,
+  "noise_frame_correlation": 0.92,
+  "supersample": 4,
+  "view_centre_range_m": 0.0019,
+  "source": "\u5b9e\u9a8c\u5de5\u7a0b experiment/validation/20261121_local_motion_sim_camera/CAMERA.json\uff084 \u500d\u7269\u955c\u5b9e\u6d4b\uff09",
+  "use": "\u753b\u9762 1280 \u00d7 720 \u50cf\u7d20\uff082228 \u00d7 1253 \u5fae\u7c73\uff09\uff0c\u957f\u8fb9\u6cbf\u7ad6\u901a\u9053\u3002\u4e00\u6761\u8fd0\u884c\u91cc\u753b\u9762\u4e0d\u52a8\uff1b\u6bcf\u6761\u8fd0\u884c\u7684\u753b\u9762\u4e2d\u5fc3\u5728\u901a\u9053\u4e2d\u7ebf\u4e0a\u3001\u79bb\u5bf9\u51c6\u70b9 \u00b11.9 \u6beb\u7c73\u5185\u968f\u673a\u53d6\u3002"
+ },
+ "ended": "all_steps",
+ "status": "PASS",
+ "reason": null,
+ "accepted_steps": 400,
+ "particles_left": 8,
+ "seconds": 35.71081214900187,
+ "simulator_s": 34.4455014999985,
+ "parts": [
+  {
+   "step": 0,
+   "particles": 243,
+   "accepted_steps": 236,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 27.552134442012175,
+   "call_s": 27.714020158004132
+  },
+  {
+   "step": 0,
+   "particles": 240,
+   "accepted_steps": 4,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.28149654300068505,
+   "call_s": 0.40424854899174534
+  },
+  {
+   "step": 0,
+   "particles": 240,
+   "accepted_steps": 2,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.16078612199635245,
+   "call_s": 0.28438775999529753
+  },
+  {
+   "step": 0,
+   "particles": 238,
+   "accepted_steps": 39,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 1.30712793499697,
+   "call_s": 1.4239901749970159
+  },
+  {
+   "step": 0,
+   "particles": 237,
+   "accepted_steps": 39,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 1.2303138930001296,
+   "call_s": 1.3494000210048398
+  },
+  {
+   "step": 0,
+   "particles": 237,
+   "accepted_steps": 16,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.5609828279993962,
+   "call_s": 0.6825617750000674
+  },
+  {
+   "step": 0,
+   "particles": 236,
+   "accepted_steps": 41,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 1.5007322870078497,
+   "call_s": 1.6337702460004948
+  },
+  {
+   "step": 0,
+   "particles": 235,
+   "accepted_steps": 23,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.8119111919950228,
+   "call_s": 0.9531228160049068
+  }
+ ]
+}

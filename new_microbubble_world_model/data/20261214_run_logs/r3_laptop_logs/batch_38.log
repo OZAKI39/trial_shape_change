@@ -1,0 +1,22 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.73 ms  (cached)
+PRETRAIN run_000038_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_01 PARTICLES_AT_END 0.026520000000000002 steps 52
+PRETRAIN run_000038_step_01_c01 PARTICLES_AT_END 0.0035700000000000003 steps 7
+PRETRAIN run_000038_step_01_c02 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_000038_step_01_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_000038_step_01_c04 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_000038_step_01_c05 PASS 0.00867 steps 17
+PRETRAIN run_000038_step_01_c06 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_000038_step_01_c07 PARTICLES_AT_END 0.01173 steps 23
+PRETRAIN run_000038_step_01_c08 PASS 0.00867 steps 17
+PRETRAIN run_000038_step_01_c09 PARTICLES_AT_END 0.0076500000000000005 steps 15
+PRETRAIN run_000038_step_01_c10 PARTICLES_AT_END 0.00408 steps 8
+PRETRAIN run_000038_step_01_c11 PARTICLES_AT_END 0.0035700000000000003 steps 7
+PRETRAIN run_000038_step_01_c12 PASS 0.0051 steps 10

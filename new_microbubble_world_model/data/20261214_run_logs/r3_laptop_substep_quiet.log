@@ -1,0 +1,104 @@
+43 1 quiet32_dt510 exit 0
+26 12 quiet32_dt510 exit 0
+34 7 quiet32_dt510 exit 0
+24 16 quiet32_dt510 exit 0
+16 18 quiet32_dt510 exit 0
+36 4 quiet32_dt510 exit 0
+43 1 quiet32_repeat exit 0
+26 12 quiet32_repeat exit 0
+34 7 quiet32_repeat exit 0
+36 4 quiet32_repeat exit 0
+16 18 quiet32_repeat exit 0
+24 16 quiet32_repeat exit 0
+36 4 quiet32_dt255 exit 0
+43 1 quiet32_dt255 exit 0
+26 12 quiet32_dt255 exit 0
+34 7 quiet32_dt255 exit 0
+16 18 quiet32_dt255 exit 0
+36 4 quiet10_dt510 exit 0
+43 1 quiet10_dt510 exit 0
+24 16 quiet32_dt255 exit 0
+26 12 quiet10_dt510 exit 0
+34 7 quiet10_dt510 exit 0
+16 18 quiet10_dt510 exit 0
+24 16 quiet10_dt510 exit 0
+36 4 quiet10_repeat exit 0
+43 1 quiet10_repeat exit 0
+26 12 quiet10_repeat exit 0
+34 7 quiet10_repeat exit 0
+16 18 quiet10_repeat exit 0
+24 16 quiet10_repeat exit 0
+36 4 quiet10_dt255 exit 0
+43 1 quiet10_dt255 exit 0
+26 12 quiet10_dt255 exit 0
+34 7 quiet10_dt255 exit 0
+16 18 quiet10_dt255 exit 0
+24 16 quiet10_dt255 exit 0
+QUIET_DONE Mon Dec 14 21:45:26 CET 2026
+seed16_step18 0.35 MHz, wall 1.33, 142 particles
+   dt510         left   0; particle move median  414.2, p90 1282.3 um;    20 s; clusters: 1198.3 um at  153.9 deg LOST;  158.4 um at   41.8 deg;  839.5 um at -176.7 deg LOST;  112.5 um at -173.8 deg
+   dt510_repeat  left   0; particle move median  241.5, p90  918.1 um;    15 s; clusters:  791.1 um at  175.9 deg LOST;  160.6 um at   41.9 deg;  811.0 um at -136.9 deg LOST;  201.6 um at -170.3 deg
+   dt255         left   0; particle move median  254.8, p90  974.1 um;    38 s; clusters:  847.1 um at  163.7 deg LOST;  165.0 um at   40.6 deg;  818.9 um at -154.4 deg LOST;   87.7 um at -177.3 deg
+   dt1275        left   4; particle move median  382.0, p90  804.2 um;    22 s; clusters:  398.6 um at   16.7 deg;  148.8 um at   12.8 deg;  799.5 um at -176.5 deg LOST;  384.4 um at    9.4 deg LOST
+   quiet32_dt510 left   0; particle move median   86.5, p90  340.6 um;    11 s; clusters:  331.1 um at    7.5 deg;   86.0 um at    1.8 deg;  176.0 um at -174.4 deg LOST;   54.3 um at    9.4 deg
+   quiet32_repeat left   0; particle move median   86.5, p90  340.6 um;     9 s; clusters:  331.1 um at    7.5 deg;   86.0 um at    1.8 deg;  176.0 um at -174.4 deg LOST;   54.3 um at    9.4 deg
+   quiet32_dt255 left   0; particle move median   86.2, p90  343.2 um;    16 s; clusters:  333.6 um at    7.6 deg;   85.7 um at    1.5 deg;  176.2 um at -174.4 deg LOST;   55.2 um at    9.3 deg
+   quiet10_dt510 left   0; particle move median   14.3, p90   61.1 um;     9 s; clusters:   58.9 um at    5.0 deg;    6.7 um at    2.0 deg;   13.0 um at  179.0 deg;    7.2 um at    9.8 deg
+   quiet10_repeat left   0; particle move median   14.3, p90   61.1 um;     8 s; clusters:   58.9 um at    5.0 deg;    6.7 um at    2.0 deg;   13.0 um at  179.0 deg;    7.2 um at    9.8 deg
+   quiet10_dt255 left   0; particle move median   14.3, p90   62.1 um;    15 s; clusters:   59.2 um at    4.8 deg;    6.6 um at    1.8 deg;   13.0 um at  178.8 deg;    7.2 um at    9.7 deg
+seed24_step16 0.20 MHz, wall 0.04, 210 particles
+   dt510         left   0; particle move median  892.6, p90  929.7 um;    92 s; clusters:  892.5 um at  104.3 deg LOST;  204.4 um at   22.6 deg LOST;  211.4 um at   92.0 deg LOST;  109.3 um at   79.3 deg
+   dt510_repeat  left   0; particle move median  876.3, p90  912.2 um;    81 s; clusters:  874.6 um at   99.2 deg LOST;  207.5 um at   22.6 deg LOST;  197.4 um at   92.1 deg LOST;  103.0 um at   80.0 deg
+   dt255         left   0; particle move median  870.6, p90  904.1 um;   186 s; clusters:  867.9 um at   96.1 deg LOST;  217.1 um at   24.3 deg LOST;  265.5 um at   92.3 deg LOST;  127.1 um at   79.4 deg
+   dt1275        left   0; particle move median  899.4, p90  915.9 um;    82 s; clusters:  898.2 um at   74.5 deg LOST;  202.8 um at   30.0 deg LOST;  188.6 um at   82.3 deg;   75.6 um at   69.5 deg
+   quiet32_dt510 left   0; particle move median  871.3, p90  883.2 um;   107 s; clusters:  870.2 um at   85.7 deg LOST;   33.5 um at   48.3 deg;   87.0 um at   77.9 deg;   30.1 um at   60.4 deg
+   quiet32_repeat left   0; particle move median  869.6, p90  882.3 um;    94 s; clusters:  869.0 um at   86.9 deg LOST;   34.1 um at   48.2 deg;   87.4 um at   78.3 deg;   30.3 um at   61.2 deg
+   quiet32_dt255 left   0; particle move median  870.4, p90  884.3 um;    89 s; clusters:  869.3 um at   85.7 deg LOST;   33.1 um at   48.1 deg;   87.1 um at   77.7 deg;   29.6 um at   60.6 deg
+   quiet10_dt510 left   0; particle move median  273.4, p90  282.8 um;    25 s; clusters:  274.0 um at   98.6 deg;    5.3 um at   82.2 deg;   29.7 um at   66.4 deg;    3.7 um at    0.8 deg
+   quiet10_repeat left   0; particle move median  271.5, p90  281.4 um;    26 s; clusters:  272.2 um at   98.8 deg;    5.3 um at   82.1 deg;   29.7 um at   66.3 deg;    3.7 um at    0.8 deg
+   quiet10_dt255 left   0; particle move median  266.9, p90  276.3 um;    30 s; clusters:  267.5 um at   98.5 deg;    5.2 um at   81.5 deg;   29.0 um at   66.4 deg;    3.7 um at    0.8 deg
+seed26_step12 0.45 MHz, wall 0.47, 253 particles
+   dt510         left 126; particle move median  351.3, p90 1626.8 um;    35 s; clusters:  305.3 um at  -41.4 deg LOST;  350.4 um at -157.7 deg LOST; 1268.6 um at    0.1 deg; 1436.2 um at    5.9 deg
+   dt510_repeat  left  86; particle move median  663.3, p90 1000.2 um;    22 s; clusters:  826.5 um at   -4.6 deg LOST;  347.6 um at -159.2 deg LOST;  827.0 um at   -6.8 deg;  780.9 um at    3.9 deg LOST
+   dt255         left 110; particle move median  341.9, p90  845.3 um;    36 s; clusters:  503.2 um at  -27.1 deg;  341.2 um at -161.1 deg LOST;  864.0 um at   -5.1 deg LOST;  822.4 um at    5.8 deg LOST
+   dt1275        left  11; particle move median  616.7, p90  914.8 um;    72 s; clusters:  656.2 um at   -6.0 deg LOST;  292.2 um at -162.6 deg LOST;  904.0 um at   -0.8 deg LOST;  832.7 um at   10.5 deg LOST
+   quiet32_dt510 left   0; particle move median   32.1, p90   88.8 um;    23 s; clusters:   38.8 um at   13.6 deg;   54.1 um at -169.2 deg;   82.4 um at  -84.4 deg;   71.4 um at  115.7 deg
+   quiet32_repeat left   0; particle move median   39.4, p90   88.5 um;    24 s; clusters:   41.0 um at   14.6 deg;   54.0 um at -169.1 deg;   82.3 um at  -83.2 deg;   70.9 um at  114.4 deg
+   quiet32_dt255 left   0; particle move median   32.2, p90   96.6 um;    33 s; clusters:   34.9 um at   10.0 deg;   52.7 um at -169.0 deg;   93.1 um at  -57.7 deg;   67.7 um at   79.5 deg
+   quiet10_dt510 left   0; particle move median   12.1, p90   70.8 um;    17 s; clusters:    4.1 um at  146.5 deg;    6.0 um at -167.4 deg;   71.5 um at  -65.5 deg;   79.8 um at   95.3 deg
+   quiet10_repeat left   0; particle move median   12.1, p90   70.8 um;    17 s; clusters:    4.1 um at  146.5 deg;    6.0 um at -167.4 deg;   71.5 um at  -65.5 deg;   79.8 um at   95.3 deg
+   quiet10_dt255 left   0; particle move median   10.1, p90   71.5 um;    29 s; clusters:    3.7 um at  139.6 deg;    6.0 um at -167.5 deg;   71.5 um at  -65.2 deg;   79.7 um at   94.9 deg
+seed34_step07 0.40 MHz, wall 1.27, 243 particles
+   dt510         left  15; particle move median  250.7, p90  826.2 um;    45 s; clusters:   44.3 um at   69.4 deg;  700.4 um at  114.5 deg;  307.1 um at -173.8 deg LOST;  582.8 um at -179.9 deg
+   dt510_repeat  left   0; particle move median  295.5, p90 1174.5 um;    45 s; clusters:   36.2 um at   85.9 deg;  749.1 um at  115.4 deg LOST; 1131.3 um at -170.6 deg LOST;  251.2 um at  177.7 deg LOST
+   dt255         left   8; particle move median  151.2, p90  958.9 um;    34 s; clusters:   62.8 um at   41.8 deg;  681.1 um at  135.7 deg;  135.2 um at   98.4 deg;  378.7 um at -173.6 deg
+   dt1275        left  48; particle move median  142.2, p90  789.4 um;    36 s; clusters:   63.0 um at   32.8 deg;  779.2 um at  128.7 deg LOST;  134.1 um at   87.1 deg LOST;  631.0 um at  179.8 deg LOST
+   quiet32_dt510 left   0; particle move median   24.1, p90  165.7 um;    15 s; clusters:    7.4 um at   30.6 deg;   73.5 um at -179.0 deg;  114.4 um at -150.0 deg;  118.6 um at  170.4 deg
+   quiet32_repeat left   0; particle move median   24.1, p90  165.7 um;    16 s; clusters:    7.4 um at   30.6 deg;   73.5 um at -179.0 deg;  114.4 um at -150.0 deg;  118.6 um at  170.4 deg
+   quiet32_dt255 left   0; particle move median   24.7, p90  165.4 um;    27 s; clusters:    7.5 um at   30.9 deg;   71.4 um at -178.4 deg;  115.1 um at -150.0 deg;  118.5 um at  170.4 deg
+   quiet10_dt510 left   0; particle move median   14.5, p90   24.2 um;    15 s; clusters:    2.6 um at   68.5 deg;    8.6 um at -170.2 deg;   25.6 um at -138.9 deg;   15.3 um at  157.7 deg
+   quiet10_repeat left   0; particle move median   14.5, p90   24.2 um;    15 s; clusters:    2.6 um at   68.5 deg;    8.6 um at -170.2 deg;   25.6 um at -138.9 deg;   15.3 um at  157.7 deg
+   quiet10_dt255 left   0; particle move median   14.4, p90   24.1 um;    27 s; clusters:    2.6 um at   68.4 deg;    8.6 um at -170.4 deg;   25.6 um at -138.9 deg;   15.3 um at  157.6 deg
+seed36_step04 0.30 MHz, wall 0.95, 334 particles
+   dt510         left  16; particle move median  748.2, p90  790.2 um;   180 s; clusters:  618.7 um at -114.5 deg LOST;  504.4 um at   74.0 deg LOST;  648.8 um at  -30.2 deg LOST;  337.3 um at  -55.9 deg LOST
+   dt510_repeat  left  75; particle move median  745.0, p90  780.2 um;    85 s; clusters:  697.3 um at -118.3 deg;  765.4 um at   93.7 deg LOST;  612.7 um at   -7.1 deg LOST;  277.0 um at  -19.2 deg LOST
+   dt255         left  56; particle move median  776.4, p90  869.1 um;   225 s; clusters:  679.9 um at -122.4 deg; 1019.1 um at   74.3 deg LOST;  829.7 um at   -2.4 deg LOST;  497.4 um at    4.5 deg LOST
+   dt1275        left  69; particle move median  762.5, p90  796.0 um;   250 s; clusters:  701.4 um at -120.7 deg;  919.5 um at   71.4 deg LOST;  910.9 um at   -7.2 deg LOST;  537.0 um at    0.7 deg LOST
+   quiet32_dt510 left   0; particle move median  219.6, p90  258.9 um;   226 s; clusters:  187.1 um at -102.4 deg;  108.7 um at   65.1 deg;  484.8 um at  -24.1 deg LOST;  144.8 um at  -65.0 deg
+   quiet32_repeat left   0; particle move median  237.8, p90  375.6 um;   141 s; clusters:  203.9 um at -101.1 deg;   92.1 um at   60.5 deg;  284.0 um at   -9.0 deg LOST;  359.8 um at  -52.5 deg LOST
+   quiet32_dt255 left   0; particle move median  116.6, p90  139.7 um;    71 s; clusters:  112.7 um at  -91.5 deg;   70.5 um at   55.4 deg;    5.0 um at    0.5 deg;  350.3 um at  -96.5 deg
+   quiet10_dt510 left   0; particle move median   84.7, p90  130.3 um;    29 s; clusters:   19.2 um at  -57.2 deg;    4.2 um at   28.4 deg;    3.3 um at   -2.4 deg;   31.1 um at -123.9 deg LOST
+   quiet10_repeat left   0; particle move median   85.3, p90  134.7 um;    29 s; clusters:   18.8 um at  -54.8 deg;    4.2 um at   28.2 deg;    3.6 um at   -3.9 deg;   35.7 um at -124.7 deg LOST
+   quiet10_dt255 left   0; particle move median   83.0, p90  124.8 um;    44 s; clusters:   19.8 um at  -60.4 deg;    4.2 um at   26.4 deg;    2.6 um at    1.0 deg;   25.1 um at -121.9 deg LOST
+seed43_step01 0.50 MHz, wall 0.06, 278 particles
+   dt510         left   0; particle move median  724.9, p90  770.2 um;    66 s; clusters:  688.7 um at   19.8 deg LOST;  454.4 um at -170.5 deg LOST;  431.0 um at   19.7 deg;  972.3 um at    2.2 deg LOST
+   dt510_repeat  left   0; particle move median  735.3, p90  796.0 um;    70 s; clusters:  696.9 um at    9.9 deg;  460.2 um at  178.1 deg LOST;  552.4 um at   12.6 deg LOST;  735.6 um at  -17.1 deg
+   dt255         left   0; particle move median  688.1, p90  739.8 um;   100 s; clusters:  649.7 um at   13.9 deg;  471.9 um at -177.0 deg LOST;  484.0 um at   15.1 deg LOST;  922.2 um at   -1.0 deg
+   dt1275        left   0; particle move median  665.3, p90  886.6 um;    80 s; clusters:  687.5 um at    7.7 deg;  489.4 um at -176.3 deg LOST;  821.6 um at   27.9 deg LOST;  927.6 um at   -3.2 deg LOST
+   quiet32_dt510 left   0; particle move median   73.0, p90  135.1 um;    29 s; clusters:   73.9 um at    4.7 deg;  109.5 um at  167.4 deg;   99.3 um at    6.8 deg;  188.2 um at  -34.3 deg
+   quiet32_repeat left   0; particle move median   74.6, p90  136.6 um;    31 s; clusters:   75.7 um at    4.2 deg;  110.0 um at  167.4 deg;  103.0 um at    6.1 deg;  187.9 um at  -34.7 deg
+   quiet32_dt255 left   0; particle move median   89.3, p90  154.1 um;    37 s; clusters:   93.5 um at    2.4 deg;  111.7 um at  168.1 deg;   98.9 um at    7.6 deg;  183.0 um at  -34.7 deg
+   quiet10_dt510 left   0; particle move median   15.1, p90   34.2 um;    22 s; clusters:   14.9 um at   -1.9 deg;   12.3 um at  165.7 deg;   32.8 um at    5.2 deg;   39.4 um at  -82.8 deg
+   quiet10_repeat left   0; particle move median   15.1, p90   34.2 um;    19 s; clusters:   14.9 um at   -1.9 deg;   12.3 um at  165.7 deg;   32.8 um at    5.2 deg;   39.4 um at  -82.8 deg
+   quiet10_dt255 left   0; particle move median   15.1, p90   34.9 um;    32 s; clusters:   15.1 um at   -1.9 deg;   12.4 um at  165.9 deg;   34.3 um at    6.0 deg;   39.9 um at  -82.5 deg
+NUMBERS_DONE

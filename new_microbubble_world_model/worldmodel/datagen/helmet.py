@@ -6,8 +6,16 @@
     强弱        0 到 1；1 = 只开这一片时对准点处的声压是 single_disc_pressure_at_aim_Pa
     先后        0 到 2π（相位）
     时长        固定
+    总音量      配置里有 knobs.loudness 时（2026-12-14 起，“大批生成前的改动清单”改动 5）：每一步另抽一个数，这一步 16 片的强弱
+                一起乘上它。一半的步取 1，另一半在 0.1 到 1 之间按倍数均匀取，样本里才有声压弱的步。它不是另一个旋钮：
+                乘完以后仍然只是 16 片各自的强弱，模型的输入不变；每一步抽到多少只作为标记存下来（loudness）
 交给仿真器的是每片的"声源幅值"（Pa-eq，仿真器 acoustics.WaterDiscs 的单位）和相位。声源幅值 = 强弱 ×
 single_disc_pressure_at_aim_Pa ÷（这个音调下一片圆片每单位幅值在对准点产生的声压）。
+
+强弱是按声压定义的，不是按电压：同一个强弱在每个音调上都是对准点处同样大的声压。真实的喇叭在各个音调上每伏电压出多大的声压
+不一样（多半只在共振的音调附近出得响），所以到真机上要先有一张表：每个要用的音调，这一片每伏电压在对准点出多大的声压。然后
+    强弱 = 这一片的电压 × 这个音调下每伏在对准点出的声压 ÷ single_disc_pressure_at_aim_Pa（6 kPa）
+某个音调上真机最多只能出到五分之一，对模型来说就是这个音调的强弱最多用到 0.2；样本里有总音量小的步，模型才见过这样的强弱。
 """
 
 import json
@@ -70,20 +78,31 @@ def within_cap(strength, timing_rad, at_aim, in_stem, helmet_cfg):
     return strength * scale[..., None], amplitude * scale[..., None], np.where(over, cap, peak), scale
 
 
+def loudness(pick, loud, count):
+    """count 个总音量：以 loud["full_probability"] 的概率取 1，否则在 loud["range"] 里按倍数均匀取（在对数上均匀取，再换回来）。
+    pick：随机数发生器；loud：配置的 knobs.loudness。"""
+    quiet = pick.random(count) >= loud["full_probability"]
+    low, high = loud["range"]
+    return np.where(quiet, np.exp(pick.uniform(np.log(low), np.log(high), count)), 1.0)
+
+
 def draw_knobs(seed, cfg, discs, stem, field, device):
     """一条运行全部步的旋钮。同一个 seed 得到同一串旋钮。
 
     返回的每个数组第一维是步：
-        tone_Hz, duration_s, on（开关）, strength（强弱 0–1，已按上限调小）, timing_rad（先后）,
+        tone_Hz, duration_s, on（开关）, strength（强弱 0–1，已乘上总音量、再按上限调小）, timing_rad（先后）,
         amplitude_Pa_eq（交给仿真器的声源幅值）, stem_peak_Pa（这一步竖通道里声压最大处的值）,
-        scale（为了不超过上限，这一步的强弱被乘了多少；1 = 没动）。
+        scale（为了不超过上限，这一步的强弱被乘了多少；1 = 没动）,
+        loudness（这一步的总音量；配置里没有 knobs.loudness 时都是 1，别的数和以前逐位相同）。
+    总音量用单独的一串随机数（[seed, 8]），所以音调、开关、强弱、先后抽到的数和没有总音量时一样。
     """
     knob_cfg, helmet_cfg = cfg["knobs"], cfg["helmet"]
     rng = np.random.default_rng([seed, 3])
     steps, count = knob_cfg["steps_per_run"], len(discs)
+    level = loudness(np.random.default_rng([seed, 8]), knob_cfg["loudness"], steps) if "loudness" in knob_cfg else np.ones(steps)
     tone = rng.choice(tones_Hz(knob_cfg), size=steps)
     on = rng.random((steps, count)) < knob_cfg["on_probability"]
-    strength = on * rng.random((steps, count))
+    strength = on * rng.random((steps, count)) * level[:, None]
     timing = on * rng.uniform(0.0, 2 * np.pi, (steps, count))
 
     per_tone = {}
@@ -93,7 +112,7 @@ def draw_knobs(seed, cfg, discs, stem, field, device):
             per_tone[f] = unit_sound(discs, f, stem, helmet_cfg, field, device)
         strength[i], amplitude[i], peak[i], scale[i] = within_cap(strength[i], timing[i], *per_tone[f], helmet_cfg)
     return dict(tone_Hz=tone, duration_s=np.full(steps, knob_cfg["step_s"]), on=on, strength=strength,
-                timing_rad=timing, amplitude_Pa_eq=amplitude, stem_peak_Pa=peak, scale=scale)
+                timing_rad=timing, amplitude_Pa_eq=amplitude, stem_peak_Pa=peak, scale=scale, loudness=level)
 
 
 def segments(knobs):

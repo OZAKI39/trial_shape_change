@@ -1,0 +1,36 @@
+CLEAN_START Mon Dec 14 21:23:24 UTC 2026
+high_s0 7 exit 0
+high_s0 27 exit 0
+high_s0 16 exit 0
+high_s0 30 exit 0
+high_s0 13 exit 0
+high_s0 24 exit 0
+high_s0 31 exit 0
+high_s0 15 exit 0
+high_s0 19 exit 0
+high_s0 23 exit 0
+high_s0 37 exit 0
+high_s0 26 exit 0
+high_s0 39 exit 0
+high_s1 7 exit 0
+high_s0 34 exit 0
+high_s1 16 exit 0
+high_s0 46 exit 0
+high_s1 13 exit 0
+high_s1 24 exit 0
+high_s1 27 exit 0
+high_s1 15 exit 0
+high_s1 31 exit 0
+high_s0 43 exit 0
+high_s1 23 exit 0
+high_s1 19 exit 0
+high_s1 30 exit 0
+high_s1 39 exit 0
+high_s1 37 exit 0
+high_s1 26 exit 0
+high_s1 34 exit 0
+high_s1 46 exit 0
+high_s1 43 exit 0
+{'runs': 16, 'runs_complete': 16, 'samples': 480, 'samples_with_split': 3, 'samples_with_merge': 8, 'samples_with_merge_with_other': 28, 'samples_with_a_lost_clump': 11, 'run_seconds_total': 2230.394854578961, 'runs_by_end': {'all_steps': 16, 'no_cluster_in_view': 0, 'all_particles_left': 0, 'stopped': 0}, 'samples_with_bubbles_leaving': 4, 'samples_by_action': {'random': {'samples': 0, 'with_a_lost_clump': 0, 'aimed_at_one_of_the_clumps': 0, 'target_still_seen': 0}, 'line': {'samples': 190, 'with_a_lost_clump': 3, 'aimed_at_one_of_the_clumps': 172, 'target_still_seen': 190}, 'cross': {'samples': 120, 'with_a_lost_clump': 2, 'aimed_at_one_of_the_clumps': 111, 'target_still_seen': 120}, 'point': {'samples': 170, 'with_a_lost_clump': 6, 'aimed_at_one_of_the_clumps': 148, 'target_still_seen': 170}, 'rescue': {'samples': 0, 'with_a_lost_clump': 0, 'aimed_at_one_of_the_clumps': 0, 'target_still_seen': 0}}, 'runs_by_designed_share': {'1': {'runs': 16, 'runs_complete': 16, 'steps_done': 480}}}
+{'runs': 16, 'runs_complete': 16, 'samples': 480, 'samples_with_split': 4, 'samples_with_merge': 7, 'samples_with_merge_with_other': 28, 'samples_with_a_lost_clump': 8, 'run_seconds_total': 2267.709708224036, 'runs_by_end': {'all_steps': 16, 'no_cluster_in_view': 0, 'all_particles_left': 0, 'stopped': 0}, 'samples_with_bubbles_leaving': 2, 'samples_by_action': {'random': {'samples': 0, 'with_a_lost_clump': 0, 'aimed_at_one_of_the_clumps': 0, 'target_still_seen': 0}, 'line': {'samples': 190, 'with_a_lost_clump': 1, 'aimed_at_one_of_the_clumps': 168, 'target_still_seen': 190}, 'cross': {'samples': 120, 'with_a_lost_clump': 3, 'aimed_at_one_of_the_clumps': 101, 'target_still_seen': 120}, 'point': {'samples': 170, 'with_a_lost_clump': 4, 'aimed_at_one_of_the_clumps': 148, 'target_still_seen': 170}, 'rescue': {'samples': 0, 'with_a_lost_clump': 0, 'aimed_at_one_of_the_clumps': 0, 'target_still_seen': 0}}, 'runs_by_designed_share': {'1': {'runs': 16, 'runs_complete': 16, 'steps_done': 480}}}
+CLEAN_DONE Mon Dec 14 21:33:01 UTC 2026

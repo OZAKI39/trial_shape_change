@@ -95,8 +95,10 @@ def remaining(start, here, positions_m):
                 member_radii_m=start["member_radii_m"][kept], member_positions_m=start["member_positions_m"][kept])
 
 
-def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name):
+def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name, fixed_step_s=None):
     """跑一条运行。仿真器的输出写在 out_dir/sim。
+    fixed_step_s：这一次用的仿真小步长（秒）；不写 = 配置里的 simulation.fixed_step_s。存位置的间隔不跟着变，
+    仍是配置里的 save_every_steps × fixed_step_s（generate.py 的 in_parts 用更短的小步重算一步时用）。
 
     返回 (times_s, positions_m, summary)：存下来的各时刻、各时刻每个粒子的位置（帧 × 粒子 × 3）、这条运行的摘要
     （是否跑完、停下的原因、每个仿真小步各部分平均用了几毫秒；开了 open_ends 时另有 particles_at_end）。
@@ -105,7 +107,7 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
     sim = cfg["simulation"]
     adhesion_force_N = sim.get("adhesion_force_N", adhesion_force_N)   # 设置里写了就用设置里的，没有才用起点记录里的
     policy = f10ag.load_pretrain_policy(root)
-    policy["stepping"] = dict(policy["stepping"], fixed_step_s=sim["fixed_step_s"], budget_s=sim["budget_s"])
+    policy["stepping"] = dict(policy["stepping"], fixed_step_s=fixed_step_s or sim["fixed_step_s"], budget_s=sim["budget_s"])
     segments = helmet.segments(knobs)
     first_tone_Hz = segments[0]["frequency_Hz"]
     source = WaterDiscs(discs, first_tone_Hz)

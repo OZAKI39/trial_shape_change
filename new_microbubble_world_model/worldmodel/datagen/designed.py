@@ -1,6 +1,6 @@
 """设计的动作：对准一个团的声阱，和随机的动作在同一条运行里交叉出现（2026-12-14，预训练数据生成前的调整清单 B1–B4；
 同一天按“小批试算之后的改动清单”改动 3 改了抽法：一段可以保持得更久、同一个团连着压几段、扰动分级、强弱往高处取、音调多数在
-2 MHz 以上）。
+2 MHz 以上；又按“大批生成前的改动清单”改动 1 把音调改成按段分类：每一段先抽一类，高音调的段从头到尾只用 2 MHz 及以上的音调）。
 
 为什么要有：每一步的旋钮全部随机抽时，前面那些测试里管用的摆法（零点对准团、两对错开四分之一拍、三对合成）几乎抽不到，
 规划程序最需要的那些动作上就没有样本。只加精确的设计动作，样本又会分成互不相连的两堆。所以设计的动作加扰动，
@@ -12,7 +12,7 @@
     设计步                   抽到设计时，同一种声阱连着保持一段再换一种。一段有多长：先以 long_hold_probability（一半）的概率定它是
                              长的，长的在 hold_steps_long（6–12 步）里取，短的在 hold_steps（1–4 步）里取（压实的团约 1 秒 =
                              10 步才压得变形，只有短的时一段最长 0.41 秒）。一抽就是连着几步，所以每抽一次是“设计”的概率要换算
-                             （start_chance），设计步在一条 20 步的运行里平均才占 share
+                             （start_chance，按这条运行的步数 knobs.steps_per_run 算），设计步在一条运行里平均才占 share
     声阱的种类（KINDS）      line 线形：这条运行的头一对喇叭，波谷对准；cross 换方向的线形：垂直的那一对；
                              point 点形：两对都是波谷、错开四分之一拍。种类和上一段不同。每一段再抽开一对还是三对合成（fan = 0 或 1）。
                              头一对是哪一对，每条运行抽一次（8 对里取一对）
@@ -31,8 +31,13 @@
         另外随机多开几片            u ×（extra_plates，0–4 里抽的数）四舍五入，强弱 0–1、先后 0–360° 随机
     强弱（每一步各抽一次）   “强弱的平方”在 strength_squared（0.25–1）里均匀取再开方（声力按强弱的平方算；强弱落在 0.5–1）；
                              不加扰动的段（u = 0）强弱取 1
-    音调（每一步各抽一次）   以 trap_tone_probability（六成）的概率从不低于 trap_tone_min_Hz（2 MHz）的 16 个音调里均匀取，否则从
-                             全部 54 个音调里均匀取（于是约 28 % 的设计步音调在 2 MHz 以下）。不乘 u：不加扰动的段里音调照样每步抽
+    音调的类别（每一段抽一次）   以 trap_tone_probability（六成）的概率是“高音调的段”，否则是另一类。两类步对团做的事正相反：
+                             2 MHz 及以上的步每步把对着的团压长一点，1 MHz 以下的步一步就把团推散；段里插进一步低音调，前面压出来的
+                             形状就没了，所以一段要么全在高音调里，要么不管
+    音调（每一步各抽一次）   高音调的段：从不低于 trap_tone_min_Hz（2 MHz）的 16 个音调里均匀取；另一类的段：从全部 54 个音调里
+                             均匀取（于是约 28 % 的设计步音调在 2 MHz 以下，都在另一类的段里）。高音调的段里每一步另有
+                             tone_leak_probability 的机会改从全部音调里取（现在取 0，不用，留着以后好调）。不乘 u：不加扰动的段里
+                             音调照样每步抽
 旋钮（command）：planner/pairs.pair_commands 出声阱的旋钮，加上扰动以后再按竖通道里声压的上限调一次（helmet.within_cap）。
 
 样本的标记（只存不喂给模型；generate.py 的 collect、retake 把它们按步写进样本文件）：TAGS 里的各项，另有 target_slot
@@ -48,14 +53,16 @@ RANDOM, DESIGNED, RESCUE = 0, 1, 2             # 一步的类别
 KINDS = ("line", "cross", "point")             # 声阱的种类：线形、换方向的线形、点形
 # 每一步一个数的标记：类别、声阱的种类（随机步是 −1）、三对合成没有、用的是第几对喇叭、这一段的第几步（从 0 数）、
 # 对准点的偏移（微米、弧度）、抽到的强弱、先后的随机量的标准差（度）、另外多开了几片、这一段抽到一共几步（捞回来的一步是 1）、
-# 这一段的扰动有多大（u，0 = 不加扰动）、这一段对准的是不是上一段的那个团（算到这一步时才知道，generate.py 填）
+# 这一段的扰动有多大（u，0 = 不加扰动）、这一段对准的是不是上一段的那个团（算到这一步时才知道，generate.py 填）、
+# 这一步所在的段是不是高音调的那一类（1 = 是；另一类的段、随机步、捞回来的一步都是 0）、
+# 这一步的仿真小步减半了几次（粒子互相压进对方时这一步用更短的小步重算；算到这一步时才知道，generate.py 填）
 TAGS = ("step_class", "trap_kind", "trap_fan", "trap_pair", "hold_step", "aim_offset_um", "aim_direction_rad", "trap_level",
-        "timing_noise_deg", "extra_plates", "hold_length", "perturbation", "target_kept")
+        "timing_noise_deg", "extra_plates", "hold_length", "perturbation", "target_kept", "high_tone_hold", "substep_halvings")
 
 
 def start_chance(share, d, steps):
     """每抽一次“这里开始一段设计步”的概率，使一条 steps 步的运行里设计步（不算捞回来的那一步）平均占 share。
-    运行很长时它是 share ÷（平均一段几步 −（平均一段几步 − 1）× share）；一条运行只有 20 步，而一段可以有 12 步：运行从头
+    运行很长时它是 share ÷（平均一段几步 −（平均一段几步 − 1）× share）；一条运行只有二三十步，而一段可以有 12 步：运行从头
     开始排（第一步是设计步的概率只有“每抽一次的概率”，比 share 小），最后一段又会被运行的结尾截短，照这个式子排出来设计步
     偏少。所以按排的规则把“前 steps 步里设计步平均有几步”精确算出来（expected_designed），再用二分法找出让它等于
     share × steps 的那个概率。"""
@@ -94,40 +101,42 @@ def expected_designed(chance, d, steps):
 
 def draw_plan(seed, cfg, plates):
     """一条运行的动作表。返回 dict，除了 designed_share、base_pair 两个数，第一维都是步：
-        step_class、trap_kind、trap_fan、trap_pair、hold_step、hold_length、perturbation    见 TAGS（trap_pair：这一步的声阱用的
-                                                                          那一对；点形是头一对）
+        step_class、trap_kind、trap_fan、trap_pair、hold_step、hold_length、perturbation、high_tone_hold    见 TAGS（trap_pair：
+                                                                          这一步的声阱用的那一对；点形是头一对）
         keep_target              这一步是一段的开头时：抽到的“沿用上一段的团”的是或否（别的步都是否）
         aim_offset_um、aim_direction_rad、trap_level、trap_tone_Hz、timing_noise_deg、extra_plates   这一步的扰动、强弱、音调（随机步都是 0）
         timing_noise_rad、extra_order、extra_strength、extra_timing_rad    每片一个数：先后的随机量、多开哪几片时按什么顺序挑、
                                                                           多开的那几片的强弱和先后
         target_pick              0–1 的一个数：面积最大的几个团里取第几个
-        aim_m、target_centre_m、target_particles、target_kept    算到这一步时才填（generate.py）：对准点、那一刻团的中心、哪些粒子
-                                                                 在这个团里、对准的是不是上一段的那个团
+        aim_m、target_centre_m、target_particles、target_kept、substep_halvings    算到这一步时才填（generate.py）：对准点、
+                                                                 那一刻团的中心、哪些粒子在这个团里、对准的是不是上一段的那个团、
+                                                                 这一步的仿真小步减半了几次
     """
     d, steps = cfg["designed"], cfg["knobs"]["steps_per_run"]
     rng = np.random.default_rng([seed, 6])
     share = float(rng.choice(d["share_choices"]))
     base_pair = int(rng.integers(plates // 2))
     chance = start_chance(share, d, steps)
-    rows = []                                                    # 每一步：类别、种类、三对合成、这一段的第几步、这一段几步、沿用、u
+    rows = []                                                    # 每一步：类别、种类、三对合成、这一段的第几步、这一段几步、沿用、u、高音调的段
     streak, last_kind = 0, None                                  # 已经连着几步随机；上一段是哪种声阱
     while len(rows) < steps:
         if rng.random() >= chance:
-            rows.append((RANDOM, -1, 0, 0, 0, False, 0.0))
+            rows.append((RANDOM, -1, 0, 0, 0, False, 0.0, False))
             streak += 1
             continue
         rescued = streak > 0 and rng.random() < d["rescue_probability"]   # 一串随机步之后：先把团捞回来
         if rescued:
-            rows.append((RESCUE, KINDS.index("point"), int(rng.choice(d["fan_choices"])), 0, 1, rng.random() < d["keep_target_probability"], 0.0))
+            rows.append((RESCUE, KINDS.index("point"), int(rng.choice(d["fan_choices"])), 0, 1, rng.random() < d["keep_target_probability"], 0.0, False))
         long = rng.random() < d["long_hold_probability"]
         hold = int(rng.integers(d["hold_steps_long"][0] if long else d["hold_steps"][0], (d["hold_steps_long"][1] if long else d["hold_steps"][1]) + 1))
         last_kind = int(rng.choice([k for k in range(len(KINDS)) if k != last_kind]))
         wide = int(rng.choice(d["fan_choices"]))
         keep = bool(rng.random() < d["keep_target_probability"]) or rescued       # 捞回来的一步后面那一段固定沿用捞回来的那个团
         size = 0.0 if rng.random() < d["clean_probability"] else float(rng.random())
-        rows += [(DESIGNED, last_kind, wide, k, hold, keep and k == 0, size) for k in range(hold)]
+        high = bool(rng.random() < d["trap_tone_probability"])                    # 这一段是不是高音调的那一类
+        rows += [(DESIGNED, last_kind, wide, k, hold, keep and k == 0, size, high) for k in range(hold)]
         streak = 0
-    step_class, kind, fan, hold_step, hold_length, keep_target, size = (np.array(column) for column in zip(*rows[:steps]))
+    step_class, kind, fan, hold_step, hold_length, keep_target, size, high = (np.array(column) for column in zip(*rows[:steps]))
 
     # 每一步都抽，随机步用不上的清零；捞回来的那一步不加扰动、强弱 1、音调固定
     aimed, perturbed = step_class != RANDOM, step_class == DESIGNED
@@ -135,8 +144,8 @@ def draw_plan(seed, cfg, plates):
     direction = perturbed * rng.uniform(0.0, 2 * np.pi, steps)
     level = np.where(perturbed & (size > 0), np.sqrt(rng.uniform(*d["strength_squared"], steps)), 1.0) * aimed
     tones = helmet.tones_Hz(cfg["knobs"])
-    high_tone = rng.random(steps) < d["trap_tone_probability"]
-    drawn = np.where(high_tone, rng.choice(tones[tones >= d["trap_tone_min_Hz"]], steps), rng.choice(tones, steps))
+    leak = rng.random(steps) < d["tone_leak_probability"]         # 高音调的段里，这一步改从全部音调里取
+    drawn = np.where(high & ~leak, rng.choice(tones[tones >= d["trap_tone_min_Hz"]], steps), rng.choice(tones, steps))
     tone = np.where(perturbed, drawn, d["rescue_tone_Hz"]) * aimed
     noise_deg = perturbed * size * d["timing_noise_sd_deg"]
     noise = np.radians(noise_deg)[:, None] * rng.standard_normal((steps, plates))
@@ -144,13 +153,13 @@ def draw_plan(seed, cfg, plates):
     half = plates // 2
     return dict(
         designed_share=share, base_pair=base_pair, step_class=step_class, trap_kind=kind, trap_fan=fan, hold_step=hold_step,
-        hold_length=hold_length, perturbation=size, keep_target=keep_target,
+        hold_length=hold_length, perturbation=size, keep_target=keep_target, high_tone_hold=high.astype(int),
         trap_pair=np.where(aimed, (base_pair + np.where(kind == KINDS.index("cross"), half // 2, 0)) % half, -1),
         aim_offset_um=offset_um, aim_direction_rad=direction, trap_level=level, trap_tone_Hz=tone, timing_noise_deg=noise_deg,
         extra_plates=extra, timing_noise_rad=noise, extra_order=np.argsort(rng.random((steps, plates)), axis=1),
         extra_strength=rng.random((steps, plates)), extra_timing_rad=rng.uniform(0.0, 2 * np.pi, (steps, plates)),
         target_pick=rng.random(steps), aim_m=np.full((steps, 3), np.nan), target_centre_m=np.full((steps, 3), np.nan),
-        target_particles=None, target_kept=np.zeros(steps, int))
+        target_particles=None, target_kept=np.zeros(steps, int), substep_halvings=np.zeros(steps, int))
 
 
 def pick_target(picture, positions_m, view_centre_y_m, cfg, pick):
@@ -166,7 +175,7 @@ def unaimed(plan, n):
     """第 n 步本来是设计步，可是画面里没有团可以对准：改记成随机步（这一步照随机抽的旋钮算）。"""
     plan["step_class"][n], plan["trap_kind"][n], plan["trap_pair"][n] = RANDOM, -1, -1
     for name in ("trap_fan", "hold_step", "aim_offset_um", "aim_direction_rad", "trap_level", "trap_tone_Hz", "timing_noise_deg", "extra_plates",
-                 "hold_length", "perturbation", "target_kept"):
+                 "hold_length", "perturbation", "target_kept", "high_tone_hold"):
         plan[name][n] = 0
 
 

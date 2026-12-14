@@ -577,7 +577,8 @@ def run_movie(site, run, path):
         image.set_data(fields[n])
         tone = knobs["tone_Hz"][n] / 1e6
         left = int((~here[frame]).sum())
-        stamp.set_text(f"Step {n + 1}: {ACTION_WORDS[actions[n]].lower()}, {tone:g} MHz\nt = {run.times_s[frame]:.2f} s"
+        quiet = f", loudness {knobs['loudness'][n]:.2f}" if "loudness" in knobs and knobs["loudness"][n] < 1 else ""   # 随机步的总音量（小于 1 时写出来）
+        stamp.set_text(f"Step {n + 1}: {ACTION_WORDS[actions[n]].lower()}, {tone:g} MHz{quiet}\nt = {run.times_s[frame]:.2f} s"
                        + (f"\n{left} particle{'s' if left > 1 else ''} left at a channel end" if left else ""))
         cursor.set_xdata([frame / run.frames_per_step] * 2)
 
@@ -1039,7 +1040,8 @@ def line_aspect(at_m, target, bubbles, axis):
 
 def holds(batch_dir, discs):
     """一批运行里每一段设计步（同一种声阱连着保持、实际算完的那几步）对着的团被压成什么样。量法见本文件开头“一段设计步的长宽比”；
-    点形声阱没有“那条线”，按头一对喇叭的连线量。返回每一段一个 dict（aspect：这一段每一步开始时和最后一步结束时的长宽比）。"""
+    点形声阱没有“那条线”，按头一对喇叭的连线量。返回每一段一个 dict（aspect：这一段每一步开始时和最后一步结束时的长宽比；
+    high_tone：这一段是不是高音调的那一类，2026-12-14 第三轮以前造的运行没有这个标记，记 None）。"""
     axes = pairs.pair_axes(discs)[1]
     rows = []
     for r in json.loads((batch_dir / "DATASET.json").read_text())["per_run"]:
@@ -1060,6 +1062,7 @@ def holds(batch_dir, discs):
             rows.append(dict(folder=batch_dir.name, seed=r["seed"], kind=designed.KINDS[k["trap_kind"][n]], first_step=int(n), steps=int(last - n + 1),
                              drawn_steps=int(k["hold_length"][n]), perturbation=float(k["perturbation"][n]), wall_strength=r["wall_strength"],
                              tone="fixed" if np.all(tones == run.cfg["designed"]["rescue_tone_Hz"]) else "drawn", tones_MHz=(tones / 1e6).tolist(),
+                             high_tone=bool(k["high_tone_hold"][n]) if "high_tone_hold" in k else None,
                              particles=int(k["target_particles"][n].sum()), diameter_um=wide, aspect=aspect))
     return rows
 
@@ -1283,14 +1286,16 @@ def movie(site_json, run_dir, path):
 
 def hold_movie(site, runs, path, half_um=75.0):
     """几条运行并排，每条一格，画面跟着这一步声阱对着的团（每一步开始时把画面中心挪到它那里，一格宽 2 × half_um 微米）；
-    下面是对着的团沿声阱那条线的长 ÷ 横着的宽随时间（每张画面量一次，量法同 holds）。几条运行要一样长。"""
+    下面是对着的团沿声阱那条线的长 ÷ 横着的宽随时间（每张画面量一次，量法同 holds；随机步里不量，曲线在那里断开）。几条运行要一样长。
+    不到三条时一格和三条时一样大，几格居中。"""
     discs = helmet.load_discs(HERE / runs[0].cfg["helmet"]["file"])
     axes = pairs.pair_axes(discs)[1]
     steps, per = min(run.steps for run in runs), runs[0].frames_per_step
     close = np.linspace(-half_um, half_um, 61)
     fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI)
     place = lambda x, y, w, h: fig.add_axes([x / WIDTH_IN, y / HEIGHT_IN, w / WIDTH_IN, h / HEIGHT_IN])
-    tile = (WIDTH_IN - 0.08) / len(runs) - 0.04
+    tile = (WIDTH_IN - 0.08) / max(len(runs), 3) - 0.04
+    left = (WIDTH_IN - len(runs) * (tile + 0.04) + 0.04) / 2
     curve = place(0.52, 0.38, 4.93, HEIGHT_IN - 0.04 - tile - 0.38 - 0.22)
     shows, used = [], {}
     for k, run in enumerate(runs):
@@ -1298,7 +1303,7 @@ def hold_movie(site, runs, path, half_um=75.0):
         aimed = knobs["step_class"][:steps] != designed.RANDOM
         tones = knobs["tone_Hz"][:steps][aimed]
         fixed = bool(np.all(tones == run.cfg["designed"]["rescue_tone_Hz"]))
-        words = ("2.75 MHz" if fixed else "Frequency drawn") + f"\nevery step, wall strength {run.record['wall_strength']:g}"
+        words = ("2.75 MHz" if fixed else "Frequency ≥ 2 MHz drawn" if np.all(tones >= LOW_TONE_HZ) else "Frequency drawn") + f"\nevery step, wall strength {run.record['wall_strength']:.2g}"
         colour, dashes = TONE_COLOURS["fixed" if fixed else "drawn"], (0, (3, 1.6)) if used.get(fixed) else "-"
         used[fixed] = True
         first = np.arange(steps) - knobs["hold_step"][:steps]                 # 每一步所在的那一段是从第几步开始的
@@ -1313,7 +1318,7 @@ def hold_movie(site, runs, path, half_um=75.0):
         step_of = np.minimum(np.arange(frames) // per, steps - 1)
         aspect = np.array([line_aspect(run.positions_m[f, :, :2].astype(float), knobs["target_particles"][first[n]], bubbles, axes[knobs["trap_pair"][first[n]]])[0]
                            if aimed[n] else np.nan for f, n in enumerate(step_of)])
-        ax = place(0.06 + k * (tile + 0.04), HEIGHT_IN - 0.04 - tile, tile, tile)
+        ax = place(left + k * (tile + 0.04), HEIGHT_IN - 0.04 - tile, tile, tile)
         image = ax.imshow(fields[0], cmap=FIELD_MAP, vmin=0, vmax=PRESSURE_TOP_KPA, interpolation="bilinear", zorder=0)
         radii_um = run.radii_m * 1e6
         dot = EllipseCollection(2 * radii_um, 2 * radii_um, 0.0, units="xy", offsets=np.zeros((len(radii_um), 2)), offset_transform=ax.transData,
@@ -1334,7 +1339,8 @@ def hold_movie(site, runs, path, half_um=75.0):
         curve.plot(run.times_s[:frames], aspect, color=colour, lw=1.3, ls=dashes, zorder=3 + k)
         shows.append(dict(run=run, ax=ax, image=image, dot=dot, stamp=stamp, scale=scale, note=note, centres=centres, fields=fields, spots=spots,
                           aimed=aimed, first=first, step_of=step_of))
-    for n in np.flatnonzero(shows[0]["run"].knobs["hold_step"][1:steps] == 0) + 1:      # 换了一段的时刻（按第一条运行的动作表）
+    plan = shows[0]["run"].knobs                                            # 换成下一段声阱的时刻（按第一条运行的动作表；随机步不算）
+    for n in np.flatnonzero((plan["hold_step"][1:steps] == 0) & (plan["step_class"][1:steps] != designed.RANDOM)) + 1:
         curve.axvline(runs[0].times_s[n * per], color=GREY, lw=0.6, ls=(0, (3, 2)), zorder=1)
     curve.axhline(1.0, color=GREY, lw=0.6, zorder=1)
     cursor = curve.axvline(0, color=INK, lw=0.8, zorder=8)

@@ -37,10 +37,19 @@ in_parts 把它们从起始状态里拿掉，从它们到尽头之前最后算�
 跳过它们。全部粒子都离了场、或者画面里连着几步一个团都没有（配置的 run_end.empty_view_steps）时，这条运行提前结束
 （RUN.json 的 ended：all_steps 走完了、no_cluster_in_view、all_particles_left；stopped = 仿真器出了别的错）。
 每条运行的通道壁修正的强弱（配置的 wall；RUN.json 的 wall_strength）在这里抽，写进这条运行的仿真设置。
-collect、retake 把动作表里每一步的标记（designed.TAGS，和 designed_share）、这条运行的 wall_strength 按步写进样本文件；
-标记只存不喂给模型，wall_strength 是模型的一个输入。
+
+粒子互相压进对方时，这一步用减半的小步重算（2026-12-14 起，“大批生成前的改动清单”改动 3b；配置的 simulation.overlap_halvings）：
+仿真器算完一个小步发现有粒子互相压进了对方时会停下（PRETRAIN_OVERLAP；低音调的步里粒子一个小步走得远，才会碰到）。以前整条
+运行就此停下；现在 in_parts 回到这一步开始时的状态（粒子位置、哪些粒子在场、画面），把小步减半重算这一步，存位置的间隔不变；
+还是停下就再减半，最多减半 overlap_halvings 次（2 次：0.255、0.1275 毫秒），仍然停下才像以前一样结束这条运行。只有这一步用
+短的小步，下一步回到配置里的小步。每一步减半了几次记在动作表的 substep_halvings 和 RUN.json 的 simulation.substep_halvings 里；
+被丢掉重算的那几次计算也记在 simulation.parts 里（redone = true），用时照算。
+
+collect、retake 把动作表里每一步的标记（designed.TAGS，和 designed_share）、每一步的总音量（loudness；helmet.py）、这条运行的
+wall_strength 按步写进样本文件；标记和总音量只存不喂给模型，wall_strength 是模型的一个输入。
 """
 
+import copy
 import json
 import multiprocessing
 import os
@@ -109,15 +118,17 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     """有动作表的运行的仿真：每一步之前停下；是设计步（或捞回来的那一步）就按团此刻的位置出这一步的旋钮，再交给仿真器算这一步。
     knobs、plan 里设计步的那几行在这里填上（没算到的设计步，knobs 里留着随机抽的那一份，没有用过）。
     有粒子到了尽头时（仿真器的 status 是 PARTICLES_AT_END）把它们拿掉，从停下的那个小步接着算这一步剩下的（见本文件开头）。
+    有粒子互相压进对方时（PRETRAIN_OVERLAP），回到这一步开始时的状态，小步减半重算这一步（见本文件开头）。
     返回 (times_s, positions_m, summary, pictures)，都只含算完的整步；positions_m 是全部粒子的（离了场的是空值）。
     summary 的各项是各次合起来的（用时、小步数相加，每个小步各部分的用时按小步数平均），另有 ended（这条运行怎么结束的）、
-    particles_left（一共有几个粒子离了场）、parts：每一次是第几步、交进去几个粒子、算完几个小步、有几个粒子到了尽头、
-    用时 call_s（秒，含建力的计算对象）。"""
+    particles_left（一共有几个粒子离了场）、substep_halvings（算过的每一步小步减半了几次）、parts：每一次是第几步、交进去几个
+    粒子、算完几个小步、有几个粒子到了尽头、用时 call_s（秒，含建力的计算对象）、小步减半了几次（halvings）、这一次的结果是不是
+    被丢掉重算了（redone）。"""
     from . import camera, chip, designed, helmet, simulate
 
     sim, steps = cfg["simulation"], len(knobs["tone_Hz"])
-    steps_per_knob, every = round(cfg["knobs"]["step_s"] / sim["fixed_step_s"]), sim["save_every_steps"]
-    frames_per_step = steps_per_knob // every
+    coarse_per_knob, coarse_every = round(cfg["knobs"]["step_s"] / sim["fixed_step_s"]), sim["save_every_steps"]
+    frames_per_step = coarse_per_knob // coarse_every
     stem = chip.walled_stem(cavity)
     bubbles = np.bincount(start["member_group"], minlength=len(start["radii_m"]))
     plan["target_particles"] = np.zeros((steps, len(bubbles)), bool)
@@ -146,33 +157,48 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                 one, plan["aim_m"][n] = designed.command(plan, n, centre_m, discs, stem, cfg, unit)
                 for name, value in one.items():
                     knobs[name][n] = value
+                knobs["loudness"][n] = 1.0                        # 总音量只乘在随机步上；设计步、捞回来的一步记 1
                 plan["target_centre_m"][n], plan["target_particles"][n], plan["target_kept"][n] = centre_m, target, kept
             else:
                 designed.unaimed(plan, n)
-        done, calls = 0, 0                                        # 这一步已经算完几个小步、交给仿真器几次
-        while done < steps_per_knob and here.any() and ended is None:
-            # 不在存画面的时刻上（刚有粒子离了场）：先只算到下一张画面；否则把这一步剩下的算完
-            span = every - done % every if done % every else steps_per_knob - done
-            name = f"step_{n:02d}" + (f"_c{calls:02d}" if calls else "")
-            began = time.perf_counter()
-            part_s, part_m, summary = simulate.run(
-                site, cfg, cavity, discs, simulate.remaining(start, here, now_m[here]), adhesion_force_N,
-                dict({key: values[n:n + 1] for key, values in knobs.items()}, duration_s=np.array([span * sim["fixed_step_s"]])),
-                folder / "parts" / name, f"{folder.name}_{name}")
-            at_end = summary.pop("particles_at_end", [])
-            parts.append(dict(summary, step=n, particles=int(here.sum()), particles_at_end=len(at_end), call_s=time.perf_counter() - began))
-            stamps = done + np.rint(part_s / sim["fixed_step_s"]).astype(int)      # 存下来的各个状态是这一步的第几个小步
-            for stamp, state in zip(stamps[1:], part_m[1:]):
-                now_m[here] = state
-                if stamp % every == 0:                            # 落在画面时刻上的才是画面；另一种是粒子到尽头之前最后算完的那个小步
-                    positions_m.append(now_m.copy())
-                    pictures.append(shots.add(now_m[None])[0])
-            done, calls = int(stamps[-1]), calls + 1
-            if summary["status"] == "PARTICLES_AT_END":
-                now_m[np.flatnonzero(here)[at_end]] = np.nan
-                here[np.flatnonzero(here)[at_end]] = False
-            elif summary["status"] != "PASS":
-                ended = "stopped"
+        # 这一步开始时的状态：有粒子互相压进对方时回到这里，用减半的小步重算这一步
+        at_start = (now_m.copy(), here.copy(), copy.deepcopy(shots), len(positions_m), len(parts))
+        halvings, again = 0, True
+        while again:
+            again, finer = False, 2 ** halvings
+            step_s, steps_per_knob, every = sim["fixed_step_s"] / finer, coarse_per_knob * finer, coarse_every * finer
+            done, calls = 0, 0                                    # 这一步已经算完几个小步、交给仿真器几次
+            while done < steps_per_knob and here.any() and ended is None and not again:
+                # 不在存画面的时刻上（刚有粒子离了场）：先只算到下一张画面；否则把这一步剩下的算完
+                span = every - done % every if done % every else steps_per_knob - done
+                name = f"step_{n:02d}" + (f"_h{halvings}" if halvings else "") + (f"_c{calls:02d}" if calls else "")
+                began = time.perf_counter()
+                part_s, part_m, summary = simulate.run(
+                    site, cfg, cavity, discs, simulate.remaining(start, here, now_m[here]), adhesion_force_N,
+                    dict({key: values[n:n + 1] for key, values in knobs.items()}, duration_s=np.array([span * step_s])),
+                    folder / "parts" / name, f"{folder.name}_{name}", step_s)
+                at_end = summary.pop("particles_at_end", [])
+                parts.append(dict(summary, step=n, particles=int(here.sum()), particles_at_end=len(at_end), call_s=time.perf_counter() - began,
+                                  halvings=halvings, redone=False))
+                stamps = done + np.rint(part_s / step_s).astype(int)               # 存下来的各个状态是这一步的第几个小步
+                for stamp, state in zip(stamps[1:], part_m[1:]):
+                    now_m[here] = state
+                    if stamp % every == 0:                        # 落在画面时刻上的才是画面；另一种是粒子到尽头之前最后算完的那个小步
+                        positions_m.append(now_m.copy())
+                        pictures.append(shots.add(now_m[None])[0])
+                done, calls = int(stamps[-1]), calls + 1
+                if summary["status"] == "PARTICLES_AT_END":
+                    now_m[np.flatnonzero(here)[at_end]] = np.nan
+                    here[np.flatnonzero(here)[at_end]] = False
+                elif "PRETRAIN_OVERLAP" in str(summary["reason"]) and halvings < sim.get("overlap_halvings", 0):
+                    again, halvings = True, halvings + 1          # 粒子互相压进了对方：回到这一步开始时的状态，小步减半重算
+                    now_m, here, shots = at_start[0].copy(), at_start[1].copy(), copy.deepcopy(at_start[2])
+                    del positions_m[at_start[3]:], pictures[at_start[3]:]
+                    for part in parts[at_start[4]:]:
+                        part["redone"] = True
+                elif summary["status"] != "PASS":
+                    ended = "stopped"
+        plan["substep_halvings"][n] = halvings
         if ended is None and not here.any():                      # 全部粒子都离了场：这一步剩下的画面是空的，这条运行到此为止
             for _ in range(frames_per_step - done // every):
                 positions_m.append(now_m.copy())
@@ -186,19 +212,22 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     ended = ended or "all_steps"
     whole = (len(positions_m) - 1) // frames_per_step * frames_per_step + 1        # 只留算完的整步
     total = sum(part["accepted_steps"] for part in parts)
+    counted = [part for part in parts if not part["redone"]]                        # 没有被丢掉重算的那些次
     kinds = dict(all_steps="PASS", no_cluster_in_view="ENDED_NO_CLUSTER_IN_VIEW", all_particles_left="ENDED_ALL_PARTICLES_LEFT")
     summary = dict(
         parts[-1], status=kinds.get(ended, parts[-1]["status"]), reason=parts[-1]["reason"] if ended == "stopped" else None, ended=ended,
-        particles_left=int((~here).sum()), completed_s=sum(part["completed_s"] for part in parts), requested_s=float(knobs["duration_s"].sum()),
+        particles_left=int((~here).sum()), substep_halvings=plan["substep_halvings"][:n].tolist(),
+        completed_s=sum(part["completed_s"] for part in counted), requested_s=float(knobs["duration_s"].sum()),
         accepted_steps=total, wall_s=sum(part["wall_s"] for part in parts),
         step_ms={key: sum(part["step_ms"].get(key, 0.0) * part["accepted_steps"] for part in parts) / max(total, 1)
                  for key in sorted({key for part in parts for key in part["step_ms"]})},
         min_collective_singular_value=min(part["min_collective_singular_value"] for part in parts),
         steps_failing_gates={gate: sum(part["steps_failing_gates"].get(gate, 0) for part in parts)
                              for gate in sorted({gate for part in parts for gate in part["steps_failing_gates"]})},
-        parts=[{key: part[key] for key in ("step", "particles", "accepted_steps", "particles_at_end", "status", "wall_s", "call_s")} for part in parts])
-    del summary["step"], summary["particles"], summary["particles_at_end"], summary["call_s"]
-    times_s = np.arange(whole) * every * sim["fixed_step_s"]
+        parts=[{key: part[key] for key in ("step", "particles", "accepted_steps", "particles_at_end", "status", "wall_s", "call_s", "halvings",
+                                           "redone")} for part in parts])
+    del summary["step"], summary["particles"], summary["particles_at_end"], summary["call_s"], summary["halvings"], summary["redone"]
+    times_s = np.arange(whole) * coarse_every * sim["fixed_step_s"]
     return times_s, np.array(positions_m[:whole]), summary, np.array(pictures[:whole])
 
 
@@ -334,7 +363,7 @@ def collect(out_dir):
                          small_clumps=record["start"]["small_clumps"], view_centre_y_m=record["view_centre_y_m"],
                          seconds=sum(record["seconds"].values()), step_ms=record["simulation"]["step_ms"],
                          events=record["events"], **record.get("designed", {}),
-                         **{key: record["simulation"][key] for key in ("ended", "particles_left", "parts") if key in record["simulation"]},
+                         **{key: record["simulation"][key] for key in ("ended", "particles_left", "substep_halvings", "parts") if key in record["simulation"]},
                          **({"wall_strength": record["wall_strength"]} if "wall_strength" in record else {})))
         if steps == 0:
             continue
@@ -346,6 +375,7 @@ def collect(out_dir):
         for name in ("tone_Hz", "duration_s", "strength", "timing_rad", "stem_peak_Pa"):
             row[name] = knobs[name][:steps]
             row["last_" + name] = np.concatenate([np.zeros_like(knobs[name][:1]), knobs[name][:steps - 1]])
+        row["loudness"] = knobs["loudness"][:steps]                                  # 每一步的总音量（只存不喂）
         if "designed" in record:  # 有设计步的运行：每一步的标记（只存不喂）
             row.update({name: knobs[name][:steps] for name in designed.TAGS}, designed_share=np.full(steps, knobs["designed_share"]))
         for name, values in row.items():
@@ -413,6 +443,7 @@ def retake_run(job):
     for name in ("tone_Hz", "duration_s", "strength", "timing_rad", "stem_peak_Pa"):
         row[name] = knobs[name][step]
         row["last_" + name] = np.where((step > 0).reshape(-1, *[1] * (knobs[name].ndim - 1)), knobs[name][np.maximum(step - 1, 0)], 0)
+    row["loudness"] = knobs["loudness"][step]                                        # 每一步的总音量（只存不喂）
     if "designed" in record:  # 有设计步的运行：每一步的标记（只存不喂）；对准的团是这条样本交给模型的第几个（主要的团是第 0 个）
         row.update({name: knobs[name][step] for name in designed.TAGS}, designed_share=np.full(len(step), knobs["designed_share"]))
         aimed = [samples.aimed_at(owners[k], owners[k + 1], ids, knobs["target_particles"][k], bubbles) for k, ids in zip(step, row["before_id"])]

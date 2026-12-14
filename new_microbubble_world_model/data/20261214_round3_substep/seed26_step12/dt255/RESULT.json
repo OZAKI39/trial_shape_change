@@ -1,0 +1,183 @@
+{
+ "seed": 26,
+ "step": 12,
+ "arm": "dt255",
+ "fixed_step_s": 0.000255,
+ "save_every_steps": 80,
+ "tone_Hz": 450000.0,
+ "stem_peak_Pa": 15849.15647527983,
+ "step_class": 0,
+ "wall_strength": 0.4735570866338467,
+ "particles": 259,
+ "particles_at_start": 253,
+ "view_centre_y_m": -0.0018849178355980765,
+ "camera": {
+  "um_per_px": 1.740515958821037,
+  "shape_px": [
+   720,
+   1280
+  ],
+  "background_grey": 195.0,
+  "swarm_over_background": 0.5,
+  "blur_sigma_px": 1.1990864189308206,
+  "noise_sd": 1.34,
+  "noise_frame_correlation": 0.92,
+  "supersample": 4,
+  "view_centre_range_m": 0.0019,
+  "source": "\u5b9e\u9a8c\u5de5\u7a0b experiment/validation/20261121_local_motion_sim_camera/CAMERA.json\uff084 \u500d\u7269\u955c\u5b9e\u6d4b\uff09",
+  "use": "\u753b\u9762 1280 \u00d7 720 \u50cf\u7d20\uff082228 \u00d7 1253 \u5fae\u7c73\uff09\uff0c\u957f\u8fb9\u6cbf\u7ad6\u901a\u9053\u3002\u4e00\u6761\u8fd0\u884c\u91cc\u753b\u9762\u4e0d\u52a8\uff1b\u6bcf\u6761\u8fd0\u884c\u7684\u753b\u9762\u4e2d\u5fc3\u5728\u901a\u9053\u4e2d\u7ebf\u4e0a\u3001\u79bb\u5bf9\u51c6\u70b9 \u00b11.9 \u6beb\u7c73\u5185\u968f\u673a\u53d6\u3002"
+ },
+ "ended": "all_steps",
+ "status": "PASS",
+ "reason": null,
+ "accepted_steps": 400,
+ "particles_left": 110,
+ "seconds": 36.92479590899893,
+ "simulator_s": 35.67612826502591,
+ "parts": [
+  {
+   "step": 0,
+   "particles": 253,
+   "accepted_steps": 82,
+   "particles_at_end": 16,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 23.85055819498666,
+   "call_s": 23.99392137399991
+  },
+  {
+   "step": 0,
+   "particles": 237,
+   "accepted_steps": 0,
+   "particles_at_end": 57,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.5052263569959905,
+   "call_s": 0.6290310049953405
+  },
+  {
+   "step": 0,
+   "particles": 180,
+   "accepted_steps": 64,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 1.8981410050037084,
+   "call_s": 2.0387674539961154
+  },
+  {
+   "step": 0,
+   "particles": 179,
+   "accepted_steps": 1,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.12937758100451902,
+   "call_s": 0.24403272500785533
+  },
+  {
+   "step": 0,
+   "particles": 177,
+   "accepted_steps": 1,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.13186448100896087,
+   "call_s": 0.2452190580079332
+  },
+  {
+   "step": 0,
+   "particles": 174,
+   "accepted_steps": 0,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.09686330800468568,
+   "call_s": 0.20122862099378835
+  },
+  {
+   "step": 0,
+   "particles": 173,
+   "accepted_steps": 1,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.12483795499429107,
+   "call_s": 0.2206847170018591
+  },
+  {
+   "step": 0,
+   "particles": 170,
+   "accepted_steps": 1,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.1111836300115101,
+   "call_s": 0.20638073500595056
+  },
+  {
+   "step": 0,
+   "particles": 167,
+   "accepted_steps": 1,
+   "particles_at_end": 5,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.11446626100223511,
+   "call_s": 0.2211330169957364
+  },
+  {
+   "step": 0,
+   "particles": 162,
+   "accepted_steps": 0,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.08123971299210098,
+   "call_s": 0.1769081910024397
+  },
+  {
+   "step": 0,
+   "particles": 159,
+   "accepted_steps": 1,
+   "particles_at_end": 7,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.10798520701064263,
+   "call_s": 0.19827417501073796
+  },
+  {
+   "step": 0,
+   "particles": 152,
+   "accepted_steps": 0,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.07071284799894784,
+   "call_s": 0.15776533199823461
+  },
+  {
+   "step": 0,
+   "particles": 150,
+   "accepted_steps": 1,
+   "particles_at_end": 6,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.10443708900129423,
+   "call_s": 0.1900254399952246
+  },
+  {
+   "step": 0,
+   "particles": 144,
+   "accepted_steps": 0,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.08824117199401371,
+   "call_s": 0.17402611100987997
+  },
+  {
+   "step": 0,
+   "particles": 143,
+   "accepted_steps": 7,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.42534652100584935,
+   "call_s": 0.5125127880019136
+  },
+  {
+   "step": 0,
+   "particles": 143,
+   "accepted_steps": 240,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 6.159610438000527,
+   "call_s": 6.266217522002989
+  }
+ ]
+}

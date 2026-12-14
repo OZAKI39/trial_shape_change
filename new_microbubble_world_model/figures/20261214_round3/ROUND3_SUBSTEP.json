@@ -1,0 +1,251 @@
+{
+ "rule": "cluster displacement within 10% of the first arm of the group; same lost set = the same clusters are not found at the end of the step",
+ "cases": [
+  {
+   "case": "seed16_step18",
+   "tone_MHz": 0.35,
+   "stem_peak_kPa": 23.51754137949132,
+   "wall_strength": 1.3326561927498508,
+   "particles_at_start": 142,
+   "cluster_particles": [
+    42,
+    49,
+    18,
+    10
+   ]
+  },
+  {
+   "case": "seed24_step16",
+   "tone_MHz": 0.2,
+   "stem_peak_kPa": 14.226918798787061,
+   "wall_strength": 0.03848786081032196,
+   "particles_at_start": 210,
+   "cluster_particles": [
+    187,
+    13,
+    2,
+    2
+   ]
+  },
+  {
+   "case": "seed26_step12",
+   "tone_MHz": 0.45,
+   "stem_peak_kPa": 15.849156475279829,
+   "wall_strength": 0.4735570866338467,
+   "particles_at_start": 253,
+   "cluster_particles": [
+    138,
+    40,
+    15,
+    14
+   ]
+  },
+  {
+   "case": "seed34_step07",
+   "tone_MHz": 0.4,
+   "stem_peak_kPa": 11.612374871390626,
+   "wall_strength": 1.2749419135575712,
+   "particles_at_start": 243,
+   "cluster_particles": [
+    62,
+    29,
+    24,
+    28
+   ]
+  },
+  {
+   "case": "seed36_step04",
+   "tone_MHz": 0.3,
+   "stem_peak_kPa": 19.725061682751914,
+   "wall_strength": 0.9527186160759208,
+   "particles_at_start": 334,
+   "cluster_particles": [
+    199,
+    29,
+    22,
+    19
+   ]
+  },
+  {
+   "case": "seed43_step01",
+   "tone_MHz": 0.5,
+   "stem_peak_kPa": 15.466784681053072,
+   "wall_strength": 0.06368057105677888,
+   "particles_at_start": 278,
+   "cluster_particles": [
+    203,
+    18,
+    17,
+    11
+   ]
+  }
+ ],
+ "arms": {
+  "full/dt510_repeat": {
+   "clusters": 24,
+   "within_10_percent": 11,
+   "distance_difference_median": 0.15291734885443975,
+   "direction_difference_deg_median": 5.993248129291317,
+   "steps_with_the_same_lost_set": 2,
+   "steps": 6,
+   "clusters_lost": 16,
+   "clusters_lost_in_the_first_arm": 15,
+   "particles_left": 161,
+   "simulator_seconds": 317.2140094359929,
+   "simulator_seconds_of_the_first_arm": 438.94279708697286
+  },
+  "full/dt255": {
+   "clusters": 24,
+   "within_10_percent": 10,
+   "distance_difference_median": 0.19182769695899338,
+   "direction_difference_deg_median": 6.092181459973801,
+   "steps_with_the_same_lost_set": 2,
+   "steps": 6,
+   "clusters_lost": 13,
+   "clusters_lost_in_the_first_arm": 15,
+   "particles_left": 174,
+   "simulator_seconds": 618.0211344140116,
+   "simulator_seconds_of_the_first_arm": 438.94279708697286
+  },
+  "full/dt1275": {
+   "clusters": 24,
+   "within_10_percent": 8,
+   "distance_difference_median": 0.22670858831645807,
+   "direction_difference_deg_median": 9.789567077230942,
+   "steps_with_the_same_lost_set": 0,
+   "steps": 6,
+   "clusters_lost": 17,
+   "clusters_lost_in_the_first_arm": 15,
+   "particles_left": 132,
+   "simulator_seconds": 542.5989375749632,
+   "simulator_seconds_of_the_first_arm": 438.94279708697286
+  },
+  "quiet32/quiet32_repeat": {
+   "clusters": 24,
+   "within_10_percent": 21,
+   "distance_difference_median": 0.0029836629548821974,
+   "direction_difference_deg_median": 0.3762755601543404,
+   "steps_with_the_same_lost_set": 5,
+   "steps": 6,
+   "clusters_lost": 4,
+   "clusters_lost_in_the_first_arm": 3,
+   "particles_left": 0,
+   "simulator_seconds": 149.10168695000175,
+   "simulator_seconds_of_the_first_arm": 140.8586319119786
+  },
+  "quiet32/quiet32_dt255": {
+   "clusters": 24,
+   "within_10_percent": 17,
+   "distance_difference_median": 0.02045686160821187,
+   "direction_difference_deg_median": 0.37389128698228546,
+   "steps_with_the_same_lost_set": 5,
+   "steps": 6,
+   "clusters_lost": 2,
+   "clusters_lost_in_the_first_arm": 3,
+   "particles_left": 0,
+   "simulator_seconds": 135.42679074300395,
+   "simulator_seconds_of_the_first_arm": 140.8586319119786
+  },
+  "quiet10/quiet10_repeat": {
+   "clusters": 24,
+   "within_10_percent": 23,
+   "distance_difference_median": 2.6565850136621484e-06,
+   "direction_difference_deg_median": 3.4197701907601186e-05,
+   "steps_with_the_same_lost_set": 6,
+   "steps": 6,
+   "clusters_lost": 1,
+   "clusters_lost_in_the_first_arm": 1,
+   "particles_left": 0,
+   "simulator_seconds": 55.904453048002324,
+   "simulator_seconds_of_the_first_arm": 55.095808508980554
+  },
+  "quiet10/quiet10_dt255": {
+   "clusters": 24,
+   "within_10_percent": 21,
+   "distance_difference_median": 0.010970406980110757,
+   "direction_difference_deg_median": 0.1606534331888838,
+   "steps_with_the_same_lost_set": 6,
+   "steps": 6,
+   "clusters_lost": 1,
+   "clusters_lost_in_the_first_arm": 1,
+   "particles_left": 0,
+   "simulator_seconds": 89.5475193040038,
+   "simulator_seconds_of_the_first_arm": 55.095808508980554
+  }
+ },
+ "particle_move_median_um": {
+  "seed16_step18": {
+   "dt510": 414.2399965354168,
+   "dt510_repeat": 241.45075112604076,
+   "dt255": 254.83949748068432,
+   "dt1275": 382.04209207770094,
+   "quiet32_dt510": 86.52633670865661,
+   "quiet32_repeat": 86.52649278830624,
+   "quiet32_dt255": 86.22320852425838,
+   "quiet10_dt510": 14.264743808889449,
+   "quiet10_repeat": 14.264757243673742,
+   "quiet10_dt255": 14.256033194685777
+  },
+  "seed24_step16": {
+   "dt510": 892.5587121291709,
+   "dt510_repeat": 876.3047226035912,
+   "dt255": 870.5763480796496,
+   "dt1275": 899.4058542410662,
+   "quiet32_dt510": 871.2521754546358,
+   "quiet32_repeat": 869.5543503003103,
+   "quiet32_dt255": 870.3996480889053,
+   "quiet10_dt510": 273.3540169928564,
+   "quiet10_repeat": 271.5304419149729,
+   "quiet10_dt255": 262.3084522630639
+  },
+  "seed26_step12": {
+   "dt510": 351.30199753090767,
+   "dt510_repeat": 663.2971465833826,
+   "dt255": 341.8822496592502,
+   "dt1275": 616.7092790538146,
+   "quiet32_dt510": 32.0513562228359,
+   "quiet32_repeat": 39.40922235610603,
+   "quiet32_dt255": 32.18097131366364,
+   "quiet10_dt510": 12.129273554955056,
+   "quiet10_repeat": 12.12940219068632,
+   "quiet10_dt255": 10.112365106049728
+  },
+  "seed34_step07": {
+   "dt510": 250.7287167704524,
+   "dt510_repeat": 295.5043534355228,
+   "dt255": 151.21116537420943,
+   "dt1275": 142.22356592633403,
+   "quiet32_dt510": 24.10028476532821,
+   "quiet32_repeat": 24.100447338040237,
+   "quiet32_dt255": 24.6596095391252,
+   "quiet10_dt510": 14.458287876065574,
+   "quiet10_repeat": 14.458320031434878,
+   "quiet10_dt255": 14.401361318604705
+  },
+  "seed36_step04": {
+   "dt510": 748.2365629699973,
+   "dt510_repeat": 745.0206396590231,
+   "dt255": 776.3954214343739,
+   "dt1275": 762.4948792211609,
+   "quiet32_dt510": 165.5527882549712,
+   "quiet32_repeat": 230.57701852520836,
+   "quiet32_dt255": 116.69585439369607,
+   "quiet10_dt510": 84.72439642378151,
+   "quiet10_repeat": 85.33432982776681,
+   "quiet10_dt255": 83.09256919711575
+  },
+  "seed43_step01": {
+   "dt510": 724.9036546406991,
+   "dt510_repeat": 735.2544615167453,
+   "dt255": 688.1349103367324,
+   "dt1275": 665.3197502872615,
+   "quiet32_dt510": 72.97522019136805,
+   "quiet32_repeat": 74.64994998802041,
+   "quiet32_dt255": 89.29113776232674,
+   "quiet10_dt510": 15.060793665246402,
+   "quiet10_repeat": 15.06083122365991,
+   "quiet10_dt255": 15.137884174077698
+  }
+ },
+ "runs_stopped": []
+}
