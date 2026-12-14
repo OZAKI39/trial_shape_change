@@ -62,5 +62,10 @@
   "pair_force_pN": 100.0,
   "timing_batch": "loose",
   "use": "粘成的一块转得对不对（仿真器的 cluster_drag = rpy_bonded_turn；调整清单 A3）。batch：用 compact 那一批的每个起点，各取主要的团里最大的一块。pair_force_pN：成对抵消的力每对多大。timing_batch：量用时用 loose 那一批里粒子最多的那个起点（625 个粒子）。"
+ },
+ "wall": {
+  "batch": "compact",
+  "strengths": [0.5, 1.0, 1.5],
+  "use": "通道壁的修正接得对不对（仿真器的运行开关 wall_strength；“小批试算之后的改动清单”改动 2）。batch：用 compact 那一批的每个起点，各取主要的团里最大的一块。strengths：核对哪几个强弱（另有强弱 0 和不写逐位相同那一项）。通道的高取芯片几何里竖通道的高。"
  }
 }

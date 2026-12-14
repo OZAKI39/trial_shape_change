@@ -5,7 +5,8 @@
     每个像素被圆盖住的份额先算细 supersample 倍再平均 → 按相机实测的模糊抹开 → 变成灰度
     背景灰度 ×（1 −（1 − 泡泡团相对背景的灰度）× 盖住的份额）→ 加噪声（帧与帧之间相关）→ 取整到 0–255。
 画面长边（列）沿竖通道 y，短边（行）横跨通道 x；画面中心在 (x = 0, y = view_centre_y_m)，一条运行里不动。
-粒子可以走出画面，走出去的不画。
+粒子可以走出画面，走出去的不画。离了场的粒子（走到有壁那一段的尽头，从此不再算；它之后的位置存的是空值 NaN）也不画，
+也不属于任何一个泡泡团。
 
 跟踪：实验工程的 bubble_tracker.py（segment + Tracker + finalize，参数用它的默认值），背景是已知的均匀灰度。
 跟踪程序给的轮廓还用来回答"每个粒子在这张画面里属于哪个泡泡团"（owners），取样本时靠它判断谁由谁变来。
@@ -33,6 +34,7 @@ def cover(positions_m, radii_m, view_centre_y_m, camera):
     centre_row = positions_m[:, 0] * scale + fine.shape[0] / 2
     centre_col = (positions_m[:, 1] - view_centre_y_m) * scale + fine.shape[1] / 2
     radius = radii_m * scale
+    # 位置是空值的粒子（离了场的）下面几项比较都是假，不画
     seen = (centre_row > -radius) & (centre_row < fine.shape[0] + radius) & (centre_col > -radius) & (centre_col < fine.shape[1] + radius)
     for row, col, size in zip(centre_row[seen], centre_col[seen], radius[seen]):
         r0, r1 = max(int(row - size), 0), min(int(row + size) + 2, fine.shape[0])
@@ -146,13 +148,20 @@ def owners(positions_m, view_centre_y_m, camera, outlines):
     return labelled(positions_m, view_centre_y_m, camera, labels)
 
 
-def labelled(positions_m, view_centre_y_m, camera, labels):
-    """每个粒子的中心落在标签图 labels（行 × 列）的哪个标签上（0 = 背景，或者粒子在画面外）。"""
+def pixels(positions_m, view_centre_y_m, camera):
+    """每个粒子的中心在画面的第几行、第几列，和它在不在画面里（粒子，bool）。离了场的粒子（位置是空值）不在画面里，行列记 0。"""
     rows, cols = camera["shape_px"]
     px_per_m = 1.0 / (camera["um_per_px"] * 1e-6)
-    row = np.floor(positions_m[:, 0] * px_per_m + rows / 2).astype(int)
-    col = np.floor((positions_m[:, 1] - view_centre_y_m) * px_per_m + cols / 2).astype(int)
-    inside = (row >= 0) & (row < rows) & (col >= 0) & (col < cols)
+    here = np.isfinite(positions_m[:, 0])
+    row, col = np.zeros(len(positions_m), int), np.zeros(len(positions_m), int)
+    row[here] = np.floor(positions_m[here, 0] * px_per_m + rows / 2)
+    col[here] = np.floor((positions_m[here, 1] - view_centre_y_m) * px_per_m + cols / 2)
+    return row, col, here & (row >= 0) & (row < rows) & (col >= 0) & (col < cols)
+
+
+def labelled(positions_m, view_centre_y_m, camera, labels):
+    """每个粒子的中心落在标签图 labels（行 × 列）的哪个标签上（0 = 背景，或者粒子在画面外、离了场）。"""
+    row, col, inside = pixels(positions_m, view_centre_y_m, camera)
     out = np.zeros(len(positions_m), np.int32)
     out[inside] = labels[row[inside], col[inside]]
     return out

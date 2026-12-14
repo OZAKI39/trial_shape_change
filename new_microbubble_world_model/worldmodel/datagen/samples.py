@@ -17,6 +17,10 @@
 只存不喂的数（EXTRAS）：圆度、等效直径、弯、是否碰到画面边；以及每步"4 个之外的暗区面积"。
 有设计步的运行另有两样只存不喂的标记（aimed_at；generate.py 写进样本文件）：target_slot 这一步的声阱对准的是交给模型的第几个团
 （随机步、对准的团不在这几个里是 −1），target_seen 对准的团的泡一步以后还有几成看得见。
+粒子走到有壁那一段的尽头会离场（2026-12-14 起；离场以后它的位置是空值，不属于任何一个团）。泡离了场的团照旧记：部分离场是
+unseen_fraction 里的一部分，全部离场就是 lost。另有三样只存不喂的标记（gone；generate.py 写进样本文件），验收时用来把“团找不到”
+按原因分开：left_fraction 每个团的泡在这一步里有几成从尽头离了场，outside_fraction 有几成还在场、但一步结束时在画面外面，
+left_bubbles 这一步里一共有多少个泡离场。
 
 每条样本另外记下的事情：
     after_from       之后的每个团里，来自 4 个之中每一个的泡占这个团的几成（slots_out × clumps_in）
@@ -72,6 +76,22 @@ def aimed_at(owner_before, owner_after, ids, target, bubbles):
     held = np.array([bubbles[target & (owner_before == i)].sum() if i > 0 else 0 for i in ids])
     seen = bubbles[target & (owner_after > 0)].sum() / max(bubbles[target].sum(), 1)
     return (int(held.argmax()) if held.any() else -1), float(seen)
+
+
+def gone(owner_before, ids, bubbles, here_after, in_view_after):
+    """交给模型的各个团的泡，到这一步结束时有几成从尽头离了场、几成还在场但在画面外面（只存不喂的标记）。
+
+    owner_before：这一步开始那张画面里每个粒子属于哪个团；ids：各个团的编号（没有团的格子是 0）；bubbles：每个粒子代表几个泡；
+    here_after、in_view_after：这一步结束时每个粒子还在不在场、在不在画面里（粒子，bool）。
+    返回 (离场的份额, 在画面外的份额)：每个团一个数，没有团的格子是 0。
+    """
+    left, outside = np.zeros(len(ids), np.float32), np.zeros(len(ids), np.float32)
+    for slot, ident in enumerate(ids):
+        mine = (owner_before == ident) & (ident > 0)
+        if mine.any():
+            left[slot] = bubbles[mine & ~here_after].sum() / bubbles[mine].sum()
+            outside[slot] = bubbles[mine & here_after & ~in_view_after].sum() / bubbles[mine].sum()
+    return left, outside
 
 
 def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, mains, neighbours, slots_out):

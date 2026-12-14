@@ -361,6 +361,11 @@ class YChannelCavity:
         """Smallest gap between a bubble surface and the channel walls or port ends [m]."""
         return float(self.lumen.gaps(points, radii).min())
 
+    def walled_end_gaps(self, points, radii):
+        """Per bubble: gap between its surface and the nearer end of the walled section (port end, opening towards
+        the branches) [m]. A run with open ends takes the bubbles that reach an end out of the scene (2026-12-14)."""
+        return self.lumen.walled_section_gaps(points, radii)
+
     def walled_clearance(self, points, radii):
         """With the trunk's walls as contacts (2026-11-13): smallest gap between a bubble surface and the ends of
         the walled section (port end, opening towards the branches) [m]; the walls themselves are contacts."""

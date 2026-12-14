@@ -20,7 +20,8 @@
   "gap_scale_um": 100.0,
   "tone_scale_Hz": 2750000.0,
   "duration_scale_s": 0.102,
-  "use": "喂进网络之前把各个数除成 1 上下的大小：位置除以 along_scale_um、across_scale_um；面积、长、宽先除以各自的 scale 再取对数；上一步挪了多少、网络写出的位置改动量都以 move_scale_um 为单位；两个团之间的相对位置除以 gap_scale_um；音调除以 tone_scale_Hz，时长除以 duration_scale_s。这些数只管数值大小合适，不改变含义。"
+  "wall_strength": true,
+  "use": "喂进网络之前把各个数除成 1 上下的大小：位置除以 along_scale_um、across_scale_um；面积、长、宽先除以各自的 scale 再取对数；上一步挪了多少、网络写出的位置改动量都以 move_scale_um 为单位；两个团之间的相对位置除以 gap_scale_um；音调除以 tone_scale_Hz，时长除以 duration_scale_s。这些数只管数值大小合适，不改变含义。wall_strength 为真（2026-12-14 起）：这条样本的通道壁修正的强弱（样本文件的 wall_strength，0 到 1.5，原样不缩放；更早造的样本没有这一列，按 0）也和旋钮一起交给网络；不写这一项 = 不交，网络和以前一样（已经训练好的模型存着各自当时的配置，不受影响）。"
  },
  "network": {
   "width": 128,

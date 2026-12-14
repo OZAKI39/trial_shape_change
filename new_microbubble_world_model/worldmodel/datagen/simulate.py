@@ -17,6 +17,11 @@ cfg["simulation"] 里另有两项阻力的开关，原样交给仿真器（integ
 cfg["simulation"] 里写了 adhesion_force_N 时，粘力用它，不用起点记录里的值（2026-12-14 起：预训练里粘力设为 0。重跑以前造的起点时，
 起点自己的记录里存的还是按每对泡 6 pN 算出来的值，要靠这一项盖掉）。粘力的作用范围照旧取仿真器策略文件里的 0.2 微米，和粘力大小无关：
 "rpy_bonded" 靠它判断哪些粒子算一块。
+cfg["simulation"] 里另有两项 2026-12-14 起的运行开关，原样交给仿真器（不写 = 和以前逐位相同）：
+    open_ends        true = 粒子走到有壁那一段的尽头时离场：仿真器不再让整条运行停下，而是正常结束这一次计算，摘要的 status 是
+                     "PARTICLES_AT_END"，particles_at_end 是到了尽头的粒子在这一次交进去的粒子里的序号；轨迹的最后一个时刻是它们
+                     到尽头之前最后算完的那个小步（不一定落在存画面的时刻上）。把它们拿掉接着算是 generate.py 的 in_parts 的事
+    wall_strength    通道壁的修正的强弱（一个数；0 或不写 = 不修正）：粘成的每一块的整体运动除以 1 + 强弱 ×（圆管公式的倍数 − 1）
 cfg["simulation"] 里可以多写两项给大团加速用的（不写 = 和以前逐位相同）：
     coupling_reuse   {"tolerance": …, "max_iterations": …, "factorisation_cost": …}：粒子之间联立求解不每个小步重新分解，留着旧分解迭代修正
                      （仿真器 forces.KeptFactorisation）；摘要里的 coupling_reuse 是它的记数
@@ -82,11 +87,19 @@ def force_model(site, cfg, discs, start, adhesion_force_N, tone_Hz):
                      coupling_reuse=sim.get("coupling_reuse"))
 
 
+def remaining(start, here, positions_m):
+    """起始状态里只留还在场的粒子，交给 run 接着算。here：每个粒子还在不在场（bool）；positions_m：留下的粒子此刻的位置。
+    只含 run 用到的几项；粒子重新从 0 编号，成员泡跟着各自的粒子留下或拿掉。"""
+    kept = here[start["member_group"]]
+    return dict(positions_m=positions_m, radii_m=start["radii_m"][here], member_group=(np.cumsum(here) - 1)[start["member_group"][kept]],
+                member_radii_m=start["member_radii_m"][kept], member_positions_m=start["member_positions_m"][kept])
+
+
 def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name):
     """跑一条运行。仿真器的输出写在 out_dir/sim。
 
     返回 (times_s, positions_m, summary)：存下来的各时刻、各时刻每个粒子的位置（帧 × 粒子 × 3）、这条运行的摘要
-    （是否跑完、停下的原因、每个仿真小步各部分平均用了几毫秒）。
+    （是否跑完、停下的原因、每个仿真小步各部分平均用了几毫秒；开了 open_ends 时另有 particles_at_end）。
     """
     root = Path(site["simulator_root"])
     sim = cfg["simulation"]
@@ -110,6 +123,9 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
     if "cluster_drag" in sim:  # 整团阻力（仿真器的运行开关；configs/generator.json 从 2026-12-13 起开着，配置里不写 = 每个粒子各受各的阻力）
         task["cluster_drag"] = sim["cluster_drag"]      # "body"、"rpy"、"rpy_bonded"、"rpy_bonded_turn"（见本文件开头）
     for key in ("particle_drag", "particle_drag_factor"):  # 粒子的阻力半径用接触半径（仿真器 2026-12-14 起的运行开关；不写 = 组内各泡半径之和）
+        if key in sim:
+            task[key] = sim[key]
+    for key in ("open_ends", "wall_strength"):  # 粒子到尽头时离场、通道壁的修正（仿真器 2026-12-14 起的运行开关；不写 = 和以前逐位相同）
         if key in sim:
             task[key] = sim[key]
     if "coupling_reuse" in sim:  # 给大团加速用的“旧分解 + 迭代修正”（仿真器的运行开关；不写 = 每个小步都重新分解，和以前逐位相同）
@@ -144,4 +160,6 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
                    requested_s=result["requested_s"], accepted_steps=result["accepted_steps"], wall_s=result["wall_s"],
                    step_ms=step_ms, min_collective_singular_value=result["min_collective_singular_value"],
                    steps_failing_gates=result["steps_failing_gates"], response=stats, coupling_reuse=result["coupling_reuse"])
+    if "particles_at_end" in result:
+        summary["particles_at_end"] = result["particles_at_end"]
     return times_s, positions_m, summary

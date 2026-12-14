@@ -11,6 +11,10 @@
 一条样本 = 一步旋钮里的一个主要的团：主要的团 + 离它最近的几个团 + 旋钮 → 一步以后主要的团变成的团。
 这时连着的两条样本按 chain_main 找。
 配置里有 mix_in 时另有每个近邻的标准答案 mixed_true：一步以后由主要的团变来的团里有没有原来在这个近邻里的泡。
+
+每条样本另有一个数 wall（2026-12-14 起）：造这条样本的那条运行的通道壁修正的强弱（样本文件的 wall_strength；生成器每条运行
+随机取一个，仿真器里粘成的每一块的整体运动按它减慢）。更早造的样本文件没有这一列，那时没有壁的修正，就是 0。配置的
+features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）；到真机上它是要靠录像定的那一个数。
 """
 
 import json
@@ -110,7 +114,7 @@ def chain_main(data):
 def load(data_dir, cfg):
     """一批样本 → dict：
 
-    x          训练用的张量（第一维是样本）
+    x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱（见本文件开头）
     next, next_from   连着的两条样本（见 chain）
     rows       {"train" / "validation" / "test": 样本序号}，按运行划分
     tones_Hz   音调表
@@ -134,6 +138,7 @@ def load(data_dir, cfg):
         after_inside=clumps.to_inside(number(data["after"])), after_mask=torch.as_tensor(data["after_mask"]),
         tone=torch.as_tensor(tone), knobs=number(knobs), last_tone=torch.as_tensor(last_tone), last_knobs=number(last_knobs),
         has_history=torch.as_tensor(data["has_history"]),
+        wall=number(data["wall_strength"] if "wall_strength" in data else np.zeros(len(tone))),
     )
     if cfg.get("mix_in"):
         x["mixed_true"] = number(((data["after_from"][:, :, 1:] > 0) & data["after_mask"][:, :, None]).any(axis=1) & data["before_mask"][:, 1:])

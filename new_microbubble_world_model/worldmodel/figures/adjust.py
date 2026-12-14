@@ -1,9 +1,13 @@
-"""“预训练数据生成前的调整清单”（2026-12-14）各项核对的图和动画（英文）。
+"""“预训练数据生成前的调整清单”和它后面的“小批试算之后的改动清单”（都是 2026-12-14）各项核对的图和动画（英文）。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境）：
-    python -m worldmodel.figures.adjust d1    SITE_JSON OUT_DIR [MOVIES]
-    python -m worldmodel.figures.adjust turn  SITE_JSON OUT_DIR [MOVIES]
-    python -m worldmodel.figures.adjust batch SITE_JSON BATCH_DIR OUT_DIR [SEEDS]
+    python -m worldmodel.figures.adjust d1     SITE_JSON OUT_DIR [MOVIES]
+    python -m worldmodel.figures.adjust turn   SITE_JSON OUT_DIR [MOVIES]
+    python -m worldmodel.figures.adjust batch  SITE_JSON BATCH_DIR OUT_DIR [SEEDS]
+    python -m worldmodel.figures.adjust wall   SITE_JSON DATA_DIR STATIC_DIR DRAG_DIR OUT_DIR [START] [OFFSET]
+    python -m worldmodel.figures.adjust accept SITE_JSON BATCH_DIR BEFORE_DIR OUT_DIR [SEEDS] [CLEAN_DIR ...]
+    python -m worldmodel.figures.adjust movie  SITE_JSON RUN_DIR OUT_MP4
+    python -m worldmodel.figures.adjust hold   SITE_JSON OUT_MP4 RUN_DIR [RUN_DIR ...]
 MOVIES：不写 = 图和动画都做；no = 只画图、算数。SEEDS：动画做哪几条运行（逗号隔开）；不写 = 自动挑两条；no = 不做动画。
 d1、turn 读哪些文件夹写在本文件开头的几个表里（都在本工程的 data/ 下）。
 
@@ -30,7 +34,38 @@ batch（清单 D2：改完生成器以后的小批试算），写出：
                           b 粒子一步走了多远（每一步取全部粒子的中位数；点 = 这一档各步的中位数，竖线 = 上下四分位）
     batch_run_<编号>.mp4   动画：一条有设计步的运行。上 = 粒子在这一步的声压幅值底色上怎么动，十字 = 这一步声阱对着的地方，
                           蓝色 = 这一步对着的团；下 = 这条运行每一步是哪一类动作
+wall（改动清单的改动 2：通道壁的修正。STATIC_DIR = planner/flow.py 的 wall 写出的文件夹，DRAG_DIR = planner/drag.py 用
+configs/drag_wall.json 算的“声阱挪一下”，DATA_DIR = 起点取自的那批运行），写出：
+    ROUND2_WALL.json      图上用到的全部数
+    fig_round2_wall       a 一块的整体速度被除以多少（1 + 强弱 ×（圆管公式的倍数 − 1）），对块的直径：线 = 公式，点 = 27 个压实起点里
+                            最大的一块（仿真器实际用的数；均匀拉力下块的平均速度正好慢这么多倍）；
+                          b 声阱挪开以后团走了声阱挪开距离的几成，对时间：START 这个起点、挪开 OFFSET 微米，四个强弱各一条线；
+                          c 团走完 63 % 用的时间 ÷ 没有修正时的，对按起点时最大的一块估的倍数：6 个起点 × 挪开 20、40、80 微米 × 三个强弱
+    round2_wall_follow.mp4  动画：START 这个起点、挪开 OFFSET 微米，四个强弱各一格；下面是 b 那几条线
+accept（改动清单的改动 4：改完以后重跑的 48 条小批按新的验收项统计。BEFORE_DIR = 改动前的那一批，用来对照；CLEAN_DIR = 另算的
+“全是不加扰动的长段”的几批，只用来看“干净的长段压不压得动”），写出：
+    ROUND2_ACCEPT.json    验收表的全部数（两批各一份）、每一段长的设计步量到的长宽比、2000 个种子的动作表统计
+    fig_round2_accept     a 运行怎么结束的（走完、按“画面里连着 3 步没有团”结束、粒子全部离场、被仿真器的保护停下、没有算完），两批；
+                          b 找不到的团按原因分三类，每 100 条样本有几个，两批；c 按壁的强弱分三档，“有团还在画面里却跟丢”的样本占几成；
+                          d 30 µm 以上的团里一步开始时长宽比超过 1.5 的占几成，按这条运行设计步占几成分开，两批；
+                          e 不加扰动的线形段（对着 30 µm 以上的团、连着 10 步）：10 步以后的长宽比 ÷ 这一段开始时的，一段一个点
+                            （对数纵轴；实心 = 这条运行的头一段，空心 = 后面的段，横线 = 中位数，贴边的三角 = 超出纵轴范围）；
+                            一列 = 一组（CLEAN_DIR 的几批按音调怎么取、壁的强弱分开，最右是 BATCH_DIR 自己的）；
+                          f 各类动作各得到多少条样本，两批
+    fig_round2_plan       a 2000 个种子的动作表里设计步实际占几成，对这条运行抽到的成数（另画按“运行很长”的换算式会得到的）；
+                          b 这 48 条运行每一步是哪一类动作（一行一条运行，白点 = 不加扰动的段，没算的步空着）
+    round2_run_<编号>.mp4  动画：同 batch 的 batch_run_<编号>.mp4，另在右上角写已经有几个粒子从尽头离场
+movie（任意一条跑完的运行的动画，画法同上；RUN_DIR = 这条运行的文件夹，OUT_MP4 = 写到哪里），写出 OUT_MP4 和最后一刻的 .png、.pdf
+hold（几条运行并排的近景动画，看设计步对着的团被压成什么样），写出 OUT_MP4 和最后一刻的 .png、.pdf：一条运行一格，画面跟着这一步
+    声阱对着的团（每一步开始时把画面中心挪到它那里），底色 = 这一步的声压幅值；下面是对着的团沿声阱那条线的长 ÷ 横着的宽随时间
+    （对数纵轴，竖虚线 = 换了一段声阱）。几条运行要有一样的动作表（同一个种子的几种设置）
 量法：
+    找不到的团为什么找不到（accept）   用样本里的两个标记：这个团的泡一步以后不到一半还在画面里时，从尽头离场的比还在场、
+                         但在画面外面的多 = 从尽头离场，否则 = 走出画面；一半以上还在画面里 = 还在画面里却跟丢。
+                         改动前的那一批没有这两个标记，用 by_frequency 的量法（没有粒子离场时两种量法是同一个）
+    压长的团             交给模型的团里等效直径 30 µm 以上的；长宽比 = 跟踪程序量的长 ÷ 宽
+    一段设计步的长宽比   同 figures/trap.py：对着的团的粒子沿声阱那条线的方向的位置的标准差 ÷ 沿往线上压的方向（这一段用的那一对喇叭
+                         的连线）的，按每个粒子代表几个泡加权；只用这一段开头在团里、那一刻还在场的粒子
     长宽比、挨着几个邻居   同 figures/trap.py
     长轴方向             主要的团（起点那一刻在它里面的那些粒子）水平位置的协方差里最长的方向，相对声阱一开始那条线
     粒子整体转了多少     相邻两个存下来的时刻之间，团里的粒子绕团的中心的最佳整体转角（按每个粒子代表几个泡加权），一路加起来
@@ -53,12 +88,14 @@ from matplotlib.collections import EllipseCollection
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from ..datagen import camera, chip, designed, helmet
-from ..planner import pairs
+from microbubble.hydrodynamics import TUBE_FACTOR_TOP, TUBE_RATIO_TOP, tube_factor
+
+from ..datagen import camera, chip, designed, helmet, samples
+from ..planner import drag, loosen, pairs
 from . import pairs as pair_figures
 from . import style
 from . import trap as trap_figures
-from .architecture import INK, MAIN
+from .architecture import FRAME, INK, MAIN
 from .flow import framed, legend_box, trap_tables
 from .hold_modes import DPI, FRAMES_PER_SECOND, HEIGHT_IN, HOLD_FRAMES, WIDTH_IN
 from .objective import FIELD_MAP
@@ -87,6 +124,26 @@ ACTION_COLOURS = dict(random="#8C8C8C", line="#0072B2", cross="#56B4E9", point="
 STOPPED = "#D55E00"                # 提前停下的运行
 MASS_RUNS = 512                    # 估算大批用时的时候按多少条运行算（2026-12-08 那一批的条数）
 FREQUENCY_EDGES_MHZ = (0.0, 0.5, 1.0, 1.5, 2.0, 2.75)   # batch 里按音调分档的边（每一档含上边）
+# ---- 以下是“小批试算之后的改动清单”（wall、accept）用的 ----
+# 一条运行怎么结束的：前三种是 generate.py 的 ended，后面是仿真器把整条运行停下的几种原因（STOPS：仿真器报的名字 → 这里的名字），
+# 最后一种是开始算了、没有算完的运行（文件夹里没有 RUN.json）
+ENDINGS = ("all_steps", "no_cluster_in_view", "all_particles_left", "stopped_particle_at_an_end", "stopped_particles_overlap", "stopped_other",
+           "not_finished")
+STOPS = dict(PRETRAIN_WALL_GUARD="stopped_particle_at_an_end", PRETRAIN_OVERLAP="stopped_particles_overlap")
+ENDING_WORDS = dict(all_steps="Ran\nall\nsteps", no_cluster_in_view="Ended:\nview empty\nfor 3 steps", all_particles_left="Ended: all\nparticles\nleft",
+                    stopped_particle_at_an_end="Stopped:\nparticle\nat an end", stopped_particles_overlap="Stopped:\nparticles\noverlap",
+                    stopped_other="Stopped:\nother", not_finished="Not\nfinished")
+CAUSES = ("left_the_view", "left_at_an_end", "in_view_not_tracked")                # 找不到的团为什么找不到
+CAUSE_WORDS = dict(left_the_view="Left the\nview", left_at_an_end="Left at a\nchannel end", in_view_not_tracked="In view,\nnot tracked")
+WALL_EDGES = (0.0, 0.5, 1.0, 1.5)  # 按壁的强弱分三档的边（每一档含下边）
+BIG_UM, LONG_ASPECT = 30.0, 1.5    # “压长的团”：等效直径不小于这么多微米的团里，长宽比超过这个数的
+LOW_TONE_HZ = 2.0e6                # 设计步的音调低于它的算“2 MHz 以下”
+LONG_HOLD = 10                     # 一段设计步连着保持不少于这么多步才算“长段”
+COSTLY_PARTICLES = 400             # 粒子超过这么多个的运行另算它们占用时的多少
+PLAN_SEEDS = 2000                  # 动作表的统计用多少个种子
+BEFORE_COLOUR = "#8C8C8C"          # 改动前的那一批（这一批用 MAIN）
+WALL_COLOURS = ("#8C8C8C", "#56B4E9", "#0072B2", "#D55E00")    # 壁的强弱从小到大（Okabe–Ito）
+TONE_COLOURS = dict(fixed="#0072B2", drawn="#E69F00")          # 一段设计步的音调：每步都是 2.75 MHz、每步各抽各的
 
 
 def segments(step_trap, step_turn):
@@ -508,15 +565,20 @@ def run_movie(site, run, path):
 
     frames = steps * run.frames_per_step + 1
 
+    here = np.isfinite(run.positions_m[:, :, 0])                         # 帧 × 粒子：还在场没有（到了尽头离场的粒子之后是空值）
+    spots = np.where(here[:, :, None], run.positions_m[:, :, [1, 0]] * 1e6, right + 1e4)   # 离了场的挪到画面外面，不画
+
     def show(frame):
         n = min(frame // run.frames_per_step, steps - 1)
-        dot.set_offsets(run.positions_m[frame][:, [1, 0]] * 1e6)
+        dot.set_offsets(spots[frame])
         aimed = knobs["step_class"][n] != designed.RANDOM
         dot.set_facecolors(np.where(knobs["target_particles"][n] & aimed, MAIN, GREY))
         aim.set_data(*([[knobs["aim_m"][n, 1] * 1e6], [knobs["aim_m"][n, 0] * 1e6]] if aimed else [[], []]))
         image.set_data(fields[n])
         tone = knobs["tone_Hz"][n] / 1e6
-        stamp.set_text(f"Step {n + 1}: {ACTION_WORDS[actions[n]].lower()}, {tone:g} MHz\nt = {run.times_s[frame]:.2f} s")
+        left = int((~here[frame]).sum())
+        stamp.set_text(f"Step {n + 1}: {ACTION_WORDS[actions[n]].lower()}, {tone:g} MHz\nt = {run.times_s[frame]:.2f} s"
+                       + (f"\n{left} particle{'s' if left > 1 else ''} left at a channel end" if left else ""))
         cursor.set_xdata([frame / run.frames_per_step] * 2)
 
     writer = FFMpegWriter(fps=FRAMES_PER_SECOND, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "16"])
@@ -722,6 +784,612 @@ def batch(site_json, batch_dir, out_dir, seeds=None):
     (out_dir / "ADJUST_BATCH.json").write_text(json.dumps(record, indent=1) + "\n")
     print(json.dumps(record, indent=1))
 
+def wall_movie(site, data_dir, drag_dir, table, record, strengths, start, offset, path):
+    """同一个起点、声阱挪开 offset 微米：壁的强弱从小到大各一格；下面是团走了声阱挪开距离的几成随时间。"""
+    names, step_s = record["jobs"], record["step_s"]
+    scene = drag.Scene(site, data_dir, table, start, record["settings"]["trap"])
+    run = Run(scene.folder)
+    radii_um = run.radii_m * 1e6
+    axis = scene.axis[[1, 0]]                                                 # 画面里的方向：（沿, 横）
+    across = np.array([-axis[1], axis[0]])
+    middle = scene.centre_m[[1, 0]] * 1e6 + offset / 2 * axis - np.array([0.0, 12.0])
+    half = offset / 2 + 0.5 * float(table["diameter_at_start_um"][start]) + 42.0
+    close = np.linspace(-half, half, 81)
+    one = scene.knobs([offset])[0]
+    field = pair_figures.pressure_map(scene.discs, np.flatnonzero(one["amplitude_Pa_eq"] > 0), one["tone_Hz"], one["amplitude_Pa_eq"], one["timing_rad"],
+                                      middle[0] + close, middle[1] + close, scene.centre_m[2]) / 1e3
+    first_frame = int(table["step"][start]) * run.frames_per_step
+    _, outline_along, outline_across = next(o for o in run.outlines(first_frame) if o[0] == table["main_id"][start])
+    trap_at = scene.centre_m[[1, 0]] * 1e6 + offset * axis
+    ends = np.array([trap_at - 3 * half * across, trap_at + 3 * half * across])
+
+    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI)
+    place = lambda x, y, w, h: fig.add_axes([x / WIDTH_IN, y / HEIGHT_IN, w / WIDTH_IN, h / HEIGHT_IN])
+    tile = (WIDTH_IN - 0.08) / len(strengths) - 0.04
+    curve = place(0.52, 0.40, 4.93, 1.36)
+    shows = []
+    for k, strength in enumerate(strengths):
+        j = int(np.flatnonzero((table["job_start"] == start) & (table["job_law"] == k) & (table["job_kind"] == 0) & (table["job_value"] == offset))[0])
+        outcome = np.load(drag_dir / "executions" / names[j] / "outcome.npz")
+        ax = place(0.06 + k * (tile + 0.04), HEIGHT_IN - 0.04 - tile, tile, tile)
+        ax.imshow(field, cmap=FIELD_MAP, vmin=0, vmax=PRESSURE_TOP_KPA, interpolation="bilinear", zorder=0,
+                  extent=(middle[0] - half, middle[0] + half, middle[1] + half, middle[1] - half))
+        ax.plot(outline_along, outline_across, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=4)
+        ax.plot(ends[:, 0], ends[:, 1], color=INK, lw=0.9, zorder=5)
+        legend_box(ax, [Line2D([], [], color=WALL_COLOURS[k], lw=1.6, label=f"Wall strength {strength:g}" if strength else "No wall factor")])
+        dot = EllipseCollection(2 * radii_um, 2 * radii_um, 0.0, units="xy", offsets=np.zeros((len(radii_um), 2)), offset_transform=ax.transData,
+                                facecolors=np.where(scene.inside, MAIN, GREY), edgecolors="white", linewidths=0.25, zorder=6)
+        ax.add_collection(dot)
+        if k == 0:
+            bar, low = 50, middle[1] + 0.90 * half
+            ax.plot([middle[0] - 0.92 * half, middle[0] - 0.92 * half + bar], [low, low], color=INK, lw=1.4, solid_capstyle="butt", zorder=7)
+            ax.text(middle[0] - 0.92 * half + bar / 2, low - 0.03 * half, f"{bar} µm", ha="center", va="bottom", fontsize=TEXT_PT, color=INK, zorder=7,
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.0))
+        ax.set_xlim(middle[0] - half, middle[0] + half)
+        ax.set_ylim(middle[1] + half, middle[1] - half)
+        framed(ax)
+        if k == len(strengths) - 1:    # 时刻写在最右一格的右上角
+            stamp = ax.text(0.97, 0.97, "", transform=ax.transAxes, ha="right", va="top", fontsize=TEXT_PT, color=INK, zorder=7,
+                            bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.5))
+        n = int(np.isfinite(table["times_s"][j]).sum())
+        curve.plot(table["times_s"][j, :n], table["along_um"][j, :n] / offset, color=WALL_COLOURS[k], lw=1.3, zorder=3 + k)
+        shows.append(dict(dot=dot, moved=outcome["dense_positions_m"], times_s=outcome["dense_times_s"]))
+    last_s = float(1.25 * np.nanmax(table["reach_s"][(table["job_start"] == start) & (table["job_value"] == offset)]) / (1 - np.exp(-1)))
+    keep = np.flatnonzero(shows[0]["times_s"] <= last_s)
+    curve.axhline(drag.REACH, color=GREY, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    cursor = curve.axvline(0, color=INK, lw=0.8, zorder=8)
+    curve.set_xlim(0, shows[0]["times_s"][keep[-1]])
+    curve.set_ylim(-0.05, 1.12)
+    curve.set_xlabel("Time (s)", labelpad=1)
+    curve.set_ylabel("Cluster travel ÷ trap shift", labelpad=3)
+    fig.legend(handles=[Line2D([], [], color=MAIN, marker="o", ms=3.5, lw=0, label="Main cluster"),
+                        Line2D([], [], color=INK, lw=0.7, ls=(0, (3, 2)), label="Start outline"),
+                        Line2D([], [], color=INK, lw=0.9, label="Zero-pressure line"),
+                        Line2D([], [], color=GREY, lw=0.6, ls=(0, (3, 2)), label="63 % of the shift")],
+               loc="upper left", bbox_to_anchor=(5.74 / WIDTH_IN, 2.20 / HEIGHT_IN), frameon=False, borderpad=0.0, labelspacing=0.3, handletextpad=0.5,
+               handlelength=1.3, borderaxespad=0.0, fontsize=TEXT_PT)
+    fig.text(5.78 / WIDTH_IN, 1.38 / HEIGHT_IN, f"Line trap placed {offset:.0f} µm\nfrom the cluster at t = 0.",
+             ha="left", va="top", fontsize=TEXT_PT, color=INK, linespacing=1.35)
+    bar_ax = place(5.78, 0.52, 1.00, 0.09)
+    fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, PRESSURE_TOP_KPA), cmap=FIELD_MAP), cax=bar_ax, orientation="horizontal",
+                 ticks=[0, 6, 12], extend="max").set_label("Pressure amplitude (kPa)", labelpad=2)
+    bar_ax.tick_params(length=2)
+
+    def show(m):
+        for each in shows:
+            each["dot"].set_offsets(each["moved"][m][:, [1, 0]] * 1e6)
+        now_s = shows[0]["times_s"][m]
+        stamp.set_text(f"t = {1e3 * now_s:.0f} ms")
+        cursor.set_xdata([now_s, now_s])
+
+    writer = FFMpegWriter(fps=FRAMES_PER_SECOND, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "16"])
+    with writer.saving(fig, str(path), dpi=DPI):
+        for m in list(keep) + [keep[-1]] * HOLD_FRAMES:
+            show(m)
+            writer.grab_frame()
+    style.save(fig, path.parent, path.stem)
+    plt.close(fig)
+    print("saved", path)
+
+
+def wall(site_json, data_dir, static_dir, drag_dir, out_dir, start=None, offset=40.0):
+    site, data_dir, static_dir, drag_dir, out_dir = json.loads(Path(site_json).read_text()), Path(data_dir), Path(static_dir), Path(drag_dir), Path(out_dir)
+    style.use_arial()
+    plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    static, checked = np.load(static_dir / "WALL.npz"), json.loads((static_dir / "WALL.json").read_text())
+    table, record = np.load(drag_dir / "FOLLOWED.npz"), json.loads((drag_dir / "FOLLOWED.json").read_text())
+    strengths = [record["settings"]["laws"][law].get("wall_strength", 0.0) for law in record["laws"]]
+    height_um = 1e6 * checked["channel_height_m"]
+    factor, diameter = static["tube_factor"], static["block_diameter_um"]       # 27 个起点里最大的一块：圆管公式的倍数、直径
+    chosen = np.array(record["chosen_starts"])
+    start = int(chosen[np.argsort(diameter[chosen])[len(chosen) // 2]]) if start is None else int(start)
+    offset = float(offset)
+    law, value, job_start = table["job_law"], table["job_value"], table["job_start"]
+    reach = lambda s, k, o: float(table["reach_s"][(job_start == s) & (law == k) & (value == o)][0])
+
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(style.PAGE_WIDTH_IN, 2.45))
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.18, top=0.91, wspace=0.40)
+    wide = np.linspace(0.0, 1.0 * height_um, 400)
+    for k, strength in enumerate(strengths):
+        if strength:
+            slow = lambda d: 1 + strength * (np.minimum(tube_factor(d / height_um), TUBE_FACTOR_TOP) - 1)
+            a.plot(wide, slow(wide), color=WALL_COLOURS[k], lw=1.2, label=f"Wall strength {strength:g}", zorder=2)
+            a.plot(diameter, 1 + strength * (factor - 1), ls="none", marker="o", ms=2.8, mfc="white", mec=WALL_COLOURS[k], mew=0.7, zorder=3)
+    a.plot([], [], ls="none", marker="o", ms=2.8, mfc="white", mec=INK, mew=0.7, label="Blocks of the 27\npacked clusters")
+    highest = 1 + max(strengths) * (TUBE_FACTOR_TOP - 1)
+    a.plot([TUBE_RATIO_TOP * height_um] * 2, [0, highest], color=GREY, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    a.text(TUBE_RATIO_TOP * height_um - 3, 1.5, "formula valid\nup to here", ha="right", va="center", fontsize=TEXT_PT, color=INK)
+    a.set_xlim(0, height_um)
+    a.set_ylim(0, 1.36 * highest)                                              # 上面空出来放图例
+    a.set_yticks(np.arange(0, highest + 1, 2))
+    a.set_xlabel("Block diameter (µm)")
+    a.set_ylabel("Rigid motion of the block divided by")
+    a.legend(loc="upper left", ncol=2, fontsize=TEXT_PT, frameon=False, handlelength=1.3, labelspacing=0.3, columnspacing=0.9, borderaxespad=0.2)
+    for k, strength in enumerate(strengths):
+        j = int(np.flatnonzero((job_start == start) & (law == k) & (value == offset))[0])
+        n = int(np.isfinite(table["times_s"][j]).sum())
+        b.plot(1e3 * table["times_s"][j, :n], table["along_um"][j, :n] / offset, color=WALL_COLOURS[k], lw=1.2,
+               label=f"Wall strength {strength:g}" if strength else "No wall factor", zorder=3)
+    b.axhline(drag.REACH, color=GREY, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    b.set_xlim(0, 1e3 * 2.2 * reach(start, len(strengths) - 1, offset))
+    b.set_ylim(-0.03, 1.1)
+    b.set_xlabel("Time after the trap is placed (ms)")
+    b.set_ylabel("Cluster travel ÷ trap shift")
+    b.legend(loc="lower right", fontsize=TEXT_PT, frameon=False, handlelength=1.3, labelspacing=0.3, borderaxespad=0.3)
+    rows = []
+    top = 1.1 * (1 + max(strengths) * (factor[chosen].max() - 1))
+    c.plot([1, top], [1, top], color=GREY, lw=0.6, zorder=1)
+    for s in chosen:
+        for o in np.unique(value):
+            for k, strength in enumerate(strengths):
+                if strength:
+                    rows.append(dict(start=int(s), size=("medium", "large")[int(table["size"][s]) - 1], cluster_diameter_um=float(table["diameter_at_start_um"][s]),
+                                     largest_block_diameter_um=float(diameter[s]), offset_um=float(o), wall_strength=strength, reach_ms_without=1e3 * reach(s, 0, o),
+                                     reach_ms=1e3 * reach(s, k, o), measured=reach(s, k, o) / reach(s, 0, o), predicted=float(1 + strength * (factor[s] - 1))))
+                    c.plot(rows[-1]["predicted"], rows[-1]["measured"], ls="none", marker="o" if rows[-1]["size"] == "medium" else "s", ms=3.4,
+                           mfc="white", mec=WALL_COLOURS[k], mew=0.8, zorder=3)
+    c.set_xlim(1, top)
+    c.set_ylim(1, top)
+    c.set_xlabel("Factor of the largest block at the start")
+    c.set_ylabel("Time to cover 63 % of the shift\n÷ time without the wall factor")
+    c.legend(handles=[Line2D([], [], ls="none", marker="o", ms=3.4, mfc="white", mec=INK, mew=0.8, label="Medium clusters"),
+                      Line2D([], [], ls="none", marker="s", ms=3.4, mfc="white", mec=INK, mew=0.8, label="Large clusters")],
+             loc="upper left", fontsize=TEXT_PT, frameon=False, handletextpad=0.3, labelspacing=0.3, borderaxespad=0.2)
+    lettered(fig, (a, b, c), dx=0.055)
+    style.save(fig, out_dir, "fig_round2_wall")
+    plt.close(fig)
+
+    wall_movie(site, data_dir, drag_dir, table, record, strengths, start, offset, out_dir / "round2_wall_follow.mp4")
+    ratio = np.array([row["measured"] / row["predicted"] for row in rows])
+    of_size = lambda size: [row["measured"] / row["predicted"] for row in rows if row["size"] == size]
+    estimate = [row for row in rows if row["wall_strength"] == 1.0]            # 强弱 1 = 圆管公式的估计
+    made = dict(
+        channel_height_um=height_um, strengths=strengths,
+        without_time_stepping=dict(
+            starts=int(len(factor)), block_diameter_um=[float(diameter.min()), float(np.median(diameter)), float(diameter.max())],
+            tube_factor=[float(factor.min()), float(np.median(factor)), float(factor.max())],
+            identical_when_strength_is_zero=f"{int(static['identical'].sum())} of {static['identical'].size}",
+            uniform_pull_largest_error=float(np.abs(static["uniform_error"]).max()), under_a_ceiling_largest_error=float(np.abs(static["ceiling_error"]).max()),
+            relative_motion_largest_change=float(np.abs(static["relative_error"]).max())),
+        trap_moved=dict(jobs=int(table["done"].size), done=int(table["done"].sum()), rows=rows,
+                        measured_over_predicted=dict(min=float(ratio.min()), median=float(np.median(ratio)), max=float(ratio.max())),
+                        measured_over_predicted_by_size={size: [float(np.min(of_size(size))), float(np.median(of_size(size))), float(np.max(of_size(size)))]
+                                                         for size in ("medium", "large")},
+                        at_strength_1={name: [float(min(row[name] for row in estimate)), float(max(row[name] for row in estimate))]
+                                       for name in ("measured", "predicted")}),
+        movie=dict(start=start, offset_um=offset, seed=int(table["seed"][start]), cluster_diameter_um=float(table["diameter_at_start_um"][start]),
+                   largest_block_diameter_um=float(diameter[start]), tube_factor=float(factor[start])))
+    (out_dir / "ROUND2_WALL.json").write_text(json.dumps(made, indent=1) + "\n")
+    print(json.dumps({key: value for key, value in made.items() if key != "trap_moved"}, indent=1), json.dumps(made["trap_moved"]["measured_over_predicted_by_size"]))
+
+
+def batch_numbers(batch_dir):
+    """一批小批试算的验收项里只用 DATASET.json、dataset.npz 就能算的那些（改动前后的两批都能算）。返回 (数, 每条样本的几个数组)。"""
+    summary, data = json.loads((batch_dir / "DATASET.json").read_text()), np.load(batch_dir / "dataset.npz")
+    runs = summary["per_run"]
+    # 这条运行怎么结束的。被仿真器停下的按原因分；改动 1 之前的一批没有 ended 这一项，没被停下的就是走完了
+    ended = [r.get("ended", "all_steps") if r["reason"] is None else next((kind for name, kind in STOPS.items() if name in r["reason"]), "stopped_other")
+             for r in runs]
+    unfinished = sorted(int(folder.name[4:]) for folder in (batch_dir / "runs").glob("run_*") if not (folder / "RUN.json").is_file())
+    seconds, particles = (np.array([r[name] for r in runs], float) for name in ("seconds", "particles"))
+    share = data["designed_share"]
+    size = data["before_extra"][..., samples.EXTRAS.index("eq_diam_um")]
+    length, width = (data["before"][..., samples.NUMBERS.index(name)] for name in ("length_um", "width_um"))
+    big = data["before_mask"] & (size >= BIG_UM)
+    long = big & (length > LONG_ASPECT * width)
+    count = lambda rows: dict(clusters=int(big[rows].sum()), stretched=int(long[rows].sum()), share=float(long[rows].sum() / big[rows].sum()))
+    stretched = {f"{value:g}": count(share == value) for value in np.unique(share)}
+    stretched["all"] = count(slice(None))
+    action = np.array([action_of(c, k) for c, k in zip(data["step_class"], data["trap_kind"])])
+    aimed = data["step_class"] == designed.DESIGNED
+    lost = data["lost"] & data["before_mask"]
+    costly = particles > COSTLY_PARTICLES
+    made = dict(
+        runs=len(runs), runs_started=len(runs) + len(unfinished), runs_not_finished=unfinished,
+        runs_by_end={kind: len(unfinished) if kind == "not_finished" else ended.count(kind) for kind in ENDINGS},
+        runs_that_ran_all_steps_or_ended_by_rule=sum(ended.count(kind) for kind in ENDINGS[:3]),
+        samples=int(len(share)), samples_per_run=len(share) / len(runs),
+        samples_with_a_lost_cluster=int(lost.any(axis=1).sum()), lost_clusters=int(lost.sum()),
+        stretched_clusters_by_designed_share=stretched,
+        samples_by_action={name: int((action == name).sum()) for name in ACTIONS},
+        designed_steps=int(aimed.sum()), designed_steps_below_2MHz=int((aimed & (data["tone_Hz"] < LOW_TONE_HZ)).sum()),
+        designed_steps_below_2MHz_share=float((aimed & (data["tone_Hz"] < LOW_TONE_HZ)).sum() / aimed.sum()),
+        core_hours_total=float(seconds.sum() / 3600), runs_over_400_particles=int(costly.sum()),
+        core_hours_in_runs_over_400_particles=float(seconds[costly].sum() / 3600), share_of_time_in_runs_over_400_particles=float(seconds[costly].sum() / seconds.sum()),
+        core_seconds_per_run=dict(median=float(np.median(seconds)), max=float(seconds.max())),
+        core_hours_for_a_mass_batch={"runs": MASS_RUNS, "core_hours": float(MASS_RUNS * seconds.mean() / 3600)})
+    each = dict(share=share, lost=lost)
+    if "left_fraction" in data.files:    # 改动 1 以后的一批：找不到的团按原因分三类；再按这条运行壁的强弱分档
+        in_view = 1 - data["left_fraction"] - data["outside_fraction"]
+        kept = lost & (in_view >= 0.5)
+        at_end = lost & ~kept & (data["left_fraction"] >= data["outside_fraction"])
+        causes = dict(left_the_view=lost & ~kept & ~at_end, left_at_an_end=at_end, in_view_not_tracked=kept)
+        strength, of_run = data["wall_strength"], np.array([r["wall_strength"] for r in runs])
+        bands = []
+        for low, high in zip(WALL_EDGES[:-1], WALL_EDGES[1:]):
+            rows = (strength >= low) & (strength < high)
+            bands.append(dict(from_strength=low, below_strength=high, runs=int(((of_run >= low) & (of_run < high)).sum()), samples=int(rows.sum()),
+                              samples_with_a_cluster_lost_in_view=int(kept[rows].any(axis=1).sum()),
+                              share=float(kept[rows].any(axis=1).mean()), clusters_lost_in_view=int(kept[rows].sum()),
+                              samples_with_a_lost_cluster=int(lost[rows].any(axis=1).sum()), clusters_lost=int(lost[rows].sum())))
+        calls = [part for r in runs for part in r["parts"]]
+        made.update(
+            lost_clusters_by_cause={name: int(flags.sum()) for name, flags in causes.items()}, lost_in_view_by_wall_strength=bands,
+            samples_with_bubbles_leaving_at_an_end=int((data["left_bubbles"] > 0).sum()),
+            runs_with_particles_leaving_at_an_end=sum(r["particles_left"] > 0 for r in runs), particles_that_left_at_an_end=sum(r["particles_left"] for r in runs),
+            particles_at_the_start=int(particles.sum()),
+            simulator_calls=dict(calls=len(calls), ended_by_a_particle_at_an_end=sum(part["status"] == "PARTICLES_AT_END" for part in calls),
+                                 overhead_share_of_simulation=float(sum(part["call_s"] - part["wall_s"] for part in calls) / sum(part["call_s"] for part in calls))))
+        each.update(causes)
+    return made, each
+
+
+def line_aspect(at_m, target, bubbles, axis):
+    """对着的团沿声阱那条线的长 ÷ 往线上压的方向的宽，和它的直径（微米）；量法见本文件开头“一段设计步的长宽比”。
+    at_m：粒子 × 2 的位置（离了场的是空值）；target：哪些粒子算这个团的；axis：这一段用的那一对喇叭的连线方向。
+    还在场的不到 3 个粒子时量不出来，两个数都是空值。"""
+    here = target & np.isfinite(at_m[:, 0])
+    if here.sum() < 3:
+        return np.nan, np.nan
+    weights = bubbles[here] / bubbles[here].sum()
+    away = at_m[here] - weights @ at_m[here]
+    along, across = weights @ (away @ np.array([-axis[1], axis[0]])) ** 2, weights @ (away @ axis) ** 2
+    return float(np.sqrt(along / across)), float(loosen.DIAMETER * np.sqrt((along + across) / 2) * 1e6)
+
+
+def holds(batch_dir, discs):
+    """一批运行里每一段设计步（同一种声阱连着保持、实际算完的那几步）对着的团被压成什么样。量法见本文件开头“一段设计步的长宽比”；
+    点形声阱没有“那条线”，按头一对喇叭的连线量。返回每一段一个 dict（aspect：这一段每一步开始时和最后一步结束时的长宽比）。"""
+    axes = pairs.pair_axes(discs)[1]
+    rows = []
+    for r in json.loads((batch_dir / "DATASET.json").read_text())["per_run"]:
+        if not r["steps_done"]:
+            continue
+        run = Run(batch_dir / "runs" / f"run_{r['seed']:06d}")
+        k, steps = run.knobs, run.steps
+        bubbles = np.bincount(run.start["member_group"], minlength=len(run.radii_m))
+        at = run.positions_m[::run.frames_per_step, :, :2].astype(float)       # 每一步开始（上一步结束）那一刻
+        aimed = k["step_class"][:steps] == designed.DESIGNED
+        for n in np.flatnonzero(aimed & (k["hold_step"][:steps] == 0)):
+            last = n
+            while last + 1 < steps and aimed[last + 1] and k["hold_step"][last + 1] == k["hold_step"][last] + 1:
+                last += 1
+            measured = [line_aspect(at[m], k["target_particles"][n], bubbles, axes[k["trap_pair"][n]]) for m in range(n, last + 2)]
+            aspect, wide = [value for value, _ in measured], measured[0][1]
+            tones = k["tone_Hz"][n:last + 1]
+            rows.append(dict(folder=batch_dir.name, seed=r["seed"], kind=designed.KINDS[k["trap_kind"][n]], first_step=int(n), steps=int(last - n + 1),
+                             drawn_steps=int(k["hold_length"][n]), perturbation=float(k["perturbation"][n]), wall_strength=r["wall_strength"],
+                             tone="fixed" if np.all(tones == run.cfg["designed"]["rescue_tone_Hz"]) else "drawn", tones_MHz=(tones / 1e6).tolist(),
+                             particles=int(k["target_particles"][n].sum()), diameter_um=wide, aspect=aspect))
+    return rows
+
+
+def plan_numbers(cfg, plates):
+    """改动 3a 的统计：PLAN_SEEDS 个种子的动作表里设计步实际占几成（按这条运行抽到的成数分开），和按“运行很长”的换算式会得到的。"""
+    d, steps = cfg["designed"], cfg["knobs"]["steps_per_run"]
+    plans = [designed.draw_plan(seed, cfg, plates) for seed in range(PLAN_SEEDS)]
+    share = np.array([plan["designed_share"] for plan in plans])
+    kinds = np.array([np.bincount(plan["step_class"], minlength=3) for plan in plans]) / steps      # 种子 × (随机, 设计, 捞回来)
+    mean_hold = (1 - d["long_hold_probability"]) * np.mean(d["hold_steps"]) + d["long_hold_probability"] * np.mean(d["hold_steps_long"])
+    rows = []
+    for value in d["share_choices"]:
+        here = share == value
+        plain = value / (mean_hold - (mean_hold - 1) * value)                   # 运行很长时的换算
+        rows.append(dict(share_drawn=value, seeds=int(here.sum()), chance_per_draw=float(designed.start_chance(value, d, steps)),
+                         designed_share_mean=float(kinds[here, designed.DESIGNED].mean()),
+                         designed_share_standard_error=float(kinds[here, designed.DESIGNED].std(ddof=1) / np.sqrt(here.sum())),
+                         rescue_share_mean=float(kinds[here, designed.RESCUE].mean()),
+                         designed_share_with_long_run_formula=float(designed.expected_designed(plain, d, steps) / steps)))
+    first = [(plan["hold_length"][n], plan["perturbation"][n]) for plan in plans
+             for n in np.flatnonzero((plan["step_class"] == designed.DESIGNED) & (plan["hold_step"] == 0))]
+    drawn_steps, size = (np.array(column) for column in zip(*first))
+    aimed = np.concatenate([plan["step_class"] == designed.DESIGNED for plan in plans])
+    tone = np.concatenate([plan["trap_tone_Hz"] for plan in plans])
+    return dict(seeds=PLAN_SEEDS, steps_per_run=steps, mean_hold_steps=float(mean_hold), by_share=rows,
+                steps_by_class=dict(zip(("random", "designed", "rescue"), kinds.mean(axis=0).tolist())),
+                holds=int(len(size)), holds_drawn_long_share=float((drawn_steps >= d["hold_steps_long"][0]).mean()), holds_clean_share=float((size == 0).mean()),
+                designed_steps_below_2MHz_share=float((tone[aimed] < LOW_TONE_HZ).mean()))
+
+
+def accept(site_json, batch_dir, before_dir, out_dir, seeds=None, *clean_dirs):
+    site, batch_dir, before_dir, out_dir = json.loads(Path(site_json).read_text()), Path(batch_dir), Path(before_dir), Path(out_dir)
+    style.use_arial()
+    plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    now, each = batch_numbers(batch_dir)
+    before, _ = batch_numbers(before_dir)
+    # 改动前的那一批找不到的团去了哪里：没有粒子离场，用 by_frequency 的量法（“没有粒子对上”的那一个单列）
+    old = by_frequency(before_dir, json.loads((before_dir / "DATASET.json").read_text())["per_run"])["lost_clusters"]
+    before["lost_clusters_by_cause"] = dict(left_the_view=old["left_the_view"], left_at_an_end=0, in_view_not_tracked=old["in_view_not_tracked"],
+                                            no_particle_matched=old["no_particle_matched"])
+    runs = json.loads((batch_dir / "DATASET.json").read_text())["per_run"]
+    cfg = json.loads((batch_dir / "runs" / f"run_{runs[0]['seed']:06d}" / "RUN.json").read_text())["config"]
+    discs = helmet.load_discs(HERE / cfg["helmet"]["file"])
+    plans = plan_numbers(cfg, len(discs))
+    held = [row for folder in (batch_dir, *map(Path, clean_dirs)) for row in holds(folder, discs)]
+    # 干净的长段：不加扰动、线形（含转过去的线形）、对着 30 µm 以上的团、连着算完了至少 LONG_HOLD 步
+    clean = [row for row in held if row["perturbation"] == 0 and row["kind"] != "point" and row["steps"] >= LONG_HOLD and row["diameter_um"] >= BIG_UM
+             and np.isfinite(row["aspect"][LONG_HOLD])]
+    groups = {}                                                         # (文件夹, 音调怎么取, 壁的强弱) → 这一组的各段
+    for row in clean:
+        groups.setdefault((row["folder"], row["tone"], round(row["wall_strength"], 3) if row["folder"] != batch_dir.name else "as drawn"), []).append(row)
+    spread = lambda values: dict(holds=len(values), min=float(np.min(values)), p25=float(np.percentile(values, 25)), median=float(np.median(values)),
+                                 p75=float(np.percentile(values, 75)), max=float(np.max(values))) if len(values) else dict(holds=0)
+    after = lambda rows, steps: [row["aspect"][steps] / row["aspect"][0] for row in rows if np.isfinite(row["aspect"][steps])]
+    clean_numbers = [dict(
+        folder=folder, tone=tone, wall_strength=strength, holds=len(rows), aspect_after_10_steps_over_start=spread(after(rows, LONG_HOLD)),
+        holds_over_1p2=int(np.sum(np.array(after(rows, LONG_HOLD)) > 1.2)), holds_over_1p5=int(np.sum(np.array(after(rows, LONG_HOLD)) > 1.5)),
+        aspect_at_the_start=spread([row["aspect"][0] for row in rows]), aspect_after_10_steps=spread([row["aspect"][LONG_HOLD] for row in rows]),
+        aspect_after_1_step_over_start=spread(after(rows, 1)), aspect_after_5_steps_over_start=spread(after(rows, 5)),
+        first_hold_of_the_run=spread(after([row for row in rows if row["first_step"] == 0], LONG_HOLD)),
+        later_holds=spread(after([row for row in rows if row["first_step"] > 0], LONG_HOLD)),
+        later_holds_aspect_at_the_start=spread([row["aspect"][0] for row in rows if row["first_step"] > 0])) for (folder, tone, strength), rows in groups.items()]
+
+    fig, axes = plt.subplots(2, 3, figsize=(style.PAGE_WIDTH_IN, 4.7))
+    fig.subplots_adjust(left=0.075, right=0.985, bottom=0.10, top=0.91, wspace=0.38, hspace=0.52)
+    (a, b, c), (d, e, f) = axes
+    pair = ((before, BEFORE_COLOUR, "Batch before the changes", -0.19), (now, MAIN, "Batch after the changes", 0.19))
+
+    def bars(ax, names, value, label, words, apart=False):
+        """两批并排的柱子：value(这一批的数, 名字) → 柱高，label → 柱顶上写什么。apart：柱子窄、数字比柱子宽时，两批的数各往外侧靠，免得压在一起。"""
+        for numbers, colour, word, side in pair:
+            heights = [value(numbers, name) for name in names]
+            ax.bar(np.arange(len(names)) + side, heights, width=0.36, color=colour, label=word, zorder=3)
+            for k, name in enumerate(names):
+                ax.text(k + (np.sign(side) * 0.03 if apart else side), heights[k], label(numbers, name),
+                        ha=("right" if side < 0 else "left") if apart else "center", va="bottom", fontsize=TEXT_PT, color=INK)
+        ax.set_xticks(np.arange(len(names)))
+        ax.set_xticklabels([words[name] for name in names])
+        ax.set_xlim(-0.6, len(names) - 0.4)
+
+    happened = [kind for kind in ENDINGS if before["runs_by_end"][kind] or now["runs_by_end"][kind]]
+    bars(a, happened, lambda numbers, name: numbers["runs_by_end"][name], lambda numbers, name: f"{numbers['runs_by_end'][name]}", ENDING_WORDS)
+    a.set_ylabel("Runs")
+    a.set_ylim(0, 1.18 * max(before["runs_started"], now["runs_started"]))
+    fig.legend(handles=[Patch(facecolor=colour, edgecolor="none", label=word) for _, colour, word, _ in pair], loc="upper center", bbox_to_anchor=(0.5, 1.0),
+               ncol=2, fontsize=TEXT_PT, frameon=False, handlelength=1.2, columnspacing=2.0, borderaxespad=0.3)
+    per_100 = lambda numbers, name: 100 * numbers["lost_clusters_by_cause"][name] / numbers["samples"]
+    bars(b, CAUSES, per_100, lambda numbers, name: f"{numbers['lost_clusters_by_cause'][name]}", CAUSE_WORDS)
+    b.set_ylabel("Clusters not found per 100 samples")
+    b.set_ylim(0, 1.22 * max(per_100(numbers, name) for numbers in (before, now) for name in CAUSES))
+    bands = now["lost_in_view_by_wall_strength"]
+    c.bar(np.arange(len(bands)), [100 * band["share"] for band in bands], width=0.55, color=MAIN, zorder=3)
+    for k, band in enumerate(bands):
+        c.text(k, 100 * band["share"], f"{band['samples_with_a_cluster_lost_in_view']} of {band['samples']}", ha="center", va="bottom", fontsize=TEXT_PT, color=INK)
+    c.set_xticks(np.arange(len(bands)))
+    c.set_xticklabels([f"{band['from_strength']:g}–{band['below_strength']:g}" for band in bands])
+    c.set_xlim(-0.6, len(bands) - 0.4)
+    c.set_ylim(0, 1.22 * max(100 * band["share"] for band in bands))
+    c.set_xlabel("Wall strength of the run")
+    c.set_ylabel("Samples with a cluster in view\nbut not tracked (%)")
+    for numbers, colour, word, _ in pair:
+        rows = numbers["stretched_clusters_by_designed_share"]
+        values = sorted(float(key) for key in rows if key != "all")
+        d.plot(values, [100 * rows[f"{value:g}"]["share"] for value in values], color=colour, lw=1.2, marker="o", ms=4.0, mfc=colour, mec="white", mew=0.4, zorder=3)
+    d.set_xticks(sorted(float(key) for key in now["stretched_clusters_by_designed_share"] if key != "all"))
+    d.set_ylim(0, None)
+    d.set_xlabel("Share of designed steps in the run")
+    d.set_ylabel(f"Clusters ≥ {BIG_UM:g} µm with length ÷ width\nabove {LONG_ASPECT:g} at the start of a step (%)")
+    # e：一段一个点（结束时的长宽比 ÷ 开始时的）。一组一列：补充的几组按音调怎么取、壁的强弱排，小批自己的放最右；实心 = 这条运行的头一段，
+    # 空心 = 后面的段；横线 = 这一组的中位数；超出纵轴范围的点画成贴边的三角
+    low, high = 0.125, 8.0
+    heads = {}                                                          # 列上方写的字 → 这几列的横坐标
+    for (folder, tone, strength), rows in groups.items():
+        own = folder == batch_dir.name
+        centre = 4.8 if own else (0.0 if tone == "fixed" else 2.2) + (1.0 if strength else 0.0)
+        heads.setdefault("48-run\nbatch" if own else "2.75 MHz\nevery step" if tone == "fixed" else "Frequency drawn\nevery step", []).append(centre)
+        colour = INK if own else TONE_COLOURS[tone]
+        values = np.array(after(rows, LONG_HOLD))
+        offsets = (np.argsort(np.argsort(values)) % 5 - 2) * 0.11
+        for value, offset, row in zip(values, offsets, rows):
+            e.plot(centre + offset, np.clip(value, low / 1.12, high * 1.12), ls="none", marker="v" if value < low else "^" if value > high else "o", ms=3.2,
+                   mfc=colour if row["first_step"] == 0 else "white", mec=colour, mew=0.8, zorder=3)
+        e.plot([centre - 0.38, centre + 0.38], [np.median(values)] * 2, color=INK, lw=1.2, zorder=4)
+    e.axhline(1.0, color=GREY, lw=0.6, zorder=1)
+    for words, centres in heads.items():
+        e.text(np.mean(centres), 1.03, words, transform=e.get_xaxis_transform(), ha="center", va="bottom", fontsize=TEXT_PT, color=INK, linespacing=1.1)
+    e.set_yscale("log")
+    e.set_ylim(low / 1.3, high * 1.3)
+    e.set_yticks([0.125, 0.25, 0.5, 1, 2, 4, 8])
+    e.set_yticklabels(["0.125", "0.25", "0.5", "1", "2", "4", "8"])
+    e.minorticks_off()
+    e.set_xlim(-0.6, 5.4)
+    e.set_xticks([0.0, 1.0, 2.2, 3.2, 4.8])
+    e.set_xticklabels(["0", "1", "0", "1", f"{WALL_EDGES[0]:g}–{WALL_EDGES[-1]:g}"])
+    e.set_xlabel("Wall strength of the run")
+    e.set_ylabel("Cluster length ÷ width after\n10 steps, relative to the start")
+    e.legend(handles=[Line2D([], [], ls="none", marker="o", ms=3.2, mfc=GREY, mec=GREY, mew=0.8, label="First hold"),
+                      Line2D([], [], ls="none", marker="o", ms=3.2, mfc="white", mec=GREY, mew=0.8, label="Later hold")],
+             loc="lower left", fontsize=TEXT_PT, frameon=False, handletextpad=0.2, labelspacing=0.25, borderaxespad=0.2)
+    bars(f, ACTIONS, lambda numbers, name: numbers["samples_by_action"][name], lambda numbers, name: f"{numbers['samples_by_action'][name]}",
+         {name: ACTION_WORDS[name].replace(" trap", "\ntrap").replace("Rescue point", "Rescue\npoint").replace("Turned line", "Turned\nline") for name in ACTIONS},
+         apart=True)
+    f.set_ylabel("Samples")
+    f.set_ylim(0, 1.15 * max(numbers["samples_by_action"][name] for numbers in (before, now) for name in ACTIONS))
+    lettered(fig, (a, b, c, d, e, f), dx=0.065)
+    style.save(fig, out_dir, "fig_round2_accept")
+    plt.close(fig)
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(style.PAGE_WIDTH_IN, 3.6), gridspec_kw=dict(width_ratios=(1.0, 1.75)))
+    fig.subplots_adjust(left=0.075, right=0.985, bottom=0.13, top=0.87, wspace=0.36)
+    rows = plans["by_share"]
+    a.plot([0, 1], [0, 1], color=GREY, lw=0.6, zorder=1)
+    a.plot([row["share_drawn"] for row in rows], [row["designed_share_with_long_run_formula"] for row in rows], ls="none", marker="s", ms=4.2, mfc="white",
+           mec=BEFORE_COLOUR, mew=0.9, label="Conversion valid for long runs", zorder=2)
+    a.errorbar([row["share_drawn"] for row in rows], [row["designed_share_mean"] for row in rows], yerr=[2 * row["designed_share_standard_error"] for row in rows],
+               ls="none", marker="o", ms=4.0, mfc=MAIN, mec="white", mew=0.4, ecolor=MAIN, elinewidth=0.9, label=f"Conversion in use, {PLAN_SEEDS} seeds", zorder=3)
+    a.set_xticks([row["share_drawn"] for row in rows])
+    a.set_xlabel("Share of designed steps drawn for the run")
+    a.set_ylabel(f"Mean share of designed steps in {plans['steps_per_run']} steps")
+    a.legend(loc="upper left", fontsize=TEXT_PT, frameon=False, handletextpad=0.3, labelspacing=0.3, borderaxespad=0.2)
+    order = sorted(runs, key=lambda r: (r["designed_share"], r["seed"]))
+    for row, r in enumerate(order):
+        k = np.load(batch_dir / "runs" / f"run_{r['seed']:06d}" / "knobs.npz")
+        for n in range(r["steps_done"]):
+            b.add_patch(plt.Rectangle((n, row), 1, 1, facecolor=ACTION_COLOURS[action_of(k["step_class"][n], k["trap_kind"][n])], edgecolor="white", lw=0.3))
+        clear = np.flatnonzero((k["step_class"][:r["steps_done"]] == designed.DESIGNED) & (k["perturbation"][:r["steps_done"]] == 0))
+        b.plot(clear + 0.5, np.full(len(clear), row + 0.5), ls="none", marker="o", ms=1.5, mfc="white", mec="none", zorder=3)
+    shares = np.array([r["designed_share"] for r in order])
+    for value in np.unique(shares):
+        rows_here = np.flatnonzero(shares == value)
+        b.plot([-0.3, -0.3], [rows_here[0] + 0.15, rows_here[-1] + 0.85], color=INK, lw=0.8, clip_on=False)
+        b.text(-0.55, rows_here.mean() + 0.5, f"{value:g}", ha="right", va="center", fontsize=TEXT_PT, color=INK)
+    b.set_xlim(0, plans["steps_per_run"])
+    b.set_ylim(len(order), 0)
+    b.set_yticks([])
+    b.set_xticks(np.arange(0, plans["steps_per_run"] + 1, 5))
+    b.set_xlabel("Step")
+    b.set_ylabel("Runs, grouped by the share of designed steps drawn", labelpad=24)
+    for side in ("left", "right", "top"):
+        b.spines[side].set_visible(False)
+    b.legend(handles=[Patch(facecolor=ACTION_COLOURS[name], edgecolor="none", label=ACTION_WORDS[name]) for name in ACTIONS]
+             + [Line2D([], [], ls="none", marker="o", ms=2.4, mfc="white", mec=INK, mew=0.4, label="Hold without perturbation")],
+             loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, fontsize=TEXT_PT, frameon=False, handlelength=1.0, handletextpad=0.4, columnspacing=1.6,
+             labelspacing=0.3, borderaxespad=0.2)
+    lettered(fig, (a, b), dx=0.065)
+    style.save(fig, out_dir, "fig_round2_plan")
+    plt.close(fig)
+
+    if seeds is None:   # 自动挑两条：有粒子从尽头离场、又走完了的运行里离场最多的；设计步占 0.75 以上、走完了的运行里粒子最多的
+        ran = [r for r in runs if r["ended"] == "all_steps"]
+        seeds = [max(ran, key=lambda r: r["particles_left"])["seed"], max((r for r in ran if r["designed_share"] >= 0.75), key=lambda r: r["particles"])["seed"]]
+    elif seeds == "no":
+        seeds = []
+    else:
+        seeds = [int(seed) for seed in seeds.split(",")]
+    for seed in seeds:
+        run_movie(site, Run(batch_dir / "runs" / f"run_{seed:06d}"), out_dir / f"round2_run_{seed:06d}.mp4")
+    stopped = []                                                        # 被仿真器停下的运行：停在哪一步、那一步是什么动作、什么音调
+    for r in (r for r in runs if r["reason"] is not None):
+        k = np.load(batch_dir / "runs" / f"run_{r['seed']:06d}" / "knobs.npz")
+        n = r["steps_done"]
+        stopped.append(dict(seed=r["seed"], particles=r["particles"], wall_strength=r["wall_strength"], reason=r["reason"], in_step=n,
+                            action=action_of(k["step_class"][n], k["trap_kind"][n]), tone_MHz=float(k["tone_Hz"][n] / 1e6),
+                            stem_peak_kPa=float(k["stem_peak_Pa"][n] / 1e3)))
+    record = dict(batch=str(batch_dir), batch_before=str(before_dir), after_the_changes=now, before_the_changes=before, runs_stopped_by_the_simulator=stopped,
+                  runs=[{key: r[key] for key in ("seed", "particles", "designed_share", "wall_strength", "steps_done", "ended", "particles_left", "seconds")} for r in runs],
+                  clean_long_line_holds=dict(rule=f"designed holds with perturbation 0, line or turned line trap, aimed at a cluster of at least {BIG_UM:g} um, at least "
+                                                  f"{LONG_HOLD} consecutive steps computed", groups=clean_numbers, holds=clean),
+                  all_holds=held, plan_statistics=plans, movies=seeds)
+    (out_dir / "ROUND2_ACCEPT.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps({key: value for key, value in record.items() if key not in ("all_holds", "runs", "clean_long_line_holds")}, indent=1))
+    print(json.dumps(clean_numbers, indent=1))
+
+
+def movie(site_json, run_dir, path):
+    style.use_arial()
+    plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    run_movie(json.loads(Path(site_json).read_text()), Run(Path(run_dir)), Path(path))
+
+
+def hold_movie(site, runs, path, half_um=75.0):
+    """几条运行并排，每条一格，画面跟着这一步声阱对着的团（每一步开始时把画面中心挪到它那里，一格宽 2 × half_um 微米）；
+    下面是对着的团沿声阱那条线的长 ÷ 横着的宽随时间（每张画面量一次，量法同 holds）。几条运行要一样长。"""
+    discs = helmet.load_discs(HERE / runs[0].cfg["helmet"]["file"])
+    axes = pairs.pair_axes(discs)[1]
+    steps, per = min(run.steps for run in runs), runs[0].frames_per_step
+    close = np.linspace(-half_um, half_um, 61)
+    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI)
+    place = lambda x, y, w, h: fig.add_axes([x / WIDTH_IN, y / HEIGHT_IN, w / WIDTH_IN, h / HEIGHT_IN])
+    tile = (WIDTH_IN - 0.08) / len(runs) - 0.04
+    curve = place(0.52, 0.38, 4.93, HEIGHT_IN - 0.04 - tile - 0.38 - 0.22)
+    shows, used = [], {}
+    for k, run in enumerate(runs):
+        knobs, bubbles = run.knobs, np.bincount(run.start["member_group"], minlength=len(run.radii_m))
+        aimed = knobs["step_class"][:steps] != designed.RANDOM
+        tones = knobs["tone_Hz"][:steps][aimed]
+        fixed = bool(np.all(tones == run.cfg["designed"]["rescue_tone_Hz"]))
+        words = ("2.75 MHz" if fixed else "Frequency drawn") + f"\nevery step, wall strength {run.record['wall_strength']:g}"
+        colour, dashes = TONE_COLOURS["fixed" if fixed else "drawn"], (0, (3, 1.6)) if used.get(fixed) else "-"
+        used[fixed] = True
+        first = np.arange(steps) - knobs["hold_step"][:steps]                 # 每一步所在的那一段是从第几步开始的
+        centres, fields = [], []
+        for n in range(steps):                                             # 这一步画面的中心：对着的团这一步开始时的中心；没有对着的团时不动
+            centres.append(knobs["target_centre_m"][n, [1, 0]] * 1e6 if aimed[n] and knobs["target_particles"][n].any() else
+                           centres[-1] if centres else run.positions_m[0, :, [1, 0]].mean(axis=1) * 1e6)
+            fields.append(pair_figures.pressure_map(discs, np.flatnonzero(knobs["amplitude_Pa_eq"][n] > 0), float(knobs["tone_Hz"][n]), knobs["amplitude_Pa_eq"][n],
+                                                    knobs["timing_rad"][n], centres[n][0] + close, centres[n][1] + close,
+                                                    float(np.nanmedian(run.positions_m[0, :, 2]))) / 1e3)
+        frames = steps * per + 1
+        step_of = np.minimum(np.arange(frames) // per, steps - 1)
+        aspect = np.array([line_aspect(run.positions_m[f, :, :2].astype(float), knobs["target_particles"][first[n]], bubbles, axes[knobs["trap_pair"][first[n]]])[0]
+                           if aimed[n] else np.nan for f, n in enumerate(step_of)])
+        ax = place(0.06 + k * (tile + 0.04), HEIGHT_IN - 0.04 - tile, tile, tile)
+        image = ax.imshow(fields[0], cmap=FIELD_MAP, vmin=0, vmax=PRESSURE_TOP_KPA, interpolation="bilinear", zorder=0)
+        radii_um = run.radii_m * 1e6
+        dot = EllipseCollection(2 * radii_um, 2 * radii_um, 0.0, units="xy", offsets=np.zeros((len(radii_um), 2)), offset_transform=ax.transData,
+                                facecolors=GREY, edgecolors="white", linewidths=0.25, zorder=6)
+        ax.add_collection(dot)
+        framed(ax)
+        legend_box(ax, [Line2D([], [], color=colour, lw=1.6, ls=dashes, label=words)])
+        stamp = ax.text(0.97, 0.03, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=TEXT_PT, color=INK, zorder=7,
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.5))      # 这一步是哪种声阱、什么音调
+        if k == len(runs) - 1:                                             # 时刻写在最右一格的右上角
+            clock = ax.text(0.97, 0.97, "", transform=ax.transAxes, ha="right", va="top", fontsize=TEXT_PT, color=INK, zorder=7,
+                            bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.5))
+        scale = ax.plot([], [], color=INK, lw=1.4, solid_capstyle="butt", zorder=7)[0] if k == 0 else None
+        note = ax.text(0, 0, "50 µm", ha="center", va="bottom", fontsize=TEXT_PT, color=INK, zorder=7,
+                       bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.0)) if k == 0 else None
+        here = np.isfinite(run.positions_m[:, :, 0])
+        spots = np.where(here[:, :, None], run.positions_m[:, :, [1, 0]] * 1e6, 1e9)
+        curve.plot(run.times_s[:frames], aspect, color=colour, lw=1.3, ls=dashes, zorder=3 + k)
+        shows.append(dict(run=run, ax=ax, image=image, dot=dot, stamp=stamp, scale=scale, note=note, centres=centres, fields=fields, spots=spots,
+                          aimed=aimed, first=first, step_of=step_of))
+    for n in np.flatnonzero(shows[0]["run"].knobs["hold_step"][1:steps] == 0) + 1:      # 换了一段的时刻（按第一条运行的动作表）
+        curve.axvline(runs[0].times_s[n * per], color=GREY, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    curve.axhline(1.0, color=GREY, lw=0.6, zorder=1)
+    cursor = curve.axvline(0, color=INK, lw=0.8, zorder=8)
+    curve.set_yscale("log")
+    curve.set_ylim(0.2, 8)
+    curve.set_yticks([0.25, 0.5, 1, 2, 4, 8])
+    curve.set_yticklabels(["0.25", "0.5", "1", "2", "4", "8"])
+    curve.minorticks_off()
+    curve.set_xlim(0, runs[0].times_s[steps * per])
+    curve.set_xlabel("Time (s)", labelpad=1)
+    curve.set_ylabel("Length along the trap line\n÷ width across it", labelpad=3)
+    fig.legend(handles=[Line2D([], [], color=MAIN, marker="o", ms=3.5, lw=0, label="Cluster the trap is aimed at"),
+                        Line2D([], [], color=GREY, marker="o", ms=3.5, lw=0, label="Other particles"),
+                        Line2D([], [], color=GREY, lw=0.6, ls=(0, (3, 2)), label="Next trap begins")],
+               loc="upper left", bbox_to_anchor=(5.74 / WIDTH_IN, (HEIGHT_IN - tile - 0.30) / HEIGHT_IN), frameon=False, borderpad=0.0, labelspacing=0.3,
+               handletextpad=0.5, handlelength=1.3, borderaxespad=0.0, fontsize=TEXT_PT)
+    bar_ax = place(5.78, 0.52, 1.00, 0.09)
+    fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, PRESSURE_TOP_KPA), cmap=FIELD_MAP), cax=bar_ax, orientation="horizontal",
+                 ticks=[0, 6, 12], extend="max").set_label("Pressure amplitude (kPa)", labelpad=2)
+    bar_ax.tick_params(length=2)
+
+    def show(frame):
+        for each in shows:
+            run, n = each["run"], each["step_of"][frame]
+            along, across = each["centres"][n]
+            each["image"].set_data(each["fields"][n])
+            each["image"].set_extent((along - half_um, along + half_um, across + half_um, across - half_um))
+            each["ax"].set_xlim(along - half_um, along + half_um)
+            each["ax"].set_ylim(across + half_um, across - half_um)
+            each["dot"].set_offsets(each["spots"][frame])
+            each["dot"].set_facecolors(np.where(run.knobs["target_particles"][each["first"][n]] & each["aimed"][n], MAIN, GREY))
+            action = ACTION_WORDS[action_of(run.knobs["step_class"][n], run.knobs["trap_kind"][n])].lower()
+            each["stamp"].set_text(f"{action[0].upper()}{action[1:]}, {run.knobs['tone_Hz'][n] / 1e6:g} MHz")
+            if each["scale"] is not None:
+                each["scale"].set_data([along - 0.90 * half_um, along - 0.90 * half_um + 50], [across + 0.90 * half_um] * 2)
+                each["note"].set_position((along - 0.90 * half_um + 25, across + 0.86 * half_um))
+        clock.set_text(f"t = {runs[0].times_s[frame]:.2f} s")
+        cursor.set_xdata([runs[0].times_s[frame]] * 2)
+
+    frames = steps * per + 1
+    writer = FFMpegWriter(fps=FRAMES_PER_SECOND, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "16"])
+    with writer.saving(fig, str(path), dpi=DPI):
+        for frame in list(range(frames)) + [frames - 1] * HOLD_FRAMES:
+            show(frame)
+            writer.grab_frame()
+    style.save(fig, path.parent, path.stem)
+    plt.close(fig)
+    print("saved", path)
+
+
+def hold(site_json, path, *run_dirs):
+    style.use_arial()
+    plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    hold_movie(json.loads(Path(site_json).read_text()), [Run(Path(run_dir)) for run_dir in run_dirs], Path(path))
+
 
 if __name__ == "__main__":
-    {"d1": d1, "turn": turn, "batch": batch}[sys.argv[1]](*sys.argv[2:])
+    {"d1": d1, "turn": turn, "batch": batch, "wall": wall, "accept": accept, "movie": movie, "hold": hold}[sys.argv[1]](*sys.argv[2:])

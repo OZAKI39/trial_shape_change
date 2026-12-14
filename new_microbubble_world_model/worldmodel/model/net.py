@@ -11,6 +11,9 @@
 
 泡泡团的数直接进、直接出，中间没有"压成隐藏的数"的那一层；笔记只在这一步里用，不传到下一步。
 
+配置里 features.wall_strength 为真时（2026-12-14 起），旋钮那一串数后面多接一个数：这条样本的通道壁修正的强弱（batch 的 wall；
+data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说明：同样的旋钮，壁越强团走得越慢。不写这一项时网络和以前一样。
+
 配置里有 practice（练习题）时，网络里多一小块"听声音"：看这一步的旋钮和一个团的位置，写出"这个位置的声音是什么样"
 的一串数（声音笔记），和别的数一起写进这个团的笔记。训练时另有一个小出口让它回答练习题（这个位置的声音朝哪边变大、
 变大得多快，标准答案由声场公式算）；模型用的时候仍然只吃旋钮和泡泡团。
@@ -67,7 +70,8 @@ class ResponseModel(nn.Module):
         self.register_buffer("change_unit", torch.tensor([f["move_scale_um"]] * 2 + [1.0] * 7))
         self.move_scale_um, self.gap_scale_um = f["move_scale_um"], f["gap_scale_um"]
         self.tone = nn.Embedding(tones + 1, n["tone_width"])  # 最后一个 = "没有上一步"
-        self.knobs = layers(2 * (n["tone_width"] + KNOB_NUMBERS) + 1, width, width)
+        self.wall = bool(f.get("wall_strength"))                       # 通道壁修正的强弱也读进去
+        self.knobs = layers(2 * (n["tone_width"] + KNOB_NUMBERS) + 1 + self.wall, width, width)
         self.practice, self.spread = bool(cfg.get("practice")), bool(cfg.get("loss", {}).get("spread"))
         sound_note = n["sound_note"] if self.practice else 0
         if self.practice:
@@ -104,7 +108,7 @@ class ResponseModel(nn.Module):
         return self.sound(torch.cat([seen[:, None].expand(-1, place.shape[1], -1), place], dim=-1))
 
     def forward(self, batch):
-        """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history）。
+        """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall）。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -115,7 +119,7 @@ class ResponseModel(nn.Module):
         """
         inside, there = batch["before_inside"], batch["before_mask"]
         knobs = self.knobs(torch.cat([self.tone(batch["tone"]), batch["knobs"], self.tone(batch["last_tone"]), batch["last_knobs"],
-                                      batch["has_history"][:, None].float()], dim=-1))
+                                      batch["has_history"][:, None].float()] + ([batch["wall"][:, None]] if self.wall else []), dim=-1))
         moved = batch["before_has_move"][..., None].float()
         seen = [(inside - self.shift) / self.scale, batch["before_move"] / self.move_scale_um * moved, moved,
                 knobs[:, None].expand(-1, inside.shape[1], -1)]

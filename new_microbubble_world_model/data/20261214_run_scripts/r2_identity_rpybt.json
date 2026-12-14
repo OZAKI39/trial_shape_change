@@ -1,0 +1,61 @@
+{
+ "purpose": "开关关着时轨迹和改动前是否逐位相同的核对：一个 2000 泡的圆球，线形声阱 2 步。",
+ "starts": {
+  "sizes": [
+   "ball_2000"
+  ],
+  "touching_min": 0.0,
+  "use": "只用 2000 个泡的圆球。"
+ },
+ "sequences": {
+  "short": [
+   [
+    "line",
+    2
+   ]
+  ]
+ },
+ "sequences_use": "线形声阱 2 步。",
+ "blocks": [
+  {
+   "pairs": [
+    0
+   ],
+   "loosen_product": [
+    0.0
+   ],
+   "loosen_strength": [
+    1.0
+   ],
+   "loosen_plates": [
+    "pair"
+   ],
+   "loosen_tone": [
+    "now"
+   ],
+   "trap_tone_Hz": [
+    2750000.0
+   ],
+   "trap_strength": [
+    1.0
+   ],
+   "trap_plates": [
+    "fan3"
+   ],
+   "sequence": [
+    "short"
+   ]
+  }
+ ],
+ "blocks_use": "各项的意思同 configs/cycle_extend.json。只有 g0000：不弄松，只用声阱压（2.75 MHz、三对喇叭、每片的强弱 1）。",
+ "point": 1.0,
+ "point_use": "点形声阱里垂直那一对的强弱是头一对的几倍。",
+ "save_every_steps": 40,
+ "save_use": "只存每张画面那一刻的粒子位置（20.4 毫秒一次），量形状用。",
+ "simulation": {
+  "cluster_drag": "rpy_bonded_turn",
+  "particle_drag": "contact",
+  "adhesion_force_N": 0
+ },
+ "simulation_use": "cluster_drag = rpy_bonded_turn、particle_drag = contact、粘力 0：2026-12-14 起样本生成器用的算法。加了“两端开口”“通道壁的修正”两个开关以后，不写它们时这一种也要和改动前逐位相同。"
+}

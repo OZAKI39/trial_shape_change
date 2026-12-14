@@ -6,6 +6,7 @@
     python -m worldmodel.planner.flow detach FLOW_JSON SITE_JSON OUT_DIR   脱离那一刻的速度（OUT_DIR 是 speeds 用过的那个）
     python -m worldmodel.planner.flow switching FLOW_JSON SITE_JSON OUT_DIR   换一次音调要多久（OUT_DIR 同上）
     python -m worldmodel.planner.flow turn FLOW_JSON SITE_JSON OUT_DIR        粘成的一块转得对不对（OUT_DIR 必须是新文件夹）
+    python -m worldmodel.planner.flow wall FLOW_JSON SITE_JSON OUT_DIR        通道壁的修正接得对不对（OUT_DIR 必须是新文件夹）
 数都在 configs/flow_test.json。
 
 为什么要做：
@@ -84,6 +85,23 @@ turn（设置里 turn.batch 的每个起点；2026-12-14，仿真器加了 clust
     ceiling_turn_over_free          有通道顶时绕竖直轴转的快慢 ÷ 没有顶时（rpy_bonded_turn）
     ceiling_tilt_extra_over_force   有通道顶、让块倾斜的力矩下，附加力最大的 ÷ 所给的力最大的（rpy_bonded_turn）
   和 OUT_DIR/TURN.json（设置、用时）
+
+wall（设置里 wall.batch 的每个起点；2026-12-14，仿真器加了运行开关 wall_strength 以后的核对，“小批试算之后的改动清单”改动 2）：
+    仿真器里粘成的每一块的整体运动除以 1 + 强弱 ×（K − 1），K = 圆管公式的倍数（块的直径 ÷ 通道的高），封顶 10。
+    每个起点取主要的团里最大的一块，不走时间步，阻力半径用接触半径，两种开关（rpy_bonded、rpy_bonded_turn）都核对：
+        强弱为 0      wall_strength 写 0 和不写，附加力逐位相同
+        均匀的拉力    每个粒子受同样大的力：强弱为 s 时块的平均速度 × 这一块的系数 ÷ 强弱为 0 时的 − 1，该是 0
+        块内相对速度  每个粒子受各不相同的随机的力：强弱为 s 和为 0 的速度之差该是整块的同一个“平移 + 转动”
+                      （rpy_bonded 时只有平移）；差里不属于它的那一份 ÷ 强弱为 0 时块内最大的相对速度，该是 0
+        上面有通道顶  块靠着一面平壁时，均匀的横向拉力下同样核对一次
+  写出 OUT_DIR/WALL.npz（第一维是起点）：
+    case, particles, block_particles     第几个起点；主要的团、最大的一块各有几个粒子
+    block_diameter_um, tube_factor       这一块的直径（2 × hydrodynamics.block_radii）、圆管公式的倍数 K（封顶以后）
+    strengths                            核对了哪几个强弱（不含 0）
+    identical                            强弱写 0 和不写逐位相同（起点 × 2 种开关）
+    uniform_error, ceiling_error         均匀的拉力那一项、上面有通道顶那一项（起点 × 2 种开关 × 强弱）
+    relative_error                       块内相对速度那一项（起点 × 2 种开关 × 强弱）
+  和 OUT_DIR/WALL.json（设置、通道的高、用时）
 """
 
 import json
@@ -93,7 +111,7 @@ from pathlib import Path
 
 import numpy as np
 
-from microbubble.hydrodynamics import BODY_LINK_OVER_SUM, body_drag_force, interaction_force
+from microbubble.hydrodynamics import BODY_LINK_OVER_SUM, TUBE_FACTOR_TOP, block_radii, body_drag_force, interaction_force, tube_factor
 from workflows import f10ag
 
 from ..datagen import chip, helmet, simulate
@@ -244,6 +262,76 @@ def turn(flow_json, site_json, out_dir):
           "\n pair-cancelling forces, largest extra ÷ force:", table["paired_extra_over_force"].max(axis=0),
           "\n ceiling: turn ÷ free", low_high(table["ceiling_turn_over_free"]), "; tilt extra ÷ force", table["ceiling_tilt_extra_over_force"].max(),
           "\n timing:", len(x), "particles,", [round(v, 1) for v in took], "ms")
+
+
+def wall(flow_json, site_json, out_dir):
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    settings, site = json.loads(Path(flow_json).read_text()), json.loads(Path(site_json).read_text())
+    out_dir, rules = Path(out_dir), settings["wall"]
+    out_dir.mkdir(parents=True, exist_ok=False)
+    began = time.perf_counter()
+    bond_gap_m = f10ag.load_pretrain_policy(Path(site["simulator_root"]))["adhesion"]["range_m"]
+    batch = settings["batches"][rules["batch"]]
+    plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+    strengths = rules["strengths"]
+    names = ("case", "particles", "block_particles", "block_diameter_um", "tube_factor", "identical", "uniform_error", "ceiling_error", "relative_error")
+    rows = {name: [] for name in names}
+    upright, level = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+    rng = np.random.default_rng(0)
+    for k in range(len(plans["seed"])):
+        scene = drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"])
+        height_m = 2 * scene.stem["half_depth_m"]
+        x, a = scene.positions_m[scene.inside], scene.start["radii_m"][scene.inside]
+        gap = np.linalg.norm(x[:, None] - x[None], axis=2) - a[:, None] - a[None]
+        np.fill_diagonal(gap, np.inf)
+        label = connected_components(csr_matrix(gap < bond_gap_m), directed=False)[1]
+        largest = label == np.bincount(label).argmax()
+        x, a = x[largest], a[largest]
+        diameter_m = 2 * block_radii(x, a, np.zeros(len(x), int))[0]
+        factor = min(float(tube_factor(diameter_m / height_m)), TUBE_FACTOR_TOP)
+        even = np.tile(1e-12 * level, (len(x), 1))                                   # 每个粒子 1 pN，横着拉
+        mixed = rng.normal(0.0, 1e-11, x.shape)                                      # 每个粒子各不相同的力
+        ceiling = (upright[None], np.array([(x[:, 2] + a).max() + 1e-9]))            # 块的顶上加一面平壁，块靠着它
+        same, uniform, under, relative = [], [], [], []
+        for turning in (False, True):
+
+            def moved(force, strength, walls=None):
+                """各粒子的速度 × 6π × 黏度：阻力半径用接触半径。"""
+                return (force + interaction_force(x, force, a, a, walls, bond_gap_m, turning, strength, height_m)) / a[:, None]
+
+            same.append(all(np.array_equal(interaction_force(x, force, a, a, walls, bond_gap_m, turning),
+                                           interaction_force(x, force, a, a, walls, bond_gap_m, turning, 0.0, height_m))
+                            for force in (even, mixed) for walls in (None, ceiling)))
+            free, held, plain = moved(even, 0.0), moved(even, 0.0, ceiling), moved(mixed, 0.0)
+            inner = np.linalg.norm(plain - np.average(plain, axis=0, weights=a), axis=1).max()
+            uniform.append([np.average(moved(even, s), axis=0, weights=a) @ level * (1 + s * (factor - 1)) / (np.average(free, axis=0, weights=a) @ level) - 1
+                            for s in strengths])
+            under.append([np.average(moved(even, s, ceiling), axis=0, weights=a) @ level * (1 + s * (factor - 1))
+                          / (np.average(held, axis=0, weights=a) @ level) - 1 for s in strengths])
+            left = []
+            for s in strengths:
+                change = moved(mixed, s) - plain
+                arm = x - np.average(x, axis=0, weights=a)
+                as_one = np.average(change, axis=0, weights=a) + (np.cross(fitted_turn(x, a, change), arm) if turning else 0.0)
+                left.append(np.linalg.norm(change - as_one, axis=1).max() / inner)
+            relative.append(left)
+        for name, value in zip(names, (k, int(scene.inside.sum()), int(largest.sum()), diameter_m * 1e6, factor, same, uniform, under, relative)):
+            rows[name].append(value)
+        print(f"start {k}: block {int(largest.sum())}/{int(scene.inside.sum())} particles, diameter {diameter_m * 1e6:.1f} um, factor {factor:.2f}, "
+              f"identical {same}, uniform {np.abs(uniform).max():.1e}, ceiling {np.abs(under).max():.1e}, relative {np.max(relative):.1e}", flush=True)
+    table = {name: np.array(values) for name, values in rows.items()}
+    np.savez_compressed(out_dir / "WALL.npz", strengths=np.array(strengths), **table)
+    (out_dir / "WALL.json").write_text(json.dumps(dict(
+        test="wall factor on bonded blocks without time stepping", settings=settings, bond_gap_m=bond_gap_m, channel_height_m=height_m,
+        laws=["rpy_bonded", "rpy_bonded_turn"], seconds=round(time.perf_counter() - began, 1)), indent=1, ensure_ascii=False) + "\n")
+    print(len(table["case"]), "starts; block diameter um", table["block_diameter_um"].min().round(1), table["block_diameter_um"].max().round(1),
+          "; factor", table["tube_factor"].min().round(2), table["tube_factor"].max().round(2),
+          "\n strength 0 written or not, bit-identical:", int(table["identical"].sum()), "of", table["identical"].size,
+          "\n uniform pull, largest |mean velocity x factor / original - 1|:", np.abs(table["uniform_error"]).max(),
+          "\n same under a ceiling:", np.abs(table["ceiling_error"]).max(),
+          "\n relative velocities inside the block, largest change / largest relative velocity:", table["relative_error"].max())
 
 
 def speeds(flow_json, site_json, out_dir):
@@ -412,4 +500,4 @@ def switching(flow_json, site_json, out_dir):
 
 
 if __name__ == "__main__":
-    dict(speeds=speeds, detach=detach, switching=switching, turn=turn)[sys.argv[1]](*sys.argv[2:])
+    dict(speeds=speeds, detach=detach, switching=switching, turn=turn, wall=wall)[sys.argv[1]](*sys.argv[2:])

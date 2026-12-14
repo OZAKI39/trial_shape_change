@@ -12,6 +12,8 @@ import numpy as np
 
 BODY_LINK_OVER_SUM = 1.25           # centres closer than this times the sum of the two contact radii: same block
 BODY_WALL_GAP_OVER_RADIUS = 0.1     # surface closer to a wall than this times the own radius: the block rests on that wall
+TUBE_RATIO_TOP = 0.8                # tube_factor: the fit holds up to this sphere diameter / tube diameter
+TUBE_FACTOR_TOP = 10.0              # largest wall factor of a block (the tube formula is 16.7 at a ratio of 2/3 and rises fast)
 
 
 def lubrication_terms(radius_i, radius_j):
@@ -86,6 +88,28 @@ def sparse_resistance(x, radius, radii_m, activation=0.1, floor=0.001, drag_radi
     return dict(A=A, pairs=np.column_stack((i, j)), normals=nrm, coefficients=c)
 
 
+def block_radii(x, radii_m, block):
+    """Radius (m) of the solid sphere that stands for each block of particles; block: the block number of every
+    particle. sqrt(5) times the geometric mean of the three principal standard deviations of the block's centres
+    (a uniformly filled ball: its radius), and at least the radius of the sphere that has the summed volume of
+    the block's particles (a lone particle: its own radius; pairs, flat or thin blocks)."""
+    count = np.bincount(block)
+    centre = np.stack([np.bincount(block, weights=column) for column in x.T], axis=-1) / count[:, None]
+    away = x - centre[block]
+    spread = np.zeros((len(count), 3, 3))
+    np.add.at(spread, block, away[:, :, None] * away[:, None, :])
+    # eigenvalues of a variance matrix are >= 0 up to rounding; clipped so that the square root is defined
+    deviations = np.sqrt(np.clip(np.linalg.eigvalsh(spread / count[:, None, None]), 0.0, None))
+    return np.maximum(np.sqrt(5) * np.cbrt(deviations.prod(axis=1)), np.cbrt(np.bincount(block, weights=radii_m**3)))
+
+
+def tube_factor(ratio):
+    """Drag of a sphere moving along the axis of a tube over its drag in open liquid (Haberman & Sayre 1958);
+    ratio = sphere diameter / tube diameter. The fit holds up to TUBE_RATIO_TOP; larger ratios are taken as that."""
+    q = np.minimum(ratio, TUBE_RATIO_TOP)
+    return (1 - 0.75857 * q**5) / (1 - 2.1050 * q + 2.0865 * q**3 - 1.7068 * q**5 + 0.72603 * q**6)
+
+
 def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
     """Extra force (n x 3, N) that makes every connected block of particles translate as one solid body
     (run switch cluster_drag = "body", 2026-12-13: verification test of the whole-cluster drag; off by default).
@@ -95,9 +119,7 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
     carries the liquid between its particles along moves at F / (6 pi mu r_body) instead.
     Blocks: particles whose centres are closer than BODY_LINK_OVER_SUM times the sum of their contact radii
     radii_m, joined into connected blocks (a lone particle is a block of one).
-    r_body: sqrt(5) times the geometric mean of the three principal standard deviations of the block's centres
-    (a uniformly filled ball: its radius), and at least the radius of the sphere that has the summed volume of
-    the block's particles (lone particles, pairs, flat or thin blocks).
+    r_body: block_radii.
     The extra force on particle i is drag_radii_m[i] F (1 / r_body - 1 / sum(drag_radii_m)). With each
     particle's own drag this adds the same velocity to every particle of the block: the motion of the particles
     relative to each other stays as it was, only the common translation of the block changes.
@@ -125,12 +147,7 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
         # per block: the sum of one number (n) or of one vector (n x 3) over its particles
         return np.stack([np.bincount(block, weights=column) for column in np.atleast_2d(values.T)], axis=-1)
 
-    away = x - (summed(x) / count[:, None])[block]
-    spread = np.zeros((len(count), 3, 3))
-    np.add.at(spread, block, away[:, :, None] * away[:, None, :])
-    # eigenvalues of a variance matrix are >= 0 up to rounding; clipped so that the square root is defined
-    deviations = np.sqrt(np.clip(np.linalg.eigvalsh(spread / count[:, None, None]), 0.0, None))
-    body_radius = np.maximum(np.sqrt(5) * np.cbrt(deviations.prod(axis=1)), np.cbrt(summed(radii**3)[:, 0]))
+    body_radius = block_radii(x, radii, block)
     # the velocity added to each block, times 6 pi mu
     added = summed(np.asarray(force, dtype=float)) * (1 / body_radius - 1 / summed(drag)[:, 0])[:, None]
     if walls is not None:
@@ -143,7 +160,8 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
     return drag[:, None] * added[block]
 
 
-def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None, turning=False):
+def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None, turning=False, wall_strength=0.0,
+                      channel_height_m=None):
     """Extra force (n x 3, N) that gives every particle the velocity it has when the flow set up by all the other
     particles is counted (run switch cluster_drag = "rpy", "rpy_bonded" or "rpy_bonded_turn", 2026-12-14; off by default).
 
@@ -200,6 +218,16 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
       - a block resting on one wall keeps only the turning about that wall's normal, a block resting on two or
         more walls does not turn; the parts pointing into a wall are left out as before.
     Blocks of one or two particles only translate, as without turning.
+    wall_strength, channel_height_m (run switch wall_strength, 2026-12-14; only with bond_gap_m; 0 = off): the
+    coupling above is that of open liquid, the channel is only channel_height_m high, and a block that fills a
+    good part of that height moves more slowly than in open liquid. With wall_strength s, the rigid motion of
+    every block (its one added velocity; with turning its translation and turning) is divided by
+        1 + s (K - 1),   K = min(tube_factor(block diameter / channel_height_m), TUBE_FACTOR_TOP),
+    block diameter = 2 block_radii (a lone particle: its own contact diameter). The motion of a block's
+    particles relative to each other is not changed. K is the factor of a sphere on the axis of a round tube;
+    the channel is rectangular, the clusters lie against its ceiling and are no solid spheres, so K only gives
+    how the slowing grows with size and s (drawn per run by the sample generator) carries the unknown strength.
+    A loose cluster whose particles are not bonded is slowed particle by particle only.
     Cost: grows with n^2 (dense n x n arrays), meant for grouped runs of up to about two thousand particles.
     """
     x = np.asarray(x, dtype=float)
@@ -234,6 +262,10 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
         np.fill_diagonal(bonded, False)
         block = connected_components(csr_matrix(bonded), directed=False)[1]
         block_drag = np.bincount(block, weights=drag)
+        slow = None          # particle x 1: what the rigid motion of the particle's block is divided by
+        if wall_strength:
+            factor = np.minimum(tube_factor(2 * block_radii(x, a, block) / channel_height_m), TUBE_FACTOR_TOP)
+            slow = (1 + wall_strength * (factor - 1))[block][:, None]
         if turning:
             centre = np.stack([np.bincount(block, weights=drag * column) for column in x.T], axis=-1) / block_drag[:, None]
             arm = x - centre[block]
@@ -269,7 +301,10 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
                 return values
 
             f = off_walls(drag[:, None] * rigid(f / drag[:, None]))   # the part of the forces that moves each block as a rigid body
-            return off_walls(drag[:, None] * rigid(flow_velocity(f)) - f)
+            moved = rigid(flow_velocity(f))
+            if slow is not None:
+                moved = moved / slow
+            return off_walls(drag[:, None] * moved - f)
 
         def shared(values):
             # every particle's share, in proportion to its own drag, of its block's summed vector
@@ -285,6 +320,8 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
     extra = drag[:, None] * flow_velocity(f) - f
     if bond_gap_m is not None:
         extra = shared(extra)
+        if slow is not None:
+            extra = (extra + f) / slow - f      # extra + f: each particle's drag times the one velocity of its block
     if walls is not None:
         for w, normal in enumerate(normals):
             extra -= np.where(resting[:, w], np.clip(extra @ normal, 0.0, None), 0.0)[:, None] * normal

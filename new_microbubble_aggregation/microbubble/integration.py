@@ -56,6 +56,16 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     振动查 second_response，自己留着声场）再算一次声力（主声力 + 泡间声力；粘力、浮力只在第一个对象里算一次），两份相加后
     再进整团阻力 / 粒子间流体相互影响和接触步。这些段里力的计算量约翻倍。没有做的：两个音调的声压加起来以后泡的振动幅度
     变大带来的非线性（两个音调各查各的表）。
+    通道壁的修正（2026-12-14 起的运行开关，任务里写 "wall_strength": 一个大于 0 的数才开，不写或写 0 与以前逐位相同；只能和
+    "rpy_bonded"、"rpy_bonded_turn" 一起用）：粒子间流体相互影响是按没有壁的水算的，通道只有 150 微米高，团越大壁挡得越多。
+    开了以后，粘成的每一块的整体运动（平移；"rpy_bonded_turn" 时连同转动）除以 1 + wall_strength ×（K − 1），K 是“球在圆管正中”
+    的阻力倍数（Haberman 和 Sayre 1958；hydrodynamics.tube_factor），直径比 = 这一块的直径 ÷ 竖通道的高，封顶 10；块内粒子之间的
+    相对运动不变。圆管公式只用来给出“随块的大小怎么变”，强弱 wall_strength 由调用的一方定（1 = 圆管公式的估计）。
+    两端开口（2026-12-14 起的运行开关，任务里写 "open_ends": true 才开，不写与以前逐位相同；只能和 "walls": "trunk" 一起用）：
+    有壁那一段的两头本来是开口（一头是端口，一头通往支路）。不开时，有粒子的表面离任一端不到保护距离，整条运行报
+    PRETRAIN_WALL_GUARD 停下。开了以后不报错：这一次计算在这个小步之前正常结束（这个小步不接受，轨迹里最后一个时刻是它之前
+    已接受的状态），status 是 "PARTICLES_AT_END"，摘要里的 particles_at_end 是这个小步里到了尽头的粒子的编号。调用的一方把这些
+    粒子拿掉、用剩下的粒子接着算（世界模型工程的 datagen/generate.py）；小步循环里不增减粒子。
     """
     from dataclasses import replace
 
@@ -189,6 +199,18 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         labels = labels + ["BONDED_BLOCKS_TURN_AS_RIGID_BODIES"]
     if particle_drag == "contact":
         labels = labels + ["PARTICLE_DRAG_CONTACT_RADIUS"]
+    wall_strength = t.get("wall_strength", 0.0)                     # 通道壁的修正的强弱（0 = 不修正）
+    channel_height = None
+    if wall_strength:
+        if not bonded_blocks:
+            raise ValueError("PRETRAIN wall_strength needs cluster_drag 'rpy_bonded' or 'rpy_bonded_turn'")
+        channel_height = next(s for s in c.cavity.lumen.segments if s["id"] == "trunk")["depth_m"]
+        labels = labels + ["TUBE_WALL_FACTOR_ON_BONDED_BLOCKS"]
+    open_ends = bool(t.get("open_ends"))                            # 粒子走到有壁那一段的尽头时离场，不让整条运行停下
+    if open_ends:
+        if t.get("walls") != "trunk":
+            raise ValueError("PRETRAIN open_ends needs walls = 'trunk'")
+        labels = labels + ["OPEN_ENDS_PARTICLES_LEAVE"]
     T = t["duration"]
     save = t["save_interval_s"]
     dt = cfg["fixed_step_s"]
@@ -221,12 +243,15 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
             return c.cavity.walled_clearance(z, radii)
         return c.cavity.clearance(z, radii)
 
+    at_end = None       # 两端开口时：到了尽头的粒子的编号（有了它，这一次计算就此正常结束）
     try:
         if clearance(x) <= guard:
-            raise RuntimeError("PRETRAIN_WALL_GUARD")
+            if not open_ends:
+                raise RuntimeError("PRETRAIN_WALL_GUARD")
+            at_end = np.flatnonzero(c.cavity.walled_end_gaps(x, radii) <= guard)
         
         # 主循环（仿真步进核心，固定步长，第 n 步从 n·dt 走到 (n+1)·dt）
-        for n in range(total):
+        for n in range(total if at_end is None else 0):
             # 超时预算保护
             if time.perf_counter() - begin > cfg["budget_s"]:
                 raise RuntimeError("PRETRAIN_WALL_BUDGET")
@@ -258,7 +283,7 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
                 total_force = total_force + body_drag_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls)
             if flow_coupling:
                 total_force = total_force + interaction_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls,
-                                                              bond_gap, block_turning)
+                                                              bond_gap, block_turning, wall_strength, channel_height)
             forces_s = time.perf_counter() - forces_start
 
             # ============== 2. 稀疏接触约束求解步进：sparse_sequential_step ====================
@@ -321,9 +346,13 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
             
             # ============= 步接受，更新位置、时钟 ===============================================
             # 算出所有泡里，泡表面离管壁或两个端面最近的那个距离。小于等于保护距离（2R = 3.56 µm）就停止运行
+    # （两端开口时：记下是哪几个粒子到了尽头，这一次计算正常结束，这个小步不接受）
             y = r["positions_m"]
             if clearance(y) <= guard:
-                raise RuntimeError("PRETRAIN_WALL_GUARD")
+                if not open_ends:
+                    raise RuntimeError("PRETRAIN_WALL_GUARD")
+                at_end = np.flatnonzero(c.cavity.walled_end_gaps(y, radii) <= guard)
+                break
 
             # 算出每个泡这一步走了多远，取最大的那个
             row["max_displacement_m"] = float(np.linalg.norm(y - x, axis=1).max())
@@ -390,7 +419,7 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     r = dict(
         id=t["id"],
         task=t,
-        status="PASS" if complete else "FAIL",
+        status="FAIL" if not complete else "PASS" if at_end is None else "PARTICLES_AT_END",
         reason=reason,
         completed_s=clock,
         requested_s=T,
@@ -436,6 +465,8 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         rss_peak_MiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
         identity=ident,
     )
+    if open_ends:
+        r["particles_at_end"] = [] if at_end is None else at_end.tolist()
     write(out / "STEP_RECORDS.json", records)
     write(out / "SUMMARY.json", r)
     print("PRETRAIN", t["id"], r["status"], clock, "steps", taken, flush=True)

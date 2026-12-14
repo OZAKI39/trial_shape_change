@@ -1,0 +1,416 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.77 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.05 ms  (cached)
+PRETRAIN run_000015_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_01 PARTICLES_AT_END 0.05049000000000001 steps 99
+PRETRAIN run_000015_step_01_c01 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_000015_step_01_c02 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_000015_step_01_c03 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_000015_step_01_c04 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_000015_step_01_c05 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_000015_step_01_c06 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_000015_step_01_c07 PARTICLES_AT_END 0.00204 steps 4
+PRETRAIN run_000015_step_01_c08 PASS 0.00255 steps 5
+PRETRAIN run_000015_step_01_c09 PARTICLES_AT_END 0.00459 steps 9
+PRETRAIN run_000015_step_01_c10 PASS 0.01581 steps 31
+PRETRAIN run_000015_step_01_c11 PARTICLES_AT_END 0.0102 steps 20
+PRETRAIN run_000015_step_01_c12 PASS 0.0102 steps 20
+PRETRAIN run_000015_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_19 PASS 0.10200000000000001 steps 200
+{
+ "seed": 15,
+ "steps_done": 20,
+ "start": {
+  "large_clumps": 4,
+  "small_clumps": 6,
+  "sigma_g": 1.3695701224937133,
+  "large_bubbles": [
+   220,
+   682,
+   1995,
+   179
+  ],
+  "small_bubbles": [
+   72,
+   135,
+   134,
+   205,
+   55,
+   53
+  ],
+  "bubbles": 3730,
+  "particles": 232,
+  "adhesion_force_N": 0.0,
+  "bubble_pairs_between_groups": 4381,
+  "touching_particle_pairs": 262
+ },
+ "events": {
+  "merge": 15,
+  "split": 2,
+  "appear": 31,
+  "lost": 13,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 5.695841446999111,
+  "simulate": 125.64846260506602,
+  "camera_and_samples": 12.791715375933563
+ }
+}
+{
+ "status": "PASS",
+ "reason": null,
+ "completed_s": 2.04,
+ "requested_s": 2.04,
+ "accepted_steps": 4000,
+ "wall_s": 122.3795094719244,
+ "step_ms": {
+  "assembly": 0.7492330225794909,
+  "check": 2.796319437865944,
+  "contact": 10.6752362033717,
+  "coupling": 4.519475847987782,
+  "distances": 0.161349548339323,
+  "field": 0.9869283410934042,
+  "forces": 19.163064219983493,
+  "lu": 0.8693351172186798,
+  "pair_forces": 2.5174837574462314,
+  "primary": 0.028691161488034897,
+  "response": 6.1689237159550645,
+  "solve": 0.07583094037174305
+ },
+ "min_collective_singular_value": 0.06207146955915324,
+ "steps_failing_gates": {
+  "CANDIDATE_COVERAGE": 0,
+  "CONTACT_CORRECTION": 3949,
+  "CONTACT_REACTION_BALANCE_PASS": 4010,
+  "LOCAL_QP_PASS": 1,
+  "TRUE_GAP_COMPLEMENTARITY_PASS": 2773,
+  "TRUE_GEOMETRY_PASS": 0
+ },
+ "response": {
+  "bubbles": 3551,
+  "frequency_Hz": 2100000.0,
+  "frequency_switches": 0,
+  "lookups": 201,
+  "seconds_in_lookup": 0.4482399849803187,
+  "groups": 221,
+  "members": 3551,
+  "apecss_bubbles": 3551
+ },
+ "coupling_reuse": null,
+ "ended": "all_steps",
+ "particles_left": 11,
+ "parts": [
+  {
+   "step": 0,
+   "particles": 232,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.429657998000039,
+   "call_s": 5.559367598994868
+  },
+  {
+   "step": 1,
+   "particles": 232,
+   "accepted_steps": 99,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 4.051140543990186,
+   "call_s": 4.144845286005875
+  },
+  {
+   "step": 1,
+   "particles": 231,
+   "accepted_steps": 1,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.10707243499928154,
+   "call_s": 0.2013721919938689
+  },
+  {
+   "step": 1,
+   "particles": 230,
+   "accepted_steps": 3,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.16958049600361846,
+   "call_s": 0.25631342000269797
+  },
+  {
+   "step": 1,
+   "particles": 228,
+   "accepted_steps": 2,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.14999035399523564,
+   "call_s": 0.24086429200542625
+  },
+  {
+   "step": 1,
+   "particles": 227,
+   "accepted_steps": 0,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.09456073699402623,
+   "call_s": 0.18143839499680325
+  },
+  {
+   "step": 1,
+   "particles": 226,
+   "accepted_steps": 3,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.17765613399387803,
+   "call_s": 0.2612176180118695
+  },
+  {
+   "step": 1,
+   "particles": 225,
+   "accepted_steps": 3,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.1698569450090872,
+   "call_s": 0.2571630359889241
+  },
+  {
+   "step": 1,
+   "particles": 224,
+   "accepted_steps": 4,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.20039276000170503,
+   "call_s": 0.2844752430100925
+  },
+  {
+   "step": 1,
+   "particles": 223,
+   "accepted_steps": 5,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.20790916700207163,
+   "call_s": 0.30351873600739054
+  },
+  {
+   "step": 1,
+   "particles": 223,
+   "accepted_steps": 9,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.39912316399568226,
+   "call_s": 0.4906022580107674
+  },
+  {
+   "step": 1,
+   "particles": 222,
+   "accepted_steps": 31,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 4.9182036529964535,
+   "call_s": 5.005346676000045
+  },
+  {
+   "step": 1,
+   "particles": 222,
+   "accepted_steps": 20,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 2.5478878489957424,
+   "call_s": 2.6487991390022216
+  },
+  {
+   "step": 1,
+   "particles": 221,
+   "accepted_steps": 20,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.55022332999215,
+   "call_s": 0.6465992760058725
+  },
+  {
+   "step": 2,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.221554408999509,
+   "call_s": 5.3304489919974
+  },
+  {
+   "step": 3,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 4.3689385110046715,
+   "call_s": 4.477790952005307
+  },
+  {
+   "step": 4,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.10712629200134,
+   "call_s": 5.204834935997496
+  },
+  {
+   "step": 5,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 4.831052715991973,
+   "call_s": 4.935014198999852
+  },
+  {
+   "step": 6,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.33345291200385,
+   "call_s": 5.443332225011545
+  },
+  {
+   "step": 7,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 4.839440896001179,
+   "call_s": 4.962856876998558
+  },
+  {
+   "step": 8,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.187412516999757,
+   "call_s": 5.297226791997673
+  },
+  {
+   "step": 9,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 8.619305542990332,
+   "call_s": 8.725686321005924
+  },
+  {
+   "step": 10,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.442215887000202,
+   "call_s": 5.553068725988851
+  },
+  {
+   "step": 11,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.386623027996393,
+   "call_s": 5.493119929000386
+  },
+  {
+   "step": 12,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.314382429991383,
+   "call_s": 5.432653614014271
+  },
+  {
+   "step": 13,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.92439028400986,
+   "call_s": 6.039528138004243
+  },
+  {
+   "step": 14,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 9.46770602100878,
+   "call_s": 9.577367258010781
+  },
+  {
+   "step": 15,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 6.005230375987594,
+   "call_s": 6.113450210992596
+  },
+  {
+   "step": 16,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.528512574994238,
+   "call_s": 5.633121811988531
+  },
+  {
+   "step": 17,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.728652654986945,
+   "call_s": 5.830909649012028
+  },
+  {
+   "step": 18,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.50638217300002,
+   "call_s": 5.616505306010367
+  },
+  {
+   "step": 19,
+   "particles": 221,
+   "accepted_steps": 200,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 5.39387468098721,
+   "call_s": 5.499623501993483
+  }
+ ]
+}

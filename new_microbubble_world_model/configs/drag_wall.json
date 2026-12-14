@@ -1,0 +1,74 @@
+{
+ "purpose": "“声阱挪一下”在通道壁的修正（仿真器的运行开关 wall_strength；“小批试算之后的改动清单”改动 2）下重算用到的全部数。起点、声阱、挪开的距离都同 configs/drag_rpy.json；算法是样本生成器现在用的（cluster_drag = rpy_bonded_turn、particle_drag = contact、粘力 0），壁的强弱取 0、0.5、1、1.5 各算一遍。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "medium",
+   "large"
+  ],
+  "per_size": 3,
+  "use": "用“弄松 → 压”第二轮扫描的中团、大团起点（15 个中团、12 个大团）。不走时间步的那部分 27 个都算；走时间步的那部分每一档按起点时的直径取最小、中间、最大的各一个，共 6 个。团都是原样（压实的，不弄松），头一对喇叭的方向同第二轮。"
+ },
+ "trap": {
+  "tone_Hz": 2750000.0,
+  "strength": 1.0,
+  "fan": 1,
+  "use": "三对喇叭合成的线形声阱（pairs.pair_commands 的 fan = 1：头一对和它两边各一对，都是波谷），音调 2.75 MHz，每片的强弱是 strength（单片上限）；竖通道里的声压超过上限时整组按比例调小，同以前。声压为零的线垂直于头一对的连线；“声阱在哪儿”指这条线离团起点时的中心沿连线方向多远。"
+ },
+ "laws": {
+  "wall_s000": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0
+  },
+  "wall_s050": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0,
+   "wall_strength": 0.5
+  },
+  "wall_s100": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0,
+   "wall_strength": 1.0
+  },
+  "wall_s150": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0,
+   "wall_strength": 1.5
+  },
+  "use": "每一种算法另外改的仿真设置（盖在那条运行自己的仿真设置上）。四种都是样本生成器现在用的算法（粒子间流体相互影响，粘成的一块的平移和转动都按不变形的一块算；粒子的阻力半径用接触半径；粘力 0），只差通道壁修正的强弱 wall_strength：不写 = 0（没有修正），0.5、1（圆管公式的估计）、1.5。"
+ },
+ "weigh": {
+  "offsets_um": [
+   -120.0,
+   120.0,
+   10.0
+  ],
+  "use": "不走时间步：声阱依次放在离团的中心 −120 到 120 微米（每 10 微米一个）的地方，各算一次力，把团里各粒子受的力加起来，取沿连线方向的那一份。2.75 MHz 相邻两条零线相隔 273 微米，所以声阱离团超过 136 微米时团归下一条零线管。"
+ },
+ "step": {
+  "offsets_um": [
+   20.0,
+   40.0,
+   80.0
+  ],
+  "laws": {
+   "wall_s000": 4,
+   "wall_s050": 4,
+   "wall_s100": 4,
+   "wall_s150": 4
+  },
+  "use": "声阱挪一下：声阱一开始就放在离团的中心这么远的地方，然后不动。laws：每一种算法各算几步（一步 0.102 秒）；没有修正时团 8.5–29 毫秒就到了，修正最强时（约 6 倍）约 0.2 秒，4 步够用。"
+ },
+ "move": {
+  "speeds_um_s": [],
+  "steps": [],
+  "hold_steps": 2,
+  "laws": [],
+  "use": "声阱匀速走：这一次不算（laws 空着）。"
+ },
+ "save_every_steps": 4,
+ "save_use": "仿真器每 4 个小步（2.04 毫秒）存一次粒子位置，量团的位置用。"
+}
