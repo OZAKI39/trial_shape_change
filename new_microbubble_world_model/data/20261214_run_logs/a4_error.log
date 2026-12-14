@@ -1,0 +1,22 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.51 ms  (cached)
+PRETRAIN rpy_bonded PASS 0.00255 steps 5
+range from the policy file | rpy_bonded | ran: PASS 5 substeps
+PRETRAIN rpy_bonded_turn PASS 0.00255 steps 5
+range from the policy file | rpy_bonded_turn | ran: PASS 5 substeps
+PRETRAIN rpy PASS 0.00255 steps 5
+range from the policy file | rpy | ran: PASS 5 substeps
+PRETRAIN body PASS 0.00255 steps 5
+range from the policy file | body | ran: PASS 5 substeps
+range 0 | rpy_bonded | ValueError: PRETRAIN cluster_drag 'rpy_bonded' needs adhesion_range_m > 0
+range 0 | rpy_bonded_turn | ValueError: PRETRAIN cluster_drag 'rpy_bonded_turn' needs adhesion_range_m > 0
+PRETRAIN rpy PASS 0.00255 steps 5
+range 0 | rpy | ran: PASS 5 substeps
+PRETRAIN body PASS 0.00255 steps 5
+range 0 | body | ran: PASS 5 substeps

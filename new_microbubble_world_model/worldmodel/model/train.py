@@ -29,6 +29,9 @@
     每个近邻多答一个把握"它的泡会混进主要的团变成的团里"，和样本里的标准答案比（普通的交叉熵）；
     两步的总误差里各加 weight × 这一项。训练时把真实的"混进来了没有"告诉网络（它据此答主要的团变成什么样）。
     挑模型用的验证误差 = 最初的算法 + 这一项（验证时同样告诉它真实的）；最初的算法那个数照样记着（total）。
+
+样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：每一遍的验证误差另外按这两类分开算一遍
+    （validation.by_action.random、validation.by_action.designed；设计步含"捞回来的一步"）。标签只用来分开看，不喂给模型，也不参加挑模型。
 """
 
 import json
@@ -182,6 +185,10 @@ def main(config_json, data_dir, out_dir):
     out_dir.mkdir(parents=True)
     loaded = data.load(data_dir, cfg)
     rows = {name: torch.as_tensor(r) for name, r in loaded["rows"].items()}
+    by_action = {}
+    if "step_class" in loaded["data"]:
+        designed = loaded["data"]["step_class"][loaded["rows"]["validation"]] > 0
+        by_action = {name: rows["validation"][torch.as_tensor(keep)] for name, keep in (("random", ~designed), ("designed", designed)) if keep.any()}
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
     started = time.time()
     practice = practise(cfg, model, loaded["practice"]) if cfg.get("practice") else None
@@ -206,6 +213,8 @@ def main(config_json, data_dir, out_dir):
         model.eval()
         with torch.no_grad():
             validation = two_steps(cfg, model, loaded, rows["validation"])[1]
+            if by_action:
+                validation["by_action"] = {name: two_steps(cfg, model, loaded, r)[1] for name, r in by_action.items()}
         history.append(dict(epoch=epoch, train={name: float(np.mean([p[name] for p in seen])) for name in seen[0]},
                             validation=validation, seconds=time.time() - started))
         if best is None or validation["select"] < best["validation"]["select"]:

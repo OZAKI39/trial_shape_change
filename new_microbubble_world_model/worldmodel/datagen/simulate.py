@@ -8,11 +8,15 @@
     振动     每个成员泡查共用的大表（vibration.SharedTableResponse），再由仿真器的 GroupedResponse 合成每个粒子的振动
 
 cfg["simulation"] 里另有两项阻力的开关，原样交给仿真器（integration.integrate_pretrain 的说明）：
-    cluster_drag     "body" = 整团阻力；"rpy" = 粒子间流体相互影响（2026-12-14 起）；不写 = 每个粒子各受各的阻力
+    cluster_drag     "body" = 整团阻力；"rpy" = 粒子间流体相互影响（2026-12-14 起）；"rpy_bonded" = 另把粘在一起的一块粒子在算水流时
+                     当成不变形的一块；"rpy_bonded_turn" = 这一块的转动也按不变形的一块算；不写 = 每个粒子各受各的阻力
     particle_drag    "contact" = 粒子的阻力半径用接触半径（2026-12-14 起；particle_drag_factor = 乘在上面的系数）；不写 = 组内各泡半径之和
 旋钮里有 second_tone_Hz（一个数）、second_amplitude_Pa_eq、second_timing_rad（段 × 片）时，那些段同时出第二个音调（2026-12-14 起；
 “声阱稳住、同时用低音调弄松”用）：这里另建一份第二音调下的粒子振动交给仿真器，仿真器用第二个力计算对象把两个音调的声力相加
 （integration.integrate_pretrain 的说明）。旋钮里没有这几项时和以前逐位相同。
+cfg["simulation"] 里写了 adhesion_force_N 时，粘力用它，不用起点记录里的值（2026-12-14 起：预训练里粘力设为 0。重跑以前造的起点时，
+起点自己的记录里存的还是按每对泡 6 pN 算出来的值，要靠这一项盖掉）。粘力的作用范围照旧取仿真器策略文件里的 0.2 微米，和粘力大小无关：
+"rpy_bonded" 靠它判断哪些粒子算一块。
 cfg["simulation"] 里可以多写两项给大团加速用的（不写 = 和以前逐位相同）：
     coupling_reuse   {"tolerance": …, "max_iterations": …, "factorisation_cost": …}：粒子之间联立求解不每个小步重新分解，留着旧分解迭代修正
                      （仿真器 forces.KeptFactorisation）；摘要里的 coupling_reuse 是它的记数
@@ -66,6 +70,7 @@ def force_model(site, cfg, discs, start, adhesion_force_N, tone_Hz):
     各项力；换音调用 set_frequency(helmet.sound_source(discs, 新音调, site["field"], site["device"]))。
     """
     sim = cfg["simulation"]
+    adhesion_force_N = sim.get("adhesion_force_N", adhesion_force_N)   # 设置里写了就用设置里的，没有才用起点记录里的
     policy = f10ag.load_pretrain_policy(Path(site["simulator_root"]))
     host = WaterDiscs(discs, tone_Hz)
     physics = Physics(frequency_Hz=tone_Hz)
@@ -85,6 +90,7 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
     """
     root = Path(site["simulator_root"])
     sim = cfg["simulation"]
+    adhesion_force_N = sim.get("adhesion_force_N", adhesion_force_N)   # 设置里写了就用设置里的，没有才用起点记录里的
     policy = f10ag.load_pretrain_policy(root)
     policy["stepping"] = dict(policy["stepping"], fixed_step_s=sim["fixed_step_s"], budget_s=sim["budget_s"])
     segments = helmet.segments(knobs)
@@ -102,7 +108,7 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name)
         adhesion_force_N=adhesion_force_N, adhesion_range_m=policy["adhesion"]["range_m"],
     )
     if "cluster_drag" in sim:  # 整团阻力（仿真器的运行开关；configs/generator.json 从 2026-12-13 起开着，配置里不写 = 每个粒子各受各的阻力）
-        task["cluster_drag"] = sim["cluster_drag"]      # "body" = 整团阻力；"rpy" = 粒子间流体相互影响（2026-12-14 起）
+        task["cluster_drag"] = sim["cluster_drag"]      # "body"、"rpy"、"rpy_bonded"、"rpy_bonded_turn"（见本文件开头）
     for key in ("particle_drag", "particle_drag_factor"):  # 粒子的阻力半径用接触半径（仿真器 2026-12-14 起的运行开关；不写 = 组内各泡半径之和）
         if key in sim:
             task[key] = sim[key]

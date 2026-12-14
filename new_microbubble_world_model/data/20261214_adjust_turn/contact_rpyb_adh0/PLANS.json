@@ -1,0 +1,168 @@
+{
+ "data_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261208_group_16_clumps_2000",
+ "starts_from": "data/20261211_follow_test",
+ "settings": {
+  "purpose": "“声阱转向”测试用到的全部数（调整清单 A3 的走时间步核对；planner/trap.py）。先用线形声阱把团压成长条（10 步），再把线形声阱一段一段转过去：每 5 步换到下一对喇叭（转 22.5°），转四次共 90°。长条形的团这时受到一个让它转向新零线的力矩。同一份设置在“粘成的一块只有平移按不变形的一块算”（rpy_bonded）和“转动也按不变形的一块算”（rpy_bonded_turn）两种算法下各算一遍，看团的长轴跟不跟着声阱转、转得多快。每一块的 use 说明这一块的数做什么用。",
+  "starts": {
+   "sizes": [
+    "medium",
+    "large"
+   ],
+   "spread": {
+    "medium": [
+     1.0,
+     1.6
+    ],
+    "large": [
+     1.0,
+     2.0
+    ]
+   },
+   "use": "用“音调跟着团走”测试里这几档大小的起点。spread：每一档的团各试这几种摊开的倍数，1 = 原样；大于 1 = 把主要的团里每个粒子（一组 16 个泡）离团的中心的水平距离乘以这个数，高度不变，别的粒子不动（团变宽、变松，泡的个数不变）。中等的团原样约 43 微米宽，摊开 1.6 倍约 69 微米，和大的团原样一样宽；大的团摊开 2 倍约 140 微米，约是 2.75 MHz 半个波长（269 微米）的一半。"
+  },
+  "commands": {
+   "tone_Hz": 2750000.0,
+   "strength": 1.0,
+   "point": 1.0,
+   "pairs": [
+    0
+   ],
+   "phases": [
+    [
+     "line",
+     10
+    ],
+    [
+     "line",
+     5,
+     1
+    ],
+    [
+     "line",
+     5,
+     2
+    ],
+    [
+     "line",
+     5,
+     3
+    ],
+    [
+     "line",
+     5,
+     4
+    ]
+   ],
+   "use": "音调一直是 tone_Hz，每片的强弱 strength，只开一对（同 configs/trap_rpy.json 的线形声阱）。pairs：每个起点只试第 0 对起头的一种。phases：[哪种声阱, 几步, 转几对]：头 10 步用第 0 对（把团压成长条），之后每 5 步换到往后数的下一对（零线转 22.5°），最后一段和头一段垂直。波谷一直压在主要的团起点时的中心，不跟着团走。"
+  },
+  "laws": {
+   "contact_rpyb": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact"
+   },
+   "contact_rpybt": {
+    "cluster_drag": "rpy_bonded_turn",
+    "particle_drag": "contact"
+   },
+   "contact_rpyb_adh0": {
+    "cluster_drag": "rpy_bonded",
+    "particle_drag": "contact",
+    "adhesion_force_N": 0.0
+   },
+   "contact_rpybt_adh0": {
+    "cluster_drag": "rpy_bonded_turn",
+    "particle_drag": "contact",
+    "adhesion_force_N": 0.0
+   },
+   "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。contact_rpyb = rpy_bonded + 接触半径（带粘力），contact_rpybt = 转动也按不变形的一块算（rpy_bonded_turn）；…_adh0 = 另把粒子之间的粘力取 0（2026-12-14 起预训练的设置）。"
+  },
+  "save_every_steps": 8,
+  "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，30 步里有 751 个时刻，量形状、做动画用（同“保持”测试）。",
+  "simulation": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0.0
+  }
+ },
+ "law": "contact_rpyb_adh0",
+ "starts": {
+  "per_size": 5,
+  "long_axis_um": {
+   "small": [
+    30,
+    40
+   ],
+   "medium": [
+    50,
+    62
+   ],
+   "large": [
+    78,
+    100
+   ]
+  },
+  "length_over_width_max": 1.25,
+  "solidity_min": 0.95,
+  "nearest_clump_um_min": 100,
+  "wall_margin_um": 100,
+  "end_margin_um": 200,
+  "view_margin_um": 150,
+  "particles_max": 300,
+  "seed": 0,
+  "use": "起点从正式那一批样本里按规则挑：某条运行某一步开始时的状态，主要的团 = 那张画面里面积最大的团。要求它接近圆（长 ÷ 宽不超过 length_over_width_max、实心度不低于 solidity_min，这样一步以后变扁的方向不是它原来就有的）、离最近的别的团边到边不少于 nearest_clump_um_min、离通道侧壁不少于 wall_margin_um、离有壁那一段的两端不少于 end_margin_um、离画面边不少于 view_margin_um，这条运行的粒子不超过 particles_max 个（计算时间随粒子数的平方涨）。按主要的团的长轴分三档（long_axis_um：正式那一批里最大的团长轴的中位数是 57 微米，5 %–95 % 是 30–93 微米），每档随机取 per_size 个，一条运行最多取一个（seed：随机数种子）。"
+ },
+ "groups": [
+  "d0_asis",
+  "d0_spread"
+ ],
+ "cases": 10,
+ "sizes": [
+  "small",
+  "medium",
+  "large"
+ ],
+ "pairs": [
+  [
+   0,
+   8
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   4,
+   12
+  ],
+  [
+   5,
+   13
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   7,
+   15
+  ]
+ ],
+ "pair_axis_deg": [
+  78.74999999999997,
+  56.25000000000002,
+  33.74999999999998,
+  11.249999999999982,
+  168.74999999999997,
+  146.25000000000003,
+  123.74999999999997,
+  101.25000000000003
+ ]
+}

@@ -37,6 +37,13 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     会像一滴水那样流开，不出声时还会被粘力带着自己漂）。这时壁也按块处理：块里有粒子贴着某面壁时，整块受的合力里指向这面壁的
     那一份由壁顶住，不拿去算水流（粒子仍按自己的阻力受这份力），整块多出来的速度里指向这面壁的那一份也不加（不加这一条时，
     靠浮力贴在通道顶上的团会被放大了的浮力压扁）。
+    写 "cluster_drag": "rpy_bonded_turn" 时（2026-12-14 起）再加一条：粘成的一块的转动也按不变形的一块算。上一条只把整块的平移
+    改成了一整块的，转动仍是每个粒子各按自己的阻力（27 个压实的团上，绕竖直轴的转动只有按一整块算的 0.12–0.32 倍）。这一条下，
+    三个以上粒子的块里，带起水流的力取“各粒子自己的力 ÷ 自己的阻力”在块内拟合成“平移 + 转动”以后再乘回阻力（块受的力矩也带起
+    水流），算出来的速度也在块内拟合成“平移 + 转动”；靠着一面壁的块只保留绕这面壁法线的转动，靠着两面以上的不转
+    （hydrodynamics.interaction_force 的 turning）。
+    写了 "rpy_bonded" 或 "rpy_bonded_turn" 而任务里的 adhesion_range_m 缺失或不大于 0 时报错：这时没有粒子算粘在一起，
+    算出来的其实是不分块的 "rpy"（粘力大小可以是 0，范围不能缺）。
     粒子的阻力半径（2026-12-14 起的运行开关 "particle_drag"）："members"（默认，不写也是它）= 交进来的 drag_radii_m（组内各泡半径之和）；
     "contact" = 接触半径 radii_m 乘 "particle_drag_factor"（默认 1；留给以后按实验校正），这时不用 drag_radii_m。挤在一起的一组泡，
     水从外面绕过去、不从缝里穿过。开了以后“分组前后时间尺度一致”不再成立，和逐泡的对照运行不可比（运行标签里写着）。
@@ -169,10 +176,17 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     body_drag = t.get("cluster_drag") == "body"
     if body_drag:
         labels = labels + ["CLUSTER_BODY_DRAG"]
-    flow_coupling = t.get("cluster_drag") in ("rpy", "rpy_bonded")
-    bond_gap = t.get("adhesion_range_m", 0.0) if t.get("cluster_drag") == "rpy_bonded" else None   # 粘在一起的粒子算一块
+    flow_coupling = t.get("cluster_drag") in ("rpy", "rpy_bonded", "rpy_bonded_turn")
+    bonded_blocks = t.get("cluster_drag") in ("rpy_bonded", "rpy_bonded_turn")
+    block_turning = t.get("cluster_drag") == "rpy_bonded_turn"      # 粘成的一块的转动也按不变形的一块算
+    bond_gap = t.get("adhesion_range_m", 0.0) if bonded_blocks else None   # 粘在一起的粒子算一块
+    if bonded_blocks and not bond_gap > 0:
+        # 范围是 0 时没有粒子算粘在一起，会悄悄退化成不分块的 "rpy"（它在压实的团上不能用）
+        raise ValueError(f"PRETRAIN cluster_drag '{t['cluster_drag']}' needs adhesion_range_m > 0")
     if flow_coupling:
         labels = labels + ["PARTICLE_FLOW_COUPLING_RPY" if bond_gap is None else "PARTICLE_FLOW_COUPLING_RPY_RIGID_BONDED_BLOCKS"]
+    if block_turning:
+        labels = labels + ["BONDED_BLOCKS_TURN_AS_RIGID_BODIES"]
     if particle_drag == "contact":
         labels = labels + ["PARTICLE_DRAG_CONTACT_RADIUS"]
     T = t["duration"]
@@ -244,7 +258,7 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
                 total_force = total_force + body_drag_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls)
             if flow_coupling:
                 total_force = total_force + interaction_force(x, total_force, radii, radii if drag_radii is None else drag_radii, walls,
-                                                              bond_gap)
+                                                              bond_gap, block_turning)
             forces_s = time.perf_counter() - forces_start
 
             # ============== 2. 稀疏接触约束求解步进：sparse_sequential_step ====================

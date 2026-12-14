@@ -1,5 +1,5 @@
 {
- "purpose": "阻力算法的“不走时间步”核对用到的全部数（planner/flow.py）。同一份声力，在几种阻力算法下让团平移多快、往零线上压扁多快（speeds）；一个粒子、一小块粒子从团上脱离的那一刻速度跳不跳（detach）。每一块的 use 说明这一块的数做什么用。",
+ "purpose": "阻力算法的“不走时间步”核对用到的全部数（planner/flow.py）。同一份声力，在几种阻力算法下让团平移多快、往零线上压扁多快（speeds）；一个粒子、一小块粒子从团上脱离的那一刻速度跳不跳（detach）。粘成的一块的转动按不变形的一块算了以后转得对不对（turn）。每一块的 use 说明这一块的数做什么用。",
  "batches": {
   "loose": {
    "data_dir": "data/20261213_size_starts",
@@ -56,5 +56,11 @@
   ],
   "repeats": 9,
   "use": "换一次音调要多久（“一步里弄松和声阱交替”之前先量的开销）。cases：同 detach。tones_Hz：在这两个音调之间来回换（弄松用的低音调、声阱的 2.75 MHz），每个方向换 repeats 次取中位数。"
+ },
+ "turn": {
+  "batch": "compact",
+  "pair_force_pN": 100.0,
+  "timing_batch": "loose",
+  "use": "粘成的一块转得对不对（仿真器的 cluster_drag = rpy_bonded_turn；调整清单 A3）。batch：用 compact 那一批的每个起点，各取主要的团里最大的一块。pair_force_pN：成对抵消的力每对多大。timing_batch：量用时用 loose 那一批里粒子最多的那个起点（625 个粒子）。"
  }
 }

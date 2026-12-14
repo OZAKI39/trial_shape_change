@@ -42,19 +42,41 @@ def cover(positions_m, radii_m, view_centre_y_m, camera):
     return fine.reshape(rows, fine_per_px, cols, fine_per_px).mean(axis=(1, 3))
 
 
+class Pictures:
+    """一条运行的画面，可以分几次接着画（造样本时走到设计步之前要先看一眼此刻的画面，见 generate.py）。
+    噪声帧与帧之间相关，所以要按时间顺序一张接一张画；分几次画和一次画完，得到的画面逐位相同。"""
+
+    def __init__(self, radii_m, view_centre_y_m, camera, seed):
+        self.radii_m, self.view_centre_y_m, self.camera = radii_m, view_centre_y_m, camera
+        self.rng = np.random.default_rng([seed, 5])
+        self.grain = camera["noise_sd"] * self.rng.standard_normal(tuple(camera["shape_px"]))
+
+    def add(self, positions_m):
+        """接着画这几张（帧 × 行 × 列，uint8）。positions_m：帧 × 粒子 × 3。"""
+        camera, shape = self.camera, tuple(self.camera["shape_px"])
+        sd, rho = camera["noise_sd"], camera["noise_frame_correlation"]
+        out = np.empty((len(positions_m), *shape), dtype=np.uint8)
+        for k, positions in enumerate(positions_m):
+            blurred = gaussian_filter(cover(positions, self.radii_m, self.view_centre_y_m, camera), camera["blur_sigma_px"])
+            grey = camera["background_grey"] * (1.0 - (1.0 - camera["swarm_over_background"]) * blurred)
+            out[k] = np.clip(np.round(grey + self.grain), 0, 255)
+            self.grain = rho * self.grain + sd * np.sqrt(1.0 - rho**2) * self.rng.standard_normal(shape)
+        return out
+
+
 def frames(positions_m, radii_m, view_centre_y_m, camera, seed):
     """一条运行的全部画面（帧 × 行 × 列，uint8）。positions_m：帧 × 粒子 × 3。"""
-    rng = np.random.default_rng([seed, 5])
-    shape = tuple(camera["shape_px"])
-    sd, rho = camera["noise_sd"], camera["noise_frame_correlation"]
-    grain = sd * rng.standard_normal(shape)
-    out = np.empty((len(positions_m), *shape), dtype=np.uint8)
-    for k, positions in enumerate(positions_m):
-        blurred = gaussian_filter(cover(positions, radii_m, view_centre_y_m, camera), camera["blur_sigma_px"])
-        grey = camera["background_grey"] * (1.0 - (1.0 - camera["swarm_over_background"]) * blurred)
-        out[k] = np.clip(np.round(grey + grain), 0, 255)
-        grain = rho * grain + sd * np.sqrt(1.0 - rho**2) * rng.standard_normal(shape)
-    return out
+    return Pictures(radii_m, view_centre_y_m, camera, seed).add(positions_m)
+
+
+def largest_blobs(picture, background_grey, count):
+    """一张画面里面积最大的 count 个暗区：只做跟踪程序的分割这一步（segment），不经过跟踪，所以刚出现、还没被跟踪程序
+    确认的团也算。返回 (标签图, 这几个暗区的标签)：标签图里每个像素是它所在暗区的标签（0 = 背景），标签按面积从大到小排。"""
+    seg = bubble_tracker.SegParams()
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (seg.close, seg.close))
+    labels = bubble_tracker.segment(picture.astype(np.float32), np.full(picture.shape, background_grey, dtype=np.float32), seg, kernel)[0]
+    area = np.bincount(labels.ravel())[1:]
+    return labels, np.argsort(-area, kind="stable")[:count] + 1
 
 
 def waist_and_bend(xs, ys, cx, cy, angle_deg):
@@ -118,10 +140,15 @@ def owners(positions_m, view_centre_y_m, camera, outlines):
 
     positions_m：这张画面那一刻的粒子位置；outlines：这张画面的 [(编号, 轮廓点), ...]（track 返回的 contours[帧]）。
     """
-    rows, cols = camera["shape_px"]
-    labels = np.zeros((rows, cols), np.int32)
+    labels = np.zeros(tuple(camera["shape_px"]), np.int32)
     for ident, contour in outlines:
         cv2.drawContours(labels, [contour], -1, int(ident), thickness=-1)
+    return labelled(positions_m, view_centre_y_m, camera, labels)
+
+
+def labelled(positions_m, view_centre_y_m, camera, labels):
+    """每个粒子的中心落在标签图 labels（行 × 列）的哪个标签上（0 = 背景，或者粒子在画面外）。"""
+    rows, cols = camera["shape_px"]
     px_per_m = 1.0 / (camera["um_per_px"] * 1e-6)
     row = np.floor(positions_m[:, 0] * px_per_m + rows / 2).astype(int)
     col = np.floor((positions_m[:, 1] - view_centre_y_m) * px_per_m + cols / 2).astype(int)

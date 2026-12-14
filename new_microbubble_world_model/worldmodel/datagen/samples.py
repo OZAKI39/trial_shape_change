@@ -15,6 +15,8 @@
     waist, solidity       腰、实心度
 之前的泡泡团另有上一步挪了多少（move_along_um, move_across_um）；第一步没有上一步，记 0，has_history 为假。
 只存不喂的数（EXTRAS）：圆度、等效直径、弯、是否碰到画面边；以及每步"4 个之外的暗区面积"。
+有设计步的运行另有两样只存不喂的标记（aimed_at；generate.py 写进样本文件）：target_slot 这一步的声阱对准的是交给模型的第几个团
+（随机步、对准的团不在这几个里是 −1），target_seen 对准的团的泡一步以后还有几成看得见。
 
 每条样本另外记下的事情：
     after_from       之后的每个团里，来自 4 个之中每一个的泡占这个团的几成（slots_out × clumps_in）
@@ -57,6 +59,19 @@ def carried(owner_before, owner_after, bubbles):
             row = out.setdefault(int(later), {})
             row[int(earlier)] = row.get(int(earlier), 0) + int(count)
     return out
+
+
+def aimed_at(owner_before, owner_after, ids, target, bubbles):
+    """设计步对准的那个团，在样本里是谁、一步以后还看不看得见（只存不喂的标记；随机步 target 全是 False）。
+
+    owner_before、owner_after：这一步开始、结束那张画面里每个粒子属于哪个团（0 = 不属于任何一个）；ids：交给模型的各个团的编号
+    （没有团的格子是 0）；target：对准的那个团的粒子（bool）；bubbles：每个粒子代表几个泡。
+    返回 (第几个, 看得见的份额)：对准的团的泡落在交给模型的哪个团里最多，就是第几个，一个也不在它们里面时是 −1；
+    看得见的份额 = 对准的团的泡到这一步结束时有几成在认出来的团里（走出画面、碎到认不出的不算；随机步记 0）。
+    """
+    held = np.array([bubbles[target & (owner_before == i)].sum() if i > 0 else 0 for i in ids])
+    seen = bubbles[target & (owner_after > 0)].sum() / max(bubbles[target].sum(), 1)
+    return (int(held.argmax()) if held.any() else -1), float(seen)
 
 
 def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, mains, neighbours, slots_out):

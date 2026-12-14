@@ -1,7 +1,7 @@
 """Local pair-normal lubrication resistance; per-bubble Stokes drag outside the activation range.
 body_drag_force() is the optional whole-cluster drag (run switch cluster_drag = "body", off by default).
-interaction_force() is the optional flow coupling between particles (run switch cluster_drag = "rpy" or "rpy_bonded",
-off by default).
+interaction_force() is the optional flow coupling between particles (run switch cluster_drag = "rpy", "rpy_bonded" or
+"rpy_bonded_turn", off by default).
 
 sparse_resistance() is the resistance matrix of the pretraining tier. The frozen dense
 resistance() it reproduces (same pairs, coefficients and blocks) was removed with the frozen
@@ -143,9 +143,9 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
     return drag[:, None] * added[block]
 
 
-def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None):
+def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None, turning=False):
     """Extra force (n x 3, N) that gives every particle the velocity it has when the flow set up by all the other
-    particles is counted (run switch cluster_drag = "rpy" or "rpy_bonded", 2026-12-14; off by default).
+    particles is counted (run switch cluster_drag = "rpy", "rpy_bonded" or "rpy_bonded_turn", 2026-12-14; off by default).
 
     Without it every particle moves at force / (6 pi mu drag_radii_m) as if it were alone in the liquid. Here the
     velocity is that of spheres of radii radii_m (the contact radii) under `force` with the Rotne-Prager-Yamakawa
@@ -188,6 +188,18 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
     A particle without a bonded neighbour is a block of one: its own force, its own extra force, the wall rule
     of the plain switch. The price: a particle that leaves a block changes from the block's added velocity to
     its own.
+    turning (run switch cluster_drag = "rpy_bonded_turn", 2026-12-14; only with bond_gap_m): with the rule above
+    only the translation of a block is that of a solid body; its turning is still each particle's own force over
+    its own drag (about a vertical axis 0.12-0.32 times the turning of the rigid block, on 27 packed starts).
+    With turning, "rigid" includes the rotation. Inside every block of three or more particles
+      - the force that drives the flow is drag_radii_m times the rigid-body fit (drag-weighted mean velocity +
+        turning about the block's drag centre, least squares with the drag as weight) of the particles' own
+        velocities force / drag_radii_m, so the torque on a block drives flow as its summed force does;
+      - the velocity that comes out of the flow is fitted in the same way, and the extra force is drag_radii_m
+        times that fit minus the driving force: the block gets one added translation and one added turning;
+      - a block resting on one wall keeps only the turning about that wall's normal, a block resting on two or
+        more walls does not turn; the parts pointing into a wall are left out as before.
+    Blocks of one or two particles only translate, as without turning.
     Cost: grows with n^2 (dense n x n arrays), meant for grouped runs of up to about two thousand particles.
     """
     x = np.asarray(x, dtype=float)
@@ -204,6 +216,12 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
     np.fill_diagonal(same, 0.0)
     np.fill_diagonal(along, 0.0)
     drag = np.asarray(drag_radii_m, dtype=float)
+
+    def flow_velocity(driving):
+        # velocity times 6 pi mu: the particle's own term + the flow set up by every other particle
+        return (driving / a[:, None] + same @ driving
+                + np.einsum("ij,ij,ijk->ik", along, np.einsum("ijk,jk->ij", unit, driving), unit))
+
     resting = None
     if walls is not None:
         normals, offsets = walls
@@ -216,6 +234,42 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
         np.fill_diagonal(bonded, False)
         block = connected_components(csr_matrix(bonded), directed=False)[1]
         block_drag = np.bincount(block, weights=drag)
+        if turning:
+            centre = np.stack([np.bincount(block, weights=drag * column) for column in x.T], axis=-1) / block_drag[:, None]
+            arm = x - centre[block]
+            turning_blocks = np.flatnonzero(np.bincount(block) >= 3)
+            on_wall = None       # block x wall: the block rests on this wall
+            if walls is not None:
+                on_wall = np.stack([np.bincount(block, weights=column) > 0 for column in resting.T], axis=-1)
+
+            def rigid(velocity):
+                # the rigid-body motion closest to `velocity` inside every block (weights: each particle's drag):
+                # the mean velocity, and for blocks of three or more particles the turning about the drag centre
+                mean = np.stack([np.bincount(block, weights=drag * column) for column in velocity.T], axis=-1) / block_drag[:, None]
+                fitted = mean[block].copy()
+                for b in turning_blocks:
+                    inside = block == b
+                    weight, lever, relative = drag[inside], arm[inside], velocity[inside] - mean[b]
+                    inertia = (weight[:, None, None] * ((lever**2).sum(axis=1)[:, None, None] * np.eye(3)
+                                                        - lever[:, :, None] * lever[:, None, :])).sum(axis=0)
+                    # pinv: a block whose particles lie on one line has no turning about that line
+                    turn = np.linalg.pinv(inertia) @ (weight[:, None] * np.cross(lever, relative)).sum(axis=0)
+                    if on_wall is not None and on_wall[b].any():
+                        # a block lying on a wall turns only about that wall's normal; held by two walls it does not turn
+                        held_by = normals[on_wall[b]]
+                        turn = held_by[0] * (held_by[0] @ turn) if len(held_by) == 1 else np.zeros(3)
+                    fitted[inside] += np.cross(turn, lever)
+                return fitted
+
+            def off_walls(values):
+                # without the part that points into a wall the particle's block rests on
+                if on_wall is not None:
+                    for w, normal in enumerate(normals):
+                        values = values - np.where(on_wall[block, w], np.clip(values @ normal, 0.0, None), 0.0)[:, None] * normal
+                return values
+
+            f = off_walls(drag[:, None] * rigid(f / drag[:, None]))   # the part of the forces that moves each block as a rigid body
+            return off_walls(drag[:, None] * rigid(flow_velocity(f)) - f)
 
         def shared(values):
             # every particle's share, in proportion to its own drag, of its block's summed vector
@@ -228,9 +282,7 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
             resting = np.stack([np.bincount(block, weights=column) > 0 for column in resting.T], axis=-1)[block]
             for w, normal in enumerate(normals):
                 f = f - np.where(resting[:, w], np.clip(f @ normal, 0.0, None), 0.0)[:, None] * normal
-    # velocity times 6 pi mu: the particle's own term + the flow set up by every other particle
-    velocity = f / a[:, None] + same @ f + np.einsum("ij,ij,ijk->ik", along, np.einsum("ijk,jk->ij", unit, f), unit)
-    extra = drag[:, None] * velocity - f
+    extra = drag[:, None] * flow_velocity(f) - f
     if bond_gap_m is not None:
         extra = shared(extra)
     if walls is not None:

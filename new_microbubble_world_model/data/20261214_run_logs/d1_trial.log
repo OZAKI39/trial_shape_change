@@ -1,0 +1,135 @@
+12 runs to do, 6 at a time
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.29 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.66 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.53 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.49 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 4.32 ms  (cached)
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.03 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.94 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.80 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.67 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.68 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.73 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.87 ms  (cached)
+PRETRAIN run_000001 PASS 2.04 steps 4000
+PRETRAIN run_000000 FAIL 0.15861 steps 311
+1/12 run 0: FAIL, 1 steps, 218 particles, 12 s; 1 samples in 12 s
+PRETRAIN run_000003 FAIL 0.08823 steps 173
+2/12 run 3: FAIL, 0 steps, 240 particles, 13 s; 1 samples in 13 s
+PRETRAIN run_000005 PASS 2.04 steps 4000
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.43 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.68 ms  (cached)
+3/12 run 1: PASS, 20 steps, 13 particles, 18 s; 21 samples in 18 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.12 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.07 ms  (cached)
+PRETRAIN run_000002 FAIL 0.18921000000000002 steps 371
+4/12 run 2: FAIL, 1 steps, 327 particles, 23 s; 22 samples in 23 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.04 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.84 ms  (cached)
+5/12 run 5: PASS, 20 steps, 41 particles, 25 s; 42 samples in 25 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.53 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.68 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.32 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.87 ms  (cached)
+PRETRAIN run_000010 PASS 2.04 steps 4000
+PRETRAIN run_000007 PASS 2.04 steps 4000
+6/12 run 10: PASS, 20 steps, 16 particles, 21 s; 62 samples in 47 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.11 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.06 ms  (cached)
+PRETRAIN run_000009 FAIL 0.11679 steps 229
+PRETRAIN run_000011 FAIL 0.26418 steps 518
+7/12 run 9: FAIL, 1 steps, 391 particles, 28 s; 63 samples in 52 s
+8/12 run 11: FAIL, 2 steps, 36 particles, 5 s; 65 samples in 53 s
+9/12 run 7: PASS, 20 steps, 78 particles, 44 s; 85 samples in 57 s
+PRETRAIN run_000004 FAIL 0.5079600000000001 steps 996
+10/12 run 4: FAIL, 4 steps, 421 particles, 227 s; 89 samples in 227 s
+PRETRAIN run_000006 FAIL 0.54774 steps 1074
+11/12 run 6: FAIL, 5 steps, 409 particles, 470 s; 94 samples in 483 s
+PRETRAIN run_000008 FAIL 1.54479 steps 3029
+12/12 run 8: FAIL, 15 steps, 399 particles, 497 s; 109 samples in 516 s
+{'runs': 12, 'runs_complete': 4, 'samples': 109, 'samples_with_split': 26, 'samples_with_merge': 10, 'samples_with_merge_with_other': 26, 'samples_with_a_lost_clump': 16, 'run_seconds_total': 1381.484735121987}
+TRIAL_DONE

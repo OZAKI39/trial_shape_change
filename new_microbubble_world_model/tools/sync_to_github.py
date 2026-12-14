@@ -14,7 +14,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                data/     只带汇总表、清单、日志：不带每次仿真的原始输出（sim/、step_*/、*_interrupted/、SUMMARY.json、
                          outcome.npz、trajectory.h5、measured.npz、positions_*.npz）、每条运行各自的文件（PER_RUN，
                          汇总后的在 dataset*.npz 里）、能重算的大表（practice.npz、per_pascal.npy）。
-                         例外：“团的大小”测试的起点（data/20261213_size_starts*）除 sim/ 以外全带，重算时不用再造起点
+                         例外：“团的大小”测试的起点（data/20261213_size_starts*）除 sim/ 以外全带，重算时不用再造起点；
+                         调整清单的小批试算（data/20261214_adjust_batch，48 条运行）每条运行各自的文件也带，
+                         它的图和“为什么没过门槛”的分析（figures/adjust.py batch）要读每条运行的粒子位置和旋钮
     仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
@@ -33,6 +35,7 @@ CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 RAW_FOLDERS = ("sim", "step_")                      # 每次仿真的原始输出所在的文件夹（名字以它们开头）
 RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy"}
 PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
+PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行各自的文件也带
 FIGURE_KINDS = {".png", ".json", ".mp4"}
 MODEL_KINDS = {".pt", ".json", ".log", ".txt", ".sh", ".py", ""}
 NOT_FOR_RUNNING = ("SERVER_CLEANUP_", "TASK_DEFINITION", "TECHNICAL_ROUTE")   # 仿真器 docs/ 里不带的：服务器清理记录（写着服务器地址）、两份规划草稿
@@ -53,7 +56,7 @@ def key_data(path):
     name = parts[-1]
     if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith("positions_"):
         return False
-    return name not in PER_RUN or parts[0].startswith("20261213_size_starts")
+    return name not in PER_RUN or parts[0].startswith(PER_RUN_KEPT)
 
 
 def chosen():

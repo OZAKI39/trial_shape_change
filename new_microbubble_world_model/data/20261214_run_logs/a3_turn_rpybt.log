@@ -1,0 +1,802 @@
+2 groups × 10 starts = 20 simulations of 30 steps
+width_um
+ [[ 44.  70.]
+ [ 45.  72.]
+ [ 41.  66.]
+ [ 41.  66.]
+ [ 43.  69.]
+ [ 81. 162.]
+ [ 69. 139.]
+ [ 59. 119.]
+ [ 69. 137.]
+ [ 70. 139.]] 
+gap_to_others_um
+ [[270. 259.]
+ [431. 420.]
+ [378. 368.]
+ [143. 131.]
+ [311. 301.]
+ [287. 250.]
+ [364. 336.]
+ [243. 212.]
+ [246. 216.]
+ [308. 279.]] 
+gap_to_wall_um
+ [[100.  86.]
+ [417. 405.]
+ [317. 306.]
+ [385. 373.]
+ [474. 463.]
+ [406. 358.]
+ [451. 415.]
+ [323. 299.]
+ [473. 432.]
+ [117.  85.]]
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 4.04 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 5.96 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 5.06 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 4.86 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 4.10 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.51 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.22 ms  (cached)
+PRETRAIN case_005_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+start 5 d0_spread done, 158 s; 1/20, 158 s
+PRETRAIN case_007_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+start 5 d0_asis done, 158 s; 2/20, 159 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_006_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_008_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.08 ms  (cached)
+PRETRAIN case_006_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.41 ms  (cached)
+PRETRAIN case_007_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_007_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_006_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+start 8 d0_asis done, 185 s; 3/20, 186 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_008_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.28 ms  (cached)
+PRETRAIN case_008_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+start 7 d0_spread done, 194 s; 4/20, 194 s
+PRETRAIN case_009_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.91 ms  (cached)
+start 7 d0_asis done, 198 s; 5/20, 199 s
+PRETRAIN case_008_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_009_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.94 ms  (cached)
+PRETRAIN case_009_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+start 6 d0_spread done, 210 s; 6/20, 210 s
+PRETRAIN case_008_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.29 ms  (cached)
+PRETRAIN case_000_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+start 6 d0_asis done, 215 s; 7/20, 215 s
+PRETRAIN case_001_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_000_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.03 ms  (cached)
+PRETRAIN case_000_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_000_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+start 1 d0_asis done, 89 s; 8/20, 300 s
+PRETRAIN case_008_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.99 ms  (cached)
+PRETRAIN case_009_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+start 1 d0_spread done, 90 s; 9/20, 305 s
+PRETRAIN case_002_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.25 ms  (cached)
+PRETRAIN case_002_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+start 0 d0_asis done, 118 s; 10/20, 313 s
+PRETRAIN case_002_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.97 ms  (cached)
+start 0 d0_spread done, 115 s; 11/20, 316 s
+PRETRAIN case_009_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_008_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.00 ms  (cached)
+PRETRAIN case_002_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_008_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+start 8 d0_spread done, 184 s; 12/20, 343 s
+PRETRAIN case_002_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_003_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.06 ms  (cached)
+PRETRAIN case_003_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_asis_step_21 FAIL 0.013770000000000001 steps 27
+start 3 d0_asis stopped: FAIL, 37 s; 13/20, 351 s
+PRETRAIN case_004_d0_asis_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN case_003_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_d0_spread_step_21 FAIL 0.013770000000000001 steps 27
+start 3 d0_spread stopped: FAIL, 36 s; 14/20, 353 s
+PRETRAIN case_009_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_04 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.80 ms  (cached)
+PRETRAIN case_002_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_13 PASS 0.10200000000000001 steps 200
+start 2 d0_asis done, 64 s; 15/20, 366 s
+PRETRAIN case_004_d0_spread_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_16 PASS 0.10200000000000001 steps 200
+start 2 d0_spread done, 63 s; 16/20, 370 s
+PRETRAIN case_004_d0_spread_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_18 PASS 0.10200000000000001 steps 200
+start 9 d0_asis done, 213 s; 17/20, 373 s
+PRETRAIN case_004_d0_spread_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_009_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_20 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_24 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_asis_step_29 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_26 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_27 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_28 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_d0_spread_step_29 PASS 0.10200000000000001 steps 200
+start 9 d0_spread done, 207 s; 18/20, 394 s
+start 4 d0_asis done, 61 s; 19/20, 404 s
+start 4 d0_spread done, 57 s; 20/20, 409 s
+{'d0_asis': '9/10 done', 'd0_spread': '9/10 done'}
+{'data_dir': '/workspace/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'starts': 10, 'groups': 2, 'steps': 30, 'simulations': 20, 'simulations_finished': 18, 'workers': 7, 'jobs': 20, 'seconds_wall': 409.2, 'seconds_per_job': [157.6, 158.4, 185.2, 193.9, 198.4, 209.6, 214.5, 89.5, 89.5, 117.8, 115.3, 183.6, 36.9, 36.0, 64.2, 63.4, 213.5, 207.2, 60.7, 57.2]}
+measured 10 starts × 2 groups; 18 finished
+TURN_DONE contact_rpybt_adh0

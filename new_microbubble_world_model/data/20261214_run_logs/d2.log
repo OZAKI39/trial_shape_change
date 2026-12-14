@@ -1,0 +1,872 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.56 ms  (cached)
+PRETRAIN warm_up PASS 0.00255 steps 5
+PRETRAIN run_002000_turn PASS 0.10200000000000001 steps 200
+{'run': 2000, 'particles': 125, 'variant': 'turn', 'status': 'PASS', 'substeps': 200, 'coupling_reuse': None, 'largest_difference_from_first_variant_nm': 0.0} ms per substep: 7.32
+PRETRAIN run_002000_no_turn PASS 0.10200000000000001 steps 200
+{'run': 2000, 'particles': 125, 'variant': 'no_turn', 'status': 'PASS', 'substeps': 200, 'coupling_reuse': None, 'largest_difference_from_first_variant_nm': 1417.4635606760748} ms per substep: 7.01
+PRETRAIN run_004000_turn PASS 0.10200000000000001 steps 200
+{'run': 4000, 'particles': 250, 'variant': 'turn', 'status': 'PASS', 'substeps': 200, 'coupling_reuse': None, 'largest_difference_from_first_variant_nm': 0.0} ms per substep: 21.95
+PRETRAIN run_004000_no_turn PASS 0.10200000000000001 steps 200
+{'run': 4000, 'particles': 250, 'variant': 'no_turn', 'status': 'PASS', 'substeps': 200, 'coupling_reuse': None, 'largest_difference_from_first_variant_nm': 1462.0671596908892} ms per substep: 22.1
+TIMING_DONE
+48 runs to do, 15 at a time
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.72 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.67 ms  (cached)
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.18 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.19 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.84 ms  (cached)
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.65 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.52 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.54 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.53 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.56 ms  (cached)
+PRETRAIN run_000010_step_00 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.67 ms  (cached)
+PRETRAIN run_000001_step_00 PASS 0.40800000000000003 steps 800
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.55 ms  (cached)
+PRETRAIN run_000010_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000011_step_00 FAIL 0.27795000000000003 steps 545
+PRETRAIN run_000010_step_02 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.74 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.54 ms  (cached)
+1/48 run 11: FAIL, 2 steps, 45 particles, 4 s; 2 samples in 5 s
+PRETRAIN run_000001_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000007_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_07 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.21 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.69 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.91 ms  (cached)
+PRETRAIN run_000010_step_07 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN run_000001_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000007_step_01 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.84 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.79 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.67 ms  (cached)
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.90 ms  (cached)
+PRETRAIN run_000010_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_09 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.95 ms  (cached)
+PRETRAIN run_000010_step_09 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.67 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN run_000001_step_10 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.85 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.84 ms  (cached)
+PRETRAIN run_000007_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_00 PASS 1.2240000000000002 steps 2400
+PRETRAIN run_000001_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000013_step_00 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000010_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000007_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_15 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN run_000007_step_04 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.25 ms  (cached)
+PRETRAIN run_000001_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000005_step_00 FAIL 1.87833 steps 3683
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.63 ms  (cached)
+PRETRAIN run_000010_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000013_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000007_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000001_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000010_step_19 PASS 0.10200000000000001 steps 200
+2/48 run 1: PASS, 20 steps, 13 particles, 23 s; 22 samples in 23 s
+3/48 run 10: PASS, 20 steps, 17 particles, 23 s; 42 samples in 24 s
+PRETRAIN run_000014_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000007_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_15 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.91 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.90 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN run_000007_step_07 FAIL 0.054060000000000004 steps 106
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.95 ms  (cached)
+4/48 run 7: FAIL, 7 steps, 116 particles, 27 s; 49 samples in 27 s
+PRETRAIN run_000015_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_16 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.86 ms  (cached)
+PRETRAIN run_000017_step_00 PASS 0.10200000000000001 steps 200
+5/48 run 5: FAIL, 18 steps, 44 particles, 29 s; 67 samples in 29 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.85 ms  (cached)
+PRETRAIN run_000014_step_17 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.27 ms  (cached)
+PRETRAIN run_000016_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000014_step_18 FAIL 0.08466000000000001 steps 166
+6/48 run 14: FAIL, 18 steps, 49 particles, 32 s; 85 samples in 32 s
+PRETRAIN run_000017_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_02 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.87 ms  (cached)
+PRETRAIN run_000016_step_01 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.06 ms  (cached)
+PRETRAIN run_000017_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_04 PASS 0.20400000000000001 steps 400
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.65 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.06 ms  (cached)
+PRETRAIN run_000017_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_03 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000018_step_00 FAIL 1.5677400000000001 steps 3074
+PRETRAIN run_000017_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_02 PASS 0.10200000000000001 steps 200
+7/48 run 18: FAIL, 15 steps, 40 particles, 28 s; 100 samples in 57 s
+PRETRAIN run_000017_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_01 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000016_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000013_step_03 FAIL 0.09282000000000001 steps 182
+8/48 run 13: FAIL, 3 steps, 205 particles, 65 s; 103 samples in 66 s
+PRETRAIN run_000016_step_09 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.90 ms  (cached)
+PRETRAIN run_000000_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_14 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000019_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000017_step_18 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.21 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.06 ms  (cached)
+PRETRAIN run_000017_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_04 PASS 0.10200000000000001 steps 200
+9/48 run 17: PASS, 20 steps, 79 particles, 58 s; 123 samples in 83 s
+PRETRAIN run_000015_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_12 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000015_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_14 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.03 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.26 ms  (cached)
+PRETRAIN run_000016_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000016_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_02 PASS 0.10200000000000001 steps 200
+10/48 run 16: PASS, 20 steps, 142 particles, 98 s; 143 samples in 122 s
+PRETRAIN run_000015_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_03 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.15 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.58 ms  (cached)
+PRETRAIN run_000015_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_07 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000020_step_00 FAIL 0.46359000000000006 steps 909
+PRETRAIN run_000000_step_04 PASS 0.30600000000000005 steps 600
+PRETRAIN run_000023_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_01 PASS 0.10200000000000001 steps 200
+11/48 run 20: FAIL, 4 steps, 438 particles, 112 s; 147 samples in 146 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.12 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.27 ms  (cached)
+PRETRAIN run_000024_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000025_step_00 FAIL 0.26979000000000003 steps 529
+12/48 run 25: FAIL, 2 steps, 49 particles, 8 s; 149 samples in 156 s
+PRETRAIN run_000024_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_10 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.83 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.02 ms  (cached)
+PRETRAIN run_000023_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000015_step_15 FAIL 0.00204 steps 4
+PRETRAIN run_000019_step_13 PASS 0.10200000000000001 steps 200
+13/48 run 15: FAIL, 15 steps, 232 particles, 188 s; 164 samples in 193 s
+PRETRAIN run_000023_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000004_step_00 FAIL 0.08874000000000001 steps 174
+14/48 run 4: FAIL, 0 steps, 749 particles, 195 s; 164 samples in 195 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+PRETRAIN run_000000_step_08 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.70 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.47 ms  (cached)
+PRETRAIN run_000023_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000003_step_00 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000023_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_04 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.18 ms  (cached)
+PRETRAIN run_000019_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000027_step_05 FAIL 0.08007 steps 157
+15/48 run 27: FAIL, 5 steps, 121 particles, 28 s; 169 samples in 223 s
+PRETRAIN run_000023_step_14 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.25 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.19 ms  (cached)
+PRETRAIN run_000023_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000002_step_00 FAIL 0.28101000000000004 steps 551
+16/48 run 2: FAIL, 2 steps, 520 particles, 263 s; 171 samples in 263 s
+PRETRAIN run_000003_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000023_step_18 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.88 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.06 ms  (cached)
+PRETRAIN run_000023_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_00 PASS 0.10200000000000001 steps 200
+17/48 run 23: PASS, 20 steps, 237 particles, 193 s; 191 samples in 278 s
+PRETRAIN run_000000_step_10 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000024_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_01 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.41 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.85 ms  (cached)
+PRETRAIN run_000003_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000019_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_03 PASS 0.10200000000000001 steps 200
+18/48 run 19: PASS, 20 steps, 266 particles, 272 s; 211 samples in 302 s
+PRETRAIN run_000003_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_04 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.50 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.22 ms  (cached)
+PRETRAIN run_000032_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000000_step_12 FAIL 0.00459 steps 9
+PRETRAIN run_000032_step_06 PASS 0.10200000000000001 steps 200
+19/48 run 0: FAIL, 12 steps, 358 particles, 318 s; 223 samples in 318 s
+PRETRAIN run_000032_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000003_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_08 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.16 ms  (cached)
+PRETRAIN run_000030_step_08 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.53 ms  (cached)
+PRETRAIN run_000032_step_09 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000031_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000033_step_00 FAIL 0.7252200000000001 steps 1422
+PRETRAIN run_000032_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000031_step_12 FAIL 0.034170000000000006 steps 67
+20/48 run 31: FAIL, 12 steps, 114 particles, 56 s; 235 samples in 336 s
+PRETRAIN run_000032_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000003_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000032_step_19 PASS 0.10200000000000001 steps 200
+21/48 run 33: FAIL, 7 steps, 64 particles, 21 s; 242 samples in 340 s
+22/48 run 32: PASS, 20 steps, 20 particles, 36 s; 262 samples in 341 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 6.96 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.54 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.61 ms  (cached)
+PRETRAIN run_000030_step_12 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.45 ms  (cached)
+PRETRAIN run_000024_step_11 PASS 0.20400000000000001 steps 400
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.12 ms  (cached)
+PRETRAIN run_000030_step_13 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.09 ms  (cached)
+PRETRAIN run_000035_step_00 FAIL 0.92259 steps 1809
+PRETRAIN run_000024_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_14 PASS 0.10200000000000001 steps 200
+23/48 run 35: FAIL, 9 steps, 20 particles, 16 s; 271 samples in 358 s
+PRETRAIN run_000030_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_14 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.25 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.74 ms  (cached)
+PRETRAIN run_000030_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000036_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000030_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000003_step_07 FAIL 0.031110000000000002 steps 61
+24/48 run 3: FAIL, 7 steps, 403 particles, 383 s; 278 samples in 383 s
+25/48 run 30: PASS, 20 steps, 155 particles, 118 s; 298 samples in 383 s
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.38 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.03 ms  (cached)
+PRETRAIN run_000036_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000037_step_00 PASS 0.8160000000000001 steps 1600
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.92 ms  (cached)
+PRETRAIN run_000021_step_00 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000022_step_00 PASS 0.51 steps 1000
+PRETRAIN run_000037_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000036_step_02 FAIL 0.08772 steps 172
+26/48 run 36: FAIL, 2 steps, 337 particles, 70 s; 300 samples in 412 s
+PRETRAIN run_000037_step_09 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.25 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.36 ms  (cached)
+PRETRAIN run_000040_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000037_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000034_step_00 FAIL 0.72726 steps 1426
+PRETRAIN run_000040_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_05 PASS 0.10200000000000001 steps 200
+27/48 run 34: FAIL, 7 steps, 243 particles, 88 s; 307 samples in 426 s
+PRETRAIN run_000040_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000039_step_00 PASS 1.53 steps 3000
+PRETRAIN run_000026_step_00 FAIL 0.49674 steps 974
+PRETRAIN run_000040_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_09 PASS 0.10200000000000001 steps 200
+28/48 run 26: FAIL, 4 steps, 259 particles, 275 s; 311 samples in 432 s
+PRETRAIN run_000040_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000024_step_15 PASS 0.51 steps 1000
+PRETRAIN run_000040_step_11 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.49 ms  (cached)
+PRETRAIN run_000040_step_12 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.82 ms  (cached)
+PRETRAIN run_000040_step_13 PASS 0.10200000000000001 steps 200
+29/48 run 24: PASS, 20 steps, 211 particles, 313 s; 331 samples in 438 s
+PRETRAIN run_000042_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000039_step_15 FAIL 0.05355 steps 105
+30/48 run 39: FAIL, 15 steps, 109 particles, 55 s; 346 samples in 440 s
+PRETRAIN run_000040_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_16 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.47 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.47 ms  (cached)
+PRETRAIN run_000040_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000044_step_00 PASS 0.40800000000000003 steps 800
+PRETRAIN run_000042_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000040_step_19 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.27 ms  (cached)
+31/48 run 40: PASS, 20 steps, 28 particles, 35 s; 366 samples in 449 s
+PRETRAIN run_000044_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000044_step_05 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.86 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.71 ms  (cached)
+PRETRAIN run_000044_step_06 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.05 ms  (cached)
+PRETRAIN run_000042_step_05 PASS 0.10200000000000001 steps 200
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.71 ms  (cached)
+PRETRAIN run_000044_step_07 PASS 0.6120000000000001 steps 1200
+PRETRAIN run_000037_step_11 PASS 0.40800000000000003 steps 800
+PRETRAIN run_000029_step_00 PASS 0.8160000000000001 steps 1600
+PRETRAIN run_000042_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000044_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000037_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000044_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000044_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000045_step_00 FAIL 0.48705000000000004 steps 955
+PRETRAIN run_000044_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000037_step_16 PASS 0.10200000000000001 steps 200
+32/48 run 45: FAIL, 4 steps, 92 particles, 18 s; 370 samples in 468 s
+PRETRAIN run_000044_step_17 PASS 0.30600000000000005 steps 600
+33/48 run 44: PASS, 20 steps, 14 particles, 30 s; 390 samples in 472 s
+PRETRAIN run_000037_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_09 PASS 0.30600000000000005 steps 600
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.96 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 2.28 ms  (cached)
+PRETRAIN run_000029_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000037_step_18 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000042_step_13 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 2.07 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.10 ms  (cached)
+34/48 run 37: PASS, 20 steps, 131 particles, 123 s; 410 samples in 483 s
+PRETRAIN run_000042_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_00 PASS 0.20400000000000001 steps 400
+PRETRAIN run_000029_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000042_step_18 PASS 0.20400000000000001 steps 400
+35/48 run 42: PASS, 20 steps, 83 particles, 68 s; 430 samples in 501 s
+PRETRAIN run_000029_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000022_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000029_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_05 PASS 0.40800000000000003 steps 800
+PRETRAIN run_000046_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000046_step_10 FAIL 0.06528 steps 128
+36/48 run 46: FAIL, 10 steps, 195 particles, 74 s; 440 samples in 545 s
+PRETRAIN run_000022_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000022_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000022_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000029_step_12 PASS 0.8160000000000001 steps 1600
+PRETRAIN run_000022_step_09 FAIL 0.23052 steps 452
+37/48 run 22: FAIL, 11 steps, 505 particles, 601 s; 451 samples in 668 s
+38/48 run 29: PASS, 20 steps, 301 particles, 444 s; 471 samples in 670 s
+PRETRAIN run_000043_step_00 FAIL 0.9924600000000001 steps 1946
+39/48 run 43: FAIL, 9 steps, 278 particles, 327 s; 480 samples in 766 s
+PRETRAIN run_000047_step_00 FAIL 0.7624500000000001 steps 1495
+40/48 run 47: FAIL, 7 steps, 373 particles, 309 s; 487 samples in 783 s
+PRETRAIN run_000012_step_00 FAIL 1.3759800000000002 steps 2698
+41/48 run 12: FAIL, 13 steps, 509 particles, 840 s; 500 samples in 840 s
+PRETRAIN run_000028_step_00 FAIL 0.31263 steps 613
+42/48 run 28: FAIL, 3 steps, 943 particles, 665 s; 503 samples in 862 s
+PRETRAIN run_000006_step_02 PASS 0.40800000000000003 steps 800
+PRETRAIN run_000006_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_03 PASS 0.918 steps 1800
+PRETRAIN run_000006_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000021_step_15 PASS 0.40800000000000003 steps 800
+PRETRAIN run_000021_step_19 PASS 0.10200000000000001 steps 200
+43/48 run 21: PASS, 20 steps, 561 particles, 1525 s; 523 samples in 1583 s
+PRETRAIN run_000008_step_00 FAIL 1.5687600000000002 steps 3076
+44/48 run 8: FAIL, 15 steps, 628 particles, 1640 s; 538 samples in 1640 s
+PRETRAIN run_000006_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_14 PASS 0.30600000000000005 steps 600
+PRETRAIN run_000006_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000041_step_00 FAIL 0.35649000000000003 steps 699
+45/48 run 41: FAIL, 3 steps, 1178 particles, 1825 s; 541 samples in 2252 s
+PRETRAIN run_000006_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000006_step_19 PASS 0.10200000000000001 steps 200
+46/48 run 6: PASS, 20 steps, 739 particles, 2288 s; 561 samples in 2288 s
+PRETRAIN run_000038_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000009_step_00 FAIL 2.02572 steps 3972
+47/48 run 9: FAIL, 19 steps, 649 particles, 2515 s; 580 samples in 2515 s
+PRETRAIN run_000038_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_11 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_13 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_14 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000038_step_19 PASS 0.10200000000000001 steps 200
+48/48 run 38: PASS, 20 steps, 793 particles, 3335 s; 600 samples in 3720 s
+{'runs': 48, 'runs_complete': 17, 'samples': 600, 'samples_with_split': 133, 'samples_with_merge': 98, 'samples_with_merge_with_other': 164, 'samples_with_a_lost_clump': 77, 'run_seconds_total': 20059.113620170014, 'samples_by_action': {'random': {'samples': 302, 'with_a_lost_clump': 47, 'aimed_at_one_of_the_clumps': 0, 'target_still_seen': 0}, 'line': {'samples': 76, 'with_a_lost_clump': 12, 'aimed_at_one_of_the_clumps': 70, 'target_still_seen': 65}, 'cross': {'samples': 102, 'with_a_lost_clump': 9, 'aimed_at_one_of_the_clumps': 94, 'target_still_seen': 98}, 'point': {'samples': 98, 'with_a_lost_clump': 9, 'aimed_at_one_of_the_clumps': 94, 'target_still_seen': 97}, 'rescue': {'samples': 22, 'with_a_lost_clump': 0, 'aimed_at_one_of_the_clumps': 21, 'target_still_seen': 22}}, 'runs_by_designed_share': {'0': {'runs': 11, 'runs_complete': 0, 'steps_done': 115}, '0.25': {'runs': 9, 'runs_complete': 3, 'steps_done': 101}, '0.5': {'runs': 10, 'runs_complete': 3, 'steps_done': 109}, '0.75': {'runs': 11, 'runs_complete': 7, 'steps_done': 171}, '1': {'runs': 7, 'runs_complete': 4, 'steps_done': 104}}}
+BATCH_DONE
+{'how': {'mains': 4, 'neighbours': 3, 'slots_out': 4, 'use': '“主要的团 + 近邻”的取法（generate retake，从跑完的运行重新取，不重跑仿真）：每一步里面积最大的 mains 个团各当一次主要的团；交给模型的是主要的团和离它最近的 neighbours 个团，不论大小（一个团边到边 160 微米以内别的团不超过 3 个的占 96 %）；要答的是主要的团变成的团，最多 slots_out 个（一个团一步以后变成不超过 4 个团的占 99.99 %）。'}, 'runs': 47, 'samples': 2323, 'samples_with_split': 215, 'samples_with_merge': 398, 'samples_with_merge_with_other': 100, 'samples_with_main_clump_lost': 99, 'samples_by_nodes': [0, 2, 28, 117, 2176], 'seconds': 0.7648072699957993}
+D2_DONE

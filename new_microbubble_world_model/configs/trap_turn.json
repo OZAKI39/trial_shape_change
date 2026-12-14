@@ -1,0 +1,78 @@
+{
+ "purpose": "“声阱转向”测试用到的全部数（调整清单 A3 的走时间步核对；planner/trap.py）。先用线形声阱把团压成长条（10 步），再把线形声阱一段一段转过去：每 5 步换到下一对喇叭（转 22.5°），转四次共 90°。长条形的团这时受到一个让它转向新零线的力矩。同一份设置在“粘成的一块只有平移按不变形的一块算”（rpy_bonded）和“转动也按不变形的一块算”（rpy_bonded_turn）两种算法下各算一遍，看团的长轴跟不跟着声阱转、转得多快。每一块的 use 说明这一块的数做什么用。",
+ "starts": {
+  "sizes": [
+   "medium",
+   "large"
+  ],
+  "spread": {
+   "medium": [
+    1.0,
+    1.6
+   ],
+   "large": [
+    1.0,
+    2.0
+   ]
+  },
+  "use": "用“音调跟着团走”测试里这几档大小的起点。spread：每一档的团各试这几种摊开的倍数，1 = 原样；大于 1 = 把主要的团里每个粒子（一组 16 个泡）离团的中心的水平距离乘以这个数，高度不变，别的粒子不动（团变宽、变松，泡的个数不变）。中等的团原样约 43 微米宽，摊开 1.6 倍约 69 微米，和大的团原样一样宽；大的团摊开 2 倍约 140 微米，约是 2.75 MHz 半个波长（269 微米）的一半。"
+ },
+ "commands": {
+  "tone_Hz": 2750000.0,
+  "strength": 1.0,
+  "point": 1.0,
+  "pairs": [
+   0
+  ],
+  "phases": [
+   [
+    "line",
+    10
+   ],
+   [
+    "line",
+    5,
+    1
+   ],
+   [
+    "line",
+    5,
+    2
+   ],
+   [
+    "line",
+    5,
+    3
+   ],
+   [
+    "line",
+    5,
+    4
+   ]
+  ],
+  "use": "音调一直是 tone_Hz，每片的强弱 strength，只开一对（同 configs/trap_rpy.json 的线形声阱）。pairs：每个起点只试第 0 对起头的一种。phases：[哪种声阱, 几步, 转几对]：头 10 步用第 0 对（把团压成长条），之后每 5 步换到往后数的下一对（零线转 22.5°），最后一段和头一段垂直。波谷一直压在主要的团起点时的中心，不跟着团走。"
+ },
+ "laws": {
+  "contact_rpyb": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact"
+  },
+  "contact_rpybt": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact"
+  },
+  "contact_rpyb_adh0": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0.0
+  },
+  "contact_rpybt_adh0": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0.0
+  },
+  "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。contact_rpyb = rpy_bonded + 接触半径（带粘力），contact_rpybt = 转动也按不变形的一块算（rpy_bonded_turn）；…_adh0 = 另把粒子之间的粘力取 0（2026-12-14 起预训练的设置）。"
+ },
+ "save_every_steps": 8,
+ "save_use": "仿真器每 8 个小步（4.08 毫秒）存一次粒子位置，30 步里有 751 个时刻，量形状、做动画用（同“保持”测试）。"
+}

@@ -24,6 +24,9 @@
 带"近邻的泡会不会混进来"出口的模型（配置里有 mix_in）：上面各项都是不告诉它真实情况时的答案（哪些近邻算混进来了，按它自己的把握过半算）。
     PREDICTIONS.npz 里另有：mix_sure（每个近邻的把握）、mixed_true（真实的）、told_*（告诉它真实的以后的答案）、
     if_flags、if_*（"哪几个近邻混进来了"的每一种假设各自的答案；按把握加权是画图程序的事）。
+
+样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：一步的各项按这两类分开再列一遍（one_step_by_action；
+    设计步含"捞回来的一步"），区间只在有这一类样本的测试运行里重抽。标签只用来分开看，不喂给模型。
 """
 
 import json
@@ -73,6 +76,13 @@ def numbers(result, samples, pairs):
                 missed_per_sample=(result["truths"][samples].sum() - len(pairs)) / len(samples),
                 extra_per_sample=(result["answers"][samples].sum() - len(pairs)) / len(samples),
                 **{f"term_{name}": np.mean(result["terms"][shared, k]) for k, name in enumerate(clumps.TERMS)})
+
+
+def only(result, keep):
+    """一种答法里只留 keep（每条样本一个真假）为真的那些样本和它们的各对，样本重新从 0 编号。"""
+    pairs = keep[result["sample"]]
+    kept = {name: value[keep if name in ("answers", "truths") else pairs] for name, value in result.items()}
+    return dict(kept, sample=(np.cumsum(keep) - 1)[result["sample"][pairs]])
 
 
 def resample(statistic, seed, rng):
@@ -226,6 +236,12 @@ def main(model_dir, data_dir):
         count_table_true_by_model=count_table.tolist(),
         two_steps=dict(samples=int(len(seed_two)), runs=int(len(np.unique(seed_two))),
                        **table(two, seed_two, [("own", "still_two"), ("fresh", "still_one")], rng)))
+    if "step_class" in raw:  # 样本带"随机步 / 设计步"的标签：一步的各项分开再列一遍
+        designed = raw["step_class"][rows] > 0
+        record["one_step_by_action"] = {
+            name: dict(samples=int(keep.sum()), runs=int(len(np.unique(seed[keep]))),
+                       **table({answer: only(r, keep) for answer, r in one.items()}, seed[keep], [("model", "still")], rng))
+            for name, keep in (("random", ~designed), ("designed", designed)) if keep.any()}
     kept = dict(mixes)
     if "sound" in out:  # 练习题：测试样本里每个团所在位置
         known = batch["sound_known"].numpy()
@@ -260,7 +276,7 @@ def main(model_dir, data_dir):
         two_first=rows[linked.numpy()], two_second=loaded["next"].numpy()[rows][linked.numpy()],
         own_sure=sure_own.numpy(), own_numbers=clumps.to_numbers(own["inside"]).numpy(),
         fresh_sure=sure_fresh.numpy(), fresh_numbers=clumps.to_numbers(fresh["inside"]).numpy(), **kept)
-    for name in ("one_step", "more_clumps", "moves", "two_steps", "sound", "spread"):
+    for name in ("one_step", "one_step_by_action", "more_clumps", "moves", "two_steps", "sound", "spread"):
         if name in record:
             print(name, json.dumps(record[name], indent=1))
 

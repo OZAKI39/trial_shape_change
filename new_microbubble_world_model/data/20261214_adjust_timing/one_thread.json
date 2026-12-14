@@ -1,0 +1,156 @@
+{
+ "settings": {
+  "purpose": "\u9884\u8bad\u7ec3\u6570\u636e\u751f\u6210\u524d\u7684\u8c03\u6574\u6e05\u5355 D2 \u7684\u6700\u540e\u4e00\u9879\uff1a\u5927\u56e2\u7684\u6ce1\u6570\u4e0a\u9650\u63d0\u5230 4000 \u4e2a\uff08\u7ea6 250 \u4e2a\u7c92\u5b50\uff09\u4ee5\u540e\uff0c\u8fd9\u6837\u4e00\u4e2a\u56e2\u4e00\u4e2a\u4eff\u771f\u5c0f\u6b65\u8981\u591a\u4e45\uff08planner/size.py timing\uff09\u3002\u540c\u4e00\u4e2a\u8d77\u70b9\u3001\u540c\u6837\u7684\u7ebf\u5f62\u58f0\u9631\uff0c\u7528\u751f\u6210\u5668\u73b0\u5728\u7684\u7b97\u6cd5\uff08configs/generator.json \u7684 simulation\uff09\u548c\u53ea\u5dee\u201c\u6574\u5757\u8f6c\u52a8\u201d\u7684\u7b97\u6cd5\u5404\u7b97\u4e00\u5c0f\u6bb5\u3002",
+  "runs": [
+   2000,
+   4000
+  ],
+  "substeps": 200,
+  "warm_up_substeps": 5,
+  "tone_Hz": 2750000.0,
+  "strength": 1.0,
+  "fan": 1,
+  "variants": {
+   "one_thread": {
+    "turn": {
+     "adhesion_force_N": 0.0
+    },
+    "no_turn": {
+     "adhesion_force_N": 0.0,
+     "cluster_drag": "rpy_bonded"
+    }
+   }
+  },
+  "use": "runs\uff1a\u7528\u54ea\u51e0\u4e2a\u9020\u597d\u7684\u8d77\u70b9\uff08data/20261213_size_starts \u91cc\u5706\u7403\u3001\u79cd\u5b50 0 \u7684 2000\u30014000 \u4e2a\u6ce1\uff1a125\u3001250 \u4e2a\u7c92\u5b50\uff09\u3002substeps\uff1a\u6bcf\u79cd\u8bbe\u7f6e\u7b97\u51e0\u4e2a\u4eff\u771f\u5c0f\u6b65\uff08200 \u4e2a = \u4e00\u6b65\u65cb\u94ae\uff09\u3002warm_up_substeps\uff1a\u6bcf\u4e2a\u8fdb\u7a0b\u5148\u7a7a\u7b97\u51e0\u4e2a\u5c0f\u6b65\u3002tone_Hz\u3001strength\u3001fan\uff1a\u7ebf\u5f62\u58f0\u9631\uff08fan = \u5934\u4e00\u5bf9\u4e24\u8fb9\u5404\u518d\u5f00\u51e0\u5bf9\uff09\u3002variants\uff1a\u5148\u6309\u542f\u52a8\u65f6\u5199\u7684 NAME \u53d6\u4e00\u5957\uff08one_thread\uff1a\u542f\u52a8\u65f6\u73af\u5883\u53d8\u91cf\u91cc\u7684\u7ebf\u7a0b\u6570\u90fd\u8bbe\u6210 1\uff0c\u548c\u9020\u6837\u672c\u65f6\u6bcf\u6761\u8fd0\u884c\u7528\u4e00\u4e2a\u7ebf\u7a0b\u4e00\u6837\uff09\uff0c\u4e00\u5957\u91cc\u662f \u540d\u5b57 \u2192 \u76d6\u5728 configs/generator.json \u7684 simulation \u4e0a\u7684\u8bbe\u7f6e\uff1aturn = \u751f\u6210\u5668\u73b0\u5728\u7684\u7b97\u6cd5\uff08\u7c92\u5b50\u95f4\u6d41\u4f53\u76f8\u4e92\u5f71\u54cd + \u7c98\u5728\u4e00\u8d77\u7684\u4e00\u5757\u8fde\u8f6c\u52a8\u4e5f\u6309\u6574\u5757\u7b97 + \u63a5\u89e6\u534a\u5f84\uff09\uff0cno_turn = \u8f6c\u52a8\u4e0d\u6309\u6574\u5757\u7b97\u3002\u8fd9\u4e9b\u8d77\u70b9\u662f\u5e26\u7c98\u529b\u9020\u7684\uff0c\u6240\u4ee5\u4e24\u79cd\u90fd\u5199 adhesion_force_N = 0\uff08\u548c\u751f\u6210\u5668\u73b0\u5728\u9020\u7684\u8d77\u70b9\u4e00\u6837\u4e0d\u5e26\u7c98\u529b\uff09\u3002"
+ },
+ "threads": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "rows": [
+  {
+   "run": 2000,
+   "bubbles": 2000,
+   "particles": 125,
+   "variant": "turn",
+   "changes": {
+    "adhesion_force_N": 0.0
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 1.4996824150002794,
+   "step_ms": {
+    "forces": 4.7665016194514465,
+    "contact": 2.555803105060477,
+    "assembly": 0.14125858018815052,
+    "check": 0.8340578348725103,
+    "coupling": 1.1298729249392636,
+    "distances": 0.03535163981723599,
+    "field": 0.3650959847436752,
+    "lu": 0.13407123464276083,
+    "pair_forces": 0.5900380700040841,
+    "primary": 0.007714679741184227,
+    "response": 1.5203814602136845,
+    "solve": 0.015382905330625364
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14644711409813396,
+   "largest_move_um": 12.831530503946473,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 2000,
+   "bubbles": 2000,
+   "particles": 125,
+   "variant": "no_turn",
+   "changes": {
+    "adhesion_force_N": 0.0,
+    "cluster_drag": "rpy_bonded"
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 1.4383485480066156,
+   "step_ms": {
+    "forces": 4.507582165533677,
+    "contact": 2.5029645446920767,
+    "assembly": 0.1414701947942376,
+    "check": 0.8081878550729016,
+    "coupling": 1.1045710105099715,
+    "distances": 0.035393339858273976,
+    "field": 0.37156672529818024,
+    "lu": 0.13431134982965887,
+    "pair_forces": 0.5912387699208921,
+    "primary": 0.007852489579818211,
+    "response": 1.5293260596808977,
+    "solve": 0.015471879887627438
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14601235286528685,
+   "largest_move_um": 12.454271071278473,
+   "largest_difference_from_first_variant_nm": 1417.4635606760748
+  },
+  {
+   "run": 4000,
+   "bubbles": 4000,
+   "particles": 250,
+   "variant": "turn",
+   "changes": {
+    "adhesion_force_N": 0.0
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 4.440724807995139,
+   "step_ms": {
+    "forces": 13.765555679929093,
+    "contact": 8.186249320569914,
+    "assembly": 0.5236347199388547,
+    "check": 2.8836404103640234,
+    "coupling": 4.272255609976128,
+    "distances": 0.11615118535701185,
+    "field": 0.5515778795961523,
+    "lu": 0.810835480588139,
+    "pair_forces": 2.327504140121164,
+    "primary": 0.009777284794836305,
+    "response": 3.486421174602583,
+    "solve": 0.04721690442238469
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.14946493356427512,
+   "largest_move_um": 12.568442390396166,
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "run": 4000,
+   "bubbles": 4000,
+   "particles": 250,
+   "variant": "no_turn",
+   "changes": {
+    "adhesion_force_N": 0.0,
+    "cluster_drag": "rpy_bonded"
+   },
+   "status": "PASS",
+   "substeps": 200,
+   "wall_s": 4.471483045999776,
+   "step_ms": {
+    "forces": 13.839075329742627,
+    "contact": 8.259930304484442,
+    "assembly": 0.5299704444041708,
+    "check": 2.995793384980061,
+    "coupling": 4.406230680178851,
+    "distances": 0.11879139994562138,
+    "field": 0.5739668201567838,
+    "lu": 0.8236768103961367,
+    "pair_forces": 2.3591391851368826,
+    "primary": 0.01053316424076911,
+    "response": 3.6034772499260725,
+    "solve": 0.048866204742807895
+   },
+   "coupling_reuse": null,
+   "min_singular_value": 0.149546576885759,
+   "largest_move_um": 12.73905109147948,
+   "largest_difference_from_first_variant_nm": 1462.0671596908892
+  }
+ ]
+}

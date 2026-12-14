@@ -113,16 +113,16 @@ class Start:
         if tone_Hz != self.forces.physics.frequency_Hz:
             self.forces.set_frequency(helmet.sound_source(self.discs, tone_Hz, self.site["field"], self.site["device"]))
 
-    def commands(self, tone_Hz, centres_m=None, squeeze=0.0, point=0.0):
+    def commands(self, tone_Hz, centres_m=None, squeeze=0.0, point=0.0, fan=0):
         """这个音调下 8 对喇叭、波峰和波谷各一组旋钮（pairs.pair_commands；受力对象先换到这个音调）。
         centres_m：波峰或者波谷压在哪里（几处 × 3），每处一份旋钮；不写 = 起点时主要的团的中心。
         squeeze：每一组再加开垂直那一对的波峰，强弱是这一对的几成；point：每一组再加开垂直那一对的波谷、错开四分之一拍，
-        强弱是这一对的几成（点形声阱）。都见 pairs.pair_commands。"""
+        强弱是这一对的几成（点形声阱）；fan：每一对两边再各开几对（三对合成）。都见 pairs.pair_commands。"""
         self.set_tone(tone_Hz)
         if tone_Hz not in self.unit:
             self.unit[tone_Hz] = helmet.unit_sound(self.discs, tone_Hz, self.stem, self.cfg["helmet"], "cpu", None)
         return pairs.pair_commands(self.discs, self.pair_list, tone_Hz, self.centre_m[None] if centres_m is None else centres_m, self.stem,
-                                   self.cfg["helmet"], self.strength, self.unit[tone_Hz], squeeze, point)
+                                   self.cfg["helmet"], self.strength, self.unit[tone_Hz], squeeze, point, fan)
 
     def solve(self, amplitude, timing_rad, positions_m=None):
         """定好旋钮，算一次力。返回 (仿真器交出的各项力, 每个粒子联立求解出来的体积振动, 每个粒子里各泡单独振动加起来的体积振动)。

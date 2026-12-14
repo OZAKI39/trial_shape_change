@@ -1,0 +1,24 @@
+{
+ "purpose": "预训练数据生成前的调整清单 D2 的最后一项：大团的泡数上限提到 4000 个（约 250 个粒子）以后，这样一个团一个仿真小步要多久（planner/size.py timing）。同一个起点、同样的线形声阱，用生成器现在的算法（configs/generator.json 的 simulation）和只差“整块转动”的算法各算一小段。",
+ "runs": [
+  2000,
+  4000
+ ],
+ "substeps": 200,
+ "warm_up_substeps": 5,
+ "tone_Hz": 2750000.0,
+ "strength": 1.0,
+ "fan": 1,
+ "variants": {
+  "one_thread": {
+   "turn": {
+    "adhesion_force_N": 0.0
+   },
+   "no_turn": {
+    "adhesion_force_N": 0.0,
+    "cluster_drag": "rpy_bonded"
+   }
+  }
+ },
+ "use": "runs：用哪几个造好的起点（data/20261213_size_starts 里圆球、种子 0 的 2000、4000 个泡：125、250 个粒子）。substeps：每种设置算几个仿真小步（200 个 = 一步旋钮）。warm_up_substeps：每个进程先空算几个小步。tone_Hz、strength、fan：线形声阱（fan = 头一对两边各再开几对）。variants：先按启动时写的 NAME 取一套（one_thread：启动时环境变量里的线程数都设成 1，和造样本时每条运行用一个线程一样），一套里是 名字 → 盖在 configs/generator.json 的 simulation 上的设置：turn = 生成器现在的算法（粒子间流体相互影响 + 粘在一起的一块连转动也按整块算 + 接触半径），no_turn = 转动不按整块算。这些起点是带粘力造的，所以两种都写 adhesion_force_N = 0（和生成器现在造的起点一样不带粘力）。"
+}

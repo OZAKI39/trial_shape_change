@@ -1,0 +1,60 @@
+11 groups × 6 starts = 66 simulations; steps in all: 66
+starts (index in the follow test, diameter µm, touching neighbours): [(33, 40.6, 5.83), (9, 43.2, 6.57), (28, 49.7, 6.8), (37, 57.6, 6.04), (11, 69.4, 5.54), (10, 81.0, 5.5)]
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.18.0
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.97 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.74 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.72 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.94 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.83 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.96 ms  (cached)
+PRETRAIN case_000_g0002_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_001_g0002_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_002_g0002_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_005_g0002_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_003_g0002_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN case_004_g0002_step_00 PASS 0.10200000000000001 steps 200
+6/6 done, 15 s
+{'data_dir': '/workspace/new_microbubble_world_model/data/20261208_group_16_clumps_2000', 'starts': 6, 'groups': 11, 'simulations': 66, 'simulations_computed': 6, 'simulations_finished': 6, 'workers': 6, 'jobs': 6, 'seconds_wall': 14.7}
+SILENT_DONE
+A3_DONE

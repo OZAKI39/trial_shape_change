@@ -5,6 +5,7 @@
     python -m worldmodel.planner.flow speeds FLOW_JSON SITE_JSON OUT_DIR   平移、压扁的快慢（OUT_DIR 必须是新文件夹）
     python -m worldmodel.planner.flow detach FLOW_JSON SITE_JSON OUT_DIR   脱离那一刻的速度（OUT_DIR 是 speeds 用过的那个）
     python -m worldmodel.planner.flow switching FLOW_JSON SITE_JSON OUT_DIR   换一次音调要多久（OUT_DIR 同上）
+    python -m worldmodel.planner.flow turn FLOW_JSON SITE_JSON OUT_DIR        粘成的一块转得对不对（OUT_DIR 必须是新文件夹）
 数都在 configs/flow_test.json。
 
 为什么要做：
@@ -65,6 +66,24 @@ switching（设置里 switching.cases 的那几个起点；“一步里弄松和
     这里用仿真器算力的同一个对象，在 switching.tones_Hz 的两个音调之间来回换 repeats 次，量：建新音调的声源要多久、
     set_frequency 要多久、换完以后头一次算力要多久、第二次算力要多久；另量不换音调时算一次力要多久。都取中位数（毫秒）。
   写出 OUT_DIR/SWITCH.json
+
+turn（设置里 turn.batch 的每个起点；2026-12-14，仿真器加了 cluster_drag = rpy_bonded_turn 以后的核对，调整清单 A3）：
+    rpy_bonded 只把粘成的一块的平移按不变形的一块算，转动还是每个粒子自己的力 ÷ 自己的阻力；rpy_bonded_turn 把转动也按不变形的一块算。
+    每个起点取主要的团里最大的一块（表面相隔不到粘力的作用范围的粒子连成一块），不走时间步，阻力半径用接触半径，比两种开关：
+        绕竖直轴转      给每个粒子“绕块的中心、绕竖直轴转”的那一圈力（力 = 自己的阻力 × 该有的速度），量块转多快，
+                        除以这一块严格当成不变形的一块时该转多快（rigid_motion）
+        均匀的拉力      每个粒子受同样大的力：两种开关下块的平均速度差多少
+        成对抵消的力    块里每一对粘着的粒子互相推（各 pair_force_pN，合力、合力矩都是 0）：附加力该是 0
+        上面有通道顶    在块的顶上加一面平壁（块靠着它）：绕竖直轴转得多快 ÷ 没有顶时；再给一个让块倾斜的力矩（绕水平轴），附加力该是 0
+    用时：turn.timing_batch 里粒子最多的那个起点，hydrodynamics.interaction_force 两种开关各调用一次要几毫秒（重复 timing_repeats 次取中位数）
+  写出 OUT_DIR/TURN.npz（第一维是起点）：
+    case, particles, block_particles, diameter_um     第几个起点；主要的团、最大的一块各有几个粒子；主要的团的直径
+    turn_over_rigid                 绕竖直轴转的快慢 ÷ 严格按不变形的一块算的（起点 × 2：rpy_bonded、rpy_bonded_turn）
+    uniform_difference              均匀的拉力下，rpy_bonded_turn 的块的平均速度 ÷ rpy_bonded 的 − 1
+    paired_extra_over_force         成对抵消的力下，附加力最大的那个粒子的附加力 ÷ pair_force_pN（起点 × 2）
+    ceiling_turn_over_free          有通道顶时绕竖直轴转的快慢 ÷ 没有顶时（rpy_bonded_turn）
+    ceiling_tilt_extra_over_force   有通道顶、让块倾斜的力矩下，附加力最大的 ÷ 所给的力最大的（rpy_bonded_turn）
+  和 OUT_DIR/TURN.json（设置、用时）
 """
 
 import json
@@ -109,6 +128,122 @@ def squeeze_rate(away, velocity, weights, direction):
     """团沿 direction 方向的大小每秒相对变多少（1/s）。away：各粒子离团的中心多远；velocity：各粒子的速度。"""
     relative = velocity - weights @ velocity
     return weights @ ((away @ direction) * (relative @ direction)) / (weights @ (away @ direction) ** 2)
+
+
+def rigid_motion(x, radii_m, force, centre):
+    """一块粒子严格当成不变形的一块时，在这些力下怎么动。粒子两两之间用和仿真器同一套 Rotne–Prager–Yamakawa 公式
+    （hydrodynamics.interaction_force；挨得比相切还近的按相切算），要求各粒子的速度是同一个“平移 + 转动”，解出来。
+    返回 (平移速度, 角速度)，都已乘 6π × 黏度；转动绕 centre。"""
+    apart = x[:, None] - x[None]
+    distance = np.linalg.norm(apart, axis=2)
+    np.fill_diagonal(distance, 1.0)
+    unit = apart / distance[:, :, None]
+    r = np.maximum(distance, radii_m[:, None] + radii_m[None])
+    squares = radii_m[:, None] ** 2 + radii_m[None] ** 2
+    same, along = 0.75 / r * (1 + squares / (3 * r * r)), 0.75 / r * (1 - squares / (r * r))
+    np.fill_diagonal(same, 0.0)
+    np.fill_diagonal(along, 0.0)
+    count = len(x)
+    mobility = (np.einsum("i,ij,ab->iajb", 1 / radii_m, np.eye(count), np.eye(3)) + np.einsum("ij,ab->iajb", same, np.eye(3))
+                + np.einsum("ij,ija,ijb->iajb", along, unit, unit)).reshape(3 * count, 3 * count)
+    arm = x - centre
+    # 每个粒子的速度 = 平移 + 角速度 × 它离中心的位置
+    as_one = np.concatenate([np.tile(np.eye(3), (count, 1, 1)), np.cross(np.eye(3)[None], arm[:, None, :]).transpose(0, 2, 1)],
+                            axis=2).reshape(3 * count, 6)
+    motion = np.linalg.solve(as_one.T @ np.linalg.solve(mobility, as_one), as_one.T @ force.ravel())
+    return motion[:3], motion[3:]
+
+
+def fitted_turn(x, weights, velocity):
+    """最接近这些速度的“平移 + 转动”里的角速度（按 weights 加权的最小二乘，绕按 weights 加权的中心；同 interaction_force 里的拟合）。"""
+    arm = x - np.average(x, axis=0, weights=weights)
+    relative = velocity - np.average(velocity, axis=0, weights=weights)
+    inertia = (weights[:, None, None] * ((arm**2).sum(axis=1)[:, None, None] * np.eye(3) - arm[:, :, None] * arm[:, None, :])).sum(axis=0)
+    return np.linalg.pinv(inertia) @ (weights[:, None] * np.cross(arm, relative)).sum(axis=0)
+
+
+def turn(flow_json, site_json, out_dir):
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    settings, site = json.loads(Path(flow_json).read_text()), json.loads(Path(site_json).read_text())
+    out_dir, rules = Path(out_dir), settings["turn"]
+    out_dir.mkdir(parents=True, exist_ok=False)
+    began = time.perf_counter()
+    bond_gap_m = f10ag.load_pretrain_policy(Path(site["simulator_root"]))["adhesion"]["range_m"]
+    batch = settings["batches"][rules["batch"]]
+    plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+    names = ("case", "particles", "block_particles", "diameter_um", "turn_over_rigid", "uniform_difference", "paired_extra_over_force",
+             "ceiling_turn_over_free", "ceiling_tilt_extra_over_force")
+    rows = {name: [] for name in names}
+    upright, level = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+    for k in range(len(plans["seed"])):
+        scene = drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"])
+        x, a = scene.positions_m[scene.inside], scene.start["radii_m"][scene.inside]
+        gap = np.linalg.norm(x[:, None] - x[None], axis=2) - a[:, None] - a[None]
+        np.fill_diagonal(gap, np.inf)
+        label = connected_components(csr_matrix(gap < bond_gap_m), directed=False)[1]
+        largest = label == np.bincount(label).argmax()
+        x, a, bonded = x[largest], a[largest], (gap < bond_gap_m)[largest][:, largest]
+        centre = np.average(x, axis=0, weights=a)
+        arm = x - centre
+
+        def moved(force, turning, walls=None):
+            """(各粒子的速度 × 6π × 黏度, 附加力)：阻力半径用接触半径。"""
+            extra = interaction_force(x, force, a, a, walls, bond_gap_m, turning)
+            return (force + extra) / a[:, None], extra
+
+        spin = a[:, None] * np.cross(upright, arm)                                   # 每个粒子各受各的时，正好让块绕竖直轴转 1 弧度每秒
+        exact = rigid_motion(x, a, spin, centre)[1] @ upright
+        turned = [fitted_turn(x, a, moved(spin, turning)[0]) @ upright / exact for turning in (False, True)]
+        even = np.tile(1e-12 * level, (len(x), 1))                                   # 每个粒子 1 pN，横着拉
+        mean = [np.average(moved(even, turning)[0], axis=0, weights=a) @ even[0] for turning in (False, True)]
+        first, second = np.nonzero(np.triu(bonded))
+        pushed = np.zeros_like(x)
+        along = (x[first] - x[second]) / np.linalg.norm(x[first] - x[second], axis=1, keepdims=True)
+        np.add.at(pushed, first, rules["pair_force_pN"] * 1e-12 * along)
+        np.add.at(pushed, second, -rules["pair_force_pN"] * 1e-12 * along)
+        paired = [np.linalg.norm(moved(pushed, turning)[1], axis=1).max() / (rules["pair_force_pN"] * 1e-12) for turning in (False, True)]
+        ceiling = (upright[None], np.array([(x[:, 2] + a).max() + 1e-9]))            # 块的顶上加一面平壁，块靠着它
+        under = fitted_turn(x, a, moved(spin, True, ceiling)[0]) @ upright / exact
+        tilt = a[:, None] * np.cross(level, arm)
+        tilted = np.linalg.norm(moved(tilt, True, ceiling)[1], axis=1).max() / np.linalg.norm(tilt, axis=1).max()
+        gaps = loosen.surface_gaps(scene.positions_m * 1e6, scene.start["radii_m"] * 1e6)
+        diameter = loosen.state(scene.positions_m * 1e6, gaps, scene.inside, scene.bubbles)[3]
+        for name, value in zip(names, (k, int(scene.inside.sum()), int(largest.sum()), diameter, turned, mean[1] / mean[0] - 1, paired,
+                                       under / turned[1], tilted)):
+            rows[name].append(value)
+        print(f"start {k}: block {int(largest.sum())}/{int(scene.inside.sum())} particles, turn ÷ rigid {turned[0]:.2f} -> {turned[1]:.2f}, "
+              f"uniform {mean[1] / mean[0] - 1:+.4f}, paired {paired[0]:.1e} {paired[1]:.1e}, ceiling {under / turned[1]:.2f}, tilt {tilted:.1e}", flush=True)
+    # 用时：粒子最多的那个起点的全部粒子
+    batch = settings["batches"][rules["timing_batch"]]
+    plans = np.load(Path(batch["plans_dir"]) / "PLANS.npz")
+    scenes = [drag.Scene(site, Path(batch["data_dir"]), plans, k, settings["trap"]) for k in range(len(plans["seed"]))]
+    scene = max(scenes, key=lambda one: len(one.positions_m))
+    x, a = scene.positions_m, scene.start["radii_m"]
+    walls = chip.load_cavity(Path(site["simulator_root"]), scene.cfg["chip"]["apparatus"]).lumen.trunk_walls()
+    force = np.random.default_rng(0).normal(0.0, 1e-11, x.shape)
+    took = []
+    for turning in (False, True):
+        laps = []
+        for _ in range(settings["timing_repeats"]):
+            lap = time.perf_counter()
+            interaction_force(x, force, a, a, walls, bond_gap_m, turning)
+            laps.append(time.perf_counter() - lap)
+        took.append(1e3 * float(np.median(laps)))
+    table = {name: np.array(values) for name, values in rows.items()}
+    np.savez_compressed(out_dir / "TURN.npz", **table)
+    (out_dir / "TURN.json").write_text(json.dumps(dict(
+        test="turning of a bonded block without time stepping", settings=settings, bond_gap_m=bond_gap_m, laws=["rpy_bonded", "rpy_bonded_turn"],
+        timing=dict(particles=int(len(x)), rpy_bonded_ms=took[0], rpy_bonded_turn_ms=took[1]),
+        seconds=round(time.perf_counter() - began, 1)), indent=1, ensure_ascii=False) + "\n")
+    low_high = lambda values: (float(np.min(values).round(3)), float(np.median(values).round(3)), float(np.max(values).round(3)))
+    print(len(table["case"]), "starts; block particles", table["block_particles"].min(), table["block_particles"].max(),
+          "\n turn ÷ rigid (min, median, max): rpy_bonded", low_high(table["turn_over_rigid"][:, 0]), "rpy_bonded_turn", low_high(table["turn_over_rigid"][:, 1]),
+          "\n uniform pull, mean velocity difference:", low_high(np.abs(table["uniform_difference"])),
+          "\n pair-cancelling forces, largest extra ÷ force:", table["paired_extra_over_force"].max(axis=0),
+          "\n ceiling: turn ÷ free", low_high(table["ceiling_turn_over_free"]), "; tilt extra ÷ force", table["ceiling_tilt_extra_over_force"].max(),
+          "\n timing:", len(x), "particles,", [round(v, 1) for v in took], "ms")
 
 
 def speeds(flow_json, site_json, out_dir):
@@ -277,4 +412,4 @@ def switching(flow_json, site_json, out_dir):
 
 
 if __name__ == "__main__":
-    dict(speeds=speeds, detach=detach, switching=switching)[sys.argv[1]](*sys.argv[2:])
+    dict(speeds=speeds, detach=detach, switching=switching, turn=turn)[sys.argv[1]](*sys.argv[2:])

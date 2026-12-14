@@ -121,6 +121,20 @@
   "rpyb": {
    "cluster_drag": "rpy_bonded"
   },
-  "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。body = 现状（整团阻力，粒子的阻力半径取组内各泡半径之和）；contact_body = 只做方案的 1a（粒子的阻力半径用接触半径）；contact_rpy = 1a + 1b（再把整团阻力换成粒子间流体相互影响）；rpy = 只做 1b，多算这一种是为了把 1a、1b 各自的作用分开。contact_rpyb、rpyb：cluster_drag = rpy_bonded：粒子间流体相互影响，另把粘在一起（表面相隔不到粘力的作用范围）的一块粒子在算水流时当成不变形的一块——只有整块受的合力带起水流，壁顶住的那一份不算，算出来的附加力整块加起来再按各粒子自己的阻力分回去（方案第 1b 步第 2 处近似的处理；名字里写成 rpyb）。"
+  "contact_rpyb_adh0": {
+   "cluster_drag": "rpy_bonded",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0.0
+  },
+  "contact_rpybt": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact"
+  },
+  "contact_rpybt_adh0": {
+   "cluster_drag": "rpy_bonded_turn",
+   "particle_drag": "contact",
+   "adhesion_force_N": 0.0
+  },
+  "use": "每一种算法另外改的仿真设置（盖在起点那条运行自己的仿真设置上）。body = 现状（整团阻力，粒子的阻力半径取组内各泡半径之和）；contact_body = 只做方案的 1a（粒子的阻力半径用接触半径）；contact_rpy = 1a + 1b（再把整团阻力换成粒子间流体相互影响）；rpy = 只做 1b，多算这一种是为了把 1a、1b 各自的作用分开。contact_rpyb、rpyb：cluster_drag = rpy_bonded：粒子间流体相互影响，另把粘在一起（表面相隔不到粘力的作用范围）的一块粒子在算水流时当成不变形的一块——只有整块受的合力带起水流，壁顶住的那一份不算，算出来的附加力整块加起来再按各粒子自己的阻力分回去（方案第 1b 步第 2 处近似的处理；名字里写成 rpyb）。contact_rpyb_adh0、contact_rpybt、contact_rpybt_adh0（2026-12-14，调整清单）：…_adh0 = 另写 adhesion_force_N = 0，粒子之间的粘力取 0（盖过起点那条运行自己记的粘力；“粘成一块”仍按表面相隔不到粘力的作用范围 0.2 微米来认）；contact_rpybt… = cluster_drag 换成 rpy_bonded_turn：粘成的一块连转动也按不变形的一块算（清单 A3）。"
  }
 }
