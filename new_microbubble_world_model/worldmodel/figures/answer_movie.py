@@ -74,8 +74,8 @@ def pick_plain_run(data, summary, test, stem, camera):
 
 
 def ellipse(ax, numbers, weight, rim):
-    """模型答的一个团：橙色椭圆，下面垫白边。"""
-    ax.add_patch(Ellipse(numbers[:2], numbers[3], numbers[4], angle=numbers[5], fill=False, edgecolor=SLOT, lw=weight,
+    """模型答的一个团：橙色椭圆，下面垫白边。返回画上去的椭圆。"""
+    return ax.add_patch(Ellipse(numbers[:2], numbers[3], numbers[4], angle=numbers[5], fill=False, edgecolor=SLOT, lw=weight,
                          path_effects=[patheffects.Stroke(linewidth=weight + rim, foreground="white"), patheffects.Normal()]))
 
 

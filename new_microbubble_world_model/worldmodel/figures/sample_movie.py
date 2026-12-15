@@ -58,16 +58,24 @@ LEGEND_ALPHA = 0.65  # 图例下面的白底有多不透明（1 = 完全盖住�
 TEXT_PT = 7.0  # a、b 里的字（图例、时刻、比例尺的长度）的字号：和 d 里纵轴、横轴的名字一样大
 
 
-def follow(data, seed, steps):
-    """跟着一条运行里起始画面最大的那个团：返回每一步它在 data（dataset_main_clump.npz）里是第几行；跟不满 steps 步时返回 None。"""
+def follow(data, seed, steps, again=False):
+    """跟着一条运行里起始画面最大的那个团：返回每一步它在 data（dataset_main_clump.npz）里是第几行；跟不满 steps 步时返回 None。
+    again 为真时不返回 None：跟不上了（这一步以后它找不到了，或者这一步的样本里没有它）就从那以后改跟当时画面里最大的团；
+    它找不到的那一步照样记下（那一行的 after_mask 第 0 个是假），画面里没有团的步记 −1。"""
     rows, ident, track = np.flatnonzero(data["seed"] == seed), None, []
     for step in range(steps):
         here = rows[data["step"][rows] == step]
-        here = here[data["clump"][here] == 0] if step == 0 else here[data["before_id"][here, 0] == ident]
-        if len(here) == 0 or not data["after_mask"][here[0], 0]:
-            return None
-        track.append(int(here[0]))
-        ident = data["after_id"][here[0], 0]
+        mine = here[data["clump"][here] == 0] if ident is None else here[data["before_id"][here, 0] == ident]
+        if again and len(mine) == 0:
+            mine = here[data["clump"][here] == 0]
+        if len(mine) == 0 or not data["after_mask"][mine[0], 0]:
+            if not again:
+                return None
+            track.append(int(mine[0]) if len(mine) else -1)
+            ident = None
+            continue
+        track.append(int(mine[0]))
+        ident = data["after_id"][mine[0], 0]
     return np.array(track)
 
 
