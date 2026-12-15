@@ -8,6 +8,9 @@ resistance() it reproduces (same pairs, coefficients and blocks) was removed wit
 HF/LF path on 2026-11-06 (user decision; last in commit 03e0701).
 """
 
+import math
+
+import numba
 import numpy as np
 
 BODY_LINK_OVER_SUM = 1.25           # centres closer than this times the sum of the two contact radii: same block
@@ -160,6 +163,40 @@ def body_drag_force(x, force, radii_m, drag_radii_m, walls=None):
     return drag[:, None] * added[block]
 
 
+@numba.njit(parallel=True, cache=True)
+def flow_velocity_pairs(x, a, driving):
+    """6 pi mu times the velocity (n x 3) of spheres at x (n x 3, m) with radii a (m) under the forces `driving`
+    (n x 3, N): each sphere's own term driving_i / a_i plus the flow set up by every other sphere, the
+    Rotne-Prager-Yamakawa sum written out in interaction_force's docstring.
+
+    One compiled loop over the pairs that adds as it goes (2026-12-15). Before, the same sum was written with dense
+    arrays (two n x n x 3 and about six n x n, some 170 MB for 1332 particles, rebuilt at every substep), and moving
+    those numbers took most of interaction_force's time. The formula is unchanged; the results differ from the dense
+    form by rounding only (the order of the additions).
+    The sum over j of one sphere runs in order inside one thread, so the result does not depend on the number of
+    Numba threads (set by the caller; batch runs use one).
+    """
+    n = x.shape[0]
+    out = np.empty((n, 3))
+    for i in numba.prange(n):
+        vx, vy, vz = driving[i, 0] / a[i], driving[i, 1] / a[i], driving[i, 2] / a[i]
+        for j in range(n):
+            if j == i:
+                continue
+            dx, dy, dz = x[i, 0] - x[j, 0], x[i, 1] - x[j, 1], x[i, 2] - x[j, 2]
+            d = math.sqrt(dx * dx + dy * dy + dz * dz)
+            r = max(d, a[i] + a[j])                     # closer than touching: taken as just touching
+            squares = a[i] * a[i] + a[j] * a[j]
+            same = 0.75 / r * (1.0 + squares / (3.0 * r * r))       # the part along f_j
+            along = 0.75 / r * (1.0 - squares / (r * r))            # the part along the line of centres
+            dot = (dx * driving[j, 0] + dy * driving[j, 1] + dz * driving[j, 2]) / d
+            vx += same * driving[j, 0] + along * dot * dx / d
+            vy += same * driving[j, 1] + along * dot * dy / d
+            vz += same * driving[j, 2] + along * dot * dz / d
+        out[i, 0], out[i, 1], out[i, 2] = vx, vy, vz
+    return out
+
+
 def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=None, turning=False, wall_strength=0.0,
                       channel_height_m=None):
     """Extra force (n x 3, N) that gives every particle the velocity it has when the flow set up by all the other
@@ -228,27 +265,18 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
     the channel is rectangular, the clusters lie against its ceiling and are no solid spheres, so K only gives
     how the slowing grows with size and s (drawn per run by the sample generator) carries the unknown strength.
     A loose cluster whose particles are not bonded is slowed particle by particle only.
-    Cost: grows with n^2 (dense n x n arrays), meant for grouped runs of up to about two thousand particles.
+    Cost: grows with n^2, in one compiled loop over the pairs (flow_velocity_pairs; no n x n arrays since
+    2026-12-15: the bonded pairs are found with a neighbour search). Meant for grouped runs of up to about two
+    thousand particles.
     """
-    x = np.asarray(x, dtype=float)
-    a = np.asarray(radii_m, dtype=float)
+    x = np.ascontiguousarray(x, dtype=float)
+    a = np.ascontiguousarray(radii_m, dtype=float)
     f = np.asarray(force, dtype=float)
-    apart = x[:, None, :] - x[None, :, :]
-    distance = np.linalg.norm(apart, axis=2)
-    np.fill_diagonal(distance, 1.0)
-    unit = apart / distance[:, :, None]
-    r = np.maximum(distance, a[:, None] + a[None, :])
-    squares = a[:, None] ** 2 + a[None, :] ** 2
-    same = 0.75 / r * (1 + squares / (3 * r * r))     # the part along f_j
-    along = 0.75 / r * (1 - squares / (r * r))        # the part along the line of centres
-    np.fill_diagonal(same, 0.0)
-    np.fill_diagonal(along, 0.0)
     drag = np.asarray(drag_radii_m, dtype=float)
 
     def flow_velocity(driving):
         # velocity times 6 pi mu: the particle's own term + the flow set up by every other particle
-        return (driving / a[:, None] + same @ driving
-                + np.einsum("ij,ij,ijk->ik", along, np.einsum("ijk,jk->ij", unit, driving), unit))
+        return flow_velocity_pairs(x, a, np.ascontiguousarray(driving))
 
     resting = None
     if walls is not None:
@@ -257,10 +285,18 @@ def interaction_force(x, force, radii_m, drag_radii_m, walls=None, bond_gap_m=No
     if bond_gap_m is not None:
         from scipy.sparse import csr_matrix
         from scipy.sparse.csgraph import connected_components
+        from scipy.spatial import cKDTree
 
-        bonded = distance - a[:, None] - a[None, :] < bond_gap_m
-        np.fill_diagonal(bonded, False)
-        block = connected_components(csr_matrix(bonded), directed=False)[1]
+        # The tree only narrows the search to pairs that can be bonded at all (no pair of surfaces closer than
+        # bond_gap_m has its centres further apart than this); the rule itself is evaluated on those pairs, in
+        # both orders of subtraction as the dense n x n form did, so the blocks are the same as before.
+        near = cKDTree(x).query_pairs((2 * a.max() + bond_gap_m) * (1 + 1e-9), output_type="ndarray")
+        i, j = near[:, 0], near[:, 1]
+        distance = np.linalg.norm(x[i] - x[j], axis=1)
+        bonded = (distance - a[i] - a[j] < bond_gap_m) | (distance - a[j] - a[i] < bond_gap_m)
+        i, j = i[bonded], j[bonded]
+        links = csr_matrix((np.ones(2 * len(i), bool), (np.concatenate([i, j]), np.concatenate([j, i]))), shape=(len(a), len(a)))
+        block = connected_components(links, directed=False)[1]
         block_drag = np.bincount(block, weights=drag)
         slow = None          # particle x 1: what the rigid motion of the particle's block is divided by
         if wall_strength:

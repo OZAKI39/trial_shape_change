@@ -40,6 +40,21 @@
 // 5. The same five gates with the pretraining-tier definitions (dual tolerance scaled with the
 //    force scale, correction = largest actual displacement), the same stop rule, then the
 //    CANDIDATE_COVERAGE check.
+// Narrow candidate list (2026-12-15, run switch "contact_candidates": "relative", argument relative_candidates;
+// off by default: the step is then the same as before bit for bit). The list of step 3 goes by the fastest bubble
+// of the whole field, so one fast bubble widens the list of every pair; in a cluster that moves as one most of
+// these pairs cannot meet, yet the QP solver has to carry all of them (the low-tone steps: 20 to 50 times more
+// rows than active contacts). With the switch on the list of step 3 stays as the safety list (ILLEGAL_INITIAL,
+// the gates and CANDIDATE_COVERAGE are evaluated on it as before), but only the rows that can meet by their own
+// relative free displacement are handed to the solver: a pair with gap <= R x |free_i - free_j| + 0.5R, a wall
+// row with gap <= R x |free_i| + 0.5R (free in units of R; a subset of the safety list). After each solve every
+// safety row that was left out is checked with the same linearized constraint, slack = R (B s + offset), against
+// the tolerance of the LOCAL_QP gate (slack >= -primal_violation_m); the violated rows are added and the QP is
+// solved again, warm-started by the solver as between steps. After three such refills that still leave a
+// violated row, the whole safety list is handed over, which is the QP of the switch-off step. The QP is strictly
+// convex (A is positive definite), so a solution of the narrow QP that satisfies every left-out row is the
+// solution of the full QP: the result differs from the switch-off step by the solver's precision only.
+// counts_out[4]: rows of the last QP solved in the step (0: none solved), counts_out[5]: refills in the step.
 // Only the implementation differs from the Python step: Eigen's sparse Cholesky instead of
 // SuperLU's LU (A is symmetric positive definite: same solution up to rounding).
 // Until 2026-11-06 step 4 used the frozen active-set QP and handed steps where it failed back to
@@ -278,6 +293,12 @@ SparseMatrix resistance(int n, const double* x, const double* radii, const doubl
     return A;
 }
 
+// A Status that a QP solver returns when it solved its problem
+bool qp_solved(int status) {
+    return status == STATUS_DAQP_SOLVED || status == STATUS_OSQP_SOLVED || status == STATUS_PROXQP_SOLVED ||
+           status == STATUS_QPALM_SOLVED;
+}
+
 // Largest per-bubble norm of scale * v (v of length 3n)
 double max_bubble_norm(const VectorXd& v, double scale) {
     double best = 0.0;
@@ -324,8 +345,11 @@ int contact_ldp(int n, int m, const double* M, const double* d, const int* guess
 // One contact step. x, force and positions_out are n x 3 arrays (row major, metres and newtons).
 // gates_out[0..5]: LOCAL_QP_PASS, TRUE_GEOMETRY_PASS, TRUE_GAP_COMPLEMENTARITY_PASS,
 // CONTACT_REACTION_BALANCE_PASS, CONTACT_CORRECTION, CANDIDATE_COVERAGE (1 pass, 0 fail,
-// -1 not evaluated). counts_out[0..3]: candidate pairs (walls included), active pairs (reaction above
-// dual_negative_N, walls included), linearizations, active wall contacts. n_walls, wall_normals (n_walls x 3),
+// -1 not evaluated). counts_out[0..5]: candidate pairs (walls included), active pairs (reaction above
+// dual_negative_N, walls included), linearizations, active wall contacts, rows of the last QP solved in the step
+// (0 when none was solved; without relative_candidates the candidate pairs), refills of the narrow list (0 without
+// relative_candidates). relative_candidates: 1 hands the solver the narrow list (see the top of this file), 0 every
+// candidate row as before. n_walls, wall_normals (n_walls x 3),
 // wall_offsets (n_walls): the walls (struct Walls; 0 walls: none). Warm start of DAQP: warm_pairs (warm_count pairs i, j; j < 0 a wall)
 // in; active_pairs_out (room for every pair) and *active_count_out out, the pairs active in the
 // last DAQP solve of this step (*active_count_out = -1 when DAQP was not called);
@@ -342,10 +366,11 @@ int contact_step(int n, const double* x, const double* force, const double* radi
                  double radius, double zeta, double dt, int n_walls, const double* wall_normals, const double* wall_offsets,
                  const Policy* p, double* positions_out, int* gates_out, int* counts_out,
                  const int* warm_pairs, int warm_count, int* active_pairs_out, int* active_count_out,
-                 int* iterations_out, void* osqp, void* proxqp, void* qpalm, double* times_out, int* qp_info_out) {
+                 int* iterations_out, void* osqp, void* proxqp, void* qpalm, double* times_out, int* qp_info_out,
+                 int relative_candidates) {
     const int dim = 3 * n;
     for (int g = 0; g < 6; ++g) gates_out[g] = -1;
-    for (int c = 0; c < 4; ++c) counts_out[c] = 0;
+    for (int c = 0; c < 6; ++c) counts_out[c] = 0;
     for (int c = 0; c < 4; ++c) times_out[c] = 0.0;
     const Walls walls{n_walls, wall_normals, wall_offsets};
     for (int c = 0; c < 3; ++c) qp_info_out[c] = -1;
@@ -375,6 +400,17 @@ int contact_step(int n, const double* x, const double* force, const double* radi
     for (int k = 0; k < m; ++k)
         if (initial.gap_m[k] < -p->hard_geometry_m) return STATUS_ILLEGAL_INITIAL;
 
+    // Rows handed to the QP solver: every candidate row, or with relative_candidates the rows that can meet by
+    // their own relative free displacement (the narrow list; rows found violated after a solve are added below)
+    std::vector<char> handed(m, 1);
+    if (relative_candidates) {
+        for (int k = 0; k < m; ++k) {
+            Eigen::Vector3d approach = free.segment<3>(3 * pi[k]);
+            if (pj[k] >= 0) approach -= free.segment<3>(3 * pj[k]);
+            handed[k] = initial.gap_m[k] <= radius * approach.norm() + 0.5 * radius;
+        }
+    }
+
     // Linearize at q, solve, check the gates; again at the new point while only geometry fails
     const VectorXd x0 = Eigen::Map<const VectorXd>(x, dim);
     VectorXd q = x0, s, lam, y;
@@ -383,20 +419,17 @@ int contact_step(int n, const double* x, const double* force, const double* radi
     for (int bubble = 0; bubble < n; ++bubble)
         force_max = std::max(force_max, Eigen::Map<const Eigen::Vector3d>(force + 3 * bubble).norm());
     int iteration = 0;
-    for (; iteration < p->max_sequential_qp; ++iteration) {
-        const Constraints B = candidate_geometry(q.data(), pi, pj, radii, walls);
-        const VectorXd offset = (Eigen::Map<const VectorXd>(B.gap_m.data(), m) + B.apply(x0 - q)) / radius;
-        const VectorXd free_slack = B.apply(free) + offset;
-        if (free_slack.minCoeff() >= 0) {
-            s = free;
-            lam = VectorXd::Zero(m);
-            status = STATUS_UNCONSTRAINED;
-        } else if (osqp != nullptr) {
+    // The QP of one linearization for the rows W with offsets w_offset (every candidate row, or the rows handed
+    // over with relative_candidates): min 1/2 s'As - b's, W s + w_offset >= 0. Writes the displacement and the
+    // multipliers of these rows and returns the solver's Status (qp_solved() tells whether it solved the QP).
+    const auto solve_rows = [&](const Constraints& W, const VectorXd& w_offset, VectorXd& s_out, VectorXd& lam_out) -> int {
+        const int rows = W.size();
+        if (osqp != nullptr) {
 #ifdef CONTACT_WITH_OSQP
-            // The same QP in sparse form (P = A, C = B), solved by OSQP; see osqp_contact_solver.h
+            // The same QP in sparse form (P = A, C = W), solved by OSQP; see osqp_contact_solver.h
             OsqpContactInfo info;
-            const int code = static_cast<OsqpContactSolver*>(osqp)->solve(A, b, B.i, B.j, B.nx, B.ny, B.nz, offset,
-                                                                         s, lam, info);
+            const int code = static_cast<OsqpContactSolver*>(osqp)->solve(A, b, W.i, W.j, W.nx, W.ny, W.nz, w_offset,
+                                                                         s_out, lam_out, info);
             times_out[0] += info.build_s;
             times_out[1] += info.setup_s;
             times_out[2] += info.update_s;
@@ -405,18 +438,14 @@ int contact_step(int n, const double* x, const double* force, const double* radi
             qp_info_out[1] = code;
             qp_info_out[2] = info.polish;
             *iterations_out += info.iterations;
-            if (code != OSQP_SOLVED) {
-                for (int a = 0; a < dim; ++a) positions_out[a] = x[a];
-                return STATUS_OSQP_NOT_SOLVED;
-            }
-            status = STATUS_OSQP_SOLVED;
+            return code == OSQP_SOLVED ? STATUS_OSQP_SOLVED : STATUS_OSQP_NOT_SOLVED;
 #endif
         } else if (proxqp != nullptr) {
 #ifdef CONTACT_WITH_PROXQP
             // The same sparse QP solved by ProxQP; see proxqp_contact_solver.h
             ProxqpContactInfo info;
-            const int solved = static_cast<ProxqpContactSolver*>(proxqp)->solve(A, b, B.i, B.j, B.nx, B.ny, B.nz,
-                                                                               offset, s, lam, info);
+            const int solved = static_cast<ProxqpContactSolver*>(proxqp)->solve(A, b, W.i, W.j, W.nx, W.ny, W.nz,
+                                                                               w_offset, s_out, lam_out, info);
             times_out[0] += info.build_s;
             times_out[1] += info.setup_s;
             times_out[2] += info.update_s;
@@ -424,18 +453,14 @@ int contact_step(int n, const double* x, const double* force, const double* radi
             qp_info_out[0] = info.rebuilt;
             qp_info_out[1] = info.status;
             *iterations_out += info.iterations;
-            if (!solved) {
-                for (int a = 0; a < dim; ++a) positions_out[a] = x[a];
-                return STATUS_PROXQP_NOT_SOLVED;
-            }
-            status = STATUS_PROXQP_SOLVED;
+            return solved ? STATUS_PROXQP_SOLVED : STATUS_PROXQP_NOT_SOLVED;
 #endif
         } else if (qpalm != nullptr) {
 #ifdef CONTACT_WITH_QPALM
             // The same sparse QP solved by QPALM; see qpalm_contact_solver.h
             QpalmContactInfo info;
-            const int code = static_cast<QpalmContactSolver*>(qpalm)->solve(A, b, B.i, B.j, B.nx, B.ny, B.nz, offset,
-                                                                           s, lam, info);
+            const int code = static_cast<QpalmContactSolver*>(qpalm)->solve(A, b, W.i, W.j, W.nx, W.ny, W.nz, w_offset,
+                                                                           s_out, lam_out, info);
             times_out[0] += info.build_s;
             times_out[1] += info.setup_s;
             times_out[2] += info.update_s;
@@ -443,33 +468,29 @@ int contact_step(int n, const double* x, const double* force, const double* radi
             qp_info_out[0] = info.rebuilt;
             qp_info_out[1] = code;
             *iterations_out += info.iterations;
-            if (code != QPALM_SOLVED) {
-                for (int a = 0; a < dim; ++a) positions_out[a] = x[a];
-                return STATUS_QPALM_NOT_SOLVED;
-            }
-            status = STATUS_QPALM_SOLVED;
+            return code == QPALM_SOLVED ? STATUS_QPALM_SOLVED : STATUS_QPALM_NOT_SOLVED;
 #endif
         } else {
             const auto build_start = Clock::now();
-            // min 1/2 s'As - b's, B s + offset >= 0 in least-distance form, from the sparse
+            // min 1/2 s'As - b's, W s + offset >= 0 in least-distance form, from the sparse
             // factor A = P' L L' P (P: Eigen's fill-reducing permutation): z = L' P s,
-            // z0 = L^-1 P b, M = B P' L^-T, w = z - z0, d = -offset - M z0; DAQP solves
+            // z0 = L^-1 P b, M = W P' L^-T, w = z - z0, d = -offset - M z0; DAQP solves
             // min 1/2 |w|^2, M w >= d, then s = P' L^-T (w + z0). The multipliers are the QP's.
-            // Mt = M' (dim x m, column-major), whose storage is M row-major as DAQP takes it.
-            MatrixXd Mt = MatrixXd::Zero(dim, m);
-            for (int k = 0; k < m; ++k) B.row_into(k, Mt.col(k).data());
+            // Mt = M' (dim x rows, column-major), whose storage is M row-major as DAQP takes it.
+            MatrixXd Mt = MatrixXd::Zero(dim, rows);
+            for (int k = 0; k < rows; ++k) W.row_into(k, Mt.col(k).data());
             Mt = factor.permutationP() * Mt;
             factor.matrixL().solveInPlace(Mt);
             VectorXd z0 = factor.permutationP() * b;
             factor.matrixL().solveInPlace(z0);
-            const VectorXd d = -offset - Mt.transpose() * z0;
+            const VectorXd d = -w_offset - Mt.transpose() * z0;
             // pair (i, j): i n + j; wall row (i, -1 - w): n n + i walls + w
             const auto key = [n, &walls](int i, int j) {
                 return j >= 0 ? static_cast<size_t>(i) * n + j
                               : static_cast<size_t>(n) * n + static_cast<size_t>(i) * walls.count + (-1 - j);
             };
             std::vector<char> previous(static_cast<size_t>(n) * n + static_cast<size_t>(n) * walls.count, 0);
-            if (*active_count_out >= 0) {  // a second linearization: start from this step's solve
+            if (*active_count_out >= 0) {  // a later solve of this step: start from this step's last solve
                 for (int k = 0; k < *active_count_out; ++k)
                     previous[key(active_pairs_out[2 * k], active_pairs_out[2 * k + 1])] = 1;
             } else {  // pairs are matched by bubble index; others (e.g. of a larger state) match none
@@ -477,32 +498,87 @@ int contact_step(int n, const double* x, const double* force, const double* radi
                     if (warm_pairs[2 * k] < n && warm_pairs[2 * k + 1] < n && -1 - warm_pairs[2 * k + 1] < walls.count)
                         previous[key(warm_pairs[2 * k], warm_pairs[2 * k + 1])] = 1;
             }
-            std::vector<int> guess(m), active(m);
-            for (int k = 0; k < m; ++k) guess[k] = previous[key(pi[k], pj[k])];
+            std::vector<int> guess(rows), active(rows);
+            for (int k = 0; k < rows; ++k) guess[k] = previous[key(W.i[k], W.j[k])];
             VectorXd w(dim);
-            lam.resize(m);
+            lam_out.resize(rows);
             int iterations = p->max_iterations;
             times_out[0] += seconds_since(build_start);
             const auto solve_start = Clock::now();
-            const int code = contact_ldp(dim, m, Mt.data(), d.data(), guess.data(), &iterations,
-                                         w.data(), lam.data(), active.data());
+            const int code = contact_ldp(dim, rows, Mt.data(), d.data(), guess.data(), &iterations,
+                                         w.data(), lam_out.data(), active.data());
             times_out[3] += seconds_since(solve_start);
             VectorXd v = w + z0;
             factor.matrixU().solveInPlace(v);
-            s = factor.permutationPinv() * v;
+            s_out = factor.permutationPinv() * v;
             *iterations_out += iterations;
             *active_count_out = 0;
-            for (int k = 0; k < m; ++k) {
+            for (int k = 0; k < rows; ++k) {
                 if (!active[k]) continue;
-                active_pairs_out[2 * *active_count_out] = pi[k];
-                active_pairs_out[2 * *active_count_out + 1] = pj[k];
+                active_pairs_out[2 * *active_count_out] = W.i[k];
+                active_pairs_out[2 * *active_count_out + 1] = W.j[k];
                 ++*active_count_out;
             }
-            if (code != 0) {
-                for (int a = 0; a < dim; ++a) positions_out[a] = x[a];
-                return code == 1 ? STATUS_DAQP_ITERATION_LIMIT : STATUS_DAQP_FAILED;
+            return code == 0 ? STATUS_DAQP_SOLVED : code == 1 ? STATUS_DAQP_ITERATION_LIMIT : STATUS_DAQP_FAILED;
+        }
+        return STATUS_UNCONSTRAINED;  // a solver object of a back end this library was built without: not reached
+    };
+
+    for (; iteration < p->max_sequential_qp; ++iteration) {
+        const Constraints B = candidate_geometry(q.data(), pi, pj, radii, walls);
+        const VectorXd offset = (Eigen::Map<const VectorXd>(B.gap_m.data(), m) + B.apply(x0 - q)) / radius;
+        const VectorXd free_slack = B.apply(free) + offset;
+        if (free_slack.minCoeff() >= 0) {
+            s = free;
+            lam = VectorXd::Zero(m);
+            status = STATUS_UNCONSTRAINED;
+        } else {
+            // Solve with the rows handed over; with relative_candidates check the rows left out and refill
+            for (int refills = 0;;) {
+                const int rows = static_cast<int>(std::count(handed.begin(), handed.end(), 1));
+                if (rows == m) {  // every candidate row: the QP of the step as it was before the switch
+                    status = solve_rows(B, offset, s, lam);
+                } else if (rows == 0) {  // nothing handed over yet: the free displacement, checked below
+                    s = free;
+                    status = STATUS_UNCONSTRAINED;
+                } else {
+                    Constraints W;
+                    VectorXd w_offset(rows);
+                    for (int k = 0; k < m; ++k) {
+                        if (!handed[k]) continue;
+                        w_offset[W.size()] = offset[k];
+                        W.i.push_back(B.i[k]);
+                        W.j.push_back(B.j[k]);
+                        W.nx.push_back(B.nx[k]);
+                        W.ny.push_back(B.ny[k]);
+                        W.nz.push_back(B.nz[k]);
+                    }
+                    status = solve_rows(W, w_offset, s, lam);
+                }
+                if (rows > 0) {
+                    counts_out[4] = rows;
+                    if (!qp_solved(status)) {
+                        for (int a = 0; a < dim; ++a) positions_out[a] = x[a];
+                        return status;
+                    }
+                }
+                if (rows == m) break;
+                // The multipliers of the rows handed over, zero for the rest
+                const VectorXd lam_rows = lam;
+                lam = VectorXd::Zero(m);
+                for (int k = 0, row = 0; k < m && rows > 0; ++k)
+                    if (handed[k]) lam[k] = lam_rows[row++];
+                // Rows left out that this displacement would press in (same tolerance as the LOCAL_QP gate)
+                bool violated = false;
+                for (int k = 0; k < m; ++k) {
+                    if (handed[k] || radius * (B.row_dot(k, s.data()) + offset[k]) >= -p->primal_violation_m) continue;
+                    handed[k] = 1;
+                    violated = true;
+                }
+                if (!violated) break;
+                ++counts_out[5];
+                if (++refills > 3) std::fill(handed.begin(), handed.end(), 1);  // still violated: the whole list
             }
-            status = STATUS_DAQP_SOLVED;
         }
         y = x0 + radius * s;
         const Constraints By = candidate_geometry(y.data(), pi, pj, radii, walls);

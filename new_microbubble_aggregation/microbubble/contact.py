@@ -592,14 +592,22 @@ class CompiledContactStep:
     bubbles, the radius that sets its Stokes drag (the sum of the radii of the group's bubbles), while radii_m stays
     its contact radius. None (every run before that date): the drag goes by radii_m, same step bit for bit.
 
+    relative_candidates (2026-12-15, run switch "contact_candidates": "relative"; False: the step as before, bit for
+    bit): the candidate rows stay the safety list, but the QP solver is handed only the rows that can meet by their
+    own relative free displacement; rows left out that the solution would press in are added and the QP is solved
+    again (native/contact_step.cpp, "Narrow candidate list"). Every call also returns solver_candidate_count (rows
+    of the last QP solved in the step; 0 when none was solved; without the switch the candidate rows) and
+    candidate_refill_rounds (how many times rows were added and the QP solved again; 0 without the switch).
+
     export_qp() hands out the QP of a step (A, b, the candidate rows and their gaps) without solving it.
     """
 
-    def __init__(self, library, policy, qp_solver="daqp", walls=None):
+    def __init__(self, library, policy, qp_solver="daqp", walls=None, relative_candidates=False):
         import ctypes
 
         self.policy = policy
         self.qp_solver = qp_solver
+        self.relative_candidates = bool(relative_candidates)
         # Channel walls as hard contacts (2026-11-13): (outward unit normals, k x 3; offsets, k), the fluid side
         # n . x <= offset (geometry.YChannel.trunk_walls); None: no walls, as before.
         normals, offsets = walls if walls is not None else (np.zeros((0, 3)), np.zeros(0))
@@ -645,10 +653,11 @@ class CompiledContactStep:
             ctypes.c_void_p,  # the QPALM solver of this object, None otherwise
             doubles,          # times of the step's QP (4)
             ints,             # OSQP set-up/update, status, polish (3)
+            ctypes.c_int,     # 1: the narrow candidate list goes to the solver (relative_candidates)
         ]
         self.lib.contact_step.restype = ctypes.c_int
         self.gates = np.zeros(6, dtype=np.int32)
-        self.counts = np.zeros(4, dtype=np.int32)
+        self.counts = np.zeros(6, dtype=np.int32)
         self.times = np.zeros(4)
         self.qp_info = np.zeros(3, dtype=np.int32)
         self.active_pairs = np.zeros((0, 2), dtype=np.int32)  # warm start (pairs i < j)
@@ -706,6 +715,7 @@ class CompiledContactStep:
             len(self.wall_offsets), self.wall_normals, self.wall_offsets, self.c_policy, positions, self.gates, self.counts,
             self.active_pairs, len(self.active_pairs), active, ctypes.byref(active_count),
             ctypes.byref(iterations), self.osqp, self.proxqp, self.qpalm, self.times, self.qp_info,
+            int(self.relative_candidates),
         )
         status = CONTACT_STATUS[code]
         self.iterations += iterations.value
@@ -728,6 +738,8 @@ class CompiledContactStep:
             active_count=int(self.counts[1]),
             candidate_count=int(self.counts[0]),
             wall_active_count=int(self.counts[3]),
+            solver_candidate_count=int(self.counts[4]),
+            candidate_refill_rounds=int(self.counts[5]),
             solver_iterations=int(iterations.value),
             qp_build_s=float(self.times[0]),
             qp_setup_s=float(self.times[1]),

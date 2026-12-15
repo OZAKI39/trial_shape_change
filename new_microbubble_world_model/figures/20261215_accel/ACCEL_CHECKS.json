@@ -1,0 +1,437 @@
+{
+ "counts": {
+  "seeds": [
+   48,
+   512
+  ],
+  "small_cluster_count_before": [
+   2,
+   64
+  ],
+  "small_cluster_count_now": [
+   2,
+   24
+  ],
+  "large_bubbles_same_in_every_seed": true,
+  "before": {
+   "largest_run_bubbles": 42744,
+   "largest_run_seed": 132,
+   "largest_run_particles": 2669,
+   "runs_over_20000_bubbles": 10,
+   "clusters_per_run_median": 14.0,
+   "clusters_per_run_p90": 45.69999999999999,
+   "runs_with_at_least_4_clusters": 453,
+   "estimated_core_hours": 175.38020715705713
+  },
+  "now": {
+   "largest_run_bubbles": 17471,
+   "largest_run_seed": 132,
+   "largest_run_particles": 1090,
+   "runs_over_20000_bubbles": 0,
+   "clusters_per_run_median": 10.0,
+   "clusters_per_run_p90": 21.0,
+   "runs_with_at_least_4_clusters": 451,
+   "estimated_core_hours": 71.42533664234645
+  }
+ },
+ "flow_sum": {
+  "particles": 1332,
+  "seed": 84,
+  "wall_strength": 0.4817734797448518,
+  "largest_difference_over_largest_value": 2.3758341484341405e-15,
+  "largest_difference_per_particle": 9.518837733642457e-15,
+  "before_ms": {
+   "first_call": 103.31711900016671,
+   "median": 100.41372450018571,
+   "fastest": 99.22000799997477
+  },
+  "after_ms": {
+   "first_call": 81.65739800006122,
+   "median": 15.70619400013129,
+   "fastest": 15.572764999888022
+  },
+  "times_faster": 6.3932563483773555
+ },
+ "resume": {
+  "killed_in_steps": [
+   6,
+   20
+  ],
+  "files": {
+   "samples.npz": {
+    "arrays": 24,
+    "same_names": true,
+    "different": []
+   },
+   "knobs.npz": {
+    "arrays": 36,
+    "same_names": true,
+    "different": []
+   },
+   "trajectory.npz": {
+    "arrays": 3,
+    "same_names": true,
+    "different": []
+   },
+   "objects.npz": {
+    "arrays": 21,
+    "same_names": true,
+    "different": []
+   }
+  },
+  "whole": {
+   "seed": 64,
+   "particles": 123,
+   "steps_done": 30,
+   "status": "PASS",
+   "resumes": 0,
+   "checkpoint_s": 0.2079233990029934,
+   "seconds": {
+    "prepare": 1.640213383000173,
+    "simulate": 39.27494319600282,
+    "camera_and_samples": 10.610310201996981
+   },
+   "steps_by_class": [
+    10,
+    18,
+    2
+   ],
+   "leftover_checkpoint": false
+  },
+  "cut": {
+   "seed": 64,
+   "particles": 123,
+   "steps_done": 30,
+   "status": "PASS",
+   "resumes": 2,
+   "checkpoint_s": 0.21255347700025595,
+   "seconds": {
+    "prepare": 5.008071202999872,
+    "simulate": 39.37327208700026,
+    "camera_and_samples": 10.65763832499988
+   },
+   "steps_by_class": [
+    10,
+    18,
+    2
+   ],
+   "leftover_checkpoint": false
+  },
+  "identical": true
+ },
+ "candidates": [
+  {
+   "case": "seed36_step04",
+   "tone_MHz": 0.3,
+   "particles": 334,
+   "arms": {
+    "off": {
+     "step_seconds": 64.26524614499976,
+     "contact_ms_per_substep": 260.29525475122506,
+     "pairs_to_solver_mean": 18740.33830845771,
+     "wide_list_mean": 18740.33830845771,
+     "pressing_pairs_mean": 677.2288557213931,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 201,
+      "CONTACT_REACTION_BALANCE_PASS": 201,
+      "LOCAL_QP_PASS": 8,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 200,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      666.6791783682361,
+      607.8243620574582,
+      359.38349517520504,
+      129.56606677337442
+     ],
+     "clusters_lost": [
+      false,
+      true,
+      true,
+      true
+     ]
+    },
+    "on": {
+     "step_seconds": 26.087298916999316,
+     "contact_ms_per_substep": 88.84300771102905,
+     "pairs_to_solver_mean": 4207.366972477064,
+     "wide_list_mean": 29651.380733944956,
+     "pressing_pairs_mean": 690.394495412844,
+     "refill_rounds": 70,
+     "substeps_with_refill": 69,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 218,
+      "CONTACT_REACTION_BALANCE_PASS": 218,
+      "LOCAL_QP_PASS": 22,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 218,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      661.3291163354604,
+      990.2532385704892,
+      766.8506046515628,
+      403.51874418327316
+     ],
+     "clusters_lost": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "clusters_within": 1,
+     "clusters_compared": 4,
+     "cluster_move_difference": [
+      0.008024942440636108,
+      0.6291766180916579,
+      1.1337947205330372,
+      2.1143859980643906
+     ],
+     "particle_difference_end_um": {
+      "median": 84.45339024788757,
+      "largest": 1446.6968389160668
+     }
+    },
+    "off_repeat": {
+     "step_seconds": 114.33048362299996,
+     "contact_ms_per_substep": 529.5375868155417,
+     "pairs_to_solver_mean": 37590.23786407767,
+     "wide_list_mean": 37590.23786407767,
+     "pressing_pairs_mean": 713.4271844660194,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 206,
+      "CONTACT_REACTION_BALANCE_PASS": 206,
+      "LOCAL_QP_PASS": 29,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 206,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      615.8864134182808,
+      961.9228262977471,
+      646.5767545058994,
+      264.514513789271
+     ],
+     "clusters_lost": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "clusters_within": 1,
+     "clusters_compared": 4,
+     "cluster_move_difference": [
+      0.07618771756795477,
+      0.5825670807956455,
+      0.7991275703707073,
+      1.0415415886007913
+     ],
+     "particle_difference_end_um": {
+      "median": 91.82225363931643,
+      "largest": 1169.6724484620868
+     }
+    }
+   }
+  },
+  {
+   "case": "seed38_step04",
+   "tone_MHz": 2.75,
+   "particles": 793,
+   "arms": {
+    "off": {
+     "step_seconds": 29.071289595000053,
+     "contact_ms_per_substep": 18.281694584993602,
+     "pairs_to_solver_mean": 2606.39,
+     "wide_list_mean": 2606.39,
+     "pressing_pairs_mean": 1226.3,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 0,
+      "CONTACT_REACTION_BALANCE_PASS": 200,
+      "LOCAL_QP_PASS": 0,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 0,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      6.3289887335654775,
+      9.990864716233633,
+      4.372277152038604,
+      2.7696863285441986
+     ],
+     "clusters_lost": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "on": {
+     "step_seconds": 29.295861114999752,
+     "contact_ms_per_substep": 17.99144686999398,
+     "pairs_to_solver_mean": 2537.025,
+     "wide_list_mean": 2606.39,
+     "pressing_pairs_mean": 1226.3,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 0,
+      "CONTACT_REACTION_BALANCE_PASS": 200,
+      "LOCAL_QP_PASS": 0,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 0,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      6.328988735419191,
+      9.990864716165362,
+      4.372277153325592,
+      2.769686327963922
+     ],
+     "clusters_lost": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "clusters_within": 4,
+     "clusters_compared": 4,
+     "cluster_move_difference": [
+      2.9289254651558697e-10,
+      6.8333146677224354e-12,
+      2.943517441330061e-10,
+      2.0950990355364774e-10
+     ],
+     "particle_difference_end_um": {
+      "median": 2.6220925399314128e-08,
+      "largest": 6.160510315980134e-07
+     }
+    }
+   }
+  },
+  {
+   "case": "seed43_step01",
+   "tone_MHz": 0.5,
+   "particles": 278,
+   "arms": {
+    "off": {
+     "step_seconds": 39.79959597299967,
+     "contact_ms_per_substep": 181.68601006500467,
+     "pairs_to_solver_mean": 21953.155,
+     "wide_list_mean": 21953.155,
+     "pressing_pairs_mean": 492.125,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 200,
+      "CONTACT_REACTION_BALANCE_PASS": 200,
+      "LOCAL_QP_PASS": 7,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 200,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      665.1895885727695,
+      465.08721862250957,
+      1149.5683961163813,
+      878.4278952919366
+     ],
+     "clusters_lost": [
+      false,
+      false,
+      true,
+      true
+     ]
+    },
+    "on": {
+     "step_seconds": 13.432914406999771,
+     "contact_ms_per_substep": 50.20198066999001,
+     "pairs_to_solver_mean": 2948.615,
+     "wide_list_mean": 24221.025,
+     "pressing_pairs_mean": 397.66,
+     "refill_rounds": 95,
+     "substeps_with_refill": 82,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 200,
+      "CONTACT_REACTION_BALANCE_PASS": 200,
+      "LOCAL_QP_PASS": 5,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 200,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      667.5635678128691,
+      462.3256348927837,
+      351.6865451434786,
+      813.3528536710892
+     ],
+     "clusters_lost": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "clusters_within": 3,
+     "clusters_compared": 4,
+     "cluster_move_difference": [
+      0.003568876123261698,
+      0.005937776010927831,
+      0.6940707953249315,
+      0.074081255808959
+     ],
+     "particle_difference_end_um": {
+      "median": 177.77084806591458,
+      "largest": 1097.6555992520784
+     }
+    },
+    "off_repeat": {
+     "step_seconds": 40.950636889999714,
+     "contact_ms_per_substep": 178.75491922328163,
+     "pairs_to_solver_mean": 20424.52427184466,
+     "wide_list_mean": 20424.52427184466,
+     "pressing_pairs_mean": 472.4854368932039,
+     "refill_rounds": 0,
+     "substeps_with_refill": 0,
+     "gates_failing": {
+      "CANDIDATE_COVERAGE": 0,
+      "CONTACT_CORRECTION": 206,
+      "CONTACT_REACTION_BALANCE_PASS": 206,
+      "LOCAL_QP_PASS": 7,
+      "TRUE_GAP_COMPLEMENTARITY_PASS": 206,
+      "TRUE_GEOMETRY_PASS": 0
+     },
+     "cluster_move_um": [
+      721.0931338198908,
+      462.23460792846777,
+      507.43244601991637,
+      865.2667921366025
+     ],
+     "clusters_lost": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "clusters_within": 3,
+     "clusters_compared": 4,
+     "cluster_move_difference": [
+      0.08404152170671814,
+      0.006133496212797747,
+      0.5585887297056971,
+      0.014982565132406393
+     ],
+     "particle_difference_end_um": {
+      "median": 212.1678422192914,
+      "largest": 1076.4213755092144
+     }
+    }
+   }
+  }
+ ]
+}

@@ -26,6 +26,11 @@ cfg["simulation"] 里可以多写两项给大团加速用的（不写 = 和以�
     coupling_reuse   {"tolerance": …, "max_iterations": …, "factorisation_cost": …}：粒子之间联立求解不每个小步重新分解，留着旧分解迭代修正
                      （仿真器 forces.KeptFactorisation）；摘要里的 coupling_reuse 是它的记数
     force_threads    泡间距离、泡间力、联立方程组装用几个线程（仿真器说明：结果与线程数无关）
+cfg["simulation"] 里写了 contact_candidates 时原样交给仿真器（2026-12-15 起的运行开关；不写 = 和以前逐位相同）：
+    contact_candidates   "relative" = 接触步交给求解器的候选对按每对粒子自己的相对位移取（窄名单），解完以后把原来那份宽名单里
+                         没交出去的对查一遍，有被压进去的就补进名单重解（仿真器 native/contact_step.cpp）；每个小步的记录里多两个数：
+                         solver_candidate_count（最后一次求解交给求解器的对数）、candidate_refill_rounds（补了几轮）
+cfg["simulation"] 里写了 keep_step_records: true 时，仿真器每个小步的记录（sim/STEP_RECORDS.json）留着不删（对照用；平时只留平均用时）。
 
 force_model 不推进时间：交出仿真器在一条运行里算力用的那个对象（设置同 run），给它粒子位置就得到这一刻每个粒子受的力。
 """
@@ -101,7 +106,8 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name,
     仍是配置里的 save_every_steps × fixed_step_s（generate.py 的 in_parts 用更短的小步重算一步时用）。
 
     返回 (times_s, positions_m, summary)：存下来的各时刻、各时刻每个粒子的位置（帧 × 粒子 × 3）、这条运行的摘要
-    （是否跑完、停下的原因、每个仿真小步各部分平均用了几毫秒；开了 open_ends 时另有 particles_at_end）。
+    （是否跑完、停下的原因、每个仿真小步各部分平均用了几毫秒；contact_rows：接触步每个小步平均的候选对数 candidates、交给求解器
+    的对数 solver、真正顶着的对数 active，和一共补了几轮 refill_rounds；开了 open_ends 时另有 particles_at_end）。
     """
     root = Path(site["simulator_root"])
     sim = cfg["simulation"]
@@ -132,6 +138,8 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name,
             task[key] = sim[key]
     if "coupling_reuse" in sim:  # 给大团加速用的“旧分解 + 迭代修正”（仿真器的运行开关；不写 = 每个小步都重新分解，和以前逐位相同）
         task["coupling_reuse"] = sim["coupling_reuse"]
+    if "contact_candidates" in sim:  # 接触步交给求解器的候选对怎么取（仿真器 2026-12-15 起的运行开关；不写 = 和以前逐位相同）
+        task["contact_candidates"] = sim["contact_candidates"]
     context.response = particle_response(site, sim, start, source, context.physics)
     second = {}
     if "second_tone_Hz" in knobs:  # 有的段同时出第二个音调（仿真器 2026-12-14 起的运行开关；旋钮里没有它 = 和以前逐位相同）
@@ -150,18 +158,26 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name,
 
     with h5py.File(sim_dir / "trajectory.h5") as f5:
         times_s, positions_m = f5["time_s"][()], f5["positions_m"][()]
-    # 每步记录（几万行）只留平均用时，原文件删掉以免占盘；仿真器的 SUMMARY.json 和轨迹都留着
+    # 每步记录（几万行）只留平均用时，原文件删掉以免占盘（配置里写了 keep_step_records 时留着）；仿真器的 SUMMARY.json 和轨迹都留着
     records = json.loads((sim_dir / "STEP_RECORDS.json").read_text())
-    (sim_dir / "STEP_RECORDS.json").unlink()
+    if not sim.get("keep_step_records"):
+        (sim_dir / "STEP_RECORDS.json").unlink()
     parts = sorted({key for row in records for key in row["force_parts"]})
     step_ms = {} if not records else dict(  # 第一个小步就停下的运行没有记录
         forces=1e3 * float(np.mean([row["forces_s"] for row in records])),
         contact=1e3 * float(np.mean([row["contact_s"] for row in records])),
         **{key[:-2]: 1e3 * float(np.mean([row["force_parts"].get(key, 0.0) for row in records])) for key in parts})
+    # 接触步每个小步平均：宽名单里的候选对数、交给求解器的对数、真正顶着的对数；这一次计算里一共补了几轮（见本文件开头 contact_candidates）
+    contact_rows = {} if not records else dict(
+        candidates=float(np.mean([row["candidate_count"] for row in records])),
+        solver=float(np.mean([row["solver_candidate_count"] for row in records])),
+        active=float(np.mean([row["active_count"] for row in records])),
+        refill_rounds=int(sum(row["candidate_refill_rounds"] for row in records)))
     summary = dict(status=result["status"], reason=result["reason"], completed_s=result["completed_s"],
                    requested_s=result["requested_s"], accepted_steps=result["accepted_steps"], wall_s=result["wall_s"],
                    step_ms=step_ms, min_collective_singular_value=result["min_collective_singular_value"],
-                   steps_failing_gates=result["steps_failing_gates"], response=stats, coupling_reuse=result["coupling_reuse"])
+                   steps_failing_gates=result["steps_failing_gates"], response=stats, coupling_reuse=result["coupling_reuse"],
+                   contact_rows=contact_rows)
     if "particles_at_end" in result:
         summary["particles_at_end"] = result["particles_at_end"]
     return times_s, positions_m, summary

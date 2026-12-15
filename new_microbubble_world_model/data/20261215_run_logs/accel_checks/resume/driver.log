@@ -1,0 +1,74 @@
+WHOLE_START 11:43:26
+WHOLE_DONE 11:44:26
+data/20261215_run_scripts/accel_resume.sh: 第 19 行： 23888 已杀死               setsid $ONE $OUT/cut $SEED $((SEED + 1)) 1 >> $L/cut.log 2>&1
+KILLED_IN_STEP 6 11:44:42 steps_in_checkpoint=6 outputs_of_cut_step=2
+data/20261215_run_scripts/accel_resume.sh: 第 19 行： 24203 已杀死               setsid $ONE $OUT/cut $SEED $((SEED + 1)) 1 >> $L/cut.log 2>&1
+KILLED_IN_STEP 20 11:45:10 steps_in_checkpoint=20 outputs_of_cut_step=1
+CUT_DONE 11:45:26
+{
+ "killed_in_steps": [
+  6,
+  20
+ ],
+ "files": {
+  "samples.npz": {
+   "arrays": 24,
+   "same_names": true,
+   "different": []
+  },
+  "knobs.npz": {
+   "arrays": 36,
+   "same_names": true,
+   "different": []
+  },
+  "trajectory.npz": {
+   "arrays": 3,
+   "same_names": true,
+   "different": []
+  },
+  "objects.npz": {
+   "arrays": 21,
+   "same_names": true,
+   "different": []
+  }
+ },
+ "whole": {
+  "seed": 64,
+  "particles": 123,
+  "steps_done": 30,
+  "status": "PASS",
+  "resumes": 0,
+  "checkpoint_s": 0.2079233990029934,
+  "seconds": {
+   "prepare": 1.640213383000173,
+   "simulate": 39.27494319600282,
+   "camera_and_samples": 10.610310201996981
+  },
+  "steps_by_class": [
+   10,
+   18,
+   2
+  ],
+  "leftover_checkpoint": false
+ },
+ "cut": {
+  "seed": 64,
+  "particles": 123,
+  "steps_done": 30,
+  "status": "PASS",
+  "resumes": 2,
+  "checkpoint_s": 0.21255347700025595,
+  "seconds": {
+   "prepare": 5.008071202999872,
+   "simulate": 39.37327208700026,
+   "camera_and_samples": 10.65763832499988
+  },
+  "steps_by_class": [
+   10,
+   18,
+   2
+  ],
+  "leftover_checkpoint": false
+ },
+ "identical": true
+}

@@ -1,0 +1,35 @@
+{
+ "seeds": [
+  48,
+  512
+ ],
+ "small_cluster_count_before": [
+  2,
+  64
+ ],
+ "small_cluster_count_now": [
+  2,
+  24
+ ],
+ "large_bubbles_same_in_every_seed": true,
+ "before": {
+  "largest_run_bubbles": 42744,
+  "largest_run_seed": 132,
+  "largest_run_particles": 2669,
+  "runs_over_20000_bubbles": 10,
+  "clusters_per_run_median": 14.0,
+  "clusters_per_run_p90": 45.69999999999999,
+  "runs_with_at_least_4_clusters": 453,
+  "estimated_core_hours": 175.38020715705713
+ },
+ "now": {
+  "largest_run_bubbles": 17471,
+  "largest_run_seed": 132,
+  "largest_run_particles": 1090,
+  "runs_over_20000_bubbles": 0,
+  "clusters_per_run_median": 10.0,
+  "clusters_per_run_p90": 21.0,
+  "runs_with_at_least_4_clusters": 451,
+  "estimated_core_hours": 71.42533664234645
+ }
+}

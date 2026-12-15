@@ -1,0 +1,14 @@
+before/seed36_step04/off substeps 201
+  candidates: median 18008, p90 49838, max 56947; active: median 725, max 858; candidates / active (median of ratio, active > 0): 23.4
+  contact step: mean 252.0 ms, max 2157.8 ms; of it solver (build+setup+update+solve) 250.3 ms; forces 21.0 ms
+  rank correlation with candidate count: contact_s 0.89, qp_solve_s 0.89
+    third with fewest candidates: candidates 1445, active 531, contact 11.8 ms, qp solve 10.5 ms
+    third with middle candidates: candidates 15049, active 693, contact 224.4 ms, qp solve 221.3 ms
+    third with most candidates: candidates 39727, active 807, contact 520.0 ms, qp solve 513.8 ms
+before/seed43_step01/off substeps 200
+  candidates: median 24383, p90 36398, max 39615; active: median 506, max 622; candidates / active (median of ratio, active > 0): 48.9
+  contact step: mean 183.2 ms, max 885.6 ms; of it solver (build+setup+update+solve) 181.8 ms; forces 14.8 ms
+  rank correlation with candidate count: contact_s 0.91, qp_solve_s 0.91
+    third with fewest candidates: candidates 7437, active 524, contact 48.9 ms, qp solve 47.2 ms
+    third with middle candidates: candidates 24400, active 486, contact 194.0 ms, qp solve 190.6 ms
+    third with most candidates: candidates 34206, active 466, contact 308.7 ms, qp solve 304.0 ms

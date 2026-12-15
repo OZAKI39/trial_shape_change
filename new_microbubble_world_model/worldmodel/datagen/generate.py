@@ -23,7 +23,20 @@ configs/generator.json 上（做对比时用）；每条运行实际用的整份
     sim/             仿真器自己的输出（SUMMARY.json、trajectory.h5）；只有配置里没有 designed、整条运行一次算完时才有
     parts/step_XX/sim/   配置里有 designed 的运行一步一步交给仿真器（见下），每一步的输出各放一个文件夹，XX = 第几步；
                          这一步里有粒子离场、要接着算时，后面每一次的输出在 parts/step_XX_cYY/sim/（YY = 这一步里的第几次，从 1 数）
-已经有 RUN.json 的运行，成批跑时跳过（中断后可以接着跑）。
+    resume.pkl、resume_frames/   没算完的运行的存档（见下“断了接着算”）；RUN.json 写完以后删掉
+已经有 RUN.json 的运行，成批跑时跳过；没有 RUN.json 但有存档的运行从存档的那一步接着算；两样都没有的半截文件夹清掉重算。
+
+断了接着算（2026-12-15 起，“加快预训练数据生成的改动清单”改动 2；只有配置里有 designed、一步一步交给仿真器的运行）：
+每算完一步旋钮，in_parts 把这一刻的状态存进这条运行的文件夹。resume.pkl 是整份重写的一小份：下一步的序号、全部粒子的位置和
+还在不在场、相机对象（里面有画面噪声的随机数状态）、每次交给仿真器的记录、旋钮和动作表（设计步的那几行是算到那一步才填的）、
+声阱对着的粒子和这一段是不是沿用上一段的团、“画面里连着几步没有团”的计数、这条运行的种子和整份配置。resume_frames/step_XX.npz 是这一步里新出的画面和
+粒子位置（每步 5 张，第 0 步另带开始那一张），按步追加，不重写前面的；不压缩（带噪声的画面压不动，压一次要 0.4 秒左右，
+一步 5 张约 4.6 MB，运行算完就删）。两种文件都是先写到临时文件再改名，写到一半被打断不会
+留下坏文件。运行启动时起始状态和旋钮照旧按种子重新生成；文件夹里有存档、而且存档里记的种子和整份配置与这一次相同，就从存档的
+那一步接着算（没算完的那一步在 parts/ 里的输出先删掉：仿真器要求输出文件夹事先不存在），否则丢掉存档从头算。每一步本来就是
+单独交给仿真器的一次计算，只带粒子位置进去，所以接着算和不打断算出来的样本、旋钮、粒子位置逐个数相同。存档只在一步和一步
+之间，一步里面不存；续算过几次记在 RUN.json 的 simulation.resumes，存档一共用了多久记在 simulation.checkpoint_s。
+RUN.json 的 seconds 把各次启动的用时加在一起；被打断的那一步已经花掉的时间不在内（进程被杀掉时来不及记）。
 
 配置里有 designed 时（2026-12-14 起；datagen/designed.py），一条运行里随机步和设计步交叉出现（设计步占 0 成的运行全是随机步，
 也走这条路）。设计步的声阱要对着团此刻的位置，所以不能把全部旋钮抽好、一次交给仿真器：每一步之前停下，看此刻的画面和粒子位置，
@@ -53,6 +66,7 @@ import copy
 import json
 import multiprocessing
 import os
+import pickle
 import shutil
 import sys
 import time
@@ -63,6 +77,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[2]
 SINGLE_THREAD = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS")
+CHECKPOINT = "resume.pkl"                                   # 一条没算完的运行的存档（in_parts）
+CHECKPOINT_FRAMES = "resume_frames"                         # 存档里按步追加的画面和粒子位置
 
 
 def load(site_json, changes_json=None):
@@ -98,7 +114,7 @@ def one_run(site_json, out_dir, seed, steps=None, changes_json=None):
         cfg["knobs"]["steps_per_run"] = steps
     root = Path(site["simulator_root"])
     folder = Path(out_dir) / "runs" / f"run_{seed:06d}"
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)                     # 有存档的运行，文件夹已经在了
     policy = f10ag.load_pretrain_policy(root)
     cavity = chip.load_cavity(root, cfg["chip"]["apparatus"])
     stem = chip.walled_stem(cavity)
@@ -114,7 +130,24 @@ def one_run(site_json, out_dir, seed, steps=None, changes_json=None):
     return finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan)
 
 
-def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adhesion_force_N, knobs, plan):
+def write_whole(path, write):
+    """先写到临时文件再改名：写到一半被打断时不会留下半截的坏文件。write(文件对象) 负责写内容。"""
+    part = path.with_name(path.name + ".part")
+    with open(part, "wb") as handle:
+        write(handle)
+    os.replace(part, path)
+
+
+def read_checkpoint(folder, seed, cfg):
+    """读一条运行的存档（in_parts 每算完一步写的 resume.pkl）。没有存档、或者存档里记的种子、整份配置和这一次不同时返回 None。"""
+    if not (folder / CHECKPOINT).is_file():
+        return None
+    with open(folder / CHECKPOINT, "rb") as handle:
+        state = pickle.load(handle)
+    return state if state["seed"] == seed and state["config"] == json.dumps(cfg, sort_keys=True) else None
+
+
+def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adhesion_force_N, knobs, plan, begin=None):
     """有动作表的运行的仿真：每一步之前停下；是设计步（或捞回来的那一步）就按团此刻的位置出这一步的旋钮，再交给仿真器算这一步。
     knobs、plan 里设计步的那几行在这里填上（没算到的设计步，knobs 里留着随机抽的那一份，没有用过）。
     有粒子到了尽头时（仿真器的 status 是 PARTICLES_AT_END）把它们拿掉，从停下的那个小步接着算这一步剩下的（见本文件开头）。
@@ -123,7 +156,11 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     summary 的各项是各次合起来的（用时、小步数相加，每个小步各部分的用时按小步数平均），另有 ended（这条运行怎么结束的）、
     particles_left（一共有几个粒子离了场）、substep_halvings（算过的每一步小步减半了几次）、parts：每一次是第几步、交进去几个
     粒子、算完几个小步、有几个粒子到了尽头、用时 call_s（秒，含建力的计算对象）、小步减半了几次（halvings）、这一次的结果是不是
-    被丢掉重算了（redone）。"""
+    被丢掉重算了（redone）；开了“旧分解 + 迭代修正”时 coupling_reuse 是各次的记数加起来的；contact_rows 是接触步每个小步平均的
+    对数（按小步数平均）和一共补了几轮（simulate.run）。
+    begin：这条运行在这个进程里开始的时刻（time.perf_counter()）。给了就每算完一步存档、文件夹里有对得上的存档时从那一步接着算
+    （见本文件开头“断了接着算”），summary 里另有 resumes（续算过几次）、checkpoint_s（存档一共用了多久）、
+    earlier_s（以前几次启动到最后一次存档为止用掉的时间：total 全部，prepare 其中造起始状态和旋钮的）。不给 = 不存档也不读存档。"""
     from . import camera, chip, designed, helmet, simulate
 
     sim, steps = cfg["simulation"], len(knobs["tone_Hz"])
@@ -145,6 +182,30 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
         return sounds[tone_Hz]
 
     target, parts, n, empty, ended = np.zeros(len(bubbles), bool), [], 0, 0, None
+    kept = False                                                  # 这一段的声阱是不是沿用上一段对着的团（每一段开头定）
+    entered = time.perf_counter()
+    saved, resumes, checkpoint_s, earlier = 0, 0, 0.0, dict(total=0.0, prepare=0.0)   # saved：已经存进存档的画面张数
+    state = read_checkpoint(folder, seed, cfg) if begin is not None else None
+    if state is not None:                                         # 从存档接着算
+        n, ended, empty, target, kept, now_m, here, shots, parts = (
+            state[key] for key in ("next_step", "ended", "empty", "target", "kept", "now_m", "here", "shots", "parts"))
+        for mine, stored in ((knobs, state["knobs"]), (plan, state["plan"])):   # 调用者手里的这两份接着用，原地换成存档里的
+            mine.clear()
+            mine.update(stored)
+        positions_m, pictures = [], []
+        for k in range(n):
+            with np.load(folder / CHECKPOINT_FRAMES / f"step_{k:02d}.npz") as frames:
+                positions_m.extend(frames["positions_m"])
+                pictures.extend(frames["pictures"])
+        saved, resumes, checkpoint_s = len(positions_m), state["resumes"] + 1, state["checkpoint_s"]
+        earlier = dict(total=state["elapsed_s"], prepare=state["prepare_s"])
+        for unfinished in (folder / "parts").glob(f"step_{n:02d}*"):      # 没算完的那一步留下的输出
+            shutil.rmtree(unfinished)
+    elif begin is not None:                                       # 没有存档，或者存档是另一种设置下的：从头算
+        (folder / CHECKPOINT).unlink(missing_ok=True)
+        for old in ("parts", CHECKPOINT_FRAMES):
+            shutil.rmtree(folder / old, ignore_errors=True)
+        (folder / CHECKPOINT_FRAMES).mkdir()
     while n < steps and ended is None:
         if plan["step_class"][n] != designed.RANDOM:
             if plan["hold_step"][n] == 0:                         # 一段的开头：沿用上一段的团（它还有粒子在画面里时），或者重新挑一个
@@ -209,6 +270,17 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
             empty = 0 if len(camera.largest_blobs(pictures[-1], cfg["camera"]["background_grey"], 1)[1]) else empty + 1
             if empty == cfg["run_end"]["empty_view_steps"]:
                 ended = "no_cluster_in_view"
+        if begin is not None:                                     # 存档：这一步新出的画面和位置追加着存，其余的整份重写
+            saving = time.perf_counter()
+            write_whole(folder / CHECKPOINT_FRAMES / f"step_{n - 1:02d}.npz",
+                        lambda handle: np.savez(handle, positions_m=np.array(positions_m[saved:]), pictures=np.array(pictures[saved:])))
+            saved = len(positions_m)
+            state = dict(seed=seed, config=json.dumps(cfg, sort_keys=True), next_step=n, ended=ended, empty=empty, target=target, kept=kept,
+                         now_m=now_m, here=here, shots=shots, parts=parts, knobs=knobs, plan=plan, resumes=resumes,
+                         checkpoint_s=checkpoint_s + time.perf_counter() - saving,
+                         elapsed_s=earlier["total"] + time.perf_counter() - begin, prepare_s=earlier["prepare"] + entered - begin)
+            write_whole(folder / CHECKPOINT, lambda handle: pickle.dump(state, handle))
+            checkpoint_s += time.perf_counter() - saving
     ended = ended or "all_steps"
     whole = (len(positions_m) - 1) // frames_per_step * frames_per_step + 1        # 只留算完的整步
     total = sum(part["accepted_steps"] for part in parts)
@@ -224,9 +296,16 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
         min_collective_singular_value=min(part["min_collective_singular_value"] for part in parts),
         steps_failing_gates={gate: sum(part["steps_failing_gates"].get(gate, 0) for part in parts)
                              for gate in sorted({gate for part in parts for gate in part["steps_failing_gates"]})},
+        coupling_reuse={key: sum(part["coupling_reuse"][key] for part in parts) for key in parts[-1]["coupling_reuse"]}
+        if parts[-1].get("coupling_reuse") else None,
+        contact_rows=dict({key: sum(part["contact_rows"].get(key, 0.0) * part["accepted_steps"] for part in parts) / max(total, 1)
+                           for key in ("candidates", "solver", "active")},
+                          refill_rounds=sum(part["contact_rows"].get("refill_rounds", 0) for part in parts)),
         parts=[{key: part[key] for key in ("step", "particles", "accepted_steps", "particles_at_end", "status", "wall_s", "call_s", "halvings",
                                            "redone")} for part in parts])
     del summary["step"], summary["particles"], summary["particles_at_end"], summary["call_s"], summary["halvings"], summary["redone"]
+    if begin is not None:
+        summary.update(resumes=resumes, checkpoint_s=checkpoint_s, earlier_s=earlier)
     times_s = np.arange(whole) * coarse_every * sim["fixed_step_s"]
     return times_s, np.array(positions_m[:whole]), summary, np.array(pictures[:whole])
 
@@ -235,11 +314,13 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
     """一条运行从“起始状态和旋钮都有了”往后的全过程：存起始状态和旋钮 → 仿真 → 相机画面 → 跟踪 → 样本 → RUN.json。
     one_run 用它；起始状态不是按造样本的规则抽的运行也用它（planner/size.py 的单个大团），写出来的文件夹和造样本的一样。
     folder：这条运行的文件夹（已经建好）；begin：这条运行开始的时刻（time.perf_counter()）。
-    plan：这条运行的动作表（designed.draw_plan）；不写 = 全部照 knobs 一次算完。返回 RUN.json 的内容。"""
+    plan：这条运行的动作表（designed.draw_plan）；不写 = 全部照 knobs 一次算完。有动作表的运行每算完一步存档，被打断后
+    再启动时从存档接着算（in_parts）；RUN.json 写完以后存档删掉。返回 RUN.json 的内容。"""
     from . import camera, designed, samples, simulate
 
     np.savez_compressed(folder / "start.npz", **start)
     prepared = time.perf_counter()
+    earlier = dict(total=0.0, prepare=0.0)                        # 以前几次启动用掉的时间（只有从存档接着算的运行不是 0）
 
     # 只用跑完的整步：每步 frames_per_step 张画面，第 0 张是起始状态
     sim = cfg["simulation"]
@@ -255,7 +336,8 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
         np.savez_compressed(folder / "knobs.npz", **knobs)
     else:
         times_s, positions_m, summary, pictures = in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start,
-                                                           start_record["adhesion_force_N"], knobs, plan)
+                                                           start_record["adhesion_force_N"], knobs, plan, begin)
+        earlier = summary.pop("earlier_s")
         simulate_s = sum(part["call_s"] for part in summary["parts"])
         done = (len(times_s) - 1) // frames_per_step
         np.savez_compressed(folder / "knobs.npz", **knobs, **plan)
@@ -286,20 +368,23 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
     made.update(left_fraction=np.array([left for left, _ in went]).reshape(done, -1), outside_fraction=np.array([out for _, out in went]).reshape(done, -1),
                 left_bubbles=np.array([bubbles[here[k] & ~here[k + 1]].sum() for k in range(done)], np.int32))
     np.savez_compressed(folder / "samples.npz", **made)
-    finished = time.perf_counter()
+    total_s, prepare_s = earlier["total"] + time.perf_counter() - begin, earlier["prepare"] + prepared - begin
 
     record = dict(
         seed=seed, view_centre_y_m=view_centre_y_m, wall_strength=sim.get("wall_strength", 0.0), start=start_record,
         steps_requested=cfg["knobs"]["steps_per_run"],
         steps_done=int(done), frames=len(times_s), simulation=summary,
         events={kind: sum(e["type"] == kind for e in events) for kind in ("merge", "split", "appear", "lost", "enter", "exit")},
-        seconds=dict(prepare=prepared - begin, simulate=simulate_s, camera_and_samples=finished - prepared - simulate_s),
+        seconds=dict(prepare=prepare_s, simulate=simulate_s, camera_and_samples=total_s - prepare_s - simulate_s),
         site=site, config=cfg,
     )
     if plan is not None:
         record["designed"] = dict(designed_share=plan["designed_share"], base_pair=plan["base_pair"],
                                   steps_by_class=np.bincount(plan["step_class"][:done], minlength=3).tolist())
     (folder / "RUN.json").write_text(json.dumps(record, indent=1, default=float) + "\n")
+    if plan is not None:  # 算完了，存档用不着了
+        (folder / CHECKPOINT).unlink()
+        shutil.rmtree(folder / CHECKPOINT_FRAMES)
     return record
 
 
@@ -326,8 +411,12 @@ def worker(job):
 def batch(site_json, out_dir, first, last, workers, changes_json=None):
     out_dir = Path(out_dir)
     todo = [seed for seed in range(first, last) if not (out_dir / "runs" / f"run_{seed:06d}" / "RUN.json").is_file()]
-    for seed in todo:  # 上次中断留下的半截运行（没有 RUN.json）清掉重跑
-        shutil.rmtree(out_dir / "runs" / f"run_{seed:06d}", ignore_errors=True)
+    for seed in todo:  # 上次中断留下的半截运行（没有 RUN.json）：有存档的留着接着算，没有存档的清掉重跑
+        folder = out_dir / "runs" / f"run_{seed:06d}"
+        if (folder / CHECKPOINT).is_file():
+            (folder / "ERROR.txt").unlink(missing_ok=True)        # 上一次出错时写的，这一次重新来过
+        else:
+            shutil.rmtree(folder, ignore_errors=True)
     print(len(todo), "runs to do,", workers, "at a time", flush=True)
     # 每条运行只用一个线程，线程数要在子进程启动、载入 numpy 之前定好
     for name in SINGLE_THREAD:
@@ -363,7 +452,8 @@ def collect(out_dir):
                          small_clumps=record["start"]["small_clumps"], view_centre_y_m=record["view_centre_y_m"],
                          seconds=sum(record["seconds"].values()), step_ms=record["simulation"]["step_ms"],
                          events=record["events"], **record.get("designed", {}),
-                         **{key: record["simulation"][key] for key in ("ended", "particles_left", "substep_halvings", "parts") if key in record["simulation"]},
+                         **{key: record["simulation"][key] for key in ("ended", "particles_left", "substep_halvings", "parts", "resumes",
+                                                                       "coupling_reuse", "contact_rows") if key in record["simulation"]},
                          **({"wall_strength": record["wall_strength"]} if "wall_strength" in record else {})))
         if steps == 0:
             continue
@@ -392,6 +482,9 @@ def collect(out_dir):
         summary["runs_by_end"] = {kind: sum(run.get("ended") == kind for run in runs)
                                   for kind in ("all_steps", "no_cluster_in_view", "all_particles_left", "stopped")}
         summary["samples_with_bubbles_leaving"] = int((dataset["left_bubbles"] > 0).sum())
+        # 从存档接着算过的运行有几条；被仿真器每一步的时限（配置的 simulation.budget_s）停下的运行有几条
+        summary["runs_resumed"] = sum(run.get("resumes", 0) > 0 for run in runs)
+        summary["runs_stopped_by_step_budget"] = sum("PRETRAIN_WALL_BUDGET" in str(run["reason"]) for run in runs)
     if "step_class" in dataset:  # 有设计步的一批：随机步、各种设计步、捞回来的步各有多少条样本，各自有多少条里有团找不到了
         action = np.where(dataset["step_class"] == designed.DESIGNED, 1 + dataset["trap_kind"],
                           np.where(dataset["step_class"] == designed.RESCUE, 1 + len(designed.KINDS), 0))

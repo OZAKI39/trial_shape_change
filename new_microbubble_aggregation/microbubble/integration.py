@@ -66,6 +66,14 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     PRETRAIN_WALL_GUARD 停下。开了以后不报错：这一次计算在这个小步之前正常结束（这个小步不接受，轨迹里最后一个时刻是它之前
     已接受的状态），status 是 "PARTICLES_AT_END"，摘要里的 particles_at_end 是这个小步里到了尽头的粒子的编号。调用的一方把这些
     粒子拿掉、用剩下的粒子接着算（世界模型工程的 datagen/generate.py）；小步循环里不增减粒子。
+    接触步的候选对按每对粒子的相对位移取（2026-12-15 起的运行开关，任务里写 "contact_candidates": "relative" 才开，不写与以前
+    逐位相同；只用于 C++ 版接触步）：接触步挑“这一小步里可能碰上”的对时，范围是按全场走得最快的那个粒子定的，低音调的步里一个
+    粒子走得快，所有的对都跟着放宽，候选对是真正顶着的对的几十倍，求解器都要处理。开了以后，这份宽名单照旧找、照旧用来做各道
+    检查，但交给求解器的只是其中按这一对自己的相对位移可能碰上的对（中心距离 ≤ 两个半径之和 + 两个粒子自由位移之差的大小 +
+    0.5 R；壁：间隙 ≤ 这个粒子自由位移的大小 + 0.5 R）；解完以后把宽名单里没交出去的每一对照同一个线性化的约束查一遍，有被压
+    进去的（超过接触步判断“约束满足”的容差）就补进名单、从刚才的解接着解，最多补 3 轮，还有就退回整份宽名单（即不开时的做法）。
+    接触步解的是只有一个解的问题，所以结果和不开时只差求解器的精度。每个小步的记录多两个数：solver_candidate_count（最后一次
+    求解交给求解器的对数，这个小步没有解二次规划时是 0）、candidate_refill_rounds（补了几轮）。
     """
     from dataclasses import replace
 
@@ -119,7 +127,9 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     if contact == "compiled":
         # 通道壁（2026-11-13 起）：walls 为 "trunk" 时主干四面壁作为硬接触
         walls = c.cavity.lumen.trunk_walls() if t.get("walls") == "trunk" else None
-        solver = compiled_contact = CompiledContactStep(t["contact_library"], policy, qp_solver, walls)
+        # 接触步交给求解器的候选对（2026-12-15 起的运行开关）：任务里写 "contact_candidates": "relative" 时只交窄名单
+        solver = compiled_contact = CompiledContactStep(t["contact_library"], policy, qp_solver, walls,
+                                                        t.get("contact_candidates") == "relative")
     else:
         compiled_contact = walls = None
         solver = qp = DaqpQP(t["contact_library"], policy["daqp"]["iteration_limit"])
@@ -326,8 +336,10 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
             )
             if compiled_contact is not None:
                 # 接触步耗时和求解器信息（2026-11-12 起，用于比较 DAQP 与 OSQP）
+                # 交给求解器的对数和补了几轮（2026-12-15 起；不开 contact_candidates 时前者等于候选对数、后者是 0）
                 for key in ("contact_s", "solver_iterations", "qp_build_s", "qp_setup_s", "qp_update_s",
-                            "qp_solve_s", "qp_rebuilt", "osqp_status", "osqp_polish"):
+                            "qp_solve_s", "qp_rebuilt", "osqp_status", "osqp_polish", "solver_candidate_count",
+                            "candidate_refill_rounds"):
                     row[key] = r[key]
             records.append(row)
 

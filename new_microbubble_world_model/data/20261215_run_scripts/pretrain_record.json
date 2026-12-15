@@ -1,21 +1,93 @@
 {
- "purpose": "2026-12-15 正式的一批预训练数据：512 条运行（种子 0–511），每条 30 步，configs/generator.json 的设置原样（没有 CHANGES_JSON）。每条运行实际用的整份配置在它自己的 RUN.json 里。",
- "seeds": [0, 512],
+ "purpose": "2026-12-15 正式的一批预训练数据：512 条运行（种子 0–511），每条 30 步，configs/generator.json 的设置（没有 CHANGES_JSON）。这一批里有两种设置（见 two_settings）：先算完的 53 条是 12-15 改动以前的，其余 459 条是按“加快预训练数据生成的改动清单（12-15）”改过以后的。每条运行实际用的整份配置在它自己的 RUN.json 里。",
+ "seeds": [
+  0,
+  512
+ ],
  "steps_per_run": 30,
+ "two_settings": {
+  "runs_before": {
+   "seeds": "0–47，加上 75、84、226、280、410，共 53 条",
+   "small_clump_count": [
+    2,
+    64
+   ],
+   "coupling_reuse": "没有开（联立方程每个小步重新分解）",
+   "contact_candidates": "没有开（宽名单全部交给接触求解器）",
+   "flow_between_particles": "整张表的算法",
+   "checkpoint": "没有（中断了只能从第 1 步重算）"
+  },
+  "runs_after": {
+   "seeds": "48–511 里其余的 459 条",
+   "small_clump_count": [
+    2,
+    24
+   ],
+   "coupling_reuse": {
+    "tolerance": 1e-10,
+    "max_iterations": 30,
+    "factorisation_cost": [
+     17,
+     0.0185
+    ]
+   },
+   "contact_candidates": "relative",
+   "flow_between_particles": "编译的逐对循环（和整张表的算法比，最大相对差 2.4e-15）",
+   "checkpoint": "每走完一步存一次档，中断了从存下的最后一步接着算（接着算和不打断算，结果逐个数相同）"
+  },
+  "same_in_both": "大团的个数和每个大团的泡数（同一个种子抽到的相同）、小团大小的抽法、旋钮和设计步的抽法、每步多长、相机、仿真器的物理模型和各个开关，都相同。",
+  "what_differs_in_the_data": "(1) 一条运行里小团的个数：先算完的 53 条是 2–64 个，其余是 2–24 个，所以小团超过 24 个的画面只在那 53 条里有。(2) 数值上：coupling_reuse 让每个小步解出来的振动和重新分解时差不超过 1e-10（相对）；contact_candidates 只改交给接触求解器的对有多少，平稳的步粒子位置相差不到 1e-6 微米，猛的低音调步对极小的差别本来就敏感，开关带来的差别和“声源幅值改百万分之一”同样大。",
+  "checks": "各项改动的对照在 data/20261215_accel_checks（程序 data/20261215_run_scripts/accel_*），图和动画在 figures/20261215_accel，说明在 README 第 39 节。"
+ },
  "reused_runs": {
-  "seeds": [0, 48],
+  "seeds": [
+   0,
+   48
+  ],
   "from": "data/20261214_round3_batch",
-  "how": "这 48 条在 2026-12-14 用同样的程序和设置算过（每条的 RUN.json 里记的配置和现在的 configs/generator.json 相同，48 条都核对过），运行文件夹原样拷过来，没有重算。"
+  "how": "这 48 条在 2026-12-14 算过（每条的 RUN.json 里记的配置和 12-15 改动以前的 configs/generator.json 相同，48 条都核对过），运行文件夹原样拷过来，没有重算。"
  },
  "new_runs": {
-  "seeds": [48, 512],
-  "order": "按起始状态里泡的总数从多到少启动（data/20261215_run_scripts/pretrain_order.py）",
-  "at_a_time": 15,
-  "script": "data/20261215_run_scripts/pretrain_batch.sh"
+  "seeds": [
+   48,
+   512
+  ],
+  "order": "按起始状态里泡的总数从多到少排（data/20261215_run_scripts/pretrain_order.py；在另租的机器上按 2–24 个小团重新排）",
+  "first_server": {
+   "when": "2026-12-14 23:14 UTC 启动；2026-12-15 02:17 UTC 前后服务器断了，没有再连上",
+   "at_a_time": 15,
+   "script": "data/20261215_run_scripts/pretrain_batch.sh",
+   "finished_seeds": [
+    75,
+    84,
+    226,
+    280,
+    410
+   ],
+   "lost": "断的时候正在算的 15 条（泡最多的 15 条）没有算完；那时一条运行中途断了只能从第 1 步重算。",
+   "commit": "e6ae825fb447f83c398712683bfa13824d019407"
+  },
+  "second_machine": {
+   "what": "另租的一台机器（一块 RTX 4090；8 个快核 + 16 个慢核，一条运行用一个核）。种子 48–511 里其余的 459 条在这里算；前面算完的 53 条运行文件夹原样带过来，没有重算。",
+   "at_a_time": "快核 8 条（从泡最多的往下取）+ 慢核 16 条（从泡最少的往上取）",
+   "script": "data/20261215_run_scripts/pretrain_batch_two_streams.sh",
+   "when": "启动时间是这台机器日志 pretrain_batch.log 里的 BATCH_START 一行",
+   "code": "仓库里 bc1ad3d156c9a1b84a1845f24087da56b53b54d9 后面紧接着的那一次提交（启动前做的第八次同步，带着 12-15 改动清单的全部改动）。一次提交写不进它自己的号：同步以后，提交号写在这份记录的 commit 一项里（仓库里的这一份要到下一次同步才带上）。相对 bc1ad3d 改过的、生成器用到的 7 个文件和它们内容的哈希值（sha256）在 changed_files 里，这台机器上的这 7 个文件和笔记本上的逐个相同。",
+   "changed_files": {
+    "configs/generator.json": "200194644f4d2b01efbe89022caa2ad4ec515c767c1ccc4620d6c7d7a29db252",
+    "worldmodel/datagen/generate.py": "1de1ae609274dac9a9bcb4cf6c4b31a838dc808625e8514be7516113d922697e",
+    "worldmodel/datagen/simulate.py": "0e3bd3392f74e7d8d95a77e2c5ff12bf420822e918203a19c96049b576d61ae3",
+    "仿真器 microbubble/hydrodynamics.py": "721480180af48c7846c4fc7e743ccf55fee4f30e2313bd6d6476f0dfc8e3c2a9",
+    "仿真器 microbubble/contact.py": "b16975c5188dfd6991a92dd104fbea5126e26cd17fd33abe519fdd3c3cbc6f64",
+    "仿真器 microbubble/integration.py": "72cd476f6050adef81f58fff9f766cc59a491c624a3208cc3ddaa928f5678a77",
+    "仿真器 native/contact_step.cpp": "6e9cdd8fe5860fd485d4f5128099804b7d388b8f195e5cf89f9533ceb4978a48"
+   }
+  }
  },
  "code": {
   "repository": "https://github.com/OZAKI39/trial_shape_change",
-  "commit": "e6ae825fb447f83c398712683bfa13824d019407",
-  "checked": "启动前（2026-12-14 23:10 UTC 前后）把服务器上的文件和这次提交里的文件按内容的哈希值逐个比过：生成器用到的程序和设置（主工程的 worldmodel/datagen、configs/generator.json、configs/site_server.json、inputs；仿真器的 microbubble、workflows、native、configs、main.py 和它读的 inputs；跟踪程序 bubble_tracker.py）全部相同（181 个文件里 160 个相同）。不同或服务器上没有的 21 个都不参加造样本：worldmodel/figures 里的 16 个画图程序（图在笔记本上出）、另外三个测试的设置（configs/cycle_large.json、drag_test.json、hold_test.json）、仿真器 inputs 里两个别的芯片的装置文件（apparatus_t_channel_6mm.json、apparatus_t_channel_low.json）。"
+  "commits": "第一台服务器用 e6ae825；另租的机器用 bc1ad3d 的下一次提交（见 new_runs.second_machine）。e6ae825 和 bc1ad3d 两次提交里，生成器用到的程序和设置完全相同；bc1ad3d 多出来、改了的只有同步工具、检验和画图的程序、README、这一批的记录和样本。",
+  "checked_first_server": "启动前（2026-12-14 23:10 UTC 前后）把服务器上的文件和提交 e6ae825 里的文件按内容的哈希值逐个比过：生成器用到的程序和设置（主工程的 worldmodel/datagen、configs/generator.json、configs/site_server.json、inputs；仿真器的 microbubble、workflows、native、configs、main.py 和它读的 inputs；跟踪程序 bubble_tracker.py）全部相同（181 个文件里 160 个相同）。不同或服务器上没有的 21 个都不参加造样本：worldmodel/figures 里的 16 个画图程序（图在笔记本上出）、另外三个测试的设置（configs/cycle_large.json、drag_test.json、hold_test.json）、仿真器 inputs 里两个别的芯片的装置文件（apparatus_t_channel_6mm.json、apparatus_t_channel_low.json）。",
+  "checked_second_machine": "改动以前（2026-12-15 11:00 UTC 前后）把这台机器上的文件和提交 bc1ad3d 里的文件按内容的哈希值逐个比过：181 个文件全部相同。Python 和 29 个包的版本和笔记本上的相同；在这台机器的显卡上给种子 75 重抽随机步的旋钮，和第一台服务器存下的逐个相同（相对差 0）。没有把算过的运行重算一遍来对比。改动以后，changed_files 里的 7 个文件按哈希值和笔记本上的比过，相同。"
  }
 }

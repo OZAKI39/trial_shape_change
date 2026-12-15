@@ -1,0 +1,139 @@
+{
+ "seed": 43,
+ "step": 1,
+ "arm": "off_repeat",
+ "contact_candidates": null,
+ "amplitude_factor": 1.000001,
+ "fixed_step_s": 0.00051,
+ "tone_Hz": 500000.0,
+ "stem_peak_Pa": 15466.800147837752,
+ "step_class": 0,
+ "wall_strength": 0.06368057105677888,
+ "particles": 278,
+ "particles_at_start": 278,
+ "view_centre_y_m": -0.00033002086780165485,
+ "camera": {
+  "um_per_px": 1.740515958821037,
+  "shape_px": [
+   720,
+   1280
+  ],
+  "background_grey": 195.0,
+  "swarm_over_background": 0.5,
+  "blur_sigma_px": 1.1990864189308206,
+  "noise_sd": 1.34,
+  "noise_frame_correlation": 0.92,
+  "supersample": 4,
+  "view_centre_range_m": 0.0019,
+  "source": "\u5b9e\u9a8c\u5de5\u7a0b experiment/validation/20261121_local_motion_sim_camera/CAMERA.json\uff084 \u500d\u7269\u955c\u5b9e\u6d4b\uff09",
+  "use": "\u753b\u9762 1280 \u00d7 720 \u50cf\u7d20\uff082228 \u00d7 1253 \u5fae\u7c73\uff09\uff0c\u957f\u8fb9\u6cbf\u7ad6\u901a\u9053\u3002\u4e00\u6761\u8fd0\u884c\u91cc\u753b\u9762\u4e0d\u52a8\uff1b\u6bcf\u6761\u8fd0\u884c\u7684\u753b\u9762\u4e2d\u5fc3\u5728\u901a\u9053\u4e2d\u7ebf\u4e0a\u3001\u79bb\u5bf9\u51c6\u70b9 \u00b11.9 \u6beb\u7c73\u5185\u968f\u673a\u53d6\u3002"
+ },
+ "ended": "all_steps",
+ "status": "PASS",
+ "reason": null,
+ "accepted_steps": 200,
+ "particles_left": 10,
+ "steps_failing_gates": {
+  "CANDIDATE_COVERAGE": 0,
+  "CONTACT_CORRECTION": 206,
+  "CONTACT_REACTION_BALANCE_PASS": 206,
+  "LOCAL_QP_PASS": 7,
+  "TRUE_GAP_COMPLEMENTARITY_PASS": 206,
+  "TRUE_GEOMETRY_PASS": 0
+ },
+ "step_ms": {
+  "assembly": 0.9535217819331727,
+  "check": 1.4551502631266375,
+  "contact": 182.06437605904574,
+  "coupling": 3.495806083288568,
+  "distances": 0.10543072302579008,
+  "field": 0.7307535234755709,
+  "forces": 14.772100099317168,
+  "lu": 0.9870758428983925,
+  "pair_forces": 2.3365717520119555,
+  "primary": 0.011785439687804797,
+  "response": 3.9606310198363697,
+  "solve": 0.08276991694666766
+ },
+ "seconds": 42.001093953000236,
+ "simulator_s": 40.950636889999714,
+ "parts": [
+  {
+   "step": 0,
+   "particles": 278,
+   "accepted_steps": 175,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 38.998537810000016,
+   "call_s": 39.06920300799993,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 276,
+   "accepted_steps": 2,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.22530054299977564,
+   "call_s": 0.28794798799981436,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 275,
+   "accepted_steps": 1,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.19606562200033295,
+   "call_s": 0.25860006299990346,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 274,
+   "accepted_steps": 4,
+   "particles_at_end": 3,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.4163523439997334,
+   "call_s": 0.4786320660000456,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 271,
+   "accepted_steps": 1,
+   "particles_at_end": 2,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.10401221599977362,
+   "call_s": 0.1661342870002045,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 269,
+   "accepted_steps": 16,
+   "particles_at_end": 1,
+   "status": "PARTICLES_AT_END",
+   "wall_s": 0.504119121000258,
+   "call_s": 0.5662495550000131,
+   "halvings": 0,
+   "redone": false
+  },
+  {
+   "step": 0,
+   "particles": 268,
+   "accepted_steps": 1,
+   "particles_at_end": 0,
+   "status": "PASS",
+   "wall_s": 0.062067276000107086,
+   "call_s": 0.12386992299980193,
+   "halvings": 0,
+   "redone": false
+  }
+ ]
+}
