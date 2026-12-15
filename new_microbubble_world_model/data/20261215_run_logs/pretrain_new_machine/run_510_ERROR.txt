@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/generate.py", line 404, in worker
+    record = one_run(site_json, out_dir, seed, changes_json=changes_json)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/generate.py", line 130, in one_run
+    return finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/generate.py", line 338, in finish_run
+    times_s, positions_m, summary, pictures = in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start,
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/generate.py", line 237, in in_parts
+    part_s, part_m, summary = simulate.run(
+                              ^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/simulate.py", line 152, in run
+    result = integrate_pretrain(task, context, start["positions_m"], start["radii_m"], segments, policy, sim_dir,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_aggregation/microbubble/integration.py", line 456, in integrate_pretrain
+    initial=endpoint(start, start),
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_aggregation/microbubble/analysis.py", line 297, in endpoint
+    m = measure(x0, x)
+        ^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_aggregation/microbubble/analysis.py", line 180, in measure
+    return {**geometry(x), **deformation(x0, x)}
+              ^^^^^^^^^^^
+  File "/workspace/new_microbubble_aggregation/microbubble/analysis.py", line 54, in geometry
+    raise ValueError("Finite N by 3 fixed-ID positions required")
+ValueError: Finite N by 3 fixed-ID positions required

@@ -77,6 +77,11 @@ def main(model_dir, fig_dir):
                                 rest=moved["rest"]["samples"], model_also_says_gone=moved["model_also_says_gone"])
     b.set_yscale("log")
     b.set_ylabel("Median position error (µm)")
+    low, high = b.get_ylim()
+    ticks = [t for t in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000) if low <= t <= high]     # 对数轴上写成普通的数，不写成 2 × 10²
+    b.yaxis.set_ticks(ticks)
+    b.yaxis.set_ticklabels([f"{t:g}" for t in ticks])
+    b.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 
     # c 声阱对着主要的团：长宽比的变化
     true, model, kind = points["aimed_true_change"], points["aimed_model_change"], points["aimed_trap_kind"]

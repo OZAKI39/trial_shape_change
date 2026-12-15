@@ -1,0 +1,202 @@
+{
+ "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_pretrain_512/mix_in_seed0",
+ "samples": 7440,
+ "runs": 64,
+ "a_pair_difference": [
+  {
+   "group": "All steps",
+   "answer": "model",
+   "value": 1.7853502035140991,
+   "low": 1.6256536930799483,
+   "high": 1.9361493051052092
+  },
+  {
+   "group": "All steps",
+   "answer": "still",
+   "value": 2.086669445037842,
+   "low": 1.9156357645988464,
+   "high": 2.255266731977463
+  },
+  {
+   "group": "Random steps",
+   "answer": "model",
+   "value": 1.8080869913101196,
+   "low": 1.6732754290103913,
+   "high": 1.953250554203987
+  },
+  {
+   "group": "Random steps",
+   "answer": "still",
+   "value": 2.1452157497406006,
+   "low": 1.9932988852262497,
+   "high": 2.3097905218601227
+  },
+  {
+   "group": "Designed steps",
+   "answer": "model",
+   "value": 1.759421706199646,
+   "low": 1.5501207739114762,
+   "high": 2.0516712367534637
+  },
+  {
+   "group": "Designed steps",
+   "answer": "still",
+   "value": 2.0199038982391357,
+   "low": 1.7545071363449096,
+   "high": 2.3465965270996088
+  }
+ ],
+ "b_position_error_um": [
+  {
+   "group": "Moved ≥ 150 µm or lost",
+   "answer": "model",
+   "value": 171.19520568847656,
+   "low": 154.9674530029297,
+   "high": 187.3783260345459
+  },
+  {
+   "group": "Moved ≥ 150 µm or lost",
+   "answer": "still",
+   "value": 225.685791015625,
+   "low": 215.54297103881837,
+   "high": 239.85851821899413
+  },
+  {
+   "group": "Other samples",
+   "answer": "model",
+   "value": 16.448537826538086,
+   "low": 15.1412935256958,
+   "high": 17.791498088836665
+  },
+  {
+   "group": "Other samples",
+   "answer": "still",
+   "value": 20.117080688476562,
+   "low": 18.463792657852174,
+   "high": 21.973746395111082
+  }
+ ],
+ "b_samples": {
+  "far_or_lost": 1031,
+  "lost": 314,
+  "far": 717,
+  "rest": 6409,
+  "model_also_says_gone": 0.5828025477707006
+ },
+ "c_aspect_change": {
+  "samples": 464,
+  "runs": 40,
+  "true_change_median": {
+   "value": 1.0128957033157349,
+   "low": 1.0047062784433365,
+   "high": 1.020490288734436
+  },
+  "model_change_median": {
+   "value": 0.9879590272903442,
+   "low": 0.9866157248616219,
+   "high": 0.9893997490406037
+  },
+  "model_error_ln": {
+   "value": 0.05236140638589859,
+   "low": 0.04365397244691849,
+   "high": 0.06347676366567612
+  },
+  "still_error_ln": {
+   "value": 0.04850299283862114,
+   "low": 0.03812784980982542,
+   "high": 0.059559595026075836
+  },
+  "rank_correlation": {
+   "value": 0.19537565723901465,
+   "low": 0.06050448001630433,
+   "high": 0.3015300080001234
+  },
+  "same_side_of_one": {
+   "value": 0.46336206896551724,
+   "low": 0.39700712589073633,
+   "high": 0.5192474393589925
+  },
+  "by_kind": {
+   "line": {
+    "samples": 147,
+    "true_change_median": 1.0210245847702026,
+    "model_change_median": 0.9876558184623718
+   },
+   "cross": {
+    "samples": 155,
+    "true_change_median": 1.021077036857605,
+    "model_change_median": 0.986873209476471
+   },
+   "point": {
+    "samples": 162,
+    "true_change_median": 0.9935939311981201,
+    "model_change_median": 0.988507866859436
+   }
+  }
+ },
+ "c_points_outside_the_axes": 3,
+ "d_pair_difference": [
+  {
+   "group": "1",
+   "answer": "model",
+   "value": 2.7483084201812744,
+   "low": 2.4873868107795714,
+   "high": 3.022407865524292
+  },
+  {
+   "group": "1",
+   "answer": "still",
+   "value": 3.310656785964966,
+   "low": 3.0132762014865877,
+   "high": 3.6504960596561427
+  },
+  {
+   "group": "0.46–1",
+   "answer": "model",
+   "value": 1.987635612487793,
+   "low": 1.666452583670616,
+   "high": 2.4108281850814817
+  },
+  {
+   "group": "0.46–1",
+   "answer": "still",
+   "value": 2.3277370929718018,
+   "low": 1.9877960473299026,
+   "high": 2.7014628529548643
+  },
+  {
+   "group": "0.22–0.46",
+   "answer": "model",
+   "value": 0.8100143074989319,
+   "low": 0.7190841615200043,
+   "high": 0.9320441052317618
+  },
+  {
+   "group": "0.22–0.46",
+   "answer": "still",
+   "value": 0.9375826716423035,
+   "low": 0.8342367336153984,
+   "high": 1.0664103537797927
+  },
+  {
+   "group": "0.1–0.22",
+   "answer": "model",
+   "value": 0.4796895682811737,
+   "low": 0.4200343228876591,
+   "high": 0.5577929362654686
+  },
+  {
+   "group": "0.1–0.22",
+   "answer": "still",
+   "value": 0.5012580752372742,
+   "low": 0.4436004512012005,
+   "high": 0.5824942216277122
+  }
+ ],
+ "d_samples": {
+  "1": 1972,
+  "0.46-1": 580,
+  "0.22-0.46": 651,
+  "0.1-0.22": 678
+ }
+}

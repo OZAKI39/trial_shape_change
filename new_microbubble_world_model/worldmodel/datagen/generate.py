@@ -47,8 +47,10 @@ RUN.json 的 seconds 把各次启动的用时加在一起；被打断的那一�
 是开口，粒子到了那里是离开了这一段，不是出了错。仿真器不再让整条运行停下，而是正常结束这一次计算，交回是哪几个粒子到了尽头；
 in_parts 把它们从起始状态里拿掉，从它们到尽头之前最后算完的那个小步接着算（先算到下一张画面的时刻，再把这一步剩下的算完；
 没有重算的小步）。整条运行存下来的粒子位置保持原来的粒子编号，离了场的粒子之后的位置是空值（NaN）；相机画面和取样本的程序
-跳过它们。全部粒子都离了场、或者画面里连着几步一个团都没有（配置的 run_end.empty_view_steps）时，这条运行提前结束
-（RUN.json 的 ended：all_steps 走完了、no_cluster_in_view、all_particles_left；stopped = 仿真器出了别的错）。
+跳过它们。全部粒子都离了场、或者画面里连着几步一个团都没有（配置的 run_end.empty_view_steps）时，这条运行提前结束。
+场里还剩粒子、但不到 FEWEST_PARTICLES 个（4 个）时也提前结束（2026-12-15 起）：仿真器算团的形状至少要 4 个粒子，少了就
+报错；剩下的这一步没法算完，所以不要，前面算完的整步照常取样本。
+（RUN.json 的 ended：all_steps 走完了、no_cluster_in_view、all_particles_left、too_few_particles；stopped = 仿真器出了别的错）。
 每条运行的通道壁修正的强弱（配置的 wall；RUN.json 的 wall_strength）在这里抽，写进这条运行的仿真设置。
 
 粒子互相压进对方时，这一步用减半的小步重算（2026-12-14 起，“大批生成前的改动清单”改动 3b；配置的 simulation.overlap_halvings）：
@@ -79,6 +81,7 @@ HERE = Path(__file__).resolve().parents[2]
 SINGLE_THREAD = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS")
 CHECKPOINT = "resume.pkl"                                   # 一条没算完的运行的存档（in_parts）
 CHECKPOINT_FRAMES = "resume_frames"                         # 存档里按步追加的画面和粒子位置
+FEWEST_PARTICLES = 4                                        # 仿真器至少要这么多个粒子（microbubble/analysis.py 的 geometry）；场里少于它，运行提前结束
 
 
 def load(site_json, changes_json=None):
@@ -151,6 +154,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     """有动作表的运行的仿真：每一步之前停下；是设计步（或捞回来的那一步）就按团此刻的位置出这一步的旋钮，再交给仿真器算这一步。
     knobs、plan 里设计步的那几行在这里填上（没算到的设计步，knobs 里留着随机抽的那一份，没有用过）。
     有粒子到了尽头时（仿真器的 status 是 PARTICLES_AT_END）把它们拿掉，从停下的那个小步接着算这一步剩下的（见本文件开头）。
+    拿掉以后场里不到 FEWEST_PARTICLES 个粒子时，不再交给仿真器：这条运行到此为止（ended = too_few_particles），没算完的这一步不要。
     有粒子互相压进对方时（PRETRAIN_OVERLAP），回到这一步开始时的状态，小步减半重算这一步（见本文件开头）。
     返回 (times_s, positions_m, summary, pictures)，都只含算完的整步；positions_m 是全部粒子的（离了场的是空值）。
     summary 的各项是各次合起来的（用时、小步数相加，每个小步各部分的用时按小步数平均），另有 ended（这条运行怎么结束的）、
@@ -229,7 +233,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
             again, finer = False, 2 ** halvings
             step_s, steps_per_knob, every = sim["fixed_step_s"] / finer, coarse_per_knob * finer, coarse_every * finer
             done, calls = 0, 0                                    # 这一步已经算完几个小步、交给仿真器几次
-            while done < steps_per_knob and here.any() and ended is None and not again:
+            while done < steps_per_knob and here.sum() >= FEWEST_PARTICLES and ended is None and not again:
                 # 不在存画面的时刻上（刚有粒子离了场）：先只算到下一张画面；否则把这一步剩下的算完
                 span = every - done % every if done % every else steps_per_knob - done
                 name = f"step_{n:02d}" + (f"_h{halvings}" if halvings else "") + (f"_c{calls:02d}" if calls else "")
@@ -265,6 +269,8 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                 positions_m.append(now_m.copy())
                 pictures.append(shots.add(now_m[None])[0])
             ended = "all_particles_left"
+        elif ended is None and here.sum() < FEWEST_PARTICLES:     # 场里只剩一两个、三个粒子：仿真器算不了，这条运行到此为止
+            ended = "too_few_particles"                           # 这一步没算完时，它的画面在返回前去掉（只留算完的整步）
         n += 1
         if "run_end" in cfg and ended is None:                    # 画面里连着几步一个团都没有：提前结束
             empty = 0 if len(camera.largest_blobs(pictures[-1], cfg["camera"]["background_grey"], 1)[1]) else empty + 1
@@ -285,7 +291,8 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     whole = (len(positions_m) - 1) // frames_per_step * frames_per_step + 1        # 只留算完的整步
     total = sum(part["accepted_steps"] for part in parts)
     counted = [part for part in parts if not part["redone"]]                        # 没有被丢掉重算的那些次
-    kinds = dict(all_steps="PASS", no_cluster_in_view="ENDED_NO_CLUSTER_IN_VIEW", all_particles_left="ENDED_ALL_PARTICLES_LEFT")
+    kinds = dict(all_steps="PASS", no_cluster_in_view="ENDED_NO_CLUSTER_IN_VIEW", all_particles_left="ENDED_ALL_PARTICLES_LEFT",
+                 too_few_particles="ENDED_TOO_FEW_PARTICLES")
     summary = dict(
         parts[-1], status=kinds.get(ended, parts[-1]["status"]), reason=parts[-1]["reason"] if ended == "stopped" else None, ended=ended,
         particles_left=int((~here).sum()), substep_halvings=plan["substep_halvings"][:n].tolist(),
@@ -480,7 +487,7 @@ def collect(out_dir):
                    run_seconds_total=float(sum(run["seconds"] for run in runs)), per_run=runs)
     if any("ended" in run for run in runs):  # 粒子到尽头时离场的一批：每条运行是怎么结束的、一共有多少条样本里有泡离场
         summary["runs_by_end"] = {kind: sum(run.get("ended") == kind for run in runs)
-                                  for kind in ("all_steps", "no_cluster_in_view", "all_particles_left", "stopped")}
+                                  for kind in ("all_steps", "no_cluster_in_view", "all_particles_left", "too_few_particles", "stopped")}
         summary["samples_with_bubbles_leaving"] = int((dataset["left_bubbles"] > 0).sum())
         # 从存档接着算过的运行有几条；被仿真器每一步的时限（配置的 simulation.budget_s）停下的运行有几条
         summary["runs_resumed"] = sum(run.get("resumes", 0) > 0 for run in runs)
