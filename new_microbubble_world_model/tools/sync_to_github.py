@@ -22,7 +22,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          data/20261214_round3_clean_holds、data/20261214_round3_checks，81 条运行）同样带每条运行各自的文件，
                          figures/round3.py 的 accept、clean_hold 要读。"仿真小步减半"那 60 遍每一遍的粒子位置和画面
                          （data/20261214_round3_substep 里的 result.npz，一共约 127 MB，能重算）只带动画用到的那一步
-                         （seed43_step01），各遍量出来的数都在带着的 SUBSTEP.json 和 RESULT.json 里
+                         （seed43_step01），各遍量出来的数都在带着的 SUBSTEP.json 和 RESULT.json 里；
+                         正式的一批预训练数据（data/20261215_pretrain_512，512 条运行）每条运行只带小的三个文件：记录、旋钮
+                         和样本（RUN.json、knobs.npz、samples.npz），不带起始状态、粒子位置和跟踪结果（512 条约 0.6 GB）
     仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
@@ -43,6 +45,8 @@ RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "pr
 PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
 PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round2_batch", "20261214_round2_clean_holds",
                 "20261214_round3_batch", "20261214_round3_clean_holds", "20261214_round3_checks")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行各自的文件也带
+PER_RUN_RECORDS = {"RUN.json", "knobs.npz", "samples.npz"}   # 每条运行各自的文件里小的三个：记录、旋钮、样本
+PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512",)             # data/ 下这几个文件夹里，每条运行只带上面这三个
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 FIGURE_KINDS = {".png", ".json", ".mp4"}
 MODEL_KINDS = {".pt", ".json", ".log", ".txt", ".sh", ".py", ""}
@@ -66,6 +70,8 @@ def key_data(path):
         return False
     if parts[0] == SUBSTEP_FOLDER and name == "result.npz":
         return parts[1] == SUBSTEP_SHOWN
+    if name in PER_RUN_RECORDS and parts[0].startswith(PER_RUN_RECORDS_KEPT):
+        return True
     return name not in PER_RUN or parts[0].startswith(PER_RUN_KEPT)
 
 

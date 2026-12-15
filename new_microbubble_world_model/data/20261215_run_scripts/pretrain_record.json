@@ -1,0 +1,21 @@
+{
+ "purpose": "2026-12-15 正式的一批预训练数据：512 条运行（种子 0–511），每条 30 步，configs/generator.json 的设置原样（没有 CHANGES_JSON）。每条运行实际用的整份配置在它自己的 RUN.json 里。",
+ "seeds": [0, 512],
+ "steps_per_run": 30,
+ "reused_runs": {
+  "seeds": [0, 48],
+  "from": "data/20261214_round3_batch",
+  "how": "这 48 条在 2026-12-14 用同样的程序和设置算过（每条的 RUN.json 里记的配置和现在的 configs/generator.json 相同，48 条都核对过），运行文件夹原样拷过来，没有重算。"
+ },
+ "new_runs": {
+  "seeds": [48, 512],
+  "order": "按起始状态里泡的总数从多到少启动（data/20261215_run_scripts/pretrain_order.py）",
+  "at_a_time": 15,
+  "script": "data/20261215_run_scripts/pretrain_batch.sh"
+ },
+ "code": {
+  "repository": "https://github.com/OZAKI39/trial_shape_change",
+  "commit": "e6ae825fb447f83c398712683bfa13824d019407",
+  "checked": "启动前（2026-12-14 23:10 UTC 前后）把服务器上的文件和这次提交里的文件按内容的哈希值逐个比过：生成器用到的程序和设置（主工程的 worldmodel/datagen、configs/generator.json、configs/site_server.json、inputs；仿真器的 microbubble、workflows、native、configs、main.py 和它读的 inputs；跟踪程序 bubble_tracker.py）全部相同（181 个文件里 160 个相同）。不同或服务器上没有的 21 个都不参加造样本：worldmodel/figures 里的 16 个画图程序（图在笔记本上出）、另外三个测试的设置（configs/cycle_large.json、drag_test.json、hold_test.json）、仿真器 inputs 里两个别的芯片的装置文件（apparatus_t_channel_6mm.json、apparatus_t_channel_low.json）。"
+ }
+}
