@@ -20,6 +20,14 @@
         d  挪动方向（模型说的方向和真实方向的夹角余弦）按音调分三段；虚线 = 过关线（只管最高的一段）
         e  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成          f  个数答对的样本：空心 = 旧读法，实心 = 新读法，灰带 = “猜它不动”
         g–i  声阱对着的团一步里长宽比变成原来的几倍：横轴 = 真实的，纵轴 = 模型答的（三个模型各一格）
+    python -m worldmodel.figures.field seeds FIG_DIR NOW_DIR MODELS_DIR
+        模型 A、B 各换几个随机数种子训练以后并排：MODELS_DIR 里名字是 field_seed数字（A）、field_no_plates_seed数字（B）的
+        文件夹都算进来，每个都要有上面说的四个文件。写出 FIG_DIR/fig_field_seeds（PNG + PDF）和 FIG_DIR/FIELD_SEEDS.json
+        （每个模型的数、每一类几个种子的平均和散开多少、同一个种子的 A 和 B 按两条过关线该留哪个）。
+        点的形状 = 随机数种子，竖线 = 95 % 区间，彩色横线 = 这一类几个种子的平均：
+        a  1.0–2.75 MHz 的挪动方向；虚线 = 过关线          b  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成
+        c  声阱对着的团里模型答“变长”的占几成；灰短线 = 真变长的占几成
+        d  声阱对着的团：模型答的长宽比变化和真实的排名次像不像（秩相关，1 = 名次完全一样，0 = 没有关系）
 """
 
 import json
@@ -48,6 +56,8 @@ ANSWERS = ("Answer of the current model", "Answer of model A", "Answer of model 
 KIND_COLOURS, KIND_WORDS = ("#0072B2", "#E69F00"), ("Line trap", "Turned line trap")
 HIGH_BAND_FLOOR, SAME_SIDE_FLOOR = 0.42, 0.52     # 两条过关线：1.0–2.75 MHz 的挪动方向、变长还是变圆说对的比例（95 % 区间整个在它上面才算过）
 TINY = 1e-18                                     # 差别正好是 0 的位置在对数轴上画在这里
+SEED_STEMS = ("field_seed", "field_no_plates_seed")   # 模型 A、B 各个随机数种子的文件夹名 = 这个开头 + 种子
+SEED_MARKERS = "os^Dv"                           # 第几个种子画成什么形状
 
 
 def log_histogram(ax, columns, colours, low, high, limit):
@@ -129,6 +139,12 @@ def layer(site_json, check_dir, fig_dir):
                    b_positions_with_zero_difference=int((difference == 0).all(1).sum()),
                    d_by_kind={word: dict(clusters=int((kind == k).sum()), mean=float(share[kind == k].mean())) for k, word in enumerate(KIND_WORDS)})
     (Path(fig_dir) / "FIELD_LAYER.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
+
+
+def passed(check, tag):
+    """两条过关线各过没过：(1.0–2.75 MHz 的挪动方向, 变长还是变圆说对的比例)。95 % 区间整个在线上面才算过。"""
+    return (bool(check["moves"]["direction_cosine_high"]["low"] > HIGH_BAND_FLOOR),
+            bool(tag["aimed"]["same_side_of_one"]["low"] > SAME_SIDE_FLOOR))
 
 
 def models(fig_dir, *model_dirs):
@@ -275,8 +291,8 @@ def models(fig_dir, *model_dirs):
                            for (name, _, _), t in zip(MODELS, trainings)}
     verdict = {}
     for (name, _, _), check, tag in zip(MODELS[1:], checks[1:], tags[1:]):
-        direction, side = check["moves"]["direction_cosine_high"]["low"] > HIGH_BAND_FLOOR, tag["aimed"]["same_side_of_one"]["low"] > SAME_SIDE_FLOOR
-        verdict[name] = dict(direction_high_passed=bool(direction), same_side_passed=bool(side), effective=bool(direction and side))
+        direction, side = passed(check, tag)
+        verdict[name] = dict(direction_high_passed=direction, same_side_passed=side, effective=direction and side)
     effective = [name for name, v in verdict.items() if v["effective"]]
     numbers["verdict"] = dict(high_band_floor=HIGH_BAND_FLOOR, same_side_floor=SAME_SIDE_FLOOR, **verdict,
                               kept=min(effective, key=lambda name: numbers["training"][name]["best_validation_select"]) if effective else None)
@@ -284,5 +300,106 @@ def models(fig_dir, *model_dirs):
     print(json.dumps(dict(verdict=numbers["verdict"], training=numbers["training"]), indent=1))
 
 
+def seed_numbers(model_dir):
+    """一个训练好并检验过的模型的文件夹 → fig_field_seeds 和它的记录要用的数。"""
+    check = json.loads((model_dir / "CHECK.json").read_text())
+    tag = json.loads((model_dir / "CHECK_BY_TAG.json").read_text())
+    points = np.load(model_dir / "CHECK_BY_TAG.npz")
+    training = json.loads((model_dir / "TRAINING.json").read_text())
+    aimed, one_step, last = tag["aimed"], check["one_step"], training["history"][-1]
+    direction, side = passed(check, tag)
+    return dict(
+        model_dir=str(model_dir.resolve()), seed=training["config"]["training"]["seed"],
+        direction_cosine_high=check["moves"]["direction_cosine_high"], direction_high_passed=direction,
+        same_side_of_one=aimed["same_side_of_one"], same_side_passed=side, effective=direction and side,
+        says_longer=float((points["aimed_model_change"] > 1).mean()), truly_longer=float((points["aimed_true_change"] > 1).mean()),
+        rank_correlation=aimed["rank_correlation"], aimed_samples=aimed["samples"],
+        model_error_ln=aimed["model_error_ln"], still_error_ln=aimed["still_error_ln"],
+        change_median_by_kind={kind: dict(true=group["true_change_median"], model=group["model_change_median"]) for kind, group in aimed["by_kind"].items()},
+        pair_difference_model_minus_still=one_step["model_minus_still"]["pair_difference"],
+        position_error_um=dict(model=one_step["model"]["position_error_um"], still=one_step["still"]["position_error_um"]),
+        model_move_um=check["moves"]["model_move_um"], true_move_um=check["moves"]["true_move_um"],
+        count_right=dict(model=one_step["model"]["count_right"], still=one_step["still"]["count_right"]),
+        alive_outlet={key: check["alive"][key] for key in ("gone_found", "gone_false_alarm")} if "alive" in check else None,
+        training=dict(parameters=training["parameters"], seconds=training["seconds"], epochs=len(training["history"]), best_epoch=training["best_epoch"],
+                      best_validation_select=training["best"]["validation"]["select"],
+                      last_train_first_pairs=last["train"]["first_pairs"], last_validation_first_pairs=last["validation"]["first_pairs"]))
+
+
+def seeds(fig_dir, now_dir, models_dir):
+    folders = [[Path(now_dir)]] + [[folder for _, folder in sorted((int(d.name[len(stem):]), d) for d in Path(models_dir).glob(stem + "[0-9]*"))]
+                                   for stem in SEED_STEMS]
+    made = [[seed_numbers(folder) for folder in group] for group in folders]
+    value = lambda number: number["value"] if isinstance(number, dict) else number
+    style.use_arial()
+    fig, axes = plt.subplots(1, 4, figsize=(style.PAGE_WIDTH_IN, 2.35))
+    fig.subplots_adjust(left=0.075, right=0.99, bottom=0.12, top=0.8, wspace=0.52)
+    panels = (("direction_cosine_high", 1, "Cosine between the model's move\nand the true move, 1.0–2.75 MHz", HIGH_BAND_FLOOR),
+              ("same_side_of_one", 100, "Longer or rounder told right (%)", 100 * SAME_SIDE_FLOOR),
+              ("says_longer", 100, "Answers saying “longer” (%)", None),
+              ("rank_correlation", 1, "Rank correlation with the true\naspect-ratio change", None))
+    for ax, (key, scale, word, floor) in zip(axes, panels):
+        for k, (group, (_, _, colour)) in enumerate(zip(made, MODELS)):
+            where = k + 0.3 * (np.arange(len(group)) - (len(group) - 1) / 2)
+            if len(group) > 1:
+                ax.plot([where[0] - 0.13, where[-1] + 0.13], [scale * np.mean([value(one[key]) for one in group])] * 2, color=colour, lw=0.6, zorder=1)
+            for x, one in zip(where, group):
+                if key in ("same_side_of_one", "says_longer"):       # 灰短线：这个模型配上答案的那些团里真变长的占几成
+                    ax.plot([x - 0.11, x + 0.11], [100 * one["truly_longer"]] * 2, color=STILL_COLOUR, lw=1.2, solid_capstyle="butt", zorder=0)
+                if isinstance(one[key], dict):
+                    ax.plot([x] * 2, [scale * one[key]["low"], scale * one[key]["high"]], color=colour, lw=0.8, solid_capstyle="butt", zorder=2)
+                ax.plot(x, scale * value(one[key]), SEED_MARKERS[one["seed"]], ms=3.4, color=colour, mec="white", mew=0.3, zorder=3)
+        if floor is not None:
+            ax.axhline(floor, color=INK, lw=0.5, ls=(0, (4, 3)), zorder=0)
+        ax.set_xticks(range(len(MODELS)))
+        ax.set_xticklabels(SHORT)
+        ax.set_xlim(-0.5, len(MODELS) - 0.4)
+        ax.set_ylabel(word)
+    axes[3].set_ylim(min(0.0, axes[3].get_ylim()[0]), None)
+    grey = lambda word: Line2D([], [], color=STILL_COLOUR, lw=1.2, label=word)
+    axes[0].legend(handles=[Line2D([], [], color=INK, lw=0.5, ls=(0, (4, 3)), label="Pass line")], loc="lower right", borderaxespad=0.4, handlelength=1.6)
+    axes[1].legend(handles=[Line2D([], [], color=INK, lw=0.5, ls=(0, (4, 3)), label="Pass line"), grey("Always “longer”")],
+                   loc="lower right", borderaxespad=0.4, handlelength=1.6)
+    axes[2].legend(handles=[grey("Truly longer")], loc="lower right", borderaxespad=0.4, handlelength=1.6)
+    used = sorted({one["seed"] for group in made[1:] for one in group})
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=3.4, color=colour, mec="none", label=word) for _, word, colour in MODELS],
+               loc="upper left", bbox_to_anchor=(0.065, 1.0), ncol=3, borderaxespad=0.3, handletextpad=0.2, columnspacing=1.4)
+    fig.legend(handles=[Line2D([], [], marker=SEED_MARKERS[seed], ls="", ms=3.4, color=INK, mec="none", label=f"Random seed {seed}") for seed in used]
+               + [Line2D([], [], color=INK, lw=0.6, label="Mean of the seeds")],
+               loc="upper left", bbox_to_anchor=(0.065, 0.945), ncol=len(used) + 1, borderaxespad=0.3, handletextpad=0.5, columnspacing=1.4)
+    for ax, text in zip(axes, "abcd"):
+        box = ax.get_position()
+        fig.text(box.x0 - 0.06, box.y1 + 0.012, text, fontsize=8, fontweight="bold", ha="left", va="bottom")
+    style.save(fig, fig_dir, "fig_field_seeds")
+    plt.close(fig)
+
+    # 记录：每个模型的数；每一类几个种子的平均、最小、最大、散开多少；同一个种子的 A 和 B 按清单的规则该留哪个
+    spread = {"direction_cosine_high": lambda one: one["direction_cosine_high"]["value"],
+              "same_side_of_one": lambda one: one["same_side_of_one"]["value"],
+              "says_longer": lambda one: one["says_longer"], "rank_correlation": lambda one: one["rank_correlation"]["value"],
+              "position_error_um": lambda one: one["position_error_um"]["model"]["value"],
+              "pair_difference_model_minus_still": lambda one: one["pair_difference_model_minus_still"]["value"],
+              "count_right": lambda one: one["count_right"]["model"]["value"],
+              "best_validation_select": lambda one: one["training"]["best_validation_select"],
+              "last_validation_minus_train_first_pairs": lambda one: one["training"]["last_validation_first_pairs"] - one["training"]["last_train_first_pairs"]}
+    numbers = dict(high_band_floor=HIGH_BAND_FLOOR, same_side_floor=SAME_SIDE_FLOOR, models={}, across_seeds={}, by_seed={})
+    for (name, _, _), group in zip(MODELS, made):
+        numbers["models"][name] = group
+        if len(group) > 1:
+            columns = {key: np.array([take(one) for one in group]) for key, take in spread.items()}
+            numbers["across_seeds"][name] = dict(
+                seeds=[one["seed"] for one in group], direction_high_passed=int(sum(one["direction_high_passed"] for one in group)),
+                same_side_passed=int(sum(one["same_side_passed"] for one in group)), effective=int(sum(one["effective"] for one in group)),
+                **{key: dict(mean=float(c.mean()), low=float(c.min()), high=float(c.max()), sd=float(c.std(ddof=1))) for key, c in columns.items()})
+    for one_a in made[1]:
+        for one_b in (one for one in made[2] if one["seed"] == one_a["seed"]):
+            effective = [(name, one) for name, one in (("a", one_a), ("b", one_b)) if one["effective"]]
+            numbers["by_seed"][str(one_a["seed"])] = dict(
+                a_effective=one_a["effective"], b_effective=one_b["effective"],
+                kept=min(effective, key=lambda pair: pair[1]["training"]["best_validation_select"])[0] if effective else None)
+    (Path(fig_dir) / "FIELD_SEEDS.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(dict(across_seeds=numbers["across_seeds"], by_seed=numbers["by_seed"]), indent=1))
+
+
 if __name__ == "__main__":
-    dict(layer=layer, models=models)[sys.argv[1]](*sys.argv[2:])
+    dict(layer=layer, models=models, seeds=seeds)[sys.argv[1]](*sys.argv[2:])

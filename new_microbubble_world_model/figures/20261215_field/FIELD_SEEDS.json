@@ -1,0 +1,911 @@
+{
+ "high_band_floor": 0.42,
+ "same_side_floor": 0.52,
+ "models": {
+  "now": [
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_pretrain_512/mix_in_seed0",
+    "seed": 0,
+    "direction_cosine_high": {
+     "value": 0.3807171583175659,
+     "low": 0.34610048681497574,
+     "high": 0.4176681950688362
+    },
+    "direction_high_passed": false,
+    "same_side_of_one": {
+     "value": 0.46336206896551724,
+     "low": 0.39700712589073633,
+     "high": 0.5192474393589925
+    },
+    "same_side_passed": false,
+    "effective": false,
+    "says_longer": 0.11853448275862069,
+    "truly_longer": 0.5775862068965517,
+    "rank_correlation": {
+     "value": 0.19537565723901465,
+     "low": 0.06050448001630433,
+     "high": 0.3015300080001234
+    },
+    "aimed_samples": 464,
+    "model_error_ln": {
+     "value": 0.05236140638589859,
+     "low": 0.04365397244691849,
+     "high": 0.06347676366567612
+    },
+    "still_error_ln": {
+     "value": 0.04850299283862114,
+     "low": 0.03812784980982542,
+     "high": 0.059559595026075836
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 0.9876558184623718
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 0.986873209476471
+     },
+     "point": {
+      "true": 0.9935939311981201,
+      "model": 0.988507866859436
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.3013192415237427,
+     "low": -0.3489832073450089,
+     "high": -0.25649860203266145
+    },
+    "position_error_um": {
+     "model": {
+      "value": 18.45672607421875,
+      "low": 17.081667375564574,
+      "high": 19.945407676696775
+     },
+     "still": {
+      "value": 22.830795288085938,
+      "low": 21.251040315628053,
+      "high": 25.051457023620607
+     }
+    },
+    "model_move_um": {
+     "value": 3.5816540718078613,
+     "low": 2.942528802156448,
+     "high": 4.398613595962524
+    },
+    "true_move_um": {
+     "value": 17.68461036682129,
+     "low": 15.771797132492065,
+     "high": 19.63322310447693
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8040322580645162,
+      "low": 0.7839560122395615,
+      "high": 0.8253460202357841
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": null,
+    "training": {
+     "parameters": 1081198,
+     "seconds": 3313.716361761093,
+     "epochs": 60,
+     "best_epoch": 18,
+     "best_validation_select": 7.488351374864578,
+     "last_train_first_pairs": 1.1135919386910837,
+     "last_validation_first_pairs": 3.0455446243286133
+    }
+   }
+  ],
+  "a": [
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_seed0",
+    "seed": 0,
+    "direction_cosine_high": {
+     "value": 0.8406216502189636,
+     "low": 0.8228930830955505,
+     "high": 0.8606664538383484
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.565922920892495,
+     "low": 0.5004171415545932,
+     "high": 0.6252198035411108
+    },
+    "same_side_passed": false,
+    "effective": false,
+    "says_longer": 0.4766734279918864,
+    "truly_longer": 0.5699797160243407,
+    "rank_correlation": {
+     "value": 0.25018061691567794,
+     "low": 0.126129804827406,
+     "high": 0.35214228504291634
+    },
+    "aimed_samples": 493,
+    "model_error_ln": {
+     "value": 0.04970571771264076,
+     "low": 0.04070228710770607,
+     "high": 0.05964173376560211
+    },
+    "still_error_ln": {
+     "value": 0.050431862473487854,
+     "low": 0.03864331915974617,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 0.996894896030426
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 0.998051106929779
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.000691533088684
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.685863733291626,
+     "low": -0.7606782913208008,
+     "high": -0.6087684035301208
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.302581787109375,
+      "low": 9.277291297912598,
+      "high": 11.504700660705566
+     },
+     "still": {
+      "value": 27.092145919799805,
+      "low": 24.931304931640625,
+      "high": 28.936092376708984
+     }
+    },
+    "model_move_um": {
+     "value": 16.56586456298828,
+     "low": 14.611533164978027,
+     "high": 18.895753860473633
+    },
+    "true_move_um": {
+     "value": 21.04804039001465,
+     "low": 19.187088012695312,
+     "high": 23.42636489868164
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8821236559139785,
+      "low": 0.86731423602074,
+      "high": 0.8966914892873782
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.1910828025477707,
+      "low": 0.12842901583710406,
+      "high": 0.25427410782080484
+     },
+     "gone_false_alarm": {
+      "value": 0.010665169800729722,
+      "low": 0.00798297455968689,
+      "high": 0.014116373721204748
+     }
+    },
+    "training": {
+     "parameters": 855404,
+     "seconds": 3390.6645913124084,
+     "epochs": 60,
+     "best_epoch": 26,
+     "best_validation_select": 6.862580977380276,
+     "last_train_first_pairs": 1.1728630518150884,
+     "last_validation_first_pairs": 2.758780002593994
+    }
+   },
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_seed1",
+    "seed": 1,
+    "direction_cosine_high": {
+     "value": 0.8303959965705872,
+     "low": 0.8126040101051331,
+     "high": 0.8472177386283875
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.5821501014198783,
+     "low": 0.523984593837535,
+     "high": 0.6362567506750675
+    },
+    "same_side_passed": true,
+    "effective": true,
+    "says_longer": 0.5780933062880325,
+    "truly_longer": 0.5699797160243407,
+    "rank_correlation": {
+     "value": 0.2859410637039417,
+     "low": 0.17378651730919276,
+     "high": 0.3632269022265695
+    },
+    "aimed_samples": 493,
+    "model_error_ln": {
+     "value": 0.050100453197956085,
+     "low": 0.03960919380187988,
+     "high": 0.06064008176326752
+    },
+    "still_error_ln": {
+     "value": 0.050431862473487854,
+     "low": 0.03864331915974617,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 1.00254225730896
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 1.0021122694015503
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.003330111503601
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.6775107383728027,
+     "low": -0.7561613321304321,
+     "high": -0.6070437431335449
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.768400192260742,
+      "low": 9.789533615112305,
+      "high": 11.915650367736816
+     },
+     "still": {
+      "value": 26.86347770690918,
+      "low": 24.77593994140625,
+      "high": 28.686925888061523
+     }
+    },
+    "model_move_um": {
+     "value": 15.355417251586914,
+     "low": 13.390372276306152,
+     "high": 17.232616424560547
+    },
+    "true_move_um": {
+     "value": 20.87010955810547,
+     "low": 18.995952606201172,
+     "high": 23.194801330566406
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8768817204301075,
+      "low": 0.8639083553746336,
+      "high": 0.8918532243280766
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.21337579617834396,
+      "low": 0.15326747720364742,
+      "high": 0.2731775128950331
+     },
+     "gone_false_alarm": {
+      "value": 0.015997754701094585,
+      "low": 0.012401684799478434,
+      "high": 0.020396759809188758
+     }
+    },
+    "training": {
+     "parameters": 855404,
+     "seconds": 3324.5557672977448,
+     "epochs": 60,
+     "best_epoch": 23,
+     "best_validation_select": 6.935502931475639,
+     "last_train_first_pairs": 1.2228163650562598,
+     "last_validation_first_pairs": 2.7694389820098877
+    }
+   },
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_seed2",
+    "seed": 2,
+    "direction_cosine_high": {
+     "value": 0.8397109508514404,
+     "low": 0.8194949626922607,
+     "high": 0.8592543005943298
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.539553752535497,
+     "low": 0.48181362651067494,
+     "high": 0.5940287461807925
+    },
+    "same_side_passed": false,
+    "effective": false,
+    "says_longer": 0.5801217038539553,
+    "truly_longer": 0.5699797160243407,
+    "rank_correlation": {
+     "value": 0.18766143075390396,
+     "low": 0.06514869334962804,
+     "high": 0.2785442775259257
+    },
+    "aimed_samples": 493,
+    "model_error_ln": {
+     "value": 0.051221951842308044,
+     "low": 0.0405435636639595,
+     "high": 0.06180044636130333
+    },
+    "still_error_ln": {
+     "value": 0.050431862473487854,
+     "low": 0.03864331915974617,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 1.0001059770584106
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 1.0024245977401733
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.0035496950149536
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.7049440145492554,
+     "low": -0.8054152727127075,
+     "high": -0.6210411787033081
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.097261428833008,
+      "low": 9.067502975463867,
+      "high": 11.354642868041992
+     },
+     "still": {
+      "value": 26.98959732055664,
+      "low": 24.832304000854492,
+      "high": 28.897972106933594
+     }
+    },
+    "model_move_um": {
+     "value": 17.987518310546875,
+     "low": 15.889605522155762,
+     "high": 20.212692260742188
+    },
+    "true_move_um": {
+     "value": 20.972671508789062,
+     "low": 19.155683517456055,
+     "high": 23.348949432373047
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8771505376344086,
+      "low": 0.8625196909404588,
+      "high": 0.8920899066389432
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.1464968152866242,
+      "low": 0.07894082786758251,
+      "high": 0.20697753650656123
+     },
+     "gone_false_alarm": {
+      "value": 0.0137524557956778,
+      "low": 0.010051914339249289,
+      "high": 0.018188516726688125
+     }
+    },
+    "training": {
+     "parameters": 855404,
+     "seconds": 3417.7172334194183,
+     "epochs": 60,
+     "best_epoch": 22,
+     "best_validation_select": 6.924069136381149,
+     "last_train_first_pairs": 1.2192450758329658,
+     "last_validation_first_pairs": 2.7486836910247803
+    }
+   }
+  ],
+  "b": [
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_no_plates_seed0",
+    "seed": 0,
+    "direction_cosine_high": {
+     "value": 0.8212119340896606,
+     "low": 0.8006799817085266,
+     "high": 0.8399413824081421
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.6064908722109533,
+     "low": 0.5634543779509423,
+     "high": 0.649304788604763
+    },
+    "same_side_passed": true,
+    "effective": true,
+    "says_longer": 0.8133874239350912,
+    "truly_longer": 0.5699797160243407,
+    "rank_correlation": {
+     "value": 0.18631703932070814,
+     "low": 0.10215548992023282,
+     "high": 0.24747495749395754
+    },
+    "aimed_samples": 493,
+    "model_error_ln": {
+     "value": 0.0514209009706974,
+     "low": 0.040128547698259354,
+     "high": 0.06271595507860184
+    },
+    "still_error_ln": {
+     "value": 0.050431862473487854,
+     "low": 0.03864331915974617,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 1.0149708986282349
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 1.0138622522354126
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.0167824029922485
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.7276566028594971,
+     "low": -0.8116484880447388,
+     "high": -0.6552466750144958
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.658750534057617,
+      "low": 9.612462043762207,
+      "high": 11.832240104675293
+     },
+     "still": {
+      "value": 27.300321578979492,
+      "low": 25.20631217956543,
+      "high": 29.207347869873047
+     }
+    },
+    "model_move_um": {
+     "value": 16.345321655273438,
+     "low": 14.24227237701416,
+     "high": 18.513853073120117
+    },
+    "true_move_um": {
+     "value": 21.199193954467773,
+     "low": 19.320043563842773,
+     "high": 23.619232177734375
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8827956989247312,
+      "low": 0.8680205651340177,
+      "high": 0.8973537536899514
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.1178343949044586,
+      "low": 0.05583709768492377,
+      "high": 0.17373081841432222
+     },
+     "gone_false_alarm": {
+      "value": 0.004630928992422116,
+      "low": 0.002575641825022678,
+      "high": 0.007070246687347129
+     }
+    },
+    "training": {
+     "parameters": 843116,
+     "seconds": 4424.87643456459,
+     "epochs": 60,
+     "best_epoch": 21,
+     "best_validation_select": 6.936687305569649,
+     "last_train_first_pairs": 1.219245187764944,
+     "last_validation_first_pairs": 2.8431036472320557
+    }
+   },
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_no_plates_seed1",
+    "seed": 1,
+    "direction_cosine_high": {
+     "value": 0.827410876750946,
+     "low": 0.8092495203018188,
+     "high": 0.8451210260391235
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.5780933062880325,
+     "low": 0.5173138738065922,
+     "high": 0.6377566667640272
+    },
+    "same_side_passed": false,
+    "effective": false,
+    "says_longer": 0.6186612576064908,
+    "truly_longer": 0.5699797160243407,
+    "rank_correlation": {
+     "value": 0.22569383034248014,
+     "low": 0.09724617247592116,
+     "high": 0.3419303603477648
+    },
+    "aimed_samples": 493,
+    "model_error_ln": {
+     "value": 0.05574600398540497,
+     "low": 0.041741013526916504,
+     "high": 0.062428541481494904
+    },
+    "still_error_ln": {
+     "value": 0.050431862473487854,
+     "low": 0.03864331915974617,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0210245847702026,
+      "model": 1.0022920370101929
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 1.0035817623138428
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.005804419517517
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.73455810546875,
+     "low": -0.8202749490737915,
+     "high": -0.6511003375053406
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.195138931274414,
+      "low": 9.19738483428955,
+      "high": 11.277475357055664
+     },
+     "still": {
+      "value": 27.153499603271484,
+      "low": 25.019899368286133,
+      "high": 29.01219367980957
+     }
+    },
+    "model_move_um": {
+     "value": 17.89068603515625,
+     "low": 15.81770133972168,
+     "high": 20.454755783081055
+    },
+    "true_move_um": {
+     "value": 21.128202438354492,
+     "low": 19.23418617248535,
+     "high": 23.560466766357422
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8783602150537635,
+      "low": 0.863979574497316,
+      "high": 0.8932172041006146
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.12101910828025478,
+      "low": 0.06856514672162076,
+      "high": 0.16646103896103895
+     },
+     "gone_false_alarm": {
+      "value": 0.007156890261015998,
+      "low": 0.00453223984966904,
+      "high": 0.010393214189838915
+     }
+    },
+    "training": {
+     "parameters": 843116,
+     "seconds": 4353.051006317139,
+     "epochs": 60,
+     "best_epoch": 24,
+     "best_validation_select": 6.953239470720291,
+     "last_train_first_pairs": 1.252969776821691,
+     "last_validation_first_pairs": 2.814687490463257
+    }
+   },
+   {
+    "model_dir": "/home/lzy/projects/new_microbubble_world_model/models/20261215_field/field_no_plates_seed2",
+    "seed": 2,
+    "direction_cosine_high": {
+     "value": 0.8228095769882202,
+     "low": 0.8022738099098206,
+     "high": 0.8423564434051514
+    },
+    "direction_high_passed": true,
+    "same_side_of_one": {
+     "value": 0.556910569105691,
+     "low": 0.5024984839296543,
+     "high": 0.6143285886231619
+    },
+    "same_side_passed": false,
+    "effective": false,
+    "says_longer": 0.4105691056910569,
+    "truly_longer": 0.5691056910569106,
+    "rank_correlation": {
+     "value": 0.21634087799960966,
+     "low": 0.1122981971613091,
+     "high": 0.29778560475044435
+    },
+    "aimed_samples": 492,
+    "model_error_ln": {
+     "value": 0.051636312156915665,
+     "low": 0.04277936369180679,
+     "high": 0.06153852492570877
+    },
+    "still_error_ln": {
+     "value": 0.05047016590833664,
+     "low": 0.03891459479928017,
+     "high": 0.06209621950984001
+    },
+    "change_median_by_kind": {
+     "line": {
+      "true": 1.0208685398101807,
+      "model": 0.9956481456756592
+     },
+     "cross": {
+      "true": 1.021077036857605,
+      "model": 0.9965464472770691
+     },
+     "point": {
+      "true": 0.9932580590248108,
+      "model": 1.0002868175506592
+     }
+    },
+    "pair_difference_model_minus_still": {
+     "value": -0.7183812856674194,
+     "low": -0.8117133378982544,
+     "high": -0.6348978281021118
+    },
+    "position_error_um": {
+     "model": {
+      "value": 10.580012321472168,
+      "low": 9.532831192016602,
+      "high": 11.897735595703125
+     },
+     "still": {
+      "value": 27.255014419555664,
+      "low": 25.124216079711914,
+      "high": 29.175689697265625
+     }
+    },
+    "model_move_um": {
+     "value": 16.228424072265625,
+     "low": 14.215795516967773,
+     "high": 18.436153411865234
+    },
+    "true_move_um": {
+     "value": 21.190135955810547,
+     "low": 19.25778579711914,
+     "high": 23.66779899597168
+    },
+    "count_right": {
+     "model": {
+      "value": 0.8831989247311828,
+      "low": 0.8692414942635002,
+      "high": 0.8972386648335914
+     },
+     "still": {
+      "value": 0.8793010752688172,
+      "low": 0.864178074891935,
+      "high": 0.8962904960146686
+     }
+    },
+    "alive_outlet": {
+     "gone_found": {
+      "value": 0.11146496815286625,
+      "low": 0.049260160129725346,
+      "high": 0.1657057825220749
+     },
+     "gone_false_alarm": {
+      "value": 0.005192253718776312,
+      "low": 0.003277373771270022,
+      "high": 0.007449038371329392
+     }
+    },
+    "training": {
+     "parameters": 843116,
+     "seconds": 4321.598898410797,
+     "epochs": 60,
+     "best_epoch": 19,
+     "best_validation_select": 6.87951223552227,
+     "last_train_first_pairs": 1.230304621506569,
+     "last_validation_first_pairs": 2.8071184158325195
+    }
+   }
+  ]
+ },
+ "across_seeds": {
+  "a": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "direction_high_passed": 3,
+   "same_side_passed": 1,
+   "effective": 1,
+   "direction_cosine_high": {
+    "mean": 0.8369095325469971,
+    "low": 0.8303959965705872,
+    "high": 0.8406216502189636,
+    "sd": 0.005659236390317289
+   },
+   "same_side_of_one": {
+    "mean": 0.5625422582826235,
+    "low": 0.539553752535497,
+    "high": 0.5821501014198783,
+    "sd": 0.02149846260390081
+   },
+   "says_longer": {
+    "mean": 0.5449628127112914,
+    "low": 0.4766734279918864,
+    "high": 0.5801217038539553,
+    "sd": 0.059149037593079566
+   },
+   "rank_correlation": {
+    "mean": 0.24126103712450786,
+    "low": 0.18766143075390396,
+    "high": 0.2859410637039417,
+    "sd": 0.049743248194471804
+   },
+   "position_error_um": {
+    "mean": 10.389414469401041,
+    "low": 10.097261428833008,
+    "high": 10.768400192260742,
+    "sd": 0.34389205570833015
+   },
+   "pair_difference_model_minus_still": {
+    "mean": -0.6894394954045614,
+    "low": -0.7049440145492554,
+    "high": -0.6775107383728027,
+    "sd": 0.014061853237024238
+   },
+   "count_right": {
+    "mean": 0.8787186379928315,
+    "low": 0.8768817204301075,
+    "high": 0.8821236559139785,
+    "sd": 0.0029518936218690004
+   },
+   "best_validation_select": {
+    "mean": 6.9073843484123545,
+    "low": 6.862580977380276,
+    "high": 6.935502931475639,
+    "sd": 0.03921975853373274
+   },
+   "last_validation_minus_train_first_pairs": {
+    "mean": 1.5539927276414494,
+    "low": 1.5294386151918145,
+    "high": 1.5859169507789057,
+    "sd": 0.028951502488387015
+   }
+  },
+  "b": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "direction_high_passed": 3,
+   "same_side_passed": 1,
+   "effective": 1,
+   "direction_cosine_high": {
+    "mean": 0.8238107959429423,
+    "low": 0.8212119340896606,
+    "high": 0.827410876750946,
+    "sd": 0.0032184704559692825
+   },
+   "same_side_of_one": {
+    "mean": 0.580498249201559,
+    "low": 0.556910569105691,
+    "high": 0.6064908722109533,
+    "sd": 0.024877488354241296
+   },
+   "says_longer": {
+    "mean": 0.6142059290775463,
+    "low": 0.4105691056910569,
+    "high": 0.8133874239350912,
+    "sd": 0.20144611399196471
+   },
+   "rank_correlation": {
+    "mean": 0.209450582554266,
+    "low": 0.18631703932070814,
+    "high": 0.22569383034248014,
+    "sd": 0.02057279869843111
+   },
+   "position_error_um": {
+    "mean": 10.477967262268066,
+    "low": 10.195138931274414,
+    "high": 10.658750534057617,
+    "sd": 0.24808027962693663
+   },
+   "pair_difference_model_minus_still": {
+    "mean": -0.7268653313318888,
+    "low": -0.73455810546875,
+    "high": -0.7183812856674194,
+    "sd": 0.008117386136804308
+   },
+   "count_right": {
+    "mean": 0.8814516129032258,
+    "low": 0.8783602150537635,
+    "high": 0.8831989247311828,
+    "sd": 0.002684809725193271
+   },
+   "best_validation_select": {
+    "mean": 6.923146337270737,
+    "low": 6.87951223552227,
+    "high": 6.953239470720291,
+    "sd": 0.03868390711058256
+   },
+   "last_validation_minus_train_first_pairs": {
+    "mean": 1.5874633224782093,
+    "low": 1.5617177136415659,
+    "high": 1.6238584594671117,
+    "sd": 0.03241029790572879
+   }
+  }
+ },
+ "by_seed": {
+  "0": {
+   "a_effective": false,
+   "b_effective": true,
+   "kept": "b"
+  },
+  "1": {
+   "a_effective": true,
+   "b_effective": false,
+   "kept": "a"
+  },
+  "2": {
+   "a_effective": false,
+   "b_effective": false,
+   "kept": null
+  }
+ }
+}
