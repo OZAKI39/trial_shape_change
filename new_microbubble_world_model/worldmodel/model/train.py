@@ -3,14 +3,18 @@
 用法（在本工程根目录，用带 PyTorch 的环境，见 README）：
     python -m worldmodel.model.train CONFIG_JSON DATA_DIR OUT_DIR
 读 DATA_DIR 里的样本文件（配置的 data.file，没写就是 dataset.npz），写出 OUT_DIR/model.pt（验证误差最小的那一遍的网络、所用的配置、音调表）
-和 OUT_DIR/TRAINING.json（每一遍的误差、用时、样本数）。OUT_DIR 必须是新的文件夹，不覆盖已有结果。
+和 OUT_DIR/TRAINING.json（每一遍的误差、用时、样本数；linked_samples = 每一类运行里第 2 步、第 3 步 … 各还连着多少条样本，
+带形状历史时另有 shape_history_samples = 往回每一步有历史的样本各多少条）。OUT_DIR 必须是新的文件夹，不覆盖已有结果。
 
 一步的误差：
     8 个格子的答案和真实的泡泡团一一配对（clumps.match）；
     误差 = 配上的各对"差多少"的平均 + 每个格子"有没有泡泡团"答得对不对（配上的格子该答有，其余该答没有）。
-训练时连着算两步：能连上的样本（data.chain），把模型第一步的答案当作第二步的起点再答一步，
-和真实的第二步结果比；总误差 = 第一步的误差 + second_step_weight × 第二步的误差。
-第二步起点里的"上一步挪了多少"= 模型自己答的位置 − 原样的位置。
+训练时连着往后推 training.rollout_steps 步（不写 = 2 步）：能连上的样本（data.chain），把模型上一步的答案当作下一步的起点再答一步，
+和那一步的真实结果比；近邻、"混进来了没有"和旋钮每一步都取对应样本里真实的。链不够长的样本算到断开的那一步为止
+（主要的团没了，或者下一条样本连不上），每一步的误差是这一步还连着的样本的平均；梯度穿过整条链，不截断。
+总误差 = 第 1 步的误差 + later_step_weight ×（第 2 步 + … + 最后一步的误差）；later_step_weight 以前叫 second_step_weight，旧名字照样认。
+后面各步起点里的"上一步挪了多少"= 模型自己答的位置 − 原样的位置；模型带形状历史时（features.shape_history），
+主要的团的形状历史 = 模型自己答的形状 − 原样的形状，原来的各组依次后移一位。
 
 配置的 loss 一块可以把训练用的误差换几项（配对不变）：
     presence = "focal"   "有没有泡泡团"改用 focal loss：答对了而且有把握的格子少算，答错的多算；
@@ -18,7 +22,14 @@
                          "位置"那一项除的是团的大小，大团挪一点点几乎不算数；这一项里每个团的挪动一样重要；
     spread               每个格子多答一个位置的把握范围 s，"位置"这一项从 d 改成 d / s + 2 ln s（d = 差了几个团身），
                          再乘上 s 的 spread_beta 次方（当常数，不往回传），免得没把握的团学不动。
-不管训练用的是哪几项，每一遍都另外按最初的算法（上面"一步的误差"）在验证运行上算一次，用它挑模型、和别的模型比。
+    shape_terms          {"terms": [几项的名字], "scale": "no_change", "weight": 数}：训练用的误差里，列出的这几项（clumps.TERMS 里的名字）
+                         各先除以自己的"不动值"、再乘 weight。不动值 = 训练运行上把主要的团原样当答案、和真实结果配对以后这一项的平均
+                         （"猜它不动"差多少；训练开始前算，打印出来，写进存下来的配置的 loss.shape_terms.no_change）。
+                         除了以后每一项都是"相对于猜它不动差了几成"，量纲对齐；配对和检验用的算式不变。挑模型用的数同样这样算。
+不管训练用的是哪几项，每一遍都另外按最初的算法（上面"一步的误差"，头两步）在验证运行上算一次（total），用来和别的模型比；
+挑模型用的数（select）= 各步的"差多少 + 有没有泡泡团"按上面的权重相加（有 shape_terms 时"差多少"按放大以后的算），
+有 mix_in、alive 时再加上它们；不写 shape_terms、只推两步时它和以前一样。每一遍另外记下每一步七项各自的平均
+（first_term_position … ；第 3 步起各部分的名字是 step3_…、step4_…）。
 
 配置里有 practice（练习题）时：
     正式训练前先只做练习题 warm_updates 次（只改网络里"听声音"的那一小块）；
@@ -27,12 +38,12 @@
 
 配置里有 mix_in 时（"主要的团 + 近邻"的样本）：
     每个近邻多答一个把握"它的泡会混进主要的团变成的团里"，和样本里的标准答案比（普通的交叉熵）；
-    两步的总误差里各加 weight × 这一项。训练时把真实的"混进来了没有"告诉网络（它据此答主要的团变成什么样）。
+    每一步的总误差里各加 weight × 这一项。训练时把真实的"混进来了没有"告诉网络（它据此答主要的团变成什么样）。
     挑模型用的验证误差 = 最初的算法 + 这一项（验证时同样告诉它真实的）；最初的算法那个数照样记着（total）。
 
 配置里有 alive 时（"主要的团 + 近邻"的样本；2026-12-15 起）：
     模型多答一个把握"主要的团一步以后还在不在画面里"，和样本里的标准答案比（普通的交叉熵）；
-    两步的总误差里各加 weight × 这一项，挑模型用的验证误差里也加上，做法同 mix_in。
+    每一步的总误差里各加 weight × 这一项，挑模型用的验证误差里也加上，做法同 mix_in。
 
 配置里有 features.local_field 时不做练习题（配置的 practice 是 null）：团所在位置的声场由公式层算（field.py），没有要练的。
 
@@ -51,6 +62,7 @@ import torch
 from torch.nn import functional
 
 from . import clumps, data
+from .check import to_answer
 from .net import ResponseModel
 
 
@@ -78,9 +90,24 @@ def alive_error(out, batch):
     return functional.binary_cross_entropy_with_logits(out["alive"][valid], batch["alive_true"][valid])
 
 
+def no_change_terms(cfg, x, rows):
+    """"猜它不动"的七项各是多少：这些样本里把主要的团原样当答案，和真实结果配对（同 check 的 still），配上的各对七项各取平均。
+    返回（{clumps.TERMS 里的名字: 平均}, 配上了几对）。"""
+    batch = data.take(x, rows)
+    sample, _, _, terms = clumps.match(cfg, batch["before_inside"], batch["after_inside"], batch["after_mask"], to_answer(cfg, batch["before_mask"]))
+    return dict(zip(clumps.TERMS, terms.mean(0).tolist())), len(sample)
+
+
+def shape_scale(cfg, like):
+    """训练时七项各再乘几（顺序同 clumps.TERMS）：loss.shape_terms 列出的几项 = weight ÷ 这一项的不动值，其余是 1。"""
+    shape = cfg["loss"]["shape_terms"]
+    return torch.tensor([shape["weight"] / shape["no_change"][name] if name in shape["terms"] else 1.0 for name in clumps.TERMS], dtype=like.dtype)
+
+
 def one_step(cfg, out, truth, truth_mask):
-    """一步的误差。返回（训练用的误差, 配对 = (第几条样本, 第几个格子, 第几个真实的团), {"pairs": …, "presence": …}）。
-    pairs、presence 是最初的算法（各对差多少的平均、普通的交叉熵），不管训练用的是哪几项。"""
+    """一步的误差。返回（训练用的误差, 配对 = (第几条样本, 第几个格子, 第几个真实的团), {"pairs", "presence", "scaled", "terms"}）。
+    pairs、presence 是最初的算法（各对差多少的平均、普通的交叉熵），不管训练用的是哪几项；scaled：有 loss.shape_terms 时
+    各对差多少按放大以后的权重算的平均（没有时就是 pairs）；terms：配上的各对七项各自的平均（顺序同 clumps.TERMS）。"""
     options = cfg.get("loss", {})
     sample, slot, which, terms = clumps.match(cfg, out["inside"], truth, truth_mask, torch.ones_like(out["presence"], dtype=torch.bool),
                                               sure=out["presence"].sigmoid())
@@ -88,7 +115,9 @@ def one_step(cfg, out, truth, truth_mask):
     there[sample, slot] = 1.0
     pairs = (terms @ clumps.weights(cfg, terms)).mean()
     presence = functional.binary_cross_entropy_with_logits(out["presence"], there)
-    loss = pairs
+    loss = scaled = pairs
+    if options.get("shape_terms"):
+        loss = scaled = (terms @ (clumps.weights(cfg, terms) * shape_scale(cfg, terms))).mean()
     if options.get("spread"):
         spread = out["spread"][sample, slot]
         likelihood = (terms[:, 0] / spread + 2.0 * spread.log()) * spread.detach() ** options["spread_beta"]
@@ -104,13 +133,16 @@ def one_step(cfg, out, truth, truth_mask):
         loss = loss + (side * (1.0 - right) ** options["focal_gamma"] * each).sum() / len(sample)
     else:
         loss = loss + presence
-    return loss, (sample, slot, which), dict(pairs=float(pairs), presence=float(presence))
+    return loss, (sample, slot, which), dict(pairs=float(pairs), presence=float(presence), scaled=float(scaled), terms=terms.detach().mean(0).tolist())
 
 
-def next_start(loaded, rows, out, pairing):
-    """第二步的一批输入：起点是模型第一步的答案里，配上了"下一步交给模型的那几个团"的格子，旋钮和真实结果取下一条样本的。
+def next_start(loaded, rows, out, pairing, before):
+    """下一步的一批输入：起点是模型这一步的答案里，配上了"下一步交给模型的那几个团"的格子，旋钮和真实结果取下一条样本的。
+    rows：这一步是哪几条样本；out、pairing：模型这一步的答案和配对；before：模型作出这个答案时的那一批输入。
+    返回（下一步的一批输入, 它们是哪几条样本）：只有连得上下一条的样本。
     格子比真实的团少时，没有格子配上的团不在起点里。下一步交给模型的团里不是第一步要答的团变来的
-    （next_from 是 −1："主要的团 + 近邻"样本里的近邻），照下一条样本里真实的用。"""
+    （next_from 是 −1："主要的团 + 近邻"样本里的近邻），照下一条样本里真实的用。
+    模型带形状历史时，主要的团的形状历史换成"模型这一步答的形状 − 这一步的起点"，before 里原来的各组依次后移一位，最早的一组丢掉。"""
     sample, slot, which = (torch.as_tensor(v) for v in pairing)
     truths = loaded["x"]["after_mask"].shape[1]
     slot_of = torch.zeros(len(rows), truths, dtype=torch.long)  # 真实的第几个团配的是第几个格子
@@ -123,54 +155,85 @@ def next_start(loaded, rows, out, pairing):
     answered = source >= 0
     paired_there = paired[linked].gather(1, source.clamp_min(0))
     chosen = slot_of[linked].gather(1, source.clamp_min(0))[..., None].expand(-1, -1, out["inside"].shape[-1])
-    start = out["inside"][linked].gather(1, chosen)
-    moved = start[..., :2] - out["reference"][linked].gather(1, chosen)[..., :2]
+    start, origin = out["inside"][linked].gather(1, chosen), out["reference"][linked].gather(1, chosen)
+    moved = start[..., :2] - origin[..., :2]
     batch = data.take(loaded["x"], following[linked])
     batch.update(before_inside=torch.where(answered[..., None], start, batch["before_inside"]),
                  before_mask=torch.where(answered, paired_there, batch["before_mask"]),
                  before_move=torch.where(answered[..., None], moved, batch["before_move"]),
                  before_has_move=torch.where(answered, paired_there, batch["before_has_move"]))
-    return batch
+    if "before_shape_move" in batch:
+        shape_move, known = batch["before_shape_move"].clone(), batch["before_has_shape_move"].clone()
+        shape_move[:, 0] = torch.cat([(start[:, 0] - origin[:, 0])[:, None, clumps.SHAPE], before["before_shape_move"][linked][:, 0, :-1]], dim=1)
+        known[:, 0] = torch.cat([paired_there[:, :1], before["before_has_shape_move"][linked][:, 0, :-1]], dim=1)
+        batch.update(before_shape_move=shape_move, before_has_shape_move=known)
+    return batch, following[linked]
 
 
-def two_steps(cfg, model, loaded, rows):
-    """这几条样本连着算两步。返回（训练用的总误差, 各部分的数）。
-    各部分里 total、first、second 按最初的算法（比较用）；select 是挑模型用的数（没有 mix_in 时就是 total）；
-    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 first_mix、second_mix；
-    有 alive 时另有 first_alive、second_alive。"""
-    mix_in = cfg.get("mix_in")
+def step_name(k):
+    """第 k 步（从 0 数）在各部分的数里叫什么：头两步沿用 first、second，之后是 step3、step4 …"""
+    return ("first", "second")[k] if k < 2 else f"step{k + 1}"
+
+
+def rollout(cfg, model, loaded, rows):
+    """这几条样本连着往后推 training.rollout_steps 步（不写 = 2）。返回（训练用的总误差, 各部分的数）。
+    各部分里每一步有 名字、名字_pairs、名字_presence（最初的算法）和 名字_term_七项的名字（这一步配上的各对七项各自的平均），
+    名字见 step_name；total 是头两步按最初的算法（和以前的模型比用）；select 是挑模型用的数：各步的"差多少 + 有没有泡泡团"
+    按步的权重相加（有 loss.shape_terms 时"差多少"按放大以后的算），有 mix_in、alive 时再加上它们；
+    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 名字_mix；有 alive 时另有 名字_alive。"""
+    t = cfg["training"]
+    weight = t["later_step_weight"] if "later_step_weight" in t else t["second_step_weight"]
+    chained = lambda values: values[0] + weight * sum(values[1:])   # 第 1 步 + 权重 ×（后面各步相加）
+    mix_in, alive = cfg.get("mix_in"), cfg.get("alive")
     batch = data.take(loaded["x"], rows)
+    first_batch, losses, each, mixes, alives = batch, [], [], [], []
+    for k in range(t.get("rollout_steps", 2)):
+        if k:
+            batch, rows = next_start(loaded, rows, out, pairing, batch)
+        if mix_in:
+            batch["mixed"] = batch["mixed_true"]
+        out = model(batch)
+        if not k:
+            first_out = out
+        loss, pairing, one = one_step(cfg, out, batch["after_inside"], batch["after_mask"])
+        losses.append(loss)
+        each.append(one)
+        if mix_in:
+            mixes.append(mix_error(out, batch))
+        if alive:
+            alives.append(alive_error(out, batch))
+    objective = chained(losses)
+    parts = {}
+    for k, one in enumerate(each):
+        name = step_name(k)
+        parts.update({name: one["pairs"] + one["presence"], f"{name}_pairs": one["pairs"], f"{name}_presence": one["presence"]})
+        parts.update({f"{name}_term_{term}": value for term, value in zip(clumps.TERMS, one["terms"])})
+    parts["total"] = parts["first"] + weight * parts["second"]
+    parts["select"] = chained([one["scaled"] + one["presence"] for one in each])
     if mix_in:
-        batch["mixed"] = batch["mixed_true"]
-    out = model(batch)
-    first, pairing, first_parts = one_step(cfg, out, batch["after_inside"], batch["after_mask"])
-    following = next_start(loaded, rows, out, pairing)
-    if mix_in:
-        following["mixed"] = following["mixed_true"]
-    out_second = model(following)
-    second, _, second_parts = one_step(cfg, out_second, following["after_inside"], following["after_mask"])
-    weight = cfg["training"]["second_step_weight"]
-    objective = first + weight * second
-    parts = dict(first=first_parts["pairs"] + first_parts["presence"], second=second_parts["pairs"] + second_parts["presence"],
-                 first_pairs=first_parts["pairs"], first_presence=first_parts["presence"], second_pairs=second_parts["pairs"],
-                 second_presence=second_parts["presence"])
-    parts["total"] = parts["select"] = parts["first"] + weight * parts["second"]
-    if mix_in:
-        mix_first, mix_second = mix_error(out, batch), mix_error(out_second, following)
-        objective = objective + mix_in["weight"] * (mix_first + weight * mix_second)
-        parts.update(first_mix=float(mix_first), second_mix=float(mix_second))
-        parts["select"] = parts["total"] + mix_in["weight"] * (parts["first_mix"] + weight * parts["second_mix"])
-    if cfg.get("alive"):
-        alive_first, alive_second = alive_error(out, batch), alive_error(out_second, following)
-        objective = objective + cfg["alive"]["weight"] * (alive_first + weight * alive_second)
-        parts.update(first_alive=float(alive_first), second_alive=float(alive_second))
-        parts["select"] = parts["select"] + cfg["alive"]["weight"] * (parts["first_alive"] + weight * parts["second_alive"])
+        objective = objective + mix_in["weight"] * chained(mixes)
+        parts.update({f"{step_name(k)}_mix": float(value) for k, value in enumerate(mixes)})
+        parts["select"] = parts["select"] + mix_in["weight"] * chained([float(value) for value in mixes])
+    if alive:
+        objective = objective + alive["weight"] * chained(alives)
+        parts.update({f"{step_name(k)}_alive": float(value) for k, value in enumerate(alives)})
+        parts["select"] = parts["select"] + alive["weight"] * chained([float(value) for value in alives])
     if cfg.get("practice"):
-        own = sound_error(out["sound"][batch["sound_known"]], batch["sound"][batch["sound_known"]])
+        own = sound_error(first_out["sound"][first_batch["sound_known"]], first_batch["sound"][first_batch["sound_known"]])
         extra = extra_error(model, loaded["practice"], cfg["practice"]["batch"])
         objective = objective + cfg["practice"]["weight"] * (own + extra)
         parts.update(sound_own=float(own), sound_extra=float(extra))
     return objective, dict(parts, objective=float(objective))
+
+
+def linked_by_step(following, rows, steps):
+    """从这几条样本出发，第 2 步、第 3 步 … 第 steps 步各还连着多少条。following：data.chain 的 next（numpy）。"""
+    counts = []
+    for _ in range(steps - 1):
+        rows = following[rows]
+        rows = rows[rows >= 0]
+        counts.append(int(len(rows)))
+    return counts
 
 
 def practise(cfg, model, examples):
@@ -207,6 +270,10 @@ def main(config_json, data_dir, out_dir):
     if "step_class" in loaded["data"]:
         designed = loaded["data"]["step_class"][loaded["rows"]["validation"]] > 0
         by_action = {name: rows["validation"][torch.as_tensor(keep)] for name, keep in (("random", ~designed), ("designed", designed)) if keep.any()}
+    if cfg.get("loss", {}).get("shape_terms"):   # 形状那几项除以多少：训练运行上"猜它不动"差多少
+        still, pairs = no_change_terms(cfg, loaded["x"], rows["train"])
+        cfg["loss"]["shape_terms"].update(no_change=still, no_change_pairs=pairs)
+        print("no-change terms on the training runs:", ", ".join(f"{name} {value:.3f}" for name, value in still.items()), f"({pairs} pairs)", flush=True)
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
     started = time.time()
     practice = practise(cfg, model, loaded["practice"]) if cfg.get("practice") else None
@@ -221,7 +288,7 @@ def main(config_json, data_dir, out_dir):
         order = rows["train"][torch.randperm(len(rows["train"]))]
         seen = []
         for k in range(batches):
-            loss, parts = two_steps(cfg, model, loaded, order[k * t["batch"]:(k + 1) * t["batch"]])
+            loss, parts = rollout(cfg, model, loaded, order[k * t["batch"]:(k + 1) * t["batch"]])
             optimiser.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), t["gradient_clip"])
@@ -230,9 +297,9 @@ def main(config_json, data_dir, out_dir):
             seen.append(parts)
         model.eval()
         with torch.no_grad():
-            validation = two_steps(cfg, model, loaded, rows["validation"])[1]
+            validation = rollout(cfg, model, loaded, rows["validation"])[1]
             if by_action:
-                validation["by_action"] = {name: two_steps(cfg, model, loaded, r)[1] for name, r in by_action.items()}
+                validation["by_action"] = {name: rollout(cfg, model, loaded, r)[1] for name, r in by_action.items()}
         history.append(dict(epoch=epoch, train={name: float(np.mean([p[name] for p in seen])) for name in seen[0]},
                             validation=validation, seconds=time.time() - started))
         if best is None or validation["select"] < best["validation"]["select"]:
@@ -242,13 +309,15 @@ def main(config_json, data_dir, out_dir):
               f"(first {validation['first']:.4f}, second {validation['second']:.4f})  best {best['epoch']}  "
               f"{history[-1]['seconds']:.0f} s", flush=True)
     torch.save(dict(state=state, config=cfg, tones_Hz=loaded["tones_Hz"].tolist()), out_dir / "model.pt")
-    linked = (loaded["next"] >= 0).numpy()
+    following = loaded["next"].numpy()
     record = dict(
         data_dir=str(Path(data_dir).resolve()), config=cfg, torch=torch.__version__, seconds=time.time() - started,
         parameters=sum(p.numel() for p in model.parameters()), best_epoch=best["epoch"], best=best,
         samples={name: int(len(r)) for name, r in loaded["rows"].items()},
         runs={name: int(len(np.unique(loaded["data"]["seed"][r]))) for name, r in loaded["rows"].items()},
-        linked_samples={name: int(linked[r].sum()) for name, r in loaded["rows"].items()},
+        linked_samples={name: linked_by_step(following, r, t.get("rollout_steps", 2)) for name, r in loaded["rows"].items()},
+        shape_history_samples={name: loaded["x"]["before_has_shape_move"][r, 0].sum(0).tolist() for name, r in loaded["rows"].items()}
+        if cfg["features"].get("shape_history") else None,
         practice=practice, history=history)
     (out_dir / "TRAINING.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
 

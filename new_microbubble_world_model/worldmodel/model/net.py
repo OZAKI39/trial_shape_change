@@ -33,6 +33,9 @@ data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说�
 （本步和上一步各去掉 48 个数），只留音调、时长、驱动强度；声场公式层照旧从 batch 的 knobs 里取它们来算声场。不写 = true。
 配置里有 alive 时（只用于"主要的团 + 近邻"的样本）多一个出口：消息传完以后（"混进来"那一步之后），主要的团的笔记交给一个
 两层的小网络，写出"主要的团一步以后还在不在画面里"的把握。
+配置里 features.shape_history 是 1 或 3 时（2026-12-16 起）：每个团的笔记的输入里多"形状历史"：往回看几步，每一步 6 个数
+= 这个团的形状那一步变了多少（5 个数，data.shape_history；除以 SHAPE_MOVE_SCALE，没有历史时是 0）和"有没有这一步的历史"的标记。
+只有主要的团有，近邻的全是 0。不写或者写 0 时没有这项输入，网络和以前一样。
 """
 
 import math
@@ -44,6 +47,8 @@ from . import clumps
 from .data import DISCS, KNOB_NUMBERS, plate_drive
 from .field import NUMBERS as FIELD_NUMBERS
 from .field import LocalField, drive_level
+
+SHAPE_MOVE_SCALE = 0.1  # 形状历史的 5 个数进网络之前除以它（一步里形状的对数变化大多在 0.1 上下）
 
 
 def layers(inputs, width, outputs):
@@ -99,7 +104,8 @@ class ResponseModel(nn.Module):
             self.sound = nn.Sequential(*(part for a, b in zip(sizes, sizes[1:]) for part in (nn.Linear(a, b), nn.GELU())),
                                        nn.Linear(n["sound_width"], sound_note))
             self.sound_answer = nn.Linear(sound_note, 3)  # 练习题的答案：斜率的方向（2 个数）和大小（1 个数）
-        self.note = layers(len(clumps.INSIDE) + 3 + width + sound_note, width, width)
+        self.shape_history = f.get("shape_history", 0)                 # 形状历史往回看几步（0 = 没有这项输入）
+        self.note = layers(len(clumps.INSIDE) + 3 + width + sound_note + 6 * self.shape_history, width, width)
         self.message = nn.ModuleList(layers(2 * width + 3, width, width) for _ in range(n["message_rounds"]))
         self.update = nn.ModuleList(layers(2 * width, width, width) for _ in range(n["message_rounds"]))
         self.main_clump = bool(d.get("main_clump"))  # "主要的团 + 近邻"的样本：第 0 个团是主要的团，只答它
@@ -155,7 +161,7 @@ class ResponseModel(nn.Module):
 
     def forward(self, batch):
         """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall；
-        有 features.local_field 时 field、field_place 可有可无）。
+        有 features.local_field 时 field、field_place 可有可无；features.shape_history 不是 0 时另用 before_shape_move、before_has_shape_move）。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -177,6 +183,9 @@ class ResponseModel(nn.Module):
             seen.append(sound)
         if self.local_field:
             seen.append(self.field_numbers(batch, inside, there))
+        if self.shape_history:
+            known = batch["before_has_shape_move"].float()
+            seen += [(batch["before_shape_move"] / SHAPE_MOVE_SCALE * known[..., None]).flatten(2), known]
         notes = self.note(torch.cat(seen, dim=-1))
         # 连线上的数：从这个团看另一个团在哪（沿、横），两个团的边缘隔多远（中心距 ÷ 两个半径之和，取对数）
         apart = inside[:, None, :, :2] - inside[:, :, None, :2]                      # [批, 收, 发, 2]

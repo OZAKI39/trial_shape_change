@@ -44,6 +44,12 @@ def cover(positions_m, radii_m, view_centre_y_m, camera):
     return fine.reshape(rows, fine_per_px, cols, fine_per_px).mean(axis=(1, 3))
 
 
+def clean_picture(positions_m, radii_m, view_centre_y_m, camera):
+    """粒子在这些位置（粒子 × 3）时不加噪声的画面（行 × 列，灰度，浮点数，没有取整）。"""
+    blurred = gaussian_filter(cover(positions_m, radii_m, view_centre_y_m, camera), camera["blur_sigma_px"])
+    return camera["background_grey"] * (1.0 - (1.0 - camera["swarm_over_background"]) * blurred)
+
+
 class Pictures:
     """一条运行的画面，可以分几次接着画（造样本时走到设计步之前要先看一眼此刻的画面，见 generate.py）。
     噪声帧与帧之间相关，所以要按时间顺序一张接一张画；分几次画和一次画完，得到的画面逐位相同。"""
@@ -59,8 +65,7 @@ class Pictures:
         sd, rho = camera["noise_sd"], camera["noise_frame_correlation"]
         out = np.empty((len(positions_m), *shape), dtype=np.uint8)
         for k, positions in enumerate(positions_m):
-            blurred = gaussian_filter(cover(positions, self.radii_m, self.view_centre_y_m, camera), camera["blur_sigma_px"])
-            grey = camera["background_grey"] * (1.0 - (1.0 - camera["swarm_over_background"]) * blurred)
+            grey = clean_picture(positions, self.radii_m, self.view_centre_y_m, camera)
             out[k] = np.clip(np.round(grey + self.grain), 0, 255)
             self.grain = rho * self.grain + sd * np.sqrt(1.0 - rho**2) * self.rng.standard_normal(shape)
         return out
@@ -71,12 +76,18 @@ def frames(positions_m, radii_m, view_centre_y_m, camera, seed):
     return Pictures(radii_m, view_centre_y_m, camera, seed).add(positions_m)
 
 
-def largest_blobs(picture, background_grey, count):
-    """一张画面里面积最大的 count 个暗区：只做跟踪程序的分割这一步（segment），不经过跟踪，所以刚出现、还没被跟踪程序
-    确认的团也算。返回 (标签图, 这几个暗区的标签)：标签图里每个像素是它所在暗区的标签（0 = 背景），标签按面积从大到小排。"""
+def segmented(picture, background_grey):
+    """一张画面只做跟踪程序的分割这一步（segment），不经过跟踪，所以刚出现、还没被跟踪程序确认的团也算。
+    返回 (标签图, 每个暗区的轮廓点)：标签图里每个像素是它所在暗区的标签（0 = 背景）；轮廓点是像素位置（点数 × 1 × 2，列在前）。"""
     seg = bubble_tracker.SegParams()
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (seg.close, seg.close))
-    labels = bubble_tracker.segment(picture.astype(np.float32), np.full(picture.shape, background_grey, dtype=np.float32), seg, kernel)[0]
+    return bubble_tracker.segment(picture.astype(np.float32), np.full(picture.shape, background_grey, dtype=np.float32), seg, kernel)[:2]
+
+
+def largest_blobs(picture, background_grey, count):
+    """一张画面里面积最大的 count 个暗区（分割的做法见 segmented）。
+    返回 (标签图, 这几个暗区的标签)：标签图里每个像素是它所在暗区的标签（0 = 背景），标签按面积从大到小排。"""
+    labels = segmented(picture, background_grey)[0]
     area = np.bincount(labels.ravel())[1:]
     return labels, np.argsort(-area, kind="stable")[:count] + 1
 

@@ -73,9 +73,9 @@ def pick_plain_run(data, summary, test, stem, camera):
     return seed, dict(runs_meeting_the_rule=len(fit), steps_with_clear_shape_change=changed, largest_length_over_width=ratio)
 
 
-def ellipse(ax, numbers, weight, rim):
-    """模型答的一个团：橙色椭圆，下面垫白边。返回画上去的椭圆。"""
-    return ax.add_patch(Ellipse(numbers[:2], numbers[3], numbers[4], angle=numbers[5], fill=False, edgecolor=SLOT, lw=weight,
+def ellipse(ax, numbers, weight, rim, colour=SLOT):
+    """模型答的一个团：椭圆（不另说就是橙色），下面垫白边。返回画上去的椭圆。"""
+    return ax.add_patch(Ellipse(numbers[:2], numbers[3], numbers[4], angle=numbers[5], fill=False, edgecolor=colour, lw=weight,
                          path_effects=[patheffects.Stroke(linewidth=weight + rim, foreground="white"), patheffects.Normal()]))
 
 

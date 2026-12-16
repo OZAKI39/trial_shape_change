@@ -16,6 +16,7 @@ from scipy.optimize import linear_sum_assignment
 
 INSIDE = ("along_um", "across_um", "ln_area_um2", "ln_length_um", "ln_width_um", "flat_cos", "flat_sin", "waist", "solidity")
 TERMS = ("position", "area", "length", "width", "direction", "waist", "solidity")  # 一对泡泡团的差别分成这七项
+SHAPE = slice(2, 7)  # INSIDE 里说形状的 5 个数（ln 面积、ln 长、ln 宽、两个朝向数）：形状历史用这 5 个
 
 
 def to_inside(numbers):

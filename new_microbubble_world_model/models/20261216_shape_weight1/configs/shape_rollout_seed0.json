@@ -1,0 +1,101 @@
+{
+ "purpose": "以 configs/model_field_no_plates.json（模型 B：公式算的声场 + 每一步 1 个驱动强度）为底，多两处：loss.shape_terms（同 model_field_shape_loss.json），和 training.rollout_steps = 4，训练时连着往后推 4 步（第二档 S2）。每一块的 use 说明这一块的数做什么用。",
+ "data": {
+  "file": "dataset_main_clump.npz",
+  "main_clump": true,
+  "clumps_in": 4,
+  "slots_out": 4,
+  "seed_modulus": 8,
+  "validation_remainder": 6,
+  "test_remainder": 7,
+  "use": "file：读 DATA_DIR 里的哪个样本文件（generate retake 写的）。main_clump 为真 = “主要的团 + 近邻”的样本：交给模型的 clumps_in 个团里第 0 个是主要的团，其余是离它最近的团；模型只答主要的团变成的团（slots_out 个格子，每个格子的答案 = 主要的团原样 + 改动量）；图网络里只有主要的团和每个近邻之间有连线（主要的团是中心节点）。按运行划分同 configs/model.json：种子除以 seed_modulus 的余数等于 validation_remainder 的运行用来挑模型（验证），等于 test_remainder 的留到最后检验（测试），其余用来训练。"
+ },
+ "features": {
+  "along_scale_um": 1000.0,
+  "across_scale_um": 500.0,
+  "area_scale_um2": 1000.0,
+  "length_scale_um": 40.0,
+  "width_scale_um": 30.0,
+  "move_scale_um": 10.0,
+  "gap_scale_um": 100.0,
+  "tone_scale_Hz": 2750000.0,
+  "duration_scale_s": 0.102,
+  "wall_strength": true,
+  "local_field": {
+   "h_um": 3.0,
+   "ref": 0.1,
+   "sound_speed_m_s": 1500.0,
+   "drive_level": true,
+   "discs": "inputs/helmet_v7A.json",
+   "single_disc_pressure_at_aim_Pa": 6000.0,
+   "correction_file": null
+  },
+  "plate_knobs": false,
+  "use": "喂进网络之前把各个数除成 1 上下的大小：位置除以 along_scale_um、across_scale_um；面积、长、宽先除以各自的 scale 再取对数；上一步挪了多少、网络写出的位置改动量都以 move_scale_um 为单位；两个团之间的相对位置除以 gap_scale_um；音调除以 tone_scale_Hz，时长除以 duration_scale_s。这些数只管数值大小合适，不改变含义。wall_strength 为真（2026-12-14 起）：这条样本的通道壁修正的强弱（样本文件的 wall_strength，0 到 1.5，原样不缩放；更早造的样本没有这一列，按 0）也和旋钮一起交给网络；不写这一项 = 不交，网络和以前一样（已经训练好的模型存着各自当时的配置，不受影响）。local_field（2026-12-15 起）：写了这一项，每个团所在位置的声场由公式算（model/field.py；和造样本用同一个公式），整理成 8 个数（相对声压、斜率 2 个、平均曲率、曲率的偏向 2 个、团的朝向相对声场 2 个）写进这个团的笔记的输入；这时 practice 必须是 null。h_um：算曲率时往两边各偏多少微米；ref：折算用的 c(v) = log10(1 + v ÷ ref) 里的常数；sound_speed_m_s：水里的声速；drive_level 为真时“读旋钮”那一小块另吃每一步 1 个驱动强度 L = log10(16 片强弱的平方和)（本步和上一步各 1 个；全关是 −4，没有上一步是 0），声压的绝对大小只通过它进网络；discs：圆片清单；single_disc_pressure_at_aim_Pa：强弱 1 = 只开这一片时对准点的声压（同造样本的配置）；correction_file：给真机校正留的口子，一个 npz（tone_Hz：音调；correction：音调 × 片的复数），每片的系数再乘上它，null = 全是 1。不写 local_field = 没有这一层，网络和以前一样。plate_knobs（不写 = true）：写成 false 时 16 片各自的强弱和先后不再直接交给“读旋钮”那一小块（本步和上一步各去掉 48 个数），只留音调、时长、驱动强度；声场公式层照旧用它们算声场。"
+ },
+ "network": {
+  "width": 128,
+  "tone_width": 32,
+  "message_rounds": 2,
+  "readout_layers": 2,
+  "heads": 4,
+  "point_start": 8.0,
+  "sound_width": 256,
+  "sound_layers": 4,
+  "sound_note": 64,
+  "use": "width：每条笔记、每个格子用多少个数；tone_width：每个音调记成多少个数；message_rounds：泡泡团之间互相传几轮消息；readout_layers：格子读笔记读几遍；heads：每遍读的时候分几路各看各的；point_start：训练开始时第 k 个格子偏向指着第 k 个团的程度（8 = 几乎只指它），这样没训练时的答案就是“每个团都不动”，训练中可以改。sound_width、sound_layers、sound_note：有练习题时网络里多出的“听声音”那一小块（看旋钮和一个团的位置，写出这个位置的声音是什么样）每层多少个数、几层、写成多少个数交给笔记。"
+ },
+ "difference": {
+  "position": 1.0,
+  "area": 1.0,
+  "length": 1.0,
+  "width": 1.0,
+  "direction": 1.0,
+  "waist": 1.0,
+  "solidity": 1.0,
+  "presence_in_pairing": 1.0,
+  "use": "一对泡泡团差多少 = 七项相加，每项乘这里的权重（都取 1）：位置差了几个团身（中心相距 ÷ 真实那个团的等效直径）；面积、长、宽各差了几倍（对数之差的绝对值）；方向（把“多扁 × 朝哪边”记成两个数后相差多少）；腰、实心度各差多少。训练和以后给候选打分用同一个算式。presence_in_pairing：配对时“这一格有没有泡泡团”的把握占多大分量。"
+ },
+ "loss": {
+  "presence": "cross_entropy",
+  "focal_alpha": 0.5,
+  "focal_gamma": 2.0,
+  "move_term": true,
+  "move_floor_um": 1.0,
+  "spread": false,
+  "spread_beta": 0.5,
+  "shape_terms": {
+   "terms": [
+    "area",
+    "length",
+    "width",
+    "direction"
+   ],
+   "scale": "no_change",
+   "weight": 1.0
+  },
+  "use": "训练时误差里可以换的几项（配对和“一对团差多少”的算式不变）。presence：“这一格有没有泡泡团”这一项用哪种算法，cross_entropy = 普通的交叉熵，focal = 检测模型常用的 focal loss（答对了而且有把握的格子少算，答错的多算；focal_gamma 取文献的 2；focal_alpha 是“有”和“没有”两边各占多重，文献的 0.25 是给几千个空格子对一个目标用的，这里格子有、没有大约各一半，取 0.5）。move_term：为真时再加一项只管“挪动”：位置差 ÷（这个团真实挪了多远 + move_floor_um），也就是挪动答错了几成；每个团的挪动一样重要，不管团大团小、挪多挪少。spread：为真时每个格子多答一个数“位置我有多大把握”（一个范围），位置这一项改成似然的算法（差得多但自己说了没把握，罚得轻；说有把握却差得多，罚得重；spread_beta 是让它训练得稳的修正数）。shape_terms（2026-12-16 起）：训练用的误差里，terms 列出的几项（面积、长、宽、朝向）各先除以自己的“不动值”、再乘 weight。不动值 = 训练运行上把主要的团原样当答案（猜它不动）时这一项差多少的平均，训练开始前现算、打印，并写进存下来的配置（no_change）。为什么：位置那两项对网络共享权重的拉力是形状四项的 18 倍，形状几乎得不到更新；除了以后每一项都是“相对于猜它不动差了几成”，清单定的 weight 是 2（让形状这一组和位置那一组大致持平）；这一份是 1：取 2 训练出来的模型位置和挪动方向退步了，照清单降到 1 重训。腰和实心度不放大（实心度的不动值只有 0.02，除了等于放大噪声）。配对、检验和以后给候选打分用的算式不变；挑留下哪一遍的那个数同样按放大以后的算。不写这一项 = 和以前一样。"
+ },
+ "mix_in": {
+  "weight": 1.0,
+  "use": "“近邻的泡会不会混进来”的出口。标准答案在样本里：一步以后，由主要的团变来的团里有原来在这个近邻里的泡，就算混进来了（整个并进来、裂开时有一块并过去都算）。消息传完以后，每个近邻的笔记和主要的团的笔记一起交给一个两层的小网络，写出这个把握；训练时和标准答案比（普通的交叉熵，和“这一格有没有泡泡团”同一种算法），weight 是这一项在总误差里占多大分量（取 1，和“有没有泡泡团”那一项一样）。格子读笔记之前，“混进来了”的近邻的笔记上加一串学出来的数：训练时按真实的加，用的时候按模型自己的把握（或者按假设）加。整块不写就是没有这个出口。"
+ },
+ "training": {
+  "epochs": 60,
+  "batch": 128,
+  "learning_rate": 0.0005,
+  "warmup_epochs": 5,
+  "weight_decay": 0.0001,
+  "rollout_steps": 4,
+  "later_step_weight": 1.0,
+  "gradient_clip": 1.0,
+  "seed": 0,
+  "threads": 12,
+  "use": "epochs：把训练样本整个过几遍；batch：每次改网络用多少条样本；learning_rate：每次改多大（头 warmup_epochs 遍从小升上来，之后按余弦曲线降到 0）；weight_decay：防止记死样本的收缩量；gradient_clip：每次改动的总幅度封顶到多少（防止个别样本把网络一下子带偏）；seed：随机数种子；threads：用几个 CPU 线程。留下的是验证误差最小的那一遍的网络。rollout_steps（2026-12-16 起）：训练时从真实的起点出发连着往后推几步（不写 = 2）：每一步的起点是模型上一步的答案，近邻、旋钮和真实结果取那一步的样本里的；链不够长的样本算到断开的那一步为止；梯度穿过整条链。later_step_weight：第 2 步起每一步的误差占多大分量（以前叫 second_step_weight，旧名字照样认）。"
+ },
+ "practice": null,
+ "alive": {
+  "weight": 1.0,
+  "use": "“主要的团一步以后还在不在画面里”的出口（只用于“主要的团 + 近邻”的样本）。标准答案是样本文件里的 lost 取反。消息传完以后，主要的团的笔记交给一个两层的小网络，写出这个把握；训练时和标准答案比（普通的交叉熵），weight 是这一项在总误差里占多大分量，第一步、第二步都算，挑留下哪一遍的那个数里也加上（做法同 mix_in）。检验时哪些格子算答案跟着改（model/check.py 的 answered）：没有格子把握过半、而这个出口说“还在”时，把握最高的那个格子算答案。整块不写就是没有这个出口。"
+ }
+}

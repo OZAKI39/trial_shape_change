@@ -20,14 +20,30 @@
         d  挪动方向（模型说的方向和真实方向的夹角余弦）按音调分三段；虚线 = 过关线（只管最高的一段）
         e  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成          f  个数答对的样本：空心 = 旧读法，实心 = 新读法，灰带 = “猜它不动”
         g–i  声阱对着的团一步里长宽比变成原来的几倍：横轴 = 真实的，纵轴 = 模型答的（三个模型各一格）
-    python -m worldmodel.figures.field seeds FIG_DIR NOW_DIR MODELS_DIR
-        模型 A、B 各换几个随机数种子训练以后并排：MODELS_DIR 里名字是 field_seed数字（A）、field_no_plates_seed数字（B）的
-        文件夹都算进来，每个都要有上面说的四个文件。写出 FIG_DIR/fig_field_seeds（PNG + PDF）和 FIG_DIR/FIELD_SEEDS.json
-        （每个模型的数、每一类几个种子的平均和散开多少、同一个种子的 A 和 B 按两条过关线该留哪个）。
-        点的形状 = 随机数种子，竖线 = 95 % 区间，彩色横线 = 这一类几个种子的平均：
-        a  1.0–2.75 MHz 的挪动方向；虚线 = 过关线          b  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成
-        c  声阱对着的团里模型答“变长”的占几成；灰短线 = 真变长的占几成
-        d  声阱对着的团：模型答的长宽比变化和真实的排名次像不像（秩相关，1 = 名次完全一样，0 = 没有关系）
+    python -m worldmodel.figures.field seeds FIG_DIR DATA_DIR MODELS_DIR [MODELS_DIR ...]
+        各种方法并排的对比图，期刊的写法（2026-12-16 起；这一条要带 PyTorch 的环境，因为重抽的算法和三段频率用检验程序自己的）。
+        MODELS_DIR 里名字是“METHODS 里的开头 + 随机数种子”的文件夹都算进来（现在的模型 mix_in_seed、模型 A field_seed、
+        模型 B field_no_plates_seed，形状这一轮的 shape_loss_seed、shape_rollout_seed、shape_history_seed、shape_history3_seed），
+        每个都要跑过 model.check、model.check_by_tag、model.check_holds。写出 FIG_DIR/fig_field_seeds（PNG 400 dpi + PDF）和
+        FIG_DIR/FIELD_SEEDS.json（每个模型在五个面板上的数；position_common = 同一批团上的位置误差；paired = 形状这一轮的每个模型
+        对模型 B 种子 0、和同一个种子里后一档对前一档的配对差；criteria = 这些模型按清单的两条判据怎样，见 criteria）。
+        柱 = 各种子的平均，白圆点 = 单个种子，竖线 = 这个种子的 95 % 区间（把测试运行整条重抽）；只有一个种子的方法只画一个点
+        （方法的颜色）。方法用颜色加填充纹理区分，图例在顶上；纵轴名字后面朝上的箭头 = 越大越好，朝下的 = 越小越好。
+        a  挪动方向（模型说的方向和真实方向的夹角余弦），按频率分三段
+        b  位置差的中位数，按频率分三段，在同一批团上比（每个模型都和“猜它不动”一样配上了答案的那些真实的团；比较的模型变了，
+           这批团就重新取）；虚线 = 同样这些团上“猜它不动”的位置差
+        c  声阱对着主要的团的一步样本里，长宽比变大还是变小说对的占几成；每种方法上面的虚线 = 永远答占多数的那一边能对几成
+        d  同样这些样本里模型答“变长”的占几成；虚线 = 真实变长的占几成
+        e  保持段整段往后推：模型说的整段长宽比变化和真实的排序相关（model.check_holds）；虚线 = 0
+    python -m worldmodel.figures.field seed_bars FIG_DIR NOW_DIR MODELS_DIR
+        同样这些模型，画成机器学习论文里常见的柱状图：一个模型一根柱子（柱顶的形状 = 随机数种子，细竖线 = 95 % 区间），
+        柱子里的数 = 柱子的高度，模型名下面一行 = 这一类几个种子的平均 ± 种子之间的标准差。写出 FIG_DIR/fig_field_seed_bars
+        （PNG + PDF）和 FIG_DIR/FIELD_SEED_BARS.json（每根柱子的数、过没过线、每一类的平均和标准差）。
+        a  1.0–2.75 MHz 的挪动方向；虚线 = 过关线，柱子上面写过没过线（pass / fail）
+        b  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，柱子上面同样写过没过线，灰短线 = 每一条都答“变长”能对几成
+        c  声阱对着的团里模型答“变长”的占几成；灰短线 = 真变长的占几成（这一格没有区间）
+        d  位置差的中位数；灰短线 = 同样这些团上“猜它不动”的位置差
+        纵轴名字后面朝上的箭头 = 越大越好，朝下的 = 越小越好（纵轴的字是竖着写的，见 UP、DOWN）。
 """
 
 import json
@@ -39,8 +55,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
-from matplotlib.patches import Ellipse
+from matplotlib.patches import Ellipse, Patch
+from scipy.stats import spearmanr
 
 from . import style
 from .objective import FIELD_MAP
@@ -326,80 +344,339 @@ def seed_numbers(model_dir):
                       last_train_first_pairs=last["train"]["first_pairs"], last_validation_first_pairs=last["validation"]["first_pairs"]))
 
 
-def seeds(fig_dir, now_dir, models_dir):
+def seed_models(now_dir, models_dir):
+    """现在的模型，和 MODELS_DIR 里模型 A、B 各个随机数种子的模型，各自的数：[[现在的模型], [A，按种子排], [B，按种子排]]。"""
     folders = [[Path(now_dir)]] + [[folder for _, folder in sorted((int(d.name[len(stem):]), d) for d in Path(models_dir).glob(stem + "[0-9]*"))]
                                    for stem in SEED_STEMS]
-    made = [[seed_numbers(folder) for folder in group] for group in folders]
-    value = lambda number: number["value"] if isinstance(number, dict) else number
-    style.use_arial()
-    fig, axes = plt.subplots(1, 4, figsize=(style.PAGE_WIDTH_IN, 2.35))
-    fig.subplots_adjust(left=0.075, right=0.99, bottom=0.12, top=0.8, wspace=0.52)
-    panels = (("direction_cosine_high", 1, "Cosine between the model's move\nand the true move, 1.0–2.75 MHz", HIGH_BAND_FLOOR),
-              ("same_side_of_one", 100, "Longer or rounder told right (%)", 100 * SAME_SIDE_FLOOR),
-              ("says_longer", 100, "Answers saying “longer” (%)", None),
-              ("rank_correlation", 1, "Rank correlation with the true\naspect-ratio change", None))
-    for ax, (key, scale, word, floor) in zip(axes, panels):
-        for k, (group, (_, _, colour)) in enumerate(zip(made, MODELS)):
-            where = k + 0.3 * (np.arange(len(group)) - (len(group) - 1) / 2)
-            if len(group) > 1:
-                ax.plot([where[0] - 0.13, where[-1] + 0.13], [scale * np.mean([value(one[key]) for one in group])] * 2, color=colour, lw=0.6, zorder=1)
-            for x, one in zip(where, group):
-                if key in ("same_side_of_one", "says_longer"):       # 灰短线：这个模型配上答案的那些团里真变长的占几成
-                    ax.plot([x - 0.11, x + 0.11], [100 * one["truly_longer"]] * 2, color=STILL_COLOUR, lw=1.2, solid_capstyle="butt", zorder=0)
-                if isinstance(one[key], dict):
-                    ax.plot([x] * 2, [scale * one[key]["low"], scale * one[key]["high"]], color=colour, lw=0.8, solid_capstyle="butt", zorder=2)
-                ax.plot(x, scale * value(one[key]), SEED_MARKERS[one["seed"]], ms=3.4, color=colour, mec="white", mew=0.3, zorder=3)
-        if floor is not None:
-            ax.axhline(floor, color=INK, lw=0.5, ls=(0, (4, 3)), zorder=0)
-        ax.set_xticks(range(len(MODELS)))
-        ax.set_xticklabels(SHORT)
-        ax.set_xlim(-0.5, len(MODELS) - 0.4)
-        ax.set_ylabel(word)
-    axes[3].set_ylim(min(0.0, axes[3].get_ylim()[0]), None)
-    grey = lambda word: Line2D([], [], color=STILL_COLOUR, lw=1.2, label=word)
-    axes[0].legend(handles=[Line2D([], [], color=INK, lw=0.5, ls=(0, (4, 3)), label="Pass line")], loc="lower right", borderaxespad=0.4, handlelength=1.6)
-    axes[1].legend(handles=[Line2D([], [], color=INK, lw=0.5, ls=(0, (4, 3)), label="Pass line"), grey("Always “longer”")],
-                   loc="lower right", borderaxespad=0.4, handlelength=1.6)
-    axes[2].legend(handles=[grey("Truly longer")], loc="lower right", borderaxespad=0.4, handlelength=1.6)
-    used = sorted({one["seed"] for group in made[1:] for one in group})
-    fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=3.4, color=colour, mec="none", label=word) for _, word, colour in MODELS],
-               loc="upper left", bbox_to_anchor=(0.065, 1.0), ncol=3, borderaxespad=0.3, handletextpad=0.2, columnspacing=1.4)
-    fig.legend(handles=[Line2D([], [], marker=SEED_MARKERS[seed], ls="", ms=3.4, color=INK, mec="none", label=f"Random seed {seed}") for seed in used]
-               + [Line2D([], [], color=INK, lw=0.6, label="Mean of the seeds")],
-               loc="upper left", bbox_to_anchor=(0.065, 0.945), ncol=len(used) + 1, borderaxespad=0.3, handletextpad=0.5, columnspacing=1.4)
-    for ax, text in zip(axes, "abcd"):
-        box = ax.get_position()
-        fig.text(box.x0 - 0.06, box.y1 + 0.012, text, fontsize=8, fontweight="bold", ha="left", va="bottom")
-    style.save(fig, fig_dir, "fig_field_seeds")
-    plt.close(fig)
+    return [[seed_numbers(folder) for folder in group] for group in folders]
 
-    # 记录：每个模型的数；每一类几个种子的平均、最小、最大、散开多少；同一个种子的 A 和 B 按清单的规则该留哪个
-    spread = {"direction_cosine_high": lambda one: one["direction_cosine_high"]["value"],
-              "same_side_of_one": lambda one: one["same_side_of_one"]["value"],
-              "says_longer": lambda one: one["says_longer"], "rank_correlation": lambda one: one["rank_correlation"]["value"],
-              "position_error_um": lambda one: one["position_error_um"]["model"]["value"],
-              "pair_difference_model_minus_still": lambda one: one["pair_difference_model_minus_still"]["value"],
-              "count_right": lambda one: one["count_right"]["model"]["value"],
-              "best_validation_select": lambda one: one["training"]["best_validation_select"],
-              "last_validation_minus_train_first_pairs": lambda one: one["training"]["last_validation_first_pairs"] - one["training"]["last_train_first_pairs"]}
-    numbers = dict(high_band_floor=HIGH_BAND_FLOOR, same_side_floor=SAME_SIDE_FLOOR, models={}, across_seeds={}, by_seed={})
-    for (name, _, _), group in zip(MODELS, made):
-        numbers["models"][name] = group
-        if len(group) > 1:
-            columns = {key: np.array([take(one) for one in group]) for key, take in spread.items()}
-            numbers["across_seeds"][name] = dict(
-                seeds=[one["seed"] for one in group], direction_high_passed=int(sum(one["direction_high_passed"] for one in group)),
-                same_side_passed=int(sum(one["same_side_passed"] for one in group)), effective=int(sum(one["effective"] for one in group)),
-                **{key: dict(mean=float(c.mean()), low=float(c.min()), high=float(c.max()), sd=float(c.std(ddof=1))) for key, c in columns.items()})
-    for one_a in made[1]:
-        for one_b in (one for one in made[2] if one["seed"] == one_a["seed"]):
-            effective = [(name, one) for name, one in (("a", one_a), ("b", one_b)) if one["effective"]]
-            numbers["by_seed"][str(one_a["seed"])] = dict(
-                a_effective=one_a["effective"], b_effective=one_b["effective"],
-                kept=min(effective, key=lambda pair: pair[1]["training"]["best_validation_select"])[0] if effective else None)
-    (Path(fig_dir) / "FIELD_SEEDS.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
-    print(json.dumps(dict(across_seeds=numbers["across_seeds"], by_seed=numbers["by_seed"]), indent=1))
+
+# ---- 各种方法并排的对比图（seeds）：期刊的写法 ----
+# 一种方法 = 模型文件夹名的开头（后面跟随机数种子）、图里的名字、柱子的底色、线和纹理的颜色、填充纹理；画的顺序就是这里的顺序。
+# 新增的几档（形状这一轮）用同一色系（紫）、不同的纹理和深浅。
+METHODS = (("mix_in_seed", "Learned field", "#0072B2", "#0072B2", ""),
+           ("field_seed", "Analytic field + commands", "#F3CDB0", "#D55E00", "//////"),
+           ("field_no_plates_seed", "Analytic field only", "#B7E0D2", "#009E73", "......"),
+           ("shape_loss_seed", "+ scaled shape loss", "#E6DAF3", "#B79AD9", ""),
+           ("shape_rollout_seed", "+ rollout training", "#D6C3EA", "#8E6BBF", "\\\\\\\\\\\\"),
+           ("shape_history_seed", "+ shape history", "#C4AADF", "#6A3D9A", "xxxxxx"),
+           ("shape_history3_seed", "+ shape history (3 steps)", "#B093D2", "#4B2A73", "++++++"))
+REFERENCE = "field_no_plates_seed0"   # 判据里拿来配对比较的模型：模型 B、种子 0
+BAND_WORDS = dict(low="0.1–0.3", mid="0.35–0.95", high="1.0–2.75")   # 三段频率在图里的写法（MHz）；段的边见 model.check 的 BANDS_MHZ
+UP, DOWN = "→", "←"                   # 纵轴的名字是竖着写的（逆时针转 90°），里面的 → 在纸面上朝上（越大越好），← 朝下（越小越好）
+SMALL_NET_RANK = 0.58                 # 判据一的上限线：只学形状的小网络试算时三个种子里最低的整段排序相关
+CODE = 16                             # 一个真实的团的编号 = 第几条测试样本 × CODE + 它是这条样本的第几个真实的团
+
+
+def method_folders(models_dirs):
+    """这些文件夹里找到的各种方法：[(METHODS 里的第几种, [这种方法各个种子的模型文件夹，按种子排])]，顺序同 METHODS。"""
+    found = []
+    for k, (stem, *_) in enumerate(METHODS):
+        folders = sorted((int(d.name[len(stem):]), d) for root in models_dirs for d in Path(root).glob(stem + "[0-9]*") if d.name[len(stem):].isdigit())
+        if folders:
+            found.append((k, [folder for _, folder in folders]))
+    return found
+
+
+def read_model(folder):
+    """一个训练好、三样检验都跑过的模型的文件夹 → 画图和配对比较要用的东西。"""
+    read = lambda name: json.loads((folder / name).read_text())
+    return dict(folder=folder, check=read("CHECK.json"), tag=read("CHECK_BY_TAG.json"), holds=read("CHECK_HOLDS.json"), training=read("TRAINING.json"),
+                answers=dict(np.load(folder / "PREDICTIONS.npz")), aimed=dict(np.load(folder / "CHECK_BY_TAG.npz")),
+                hold=dict(np.load(folder / "CHECK_HOLDS.npz")))
+
+
+def position_common(models, raw, resample, in_band):
+    """同一批团上的位置误差（微米，中位数）。models：{名字: read_model 的结果}。
+    同一批团 = 每个模型都和"猜它不动"一样配上了答案的那些真实的团（各模型 PREDICTIONS.npz 里 model_shared 为真的对，取交集）。
+    返回 {"clusters_true": 真实的团共几个, 段的名字（all、low、mid、high）: {"clusters", "no_change", "models": {名字: 数},
+    "minus_reference": {名字: 这个模型 − REFERENCE，同一次重抽里各算一个中位数再相减}}}，数都带区间。"""
+    code = {name: (m["answers"]["model_sample"] * CODE + m["answers"]["model_truth"])[m["answers"]["model_shared"]] for name, m in models.items()}
+    common = code[REFERENCE]
+    for one in code.values():
+        common = np.intersect1d(common, one)
+    place = lambda codes: np.argsort(codes)[np.searchsorted(np.sort(codes), common)]     # common 里每个团在这一串编号里排第几
+    apart = {name: m["answers"]["model_apart_um"][m["answers"]["model_shared"]][place(code[name])] for name, m in models.items()}
+    still = models[REFERENCE]["answers"]
+    no_change = still["still_apart_um"][place(still["still_sample"] * CODE + still["still_truth"])]
+    rows = still["rows"][common // CODE]
+    bands = dict(all=np.ones(len(common), bool), **{band: in_band(raw["tone_Hz"][rows], band) for band in BAND_WORDS})
+
+    def statistic(times):
+        pairs, out = np.repeat(np.arange(len(common)), times), {}
+        for band, keep in bands.items():
+            chosen = pairs[keep[pairs]]
+            medians = {name: np.median(values[chosen]) for name, values in apart.items()}
+            out[f"{band}|no_change"] = np.median(no_change[chosen])
+            out.update({f"{band}|models|{name}": value for name, value in medians.items()})
+            out.update({f"{band}|minus_reference|{name}": value - medians[REFERENCE] for name, value in medians.items() if name != REFERENCE})
+        return out
+
+    made = {band: dict(clusters=int(keep.sum()), models={}, minus_reference={}) for band, keep in bands.items()}
+    for key, value in resample(statistic, raw["seed"][rows], np.random.default_rng(0)).items():
+        band, *where = key.split("|")
+        if where == ["no_change"]:
+            made[band]["no_change"] = value
+        else:
+            made[band][where[0]][where[1]] = value
+    return dict(clusters_true=int(still["model_truths"].sum()), **made)
+
+
+def paired(new, old, raw, resample, in_band, moved_um):
+    """两个模型在同一批测试运行上的配对差（new − old，都带区间：同一次重抽里两个模型各算一个数再相减）：
+    hold_rank_correlation  保持段整段的排序相关（只用两个模型都每一步有答案的保持段）
+    direction_cosine_段    挪动方向的夹角余弦（各模型在自己配上答案的、只是挪动、真实挪了 moved_um 以上的团上算，同 model.check）
+    count_right            团的个数答对的样本占几成"""
+    both = new["hold"]["answered"] & old["hold"]["answered"]
+    true = new["hold"]["true_change_ln"]
+
+    def hold(times):
+        pairs = np.repeat(np.flatnonzero(both), times)
+        return dict(hold_rank_correlation=spearmanr(new["hold"]["model_change_ln"][pairs], true[pairs])[0]
+                    - spearmanr(old["hold"]["model_change_ln"][pairs], true[pairs])[0])
+
+    rows = new["answers"]["rows"]
+
+    def moves(model):
+        a = model["answers"]
+        far, said = np.hypot(*a["move_true"].T), np.hypot(*a["move_model"].T)
+        return a["move_sample"], far, (a["move_model"] * a["move_true"]).sum(1) / (said * far + 1e-12), raw["tone_Hz"][rows[a["move_sample"]]]
+
+    def one_step(times):
+        out = {}
+        for sign, model in ((1.0, new), (-1.0, old)):
+            sample, far, cosine, tone = moves(model)
+            pairs = np.repeat(np.arange(len(sample)), times[sample])
+            clear = pairs[far[pairs] > moved_um]
+            for band in BAND_WORDS:
+                out[f"direction_cosine_{band}"] = out.get(f"direction_cosine_{band}", 0.0) + sign * np.mean(cosine[clear[in_band(tone[clear], band)]])
+            out["count_right"] = out.get("count_right", 0.0) + sign * np.average(model["answers"]["model_answers"] == model["answers"]["model_truths"], weights=times)
+        return out
+
+    return dict(holds_both_answered=int(both.sum()), **resample(hold, new["hold"]["seed"][both], np.random.default_rng(0)),
+                **resample(one_step, raw["seed"][rows], np.random.default_rng(0)))
+
+
+def says_longer(model, resample):
+    """声阱对着主要的团的一步样本里：模型答"变长"的占几成（带区间）、真实变长的占几成。"""
+    aimed = model["aimed"]
+
+    def statistic(times):
+        return dict(says_longer=np.average(aimed["aimed_model_change"] > 1, weights=times))
+
+    return resample(statistic, aimed["aimed_seed"], np.random.default_rng(0))["says_longer"], float(np.mean(aimed["aimed_true_change"] > 1))
+
+
+def criteria(name, one, paired_with, position):
+    """形状这一轮的一个模型按清单的两条判据怎样（都是和 REFERENCE 配对比较；"明显" = 配对差的 95 % 区间不含 0）：
+    shape          判据一：整段排序相关明显高于 REFERENCE、而且自己的区间上限不低于 SMALL_NET_RANK = learned；
+                   明显高、但上限低于它 = improved_below_small_net；分不开 = no_effect
+    regressed      判据二：明显变差的项（位置误差在同一批团上三段频率各一个、挪动方向三段各一个、个数答对的比例）；空 = 没有退步
+    clearly_above  整段排序相关明显高于哪些模型（REFERENCE 和同一个种子的前一档）
+    one：这个模型在各面板上的数；paired_with：{对手的名字: paired 的结果}；position：position_common 的结果。"""
+    reference = paired_with[REFERENCE]
+    above = [other for other, numbers in paired_with.items() if numbers["hold_rank_correlation"]["low"] > 0]
+    shape = "no_effect" if REFERENCE not in above else "learned" if one["hold_rank"]["high"] >= SMALL_NET_RANK else "improved_below_small_net"
+    regressed = [f"position_{band}" for band in BAND_WORDS if position[band]["minus_reference"][name]["low"] > 0]
+    regressed += [key for key in [f"direction_cosine_{band}" for band in BAND_WORDS] + ["count_right"] if reference[key]["high"] < 0]
+    return dict(shape=shape, regressed=regressed, clearly_above=above)
+
+
+def seeds(fig_dir, data_dir, *models_dirs):
+    from ..model import check                     # 要 PyTorch 的环境：重抽的算法、三段频率都用检验程序自己的
+    raw = np.load(Path(data_dir) / "dataset_main_clump.npz")
+    raw = dict(seed=raw["seed"], tone_Hz=raw["tone_Hz"])
+    found = method_folders(models_dirs)
+    models = {folder.name: read_model(folder) for _, folders in found for folder in folders}
+    position = position_common(models, raw, check.resample, check.in_band)
+    numbers = dict(reference=REFERENCE, small_net_rank=SMALL_NET_RANK, bootstraps=check.BOOTSTRAPS, methods={}, position_common=position, paired={},
+                   criteria={})
+
+    # 每个模型在五个面板上的数（带区间的是 {"value", "low", "high"}）
+    per_model = {}
+    for name, m in models.items():
+        share, truly = says_longer(m, check.resample)
+        per_model[name] = dict(
+            seed=m["training"]["config"]["training"]["seed"],
+            direction={band: m["check"]["moves"][f"direction_cosine_{band}"] for band in BAND_WORDS},
+            position={band: position[band]["models"][name] for band in BAND_WORDS},
+            sign=m["tag"]["aimed"]["same_side_of_one"], says_longer=share, truly_longer=truly, majority=max(truly, 1.0 - truly),
+            aimed_samples=m["tag"]["aimed"]["samples"], hold_rank=m["holds"]["rank_correlation"], holds=m["holds"]["holds"],
+            holds_without_an_answer=m["holds"]["without_an_answer"], hold_error_ln=m["holds"]["error_ln"],
+            hold_no_change_error_ln=m["holds"]["no_change_error_ln"], hold_same_side=m["holds"]["same_side"], hold_says_longer=m["holds"]["says_longer"],
+            count_right=m["check"]["one_step"]["model"]["count_right"], position_own_scoring=m["check"]["one_step"]["model"]["position_error_um"],
+            best_epoch=m["training"]["best_epoch"], minutes=m["training"]["seconds"] / 60)
+    for k, folders in found:
+        numbers["methods"][METHODS[k][1]] = {folder.name: per_model[folder.name] for folder in folders}
+
+    # 配对比较：形状这一轮的每个模型对 REFERENCE，和同一个种子里后一档对前一档
+    tiers = [(k, folders) for k, folders in found if METHODS[k][0].startswith("shape_")]
+    for n, (k, folders) in enumerate(tiers):
+        for folder in folders:
+            seed = per_model[folder.name]["seed"]
+            versus = [REFERENCE] + [earlier.name for _, others in tiers[max(n - 1, 0):n] for earlier in others if per_model[earlier.name]["seed"] == seed]
+            against = {other: paired(models[folder.name], models[other], raw, check.resample, check.in_band, check.MOVED_UM) for other in versus}
+            numbers["paired"].update({f"{folder.name}_minus_{other}": value for other, value in against.items()})
+            numbers["criteria"][folder.name] = criteria(folder.name, per_model[folder.name], against, position)
+
+    # ---- 画图 ----
+    style.use_arial()
+    matplotlib.rcParams.update({"xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7, "hatch.linewidth": 0.5})
+    fig = plt.figure(figsize=(7.16, 4.3))
+    top, bottom = fig.add_gridspec(1, 2, left=0.07, right=0.995, top=0.855, bottom=0.575, wspace=0.17), \
+        fig.add_gridspec(1, 3, left=0.07, right=0.995, top=0.4, bottom=0.075, wspace=0.34)
+    a, b = (fig.add_subplot(cell) for cell in top)
+    c, d, e = (fig.add_subplot(cell) for cell in bottom)
+    width = 0.84 / len(found)
+
+    def group(ax, centre, take, scale=1.0):
+        """在横轴的 centre 这里画一组：每种方法一个位置。几个种子的方法画柱子（各种子的平均）和每个种子一个白圆点；
+        只有一个种子的方法只画一个点（方法的颜色）。竖线 = 这个种子的 95 % 区间。返回每种方法在横轴上的位置。"""
+        places = centre + width * (np.arange(len(found)) - (len(found) - 1) / 2)
+        for x, (k, folders) in zip(places, found):
+            _, _, face, edge, hatch = METHODS[k]
+            values = [take(per_model[folder.name]) for folder in folders]
+            if len(values) > 1:
+                ax.bar(x, scale * np.mean([v["value"] for v in values]), width=0.86 * width, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.5, zorder=2)
+            for xx, v in zip(x + 0.5 * width * (np.arange(len(values)) - (len(values) - 1) / 2) / max(len(values), 2), values):
+                ax.plot([xx, xx], [scale * v["low"], scale * v["high"]], color=INK, lw=0.6, solid_capstyle="butt", zorder=3)
+                ax.plot(xx, scale * v["value"], "o", ms=2.6 if len(values) > 1 else 3.4, mfc="white" if len(values) > 1 else edge, mec=INK, mew=0.45, zorder=4)
+        return places
+
+    dash = dict(color=INK, lw=0.7, ls=(0, (3, 2)), zorder=5)
+    for ax, key in ((a, "direction"), (b, "position")):
+        for n, band in enumerate(BAND_WORDS):
+            group(ax, n, lambda one: one[key][band])
+            if ax is b:
+                ax.plot([n - 0.46, n + 0.46], [position[band]["no_change"]["value"]] * 2, **dash)
+        ax.set_xticks(range(len(BAND_WORDS)))
+        ax.set_xticklabels(BAND_WORDS.values())
+        ax.set_xlim(-0.55, len(BAND_WORDS) - 0.45)
+        ax.set_xlabel("Frequency band (MHz)")
+    a.set_ylim(0, 1)
+    a.set_ylabel(f"Cosine similarity {UP}")
+    b.set_ylim(0, 1.3 * max(position[band]["no_change"]["value"] for band in BAND_WORDS))   # 上面留出放图例的地方
+    b.set_ylabel(f"Median error (µm) {DOWN}")
+    b.legend(handles=[Line2D([], [], label="No-change prediction", **dash)], loc="upper left", borderaxespad=0.2, handlelength=2.2)
+    singles = ((c, lambda one: one["sign"], 100.0, f"Accuracy (%) {UP}", "Trap on main cluster, 2.0–2.75 MHz", "majority", "Majority-class prediction"),
+               (d, lambda one: one["says_longer"], 100.0, "Predicted elongation (%)", "Trap on main cluster, 2.0–2.75 MHz", "truly_longer", "Ground truth"),
+               (e, lambda one: one["hold_rank"], 1.0, f"Rank correlation {UP}", "Trap holds of 4+ steps, 2.0–2.75 MHz", None, None))
+    for ax, take, scale, word, below, line, line_word in singles:
+        places = group(ax, 0.0, take, scale)
+        if line is not None:   # 每种方法上面一小段虚线：这种方法各个种子的这个数的平均
+            for x, (k, folders) in zip(places, found):
+                ax.plot([x - 0.5 * width, x + 0.5 * width], [scale * np.mean([per_model[folder.name][line] for folder in folders])] * 2, **dash)
+            ax.legend(handles=[Line2D([], [], label=line_word, **dash)], loc="upper left", borderaxespad=0.2, handlelength=2.2)
+            ax.set_ylim(0, 100)
+        else:
+            ax.axhline(0, **dash)
+            ax.set_ylim(min(-0.3, ax.get_ylim()[0]), max(0.8, ax.get_ylim()[1]))
+        ax.set_xticks([])
+        ax.set_xlim(-0.5, 0.5)
+        ax.set_xlabel(below)
+        ax.set_ylabel(word)
+    for ax, letter, title in zip((a, b, c, d, e), "abcde", ("Displacement direction", "Position", "Sign of aspect-ratio change",
+                                                               "Predicted elongation rate", "Whole-hold shape change")):
+        box = ax.get_position()
+        fig.text(box.x0 - 0.062, box.y1 + 0.022, letter, fontsize=8, fontweight="bold", ha="left", va="bottom")
+        fig.text(box.x0 - 0.062 + 0.022, box.y1 + 0.022, title, fontsize=7, ha="left", va="bottom")
+    handles = [Patch(facecolor=METHODS[k][2], edgecolor=METHODS[k][3], hatch=METHODS[k][4], lw=0.5, label=METHODS[k][1]) if len(folders) > 1
+               else Line2D([], [], marker="o", ls="", ms=3.4, mfc=METHODS[k][3], mec=INK, mew=0.45, label=METHODS[k][1])   # 只有一个种子：图上是一个点
+               for k, folders in found]
+    handles.append(Line2D([], [], marker="o", ms=2.6, mfc="white", mec=INK, mew=0.45, color=INK, lw=0.6, label="Seed, 95% CI"))
+    for columns in (len(handles), (len(handles) + 1) // 2):   # 一行放得下就放一行，放不下分两行
+        legend = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=columns, borderaxespad=0.3, handlelength=1.5,
+                            handleheight=0.9, handletextpad=0.4, columnspacing=1.0)
+        fig.canvas.draw()
+        if legend.get_window_extent().width <= fig.bbox.width:
+            break
+        legend.remove()
+    out = Path(fig_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "fig_field_seeds.png", dpi=400)
+    fig.savefig(out / "fig_field_seeds.pdf")
+    plt.close(fig)
+    (out / "FIELD_SEEDS.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
+    print("saved", out / "fig_field_seeds.png")
+
+
+def seed_bars(fig_dir, now_dir, models_dir):
+    made = seed_models(now_dir, models_dir)
+    style.use_arial()
+    fig, grid = plt.subplots(2, 2, figsize=(style.PAGE_WIDTH_IN, 4.75))
+    fig.subplots_adjust(left=0.085, right=0.99, bottom=0.085, top=0.875, wspace=0.26, hspace=0.42)
+    # 每格：取哪个数（带区间的是 {"value", "low", "high"}，不带的是一个数）、乘几、纵轴的字、柱子里写几位小数、平均写几位小数、
+    #       过关线和“过没过”的键、灰短线取哪个数和它叫什么、纵轴画到多少（None = 画到最高处的 1.25 倍）
+    panels = (
+        (lambda one: one["direction_cosine_high"], 1, "Cosine between the model's move\nand the true move, 1.0–2.75 MHz " + UP, 2, 3,
+         HIGH_BAND_FLOOR, "direction_high_passed", None, None, 1.0),
+        (lambda one: one["same_side_of_one"], 100, "Longer or rounder told right (%) " + UP, 1, 1,
+         100 * SAME_SIDE_FLOOR, "same_side_passed", lambda one: 100 * one["truly_longer"], "Always “longer”", 100.0),
+        (lambda one: one["says_longer"], 100, "Answers saying “longer” (%)", 0, 1,
+         None, None, lambda one: 100 * one["truly_longer"], "Truly longer", 100.0),
+        (lambda one: one["position_error_um"]["model"], 1, "Median position error (µm) " + DOWN, 1, 1,
+         None, None, lambda one: one["position_error_um"]["still"]["value"], "No change", None))
+    starts = np.cumsum([0.0] + [len(group) + 0.65 for group in made[:-1]])          # 每一类第一根柱子在横轴上的位置
+    numbers = dict(high_band_floor=HIGH_BAND_FLOOR, same_side_floor=SAME_SIDE_FLOOR, panels={})
+    for ax, text, (take, scale, word, digits, mean_digits, floor, passed_key, reference, reference_word, ceiling) in zip(grid.ravel(), "abcd", panels):
+        ax.grid(axis="y", color="#E4E4E4", lw=0.4)
+        ax.set_axisbelow(True)
+        tops, centres, names, drawn = [], [], [], {}
+        for start, group, (name, _, colour), short in zip(starts, made, MODELS, ("Current model", "Model A", "Model B")):
+            where = start + np.arange(len(group))
+            values = np.array([scale * (take(one)["value"] if isinstance(take(one), dict) else take(one)) for one in group])
+            ax.bar(where, values, width=0.8, color=tuple(0.62 + 0.38 * np.array(to_rgb(colour))), lw=0)
+            drawn[name] = []
+            for x, value, one in zip(where, values, group):
+                number, top = take(one), value
+                if isinstance(number, dict):
+                    top = scale * number["high"]
+                    ax.errorbar(x, value, yerr=[[value - scale * number["low"]], [top - value]], color=INK, lw=0.6, capsize=1.6, capthick=0.6, zorder=3)
+                ax.plot(x, value, SEED_MARKERS[one["seed"]], ms=3.6, color=colour, mec="white", mew=0.4, zorder=4)
+                ax.annotate(f"{value:.{digits}f}", (x, 0), xytext=(0, 2.5), textcoords="offset points", ha="center", va="bottom", fontsize=7, color=INK)
+                if reference is not None:
+                    ax.plot([x - 0.4, x + 0.4], [reference(one)] * 2, color=STILL_COLOUR, lw=1.2, solid_capstyle="butt", zorder=2)
+                    top = max(top, reference(one))
+                if passed_key is not None:
+                    ax.annotate("pass" if one[passed_key] else "fail", (x, top), xytext=(0, 2.5), textcoords="offset points", ha="center", va="bottom",
+                                fontsize=7, color=INK if one[passed_key] else "#8A8A8A", fontweight="bold" if one[passed_key] else "normal")
+                tops.append(top)
+                drawn[name].append(dict(seed=one["seed"], value=float(value), reference=None if reference is None else float(reference(one)),
+                                        passed=None if passed_key is None else one[passed_key],
+                                        **({key: scale * number[key] for key in ("low", "high")} if isinstance(number, dict) else {})))
+            centres.append(where.mean())
+            if len(group) > 1:                       # 模型名下面一行：这一类几个种子的平均 ± 种子之间的标准差
+                names.append(f"{short}\n{values.mean():.{mean_digits}f} ± {values.std(ddof=1):.{mean_digits}f}")
+                drawn[name + "_mean"], drawn[name + "_sd"] = float(values.mean()), float(values.std(ddof=1))
+            else:
+                names.append(short + "\n")
+        if floor is not None:
+            ax.axhline(floor, color=INK, lw=0.6, ls=(0, (4, 3)), zorder=2.5)
+        if reference is not None:
+            ax.legend(handles=[Line2D([], [], color=STILL_COLOUR, lw=1.2, label=reference_word)], loc="upper left", borderaxespad=0.2, handlelength=1.6, fontsize=7)
+        ax.set_xticks(centres)
+        ax.set_xticklabels(names, fontsize=7)
+        ax.tick_params(axis="x", length=0)
+        ax.set_xlim(starts[0] - 0.65, starts[-1] + len(made[-1]) - 0.35)
+        ax.set_ylim(0, 1.25 * max(tops) if ceiling is None else ceiling)
+        ax.set_ylabel(word)
+        box = ax.get_position()
+        fig.text(box.x0 - 0.07, box.y1 + 0.008, text, fontsize=8, fontweight="bold", ha="left", va="bottom")
+        numbers["panels"][text] = dict(quantity=word.replace("\n", " "), **drawn)
+    used = sorted({one["seed"] for group in made[1:] for one in group})
+    fig.legend(handles=[Line2D([], [], marker="s", ls="", ms=5, color=tuple(0.62 + 0.38 * np.array(to_rgb(colour))), mec="none", label=word) for _, word, colour in MODELS]
+               + [Line2D([], [], color=INK, lw=0.6, ls=(0, (4, 3)), label="Pass line")],
+               loc="upper left", bbox_to_anchor=(0.075, 1.0), ncol=4, borderaxespad=0.3, handletextpad=0.3, columnspacing=1.6, fontsize=7)
+    second = fig.legend(handles=[Line2D([], [], marker=SEED_MARKERS[seed], ls="", ms=3.6, color=INK, mec="none", label=f"Random seed {seed}") for seed in used]
+                        + [Line2D([], [], marker="|", ls="", ms=7, mew=0.6, color=INK, label="95 % range over test runs")],
+                        loc="upper left", bbox_to_anchor=(0.075, 0.962), ncol=len(used) + 1, borderaxespad=0.3, handletextpad=0.3, columnspacing=1.0, fontsize=7)
+    fig.canvas.draw()                                # 第二行图例画出来以后才知道它的字在多高，同一行靠右再写一句
+    last = second.get_texts()[-1].get_window_extent().transformed(fig.transFigure.inverted())
+    fig.text(0.99, (last.y0 + last.y1) / 2, "Below each model: mean ± s.d. over seeds", fontsize=7, ha="right", va="center")
+    style.save(fig, fig_dir, "fig_field_seed_bars")
+    plt.close(fig)
+    (Path(fig_dir) / "FIELD_SEED_BARS.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
-    dict(layer=layer, models=models, seeds=seeds)[sys.argv[1]](*sys.argv[2:])
+    dict(layer=layer, models=models, seeds=seeds, seed_bars=seed_bars)[sys.argv[1]](*sys.argv[2:])

@@ -66,6 +66,17 @@ class Run:
             out.append((int(o["contour_id"][k]), np.append(along, along[0]), np.append(across, across[0])))
         return out
 
+    def outlines_at(self, positions_m):
+        """粒子在这些位置（粒子 × 3；可以是相邻两张存下来的画面之间补出来的位置）时，画面里每个暗区的轮廓：
+        [(沿竖通道, 横跨通道), ...]，微米，首尾相接。画面不加噪声，只做跟踪程序的分割这一步，不经过跟踪：
+        没有编号，刚出现、跟踪程序还没认的小块也有。只用来画图。"""
+        picture = camera.clean_picture(positions_m.astype(float), self.radii_m, self.view_centre_y_m, self.camera)
+        out = []
+        for contour in camera.segmented(picture, self.camera["background_grey"])[1]:
+            along, across = self.to_um(contour[:, 0, 0], contour[:, 0, 1])
+            out.append((np.append(along, along[0]), np.append(across, across[0])))
+        return out
+
     def owners(self, step):
         """第 step 步开始那张画面里，每个粒子属于哪个泡泡团（编号；0 = 不属于任何一个）。"""
         return self.owners_at(step * self.frames_per_step)

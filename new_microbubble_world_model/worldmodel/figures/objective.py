@@ -6,7 +6,7 @@ MODEL_DIR：同一种配置的几次训练（各有 TRAINING.json）。第一个
 图上那条样本的答案、把握、配对、各项的差都取自它。写出 OUT_DIR/fig_training_objective（PNG + PDF）和
 TRAINING_OBJECTIVE.json（图上的数）。
 
-训练的总误差（worldmodel.model.train.two_steps；各个权重在配置里，现在都是 1）：
+训练的总误差（worldmodel.model.train.rollout，当时只连着算两步；各个权重在配置里，现在都是 1）：
     L = L(1) + L(2) + L_field
     L(τ) = L_pair + L_move + L_pres + L_mix          τ = 1：从真实的起点答一步；τ = 2：从模型自己第一步的答案再答一步
     L_pair   格子的答案和真实的团一一配对以后，配上的各对"差多少"（七项相加）的平均

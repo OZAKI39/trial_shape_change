@@ -20,6 +20,8 @@ features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）
 连同算它们时用的位置一起放进 x（field：6 个原始量；field_place）。第一次算完写到样本文件夹里的 field_<样本文件名>.npz，
 以后直接读；文件里记着算它用的设置和位置，和现在的对不上就重算。
 配置里有 alive 时另有每条样本的 alive_true：主要的团一步以后还在不在画面里（样本文件里的 lost 取反）。
+配置里 features.shape_history 是 1 或 3 时（2026-12-16 起；只用于"主要的团 + 近邻"的样本）另有主要的团的形状历史
+（before_shape_move、before_has_shape_move，见 shape_history）：读样本时现算，不改样本文件。
 """
 
 import json
@@ -144,6 +146,34 @@ def chain_main(data):
     return following, following_from
 
 
+def shape_history(data, following, steps):
+    """主要的团的形状历史：往回看 steps 步，每一步 5 个数。返回（before_shape_move（样本 × 团 × 步数 × 5）,
+    before_has_shape_move（样本 × 团 × 步数））。
+
+    5 个数 = 主要的团这一步起点的 ln 面积、ln 长、ln 宽和两个朝向数（clumps.SHAPE），减去它上一步起点的同样 5 个数；
+    第 k 组（k = 0 最近）是往回第 k 步的起点减去再往回一步的起点。上一步从 following（chain_main 的 next）反过来查：
+    样本 i 的下一条是 j，j 的主要的团的上一步起点就是样本 i 的主要的团。只有样本 i 这一步没有分裂、合并，而且只有一条样本
+    指向 j 时才算有历史；往回的每一步各自按这个条件判断，哪一步不满足，从那一步起更早的都填 0、标记为假。
+    近邻一律没有形状历史（全是 0、假）。"""
+    shape = clumps.to_inside(torch.as_tensor(data["before"][:, 0, :8])).numpy()[:, clumps.SHAPE]
+    linked = np.flatnonzero(following >= 0)
+    pointed = np.bincount(following[linked], minlength=len(following))                     # 有几条样本指向它
+    quiet = ~(data["split"] | data["merge"] | data["merge_with_other"])
+    usable = linked[quiet[linked] & (pointed[following[linked]] == 1)]
+    previous = np.full(len(following), -1)
+    previous[following[usable]] = usable
+    move = np.zeros((len(following), data["before"].shape[1], steps, shape.shape[1]), np.float32)
+    has = np.zeros(move.shape[:3], bool)
+    now, known = np.arange(len(following)), np.ones(len(following), bool)
+    for k in range(steps):
+        back = previous[now]
+        known = known & (back >= 0)
+        move[known, 0, k] = shape[now[known]] - shape[back[known]]
+        has[known, 0, k] = True
+        now = np.where(known, back, 0)
+    return move, has
+
+
 def load(data_dir, cfg):
     """一批样本 → dict：
 
@@ -156,6 +186,7 @@ def load(data_dir, cfg):
     配置里有 practice 时 x 里另有 sound（样本 × 团 × 3，练习题的标准答案）和 sound_known（样本 × 团，有这个团并且有答案）。
     配置里有 mix_in 时 x 里另有 mixed_true（样本 × 近邻，1 = 要答的某个团里有原来在这个近邻里的泡）。
     配置里有 features.local_field 时 x 里另有 field、field_place（见 local_field）；有 alive 时另有 alive_true（样本，1 = 主要的团还在）。
+    配置里 features.shape_history 不是 0 时 x 里另有 before_shape_move、before_has_shape_move（见 shape_history）。
     """
     data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
     tones_Hz = tone_table(data_dir)
@@ -194,6 +225,9 @@ def load(data_dir, cfg):
                                                made["timing_rad"][known], cfg)),
             place=number(made["place_um"][known] / np.array([f["along_scale_um"], f["across_scale_um"]])))
     following, following_from = chain_main(data) if cfg["data"].get("main_clump") else chain(data)
+    if cfg["features"].get("shape_history"):
+        move, has = shape_history(data, following, cfg["features"]["shape_history"])
+        x.update(before_shape_move=torch.as_tensor(move), before_has_shape_move=torch.as_tensor(has))
     d = cfg["data"]
     remainder = data["seed"] % d["seed_modulus"]
     rows = dict(train=np.flatnonzero((remainder != d["validation_remainder"]) & (remainder != d["test_remainder"])),

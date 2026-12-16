@@ -144,9 +144,11 @@ def to_answer(cfg, mask):
     return only
 
 
-def own_main_start(out, present, second):
+def own_main_start(out, present, second, before):
     """"主要的团 + 近邻"的样本：模型自己的答案当作下一步的主要的团（把握过半的格子里面积最大的那个），近邻用 second（下一条样本）里真实的。
-    "上一步挪了多少"= 答的位置 − 原样的位置。"""
+    "上一步挪了多少"= 答的位置 − 原样的位置。before：模型作出 out 这个答案时的那一批输入。模型带形状历史时（second 里有
+    before_shape_move），主要的团的形状历史 = 答的形状 − 原样的形状，标记为真；往回看不止一步时，before 里原来的各组依次后移一位，
+    最早的一组丢掉。"""
     best = out["inside"][..., 2].masked_fill(~present, -torch.inf).argmax(dim=1)
     every = torch.arange(len(best))
     start = {name: second[name].clone() for name in ("before_inside", "before_mask", "before_move", "before_has_move")}
@@ -154,6 +156,11 @@ def own_main_start(out, present, second):
     start["before_move"][:, 0] = out["inside"][every, best, :2] - out["reference"][every, best, :2]
     start["before_mask"][:, 0] = True
     start["before_has_move"][:, 0] = True
+    if "before_shape_move" in second:
+        own = (out["inside"][every, best] - out["reference"][every, best])[:, None, clumps.SHAPE]
+        start["before_shape_move"], start["before_has_shape_move"] = second["before_shape_move"].clone(), second["before_has_shape_move"].clone()
+        start["before_shape_move"][:, 0] = torch.cat([own, before["before_shape_move"][:, 0, :-1]], dim=1)
+        start["before_has_shape_move"][:, 0] = torch.cat([torch.ones_like(best, dtype=torch.bool)[:, None], before["before_has_shape_move"][:, 0, :-1]], dim=1)
     return start
 
 
@@ -191,7 +198,7 @@ def main(model_dir, data_dir):
         linked = (loaded["next"][rows] >= 0) & present.any(1)
         second = data.take(x, loaded["next"][rows][linked])
         first = {name: value[linked] for name, value in out.items()}
-        own = model(dict(second, **(own_main_start(first, present[linked], second) if cfg["data"].get("main_clump")
+        own = model(dict(second, **(own_main_start(first, present[linked], second, data.take(batch, linked)) if cfg["data"].get("main_clump")
                                     else own_start(first, present[linked], cfg["data"]["clumps_in"]))))
         fresh = model(second)
         (present_own, sure_own), (present_fresh, sure_fresh) = answered(own), answered(fresh)

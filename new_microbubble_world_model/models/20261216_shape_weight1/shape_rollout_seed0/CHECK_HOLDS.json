@@ -1,0 +1,66 @@
+{
+ "data_dir": "/workspace/new_microbubble_world_model/data/20261215_pretrain_512",
+ "min_steps": 4,
+ "holds": 54,
+ "runs": 31,
+ "without_an_answer": 0,
+ "steps_per_hold": {
+  "least": 4,
+  "most": 12
+ },
+ "all_holds": {
+  "truly_longer": 0.6296296296296297,
+  "no_change_error_ln": 0.1326756477355957
+ },
+ "bootstraps": 300,
+ "rank_correlation": {
+  "value": 0.5918429578806936,
+  "low": 0.33748801666641387,
+  "high": 0.7729018182252193
+ },
+ "error_ln": {
+  "value": 0.12727892398834229,
+  "low": 0.0876917839050293,
+  "high": 0.17420525848865495
+ },
+ "no_change_error_ln": {
+  "value": 0.1326756477355957,
+  "low": 0.09176899492740631,
+  "high": 0.2106492519378662
+ },
+ "same_side": {
+  "value": 0.7222222222222222,
+  "low": 0.6017062594268476,
+  "high": 0.822410394265233
+ },
+ "truly_longer": {
+  "value": 0.6296296296296297,
+  "low": 0.482088122605364,
+  "high": 0.7758620689655172
+ },
+ "says_longer": {
+  "value": 0.7222222222222222,
+  "low": 0.6078431372549019,
+  "high": 0.8363636363636363
+ },
+ "by_kind": {
+  "line": {
+   "holds": 16,
+   "with_an_answer": 16,
+   "true_change_ln_median": 0.09798324108123779,
+   "model_change_ln_median": 0.05666828155517578
+  },
+  "cross": {
+   "holds": 15,
+   "with_an_answer": 15,
+   "true_change_ln_median": 0.21769118309020996,
+   "model_change_ln_median": 0.12367486953735352
+  },
+  "point": {
+   "holds": 23,
+   "with_an_answer": 23,
+   "true_change_ln_median": -0.001463174819946289,
+   "model_change_ln_median": 0.054442405700683594
+  }
+ }
+}

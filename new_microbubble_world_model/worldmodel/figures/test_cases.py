@@ -2,10 +2,11 @@
 汇报用，图上的字是英文（泡泡团写 cluster，音调写 Frequency）。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境；不需要 PyTorch）：
-    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [SEED ...]
+    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | SEED ...]
 MODEL_DIR 里要有 worldmodel.model.check 写的 PREDICTIONS.npz（"主要的团 + 近邻"的模型）；SEED 要是测试运行。
 每条运行写 OUT_DIR/test_case_run_XXXXXX.mp4 和最后一刻的 .png、.pdf，另写 OUT_DIR/TEST_CASES.json
 （挑的是哪几条、按什么规则、每条运行每一步的数）。只给一部分 SEED 重做时，TEST_CASES.json 里别的运行的记录留着不动。
+几条运行同时画，一个进程画一条（最多 PROCESSES 个进程）。
 
 模型每一步都从相机看到的真实状态出发，只往后答一步（和检验时一样，答案就是 PREDICTIONS.npz 里存的）；不是让它自己一路接着往下答。
 动画一路跟着一个团：起始画面里最大的那个；它跟不上了（这一步以后找不到了，或者不在这一步交给模型的团里）就改跟当时画面里
@@ -20,31 +21,50 @@ SEED 不给时在测试运行里按规则挑六条（pick_cases；挑的时候�
     6  团挪得最远的一条：这条运行全部测试样本里"猜它不动"的位置差（PREDICTIONS.npz 的 still_apart_um）的中位数最大
     （"高音调的……对着跟着的团"：这一步是设计步、在高音调的段里、声阱对着的就是这一步跟着的团）
 
-版面：
+写 reliability 时改成看着模型的答案挑（pick_by_reliability）：答得可靠的、不可靠的各 EACH 条，另画一张
+OUT_DIR/fig_case_selection（全部测试运行的这两个数，挑中的标出来），两个数和排的名次记在 TEST_CASES.json 的 selection 里。
+    两个数都只看跟着的团（动画里粗的橙色椭圆、b 和 d 画的那个），模型的答案取算答案的格子里面积最大的那个：
+    方向    这一步它只是挪动（没有分裂、合并）、真实挪了 MOVED_UM 微米以上的那些步里，模型说的挪动方向和真实方向的夹角余弦的平均
+            （和 model.check 的 direction_cosine 同一个算法，只是换成这一条运行、这一个团）
+    变形    长宽比（长 ÷ 宽）一步里变了多少（对数）：模型答的和相机看到的，在这条运行各步上的排序相关
+            （真实压得越长的步，模型答的是不是也越长）
+    拿来挑的运行：跟着的团的长宽比明显变了（一步变了 RATIO_CLEAR 以上，对数）的步不少于 CLEAR_STEPS 步；形状没怎么变的运行
+    谈不上变形答得好不好，不挑。这些运行按两个数各排一次名次（大的在前），两个名次相加：和最小的 EACH 条 = 可靠，
+    和最大的 EACH 条 = 不可靠；和一样时方向那个数大的排前面。
+
+版面（上面一行 a、b，下面一行 c、d，两行之间留一条空白）：
     a  整幅相机画面的范围。底色 = 这一步的声压幅值（粒子起始那一层高度上，只画通道里面；和生成器用的是同一个算法），
        圆点 = 仿真器里的粒子（一个粒子 = 一组 16 个泡，画成它的接触半径那么大；蓝 = 这一步开始时在跟着的团里的，
-       浅蓝 = 在这一步交给模型的三个近邻里的，灰 = 别的），细实线 = 相机画面里跟踪程序描出的每个团的轮廓，
-       虚线 = 跟着的团这一步开始时的轮廓（"猜它不动"的答案），橙色椭圆 = 模型在这一步开始时答的"这一步结束时这个团变成的团"
-       （算答案的格子：把握过半的，带“还在不在”出口的模型按 model.check 的新读法；粗 = 跟着的团的，细 = 这一步交给模型的别的团各自的答案），十字 = 设计步的声阱对着的地方，
-       黑方框 = b 画的那一块。图例、比例尺、时刻都在通道侧壁外面的两条空白里；模型答的椭圆伸到侧壁外面的部分在 a 里不画
+       浅蓝 = 在这一步交给模型的三个近邻里的，灰 = 别的），细实线 = 这一拍相机画面里每个暗区的轮廓
+       （不加噪声的画面只做跟踪程序的分割这一步，Run.outlines_at；刚裂出来、跟踪程序还没认的小块也描），
+       灰色虚线 = 跟着的团这一步开始时的轮廓（跟踪程序描的；"猜它不动"的答案），深橙色椭圆 = 模型在这一步开始时答的"这一步结束时
+       这个团变成的团"（算答案的格子：把握过半的，带“还在不在”出口的模型按 model.check 的新读法；粗 = 跟着的团的，细 = 这一步交给模型的
+       别的团各自的答案）。为了一眼分得开"现在的"和"模型预测的"：现在的 = 实心圆点加黑色细实线；预测的 = 深橙色粗线、下面垫白边、
+       里面淡淡地填同一种颜色（垫在粒子下面），d 里模型的点也是这个颜色。
+       黑方框 = b 画的那一块。设计步的声阱对着哪里不画（这一步是哪一类动作见 c、d）。通道的两条侧壁画成紫色的线（WALL，不和外框同色）。图例、比例尺、时刻都在通道侧壁外面的两条空白里；模型答的椭圆伸到侧壁外面的部分在 a 里不画
        （b 里照画；哪几步有、伸出去多远记在 TEST_CASES.json 的 labels 里）
-    b  方框里的画面放大。方框每一步开始时挪到跟着的团那里，装得下它这一步开始时和结束时的样子；平时一样大
-       （各步需要的半边长的第 USUAL_PERCENTILE 百分位），团走得远的步按这一步需要的放大；比例尺在 b 的下面，跟着变。
+    b  方框里的画面放大。每一步有一个方框，放在跟着的团那里，装得下它这一步开始时和结束时的样子；平时一样大
+       （各步需要的半边长的第 USUAL_PERCENTILE 百分位），团走得远的步按这一步需要的放大；比例尺在 b 框里的右上角（垫一块半透明的白底），长短跟着变。
+       方框不跳：一步的最后 GLIDE、下一步的最初 GLIDE（占一步的几成）里匀着滑到下一步的方框，一步的中间不动。
        方框伸到通道外面、相机画面外面的部分没有底色
     c  这一步的旋钮：16 片的小表盘（指针长短 = 强弱，方向 = 先后），中间是音调和竖通道里最大的声压；上面是底色的色标，
        下面写第几步、这一步是哪一类动作（随机步的总音量小于 1 时写出来）
-    d  四条曲线，竖线 = 现在放到哪里，浅灰竖线 = 每一步的开头：
+    d  四条曲线，竖线 = 现在放到哪里，浅灰竖线 = 每一步的开头；曲线上面两行图例（动作的类别、曲线）靠右边对齐，
+       第一行和字母 d 一样高：
        音调，上沿的色条 = 每一步是哪一类动作；
        位置差（对数纵轴）：这一步结束时，模型答的团（面积最大的那个）的中心、"猜它不动"（这一步开始时的中心）各自离
        相机看到的团（样本里的第 0 个，一般是面积最大的那个）的中心多远；这一步放完才点上；
        面积、长宽比：蓝线 = 相机看到的（由跟着的团变来的团里面积最大的那个，随着放映往前画），橙点 = 模型答的这一步结束时的值，
        这一步一开始就点上
-每一步里：开头那张画面停 HOLD_START 拍（模型刚答完），中间每张 HOLD_MIDDLE 拍，结尾那张停 HOLD_END 拍（对照椭圆和团）；
-每秒 FRAMES_PER_SECOND 拍。
+放法：连着放，不停顿。存下来的画面一步只有 frames_per_step 张，相邻两张之间放 BETWEEN 拍，粒子的位置按直线补出来
+（只用来显示；轮廓由补出来的位置重画相机画面再分割；d 里的曲线只用存下来的画面上的数）。每秒 FRAMES_PER_SECOND 拍。
+底色、粒子的颜色、旋钮、模型的答案在一步开头换（旋钮本来就是一步一换；上一步的答案这时拿掉，画面里任何时候每个团只有
+一个预测），这一步的答案在开头的 FADE 拍里淡入。最后一张画面多停 END_HOLD 拍。
 """
 
 import json
 import sys
+from multiprocessing import get_context
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -54,24 +74,40 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FFMpegWriter
-from matplotlib.collections import EllipseCollection
+from matplotlib.collections import EllipseCollection, LineCollection
+from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Ellipse, Patch, Rectangle
+from matplotlib.transforms import Bbox, TransformedBbox
+from scipy.stats import rankdata, spearmanr
 
 from ..datagen import designed, helmet
 from ..datagen.samples import device_units
 from . import style
 from .adjust import ACTION_COLOURS, ACTION_WORDS, ACTIONS, action_of
 from .answer_movie import ellipse
-from .architecture import DIAL_HAND, FRAME, INK, KNOB, MAIN, NEIGHBOUR, SLOT
+from .architecture import DIAL_HAND, FRAME, INK, KNOB, MAIN, NEIGHBOUR
 from .objective import FIELD_MAP
 from .pairs import GREY, pressure_map
 from .runs import Run, walled_stem_um
-from .sample_movie import DPI, FRAMES_PER_SECOND, STEP_LINE, TEXT_PT, WIDTH_IN, colours_of, follow, window
+from .sample_movie import DPI, STEP_LINE, TEXT_PT, WIDTH_IN, colours_of, follow, window
+from .slope import MOVED_UM
 
 HERE = Path(__file__).resolve().parents[2]
-HEIGHT_IN = 5.25                 # 每英寸 DPI 个点时正好是 1920 × 1400 个像素
-HOLD_START, HOLD_MIDDLE, HOLD_END = 4, 1, 5
+HEIGHT_IN = 5.4                  # 每英寸 DPI 个点时正好是 1920 × 1440 个像素
+FRAMES_PER_SECOND = 30           # 动画每秒几拍
+BETWEEN = 6                      # 相邻两张存下来的画面之间放几拍（粒子的位置按直线补）
+FADE = 6                         # 一步开头这么多拍里，这一步的答案淡入
+PREDICTION = "#E66100"           # 模型预测的东西的颜色（椭圆、d 里模型的点）：深橙色，和蓝色的粒子、粉红的底色都分得开
+PREDICTION_FILL = 0.22           # 预测的椭圆里面填的同一种颜色有多不透明
+GLIDE = 0.3                      # b 的方框在一步的最后这么多、下一步的最初这么多里滑到下一步的方框（占一步的几成）
+END_HOLD = 30                    # 最后一张画面多停几拍
+PROCESSES = 6                    # 最多几个进程同时画
+RATIO_CLEAR = 0.05               # 一步里长宽比的对数变了这么多以上（约 5 %）算形状明显变了的一步
+CLEAR_STEPS = 10                 # 按答得可靠不可靠挑时，形状明显变了的步不少于这么多（一条运行的三分之一）的运行才拿来挑
+EACH = 3                         # 可靠的、不可靠的各挑几条
+RELIABLE, UNRELIABLE = "#009E73", "#CC79A7"   # fig_case_selection 里挑中的两类运行的颜色
+WALL = "#6A3D9A"                 # 通道侧壁的线：紫色，和外框、图上别的东西都不同色
 PRESSURE_TOP_KPA = 30.0          # 声压底色的上端：生成器里竖通道最大声压的上限
 FIELD_GRID = (321, 181)          # 声压底色算在多少个点上（沿 × 横）
 USUAL_PERCENTILE = 75            # b 平时的半边长取各步需要的半边长的第几百分位
@@ -112,6 +148,90 @@ def pick_cases(data, pred):
     return picked
 
 
+def answer_reader(pred):
+    """返回一个函数：样本在 data 里的行号 → 模型对它算答案的那些格子的 8 个数（几个 × 8）。
+    哪些格子算答案：带"还在不在"出口的模型按 model.check 存的新读法（answered），没有这一项的旧文件按把握过半。"""
+    where = {int(row): k for k, row in enumerate(pred["rows"])}
+    counted = pred["answered"] if "answered" in pred else pred["sure"] > 0.5
+    return lambda row: pred["numbers"][where[int(row)]][counted[where[int(row)]]]
+
+
+def followed_numbers(data, said, track):
+    """跟着的团每一步的数。返回 dict：
+    answers  模型每一步算答案的那些格子（列表，每步一个 几个 × 8 的数组；画面里没有团的步是空的）
+    model    其中面积最大的那个（步 × 8；没有答案的步是空值）
+    start    这一步开始时的它（步 × 8；画面里没有团的步是空值）
+    truth    这一步结束时相机看到的由它变来的团（样本里的第 0 个，一般是面积最大的那个；步 × 8；找不到了的步是空值）
+    8 个数的顺序同 datagen.samples.NUMBERS。"""
+    nothing = np.full(8, np.nan)
+    answers = [said(row) if row >= 0 else np.zeros((0, 8)) for row in track]
+    return dict(answers=answers, model=np.array([numbers[numbers[:, 2].argmax()] if len(numbers) else nothing for numbers in answers]),
+                start=np.array([data["before"][row, 0, :8] if row >= 0 else nothing for row in track]),
+                truth=np.array([data["after"][row, 0] if row >= 0 and data["after_mask"][row, 0] else nothing for row in track]))
+
+
+def reliability(data, said, track):
+    """一条运行里模型对跟着的团答得怎样：方向、变形两个数（算法见本文件开头），和算它们用了多少步。"""
+    numbers = followed_numbers(data, said, track)
+    start, truth, model = numbers["start"], numbers["truth"], numbers["model"]
+    true_move, model_move = truth[:, :2] - start[:, :2], model[:, :2] - start[:, :2]
+    far = np.hypot(*true_move.T)
+    there = track >= 0
+    only_moved = np.zeros(len(track), bool)
+    only_moved[there] = ~(data["split"] | data["merge"] | data["merge_with_other"])[track[there]]
+    use = only_moved & np.isfinite(model[:, 0]) & (np.nan_to_num(far) > MOVED_UM)
+    cosine = (true_move[use] * model_move[use]).sum(1) / (far[use] * np.hypot(*model_move[use].T) + 1e-12)
+    ratio = lambda values: values[:, 3] / values[:, 4]
+    both = np.isfinite(truth[:, 0]) & np.isfinite(model[:, 0])
+    true_change, model_change = np.log(ratio(truth[both]) / ratio(start[both])), np.log(ratio(model[both]) / ratio(start[both]))
+    clear = np.abs(true_change) > RATIO_CLEAR
+    return dict(direction_cosine=float(cosine.mean()), direction_steps=int(use.sum()), direction_steps_within_45_degrees=int((cosine > np.cos(np.pi / 4)).sum()),
+                direction_steps_into_the_wrong_half=int((cosine < 0).sum()),
+                shape_rank_correlation=float(spearmanr(true_change, model_change)[0]), shape_steps=int(both.sum()),
+                steps_with_clear_shape_change=int(clear.sum()),
+                clear_steps_with_the_change_on_the_right_side=int(((true_change > 0) == (model_change > 0))[clear].sum()),
+                mean_shape_error_ln=dict(model=float(np.abs(model_change - true_change).mean()), no_change=float(np.abs(true_change).mean())))
+
+
+def pick_by_reliability(data, pred):
+    """看着模型的答案挑：答得可靠的、不可靠的各 EACH 条（规则见本文件开头）。
+    返回（挑中的 [dict(seed, how, kind, 两个数……), ...]，可靠的在前；全部测试运行的两个数和名次 [dict, ...]）。"""
+    steps, said = int(data["step"].max()) + 1, answer_reader(pred)
+    table = [dict(seed=seed, **reliability(data, said, follow(data, seed, steps, again=True))) for seed in np.unique(data["seed"][pred["rows"]]).tolist()]
+    pool = [one for one in table if one["steps_with_clear_shape_change"] >= CLEAR_STEPS]
+    total = rankdata([-one["direction_cosine"] for one in pool]) + rankdata([-one["shape_rank_correlation"] for one in pool])
+    for one, rank_sum in zip(pool, total):
+        one["rank_sum"] = float(rank_sum)
+    ordered = sorted(pool, key=lambda one: (one["rank_sum"], -one["direction_cosine"]))
+    for place, one in enumerate(ordered):
+        one["place"] = place + 1
+    picked = [dict(one, kind=kind, how=f"{kind}: {how} sum of the two ranks among the {len(pool)} runs with at least {CLEAR_STEPS} steps of clear shape change")
+              for kind, how, chosen in (("reliable", "smallest", ordered[:EACH]), ("unreliable", "largest", ordered[::-1][:EACH])) for one in chosen]
+    return picked, table
+
+
+def selection_figure(table, picked, out_dir):
+    """全部测试运行的方向、变形两个数，一条运行一个点；挑中的标上种子。存成 out_dir/fig_case_selection.png、.pdf。"""
+    fig, ax = plt.subplots(figsize=(3.5, 2.9))
+    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.14, top=0.87)
+    pooled = lambda inside: np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for one in table if ("rank_sum" in one) == inside])
+    ax.plot(*pooled(True).T, "o", ms=3.2, mfc=GREY, mec="none", label="Ranked runs")
+    ax.plot(*pooled(False).T, "o", ms=3.2, mfc="none", mec=GREY, mew=0.6, label="Not ranked: shape hardly changes")
+    for kind, colour, word in (("reliable", RELIABLE, "Picked as reliable"), ("unreliable", UNRELIABLE, "Picked as unreliable")):
+        chosen = [one for one in picked if one["kind"] == kind]
+        ax.plot([one["direction_cosine"] for one in chosen], [one["shape_rank_correlation"] for one in chosen], "o", ms=4.4, mfc=colour, mec="white", mew=0.5, label=word)
+        for one in chosen:
+            ax.annotate(f"run {one['seed']}", (one["direction_cosine"], one["shape_rank_correlation"]), xytext=(-4.5, 0), textcoords="offset points",
+                        ha="right", va="center", fontsize=6, color=INK)
+    ax.set_xlabel("Move direction: cosine, model vs camera (mean over steps)")
+    ax.set_ylabel("Shape change: rank correlation,\nmodel vs camera (over steps)")
+    ax.grid(color=STEP_LINE, lw=0.4)
+    ax.set_axisbelow(True)
+    fig.legend(loc="upper left", bbox_to_anchor=(0.02, 0.995), ncol=2, handletextpad=0.3, columnspacing=1.0, borderpad=0.0, borderaxespad=0.0, labelspacing=0.35)
+    style.save(fig, out_dir, "fig_case_selection")
+    plt.close(fig)
+
+
 def windows(data, track, view_centre_um):
     """每一步放大的那一块：（各步的中心 (沿, 横), 各步的半边长, 平时的半边长），微米。
     一步的方框装得下这一步开始时跟着的团和它这一步结束时变成的团（sample_movie.window 只给这一步）；半边长平时取各步需要的
@@ -130,6 +250,15 @@ def windows(data, track, view_centre_um):
     return np.array(centres), np.array(halves), usual
 
 
+def predicted(ax, numbers, weight, rim):
+    """模型预测的一个团：深橙色椭圆（下面垫白边），里面淡淡地填同一种颜色（垫在粒子下面）。
+    返回 [(画上去的东西, 它完全显出来时有多不透明), ...]；刚画上去时是全透明的，由调用的一方淡入。"""
+    edge = ellipse(ax, numbers, weight, rim, colour=PREDICTION)
+    edge.set_zorder(6)
+    fill = ax.add_patch(Ellipse(numbers[:2], numbers[3], numbers[4], angle=numbers[5], facecolor=PREDICTION, edgecolor="none", zorder=3))
+    return [(edge, 1.0), (fill, PREDICTION_FILL)]
+
+
 def beyond_wall(numbers, wall_um):
     """模型答的一个团（椭圆）伸到侧壁外面多远，微米；负的 = 还差多少才到侧壁。numbers：答案的八个数（沿、横、面积、长、宽、长轴的方向……）。"""
     turn = np.deg2rad(numbers[5])
@@ -139,6 +268,7 @@ def beyond_wall(numbers, wall_um):
 def page(run, stem, discs, data, pred, track, path):
     """画这条运行的动画并存成 path；返回记进 TEST_CASES.json 的数。"""
     steps, per, knobs, times = run.steps, run.frames_per_step, run.knobs, run.times_s
+    beats = per * BETWEEN                                     # 一步放几拍
     left, right, bottom, top = run.extent_um()
     wall = stem["half_width"]
     table = device_units(run.objects, run.view_centre_y_m, run.camera)
@@ -153,9 +283,9 @@ def page(run, stem, discs, data, pred, track, path):
     fields = [np.where(inside, pressure_map(discs, np.flatnonzero(knobs["amplitude_Pa_eq"][n] > 0), float(knobs["tone_Hz"][n]), knobs["amplitude_Pa_eq"][n],
                                              knobs["timing_rad"][n], along, across, height_m) / 1e3, np.nan) for n in range(steps)]
 
-    # 粒子：每张画面的位置（离了场的挪到画面外面，不画），每一步的颜色
-    here = np.isfinite(run.positions_m[:, :, 0])
-    spots = np.where(here[:, :, None], run.positions_m[:, :, [1, 0]] * 1e6, right + 1e4)
+    # 粒子：每张存下来的画面的位置（米；离了场的是空值），每一步的颜色
+    positions = run.positions_m.astype(float)
+    here = np.isfinite(positions[:, :, 0])
     radii_um = run.radii_m * 1e6
     paint, outline_then = [], []
     for step, row in enumerate(track):
@@ -165,18 +295,14 @@ def page(run, stem, discs, data, pred, track, path):
         outline_then.append(next(((a, b) for ident, a, b in run.outlines(step * per) if ident == main), ([], [])))
 
     # 模型每一步的答案（算答案的格子）：跟着的团的，和这一步交给模型的别的团各自的
-    where = {int(row): k for k, row in enumerate(pred["rows"])}
-    counted = pred["answered"] if "answered" in pred else pred["sure"] > 0.5      # 哪些格子算答案（带"还在不在"出口的模型按新读法，model.check 存的）
-    said = lambda row: pred["numbers"][where[int(row)]][counted[where[int(row)]]]
-    answers = [said(row) if row >= 0 else np.zeros((0, 8)) for row in track]
+    said = answer_reader(pred)
+    followed = followed_numbers(data, said, track)
+    answers, largest = followed["answers"], followed["model"]
     others = [[said(row) for row in np.flatnonzero((data["seed"] == run.seed) & (data["step"] == step)) if row != track[step]] for step in range(steps)]
-    largest = [numbers[numbers[:, 2].argmax()] if len(numbers) else np.full(8, np.nan) for numbers in answers]
-    said_area, said_ratio = np.array([numbers[2] for numbers in largest]), np.array([numbers[3] / numbers[4] for numbers in largest])
-    seen = np.array([row >= 0 and bool(data["after_mask"][row, 0]) for row in track])        # 这一步结束时相机还看得到由它变来的团
-    truth = np.array([data["after"][row, 0, :2] if ok else (np.nan, np.nan) for row, ok in zip(track, seen)])
-    start = np.array([data["before"][row, 0, :2] if row >= 0 else (np.nan, np.nan) for row in track])
-    error_model = np.linalg.norm(np.array([numbers[:2] for numbers in largest]) - truth, axis=1)
-    error_still = np.linalg.norm(start - truth, axis=1)
+    said_area, said_ratio = largest[:, 2], largest[:, 3] / largest[:, 4]
+    seen = np.isfinite(followed["truth"][:, 0])               # 这一步结束时相机还看得到由它变来的团
+    error_model = np.linalg.norm(largest[:, :2] - followed["truth"][:, :2], axis=1)
+    error_still = np.linalg.norm(followed["start"][:, :2] - followed["truth"][:, :2], axis=1)
 
     # 相机看到的：每一步里每张画面，由跟着的团变来的团里面积最大的那个的面积和长宽比（步 ×（per + 1）张）
     area, ratio = np.full((steps, per + 1), np.nan), np.full((steps, per + 1), np.nan)
@@ -199,28 +325,29 @@ def page(run, stem, discs, data, pred, track, path):
     high = HEIGHT_IN - 0.20                                   # a、b 的上边；字母在它上面
     zoom_left = WIDTH_IN - 0.08 - tall
     ax_view, ax_zoom = place(0.08, high - tall, wide, tall), place(zoom_left, high - tall, tall, tall)
-    ax_bar = place(0.22, 1.90, 1.05, 0.065)
-    ax_dial = place(0.16, 0.40, 1.12, 1.12 * 2.8 / 2.6)
-    curves, type_level, key_level = 2.45, 2.31, 2.11          # 四条曲线的左边（它左边写纵轴的名字）；曲线上面两行图例的高度：动作的类别、曲线
-    series = [place(curves, 0.36 + k * 0.43, WIDTH_IN - 0.14 - curves, 0.34) for k in (3, 2, 1, 0)]  # 从上到下：音调、位置差、面积、长宽比
-    over = fig.add_axes([0, 0, 1, 1])                         # 盖在最上面的一层：字母、b 的比例尺、c 下面的字、曲线的图例
+    ax_bar = place(0.22, 2.02, 1.05, 0.065)
+    ax_dial = place(0.16, 0.52, 1.12, 1.12 * 2.8 / 2.6)
+    curves, type_level, key_level = 2.45, 2.30, 2.11          # 四条曲线的左边（它左边写纵轴的名字）；曲线上面两行图例的高度：动作的类别（和字母 c、d 一样高）、曲线
+    legend_right = WIDTH_IN - 0.14                            # d 的两行图例都靠这条线右对齐（也是四条曲线的右边）
+    series = [place(curves, 0.36 + k * 0.43, legend_right - curves, 0.34) for k in (3, 2, 1, 0)]  # 从上到下：音调、位置差、面积、长宽比
+    over = fig.add_axes([0, 0, 1, 1])                         # 盖在最上面的一层：字母、b 的比例尺、c 下面的字、d 的图例
     over.set_xlim(0, WIDTH_IN)
     over.set_ylim(0, HEIGHT_IN)
     over.axis("off")
-    for name, x, y in (("a", 0.08, high + 0.04), ("b", zoom_left, high + 0.04), ("c", 0.08, 2.02), ("d", 1.50, 2.02)):
+    for name, x, y in (("a", 0.08, high + 0.04), ("b", zoom_left, high + 0.04), ("c", 0.08, type_level - 0.055), ("d", 1.50, type_level - 0.055)):
         over.text(x, y, name, fontsize=8, fontweight="bold", ha="left", va="bottom")
 
-    # a、b 里一直在的东西：底色、侧壁、粒子、跟着的团这一步开始时的轮廓、声阱对着的地方
+    # a、b 里一直在的东西：底色、侧壁、粒子、这一拍的轮廓、跟着的团这一步开始时的轮廓
     drawn = {}
     for ax, weight in ((ax_view, 1.0), (ax_zoom, 1.8)):
         image = ax.imshow(fields[0], cmap=FIELD_MAP, vmin=0, vmax=PRESSURE_TOP_KPA, interpolation="bilinear", extent=(left, right, bottom, top), zorder=0)
         for side in (-wall, wall):
-            ax.plot([max(left, stem["along_low"]), min(right, stem["along_high"])], [side, side], color=INK, lw=0.6, zorder=2)
-        dots = EllipseCollection(2 * radii_um, 2 * radii_um, 0.0, units="xy", offsets=spots[0], offset_transform=ax.transData, facecolors=GREY,
-                                 edgecolors="white", linewidths=0.15 * weight, zorder=4)
+            ax.plot([max(left, stem["along_low"]), min(right, stem["along_high"])], [side, side], color=WALL, lw=1.0, zorder=2)
+        dots = EllipseCollection(2 * radii_um, 2 * radii_um, 0.0, units="xy", offsets=np.zeros((len(radii_um), 2)), offset_transform=ax.transData,
+                                 facecolors=GREY, edgecolors="white", linewidths=0.15 * weight, zorder=4)
         ax.add_collection(dots)
-        then, = ax.plot([], [], color=INK, lw=0.5 * weight, ls=(0, (3, 2)), zorder=5)
-        aim, = ax.plot([], [], ls="none", marker="+", ms=5 * weight, mew=0.7 * weight, color=INK, zorder=7)
+        now = ax.add_collection(LineCollection([], colors=INK, linewidths=0.5 * weight, zorder=5))
+        then, = ax.plot([], [], color=GREY, lw=0.5 * weight, ls=(0, (3, 2)), zorder=5)
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -228,7 +355,7 @@ def page(run, stem, discs, data, pred, track, path):
             side.set_visible(True)
             side.set_linewidth(FRAME)
             side.set_color(INK)
-        drawn[ax] = dict(image=image, dots=dots, then=then, aim=aim, weight=weight, now=[], said=[])
+        drawn[ax] = dict(image=image, dots=dots, now=now, then=then, weight=weight, said=[])
     ax_view.set_xlim(left, right)
     ax_view.set_ylim(bottom, top)
     channel = Rectangle((left, -wall), right - left, 2 * wall, transform=ax_view.transData)   # a 里通道里面的那一块：方框和模型答的椭圆只画这里面的部分
@@ -239,25 +366,29 @@ def page(run, stem, discs, data, pred, track, path):
     upper, lower = (top - wall) / 2, (bottom + wall) / 2
     row = dict(bbox_transform=ax_view.transData, frameon=False, borderpad=0.0, borderaxespad=0.0, handletextpad=0.4, columnspacing=1.1, fontsize=TEXT_PT)
     dot = lambda colour, label: Line2D([], [], ls="none", marker="o", ms=3.6, mfc=colour, mec="none", label=label)
-    ax_view.add_artist(ax_view.legend(handles=[dot(MAIN, "Main cluster"), dot(NEIGHBOUR, "Neighbours"), dot(GREY, "Other particles")], loc="center left",
-                                      bbox_to_anchor=(left + 30, upper), ncol=3, handlelength=0.8, **row))
-    ax_view.legend(handles=[Line2D([], [], color=INK, lw=0.6, label="Outline"), Line2D([], [], color=INK, lw=0.6, ls=(0, (3, 2)), label="Outline, step start"),
-                            Line2D([], [], color=SLOT, lw=1.3, label="Prediction"),
-                            Line2D([], [], ls="none", marker="+", ms=5, mew=0.7, color=INK, label="Trap aim"),
+    ax_view.add_artist(ax_view.legend(handles=[dot(MAIN, "Main cluster"), dot(NEIGHBOUR, "Neighbours"), dot(GREY, "Others"),
+                                               Line2D([], [], color=WALL, lw=1.0, label="Channel wall")], loc="center left",
+                                      bbox_to_anchor=(left + 30, upper), ncol=4, handlelength=0.8, **row))
+    ax_view.legend(handles=[Line2D([], [], color=INK, lw=0.6, label="Outline now"), Line2D([], [], color=GREY, lw=0.6, ls=(0, (3, 2)), label="Outline at step start"),
+                            Patch(facecolor=(*to_rgb(PREDICTION), PREDICTION_FILL), edgecolor=PREDICTION, lw=1.3, label="Predicted for step end"),
                             Line2D([], [], ls="none", marker="s", ms=4.5, mfc="none", mec=INK, mew=FRAME, label="Shown in b")],
-                   loc="center left", bbox_to_anchor=(left + 30, lower), ncol=5, handlelength=1.5, **row)
+                   loc="center left", bbox_to_anchor=(left + 30, lower), ncol=4, handlelength=1.5, **row)
     stamp = ax_view.text(right - 30, upper, "", ha="right", va="center", fontsize=TEXT_PT, color=INK)
     ax_view.plot([right - 740, right - 740 + VIEW_BAR_UM], [upper, upper], color=INK, lw=1.4, solid_capstyle="butt")
     ax_view.text(right - 740 + VIEW_BAR_UM + 20, upper, f"{VIEW_BAR_UM} µm", va="center", fontsize=TEXT_PT, color=INK)
+    # b 的比例尺：框里的右上角，垫一块半透明的白底；横线和字在白底里居中，横线的长短跟着方框的大小变（最长是 b 的边长的四分之一）
+    bar_box = (tall / 4 + 0.12, 0.27)                         # 白底的宽、高（英寸）
+    bar_centre = WIDTH_IN - 0.08 - 0.05 - bar_box[0] / 2
+    over.add_patch(Rectangle((bar_centre - bar_box[0] / 2, high - 0.05 - bar_box[1]), *bar_box, facecolor="white", edgecolor="none", alpha=0.65))
     zoom_bar, = over.plot([], [], color=INK, lw=1.4, solid_capstyle="butt")
-    zoom_text = over.text(0, high - tall - 0.10, "", va="center", fontsize=TEXT_PT, color=INK)
+    zoom_text = over.text(bar_centre, high - 0.13, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
 
     # c：色标，表盘下面的两行字
     fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, PRESSURE_TOP_KPA), cmap=FIELD_MAP), cax=ax_bar, orientation="horizontal",
                  ticks=[0, 10, 20, 30]).set_label("Pressure amplitude (kPa)", labelpad=2)
     ax_bar.tick_params(length=2)
-    step_text = over.text(0.72, 0.30, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
-    action_text = over.text(0.72, 0.16, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
+    step_text = over.text(0.72, 0.42, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
+    action_text = over.text(0.72, 0.28, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
 
     # d：四条曲线
     ax_tone, ax_error, ax_area, ax_ratio = series
@@ -268,9 +399,9 @@ def page(run, stem, discs, data, pred, track, path):
                                     edgecolor="white", lw=0.3))
     ax_tone.set_ylim(0, 3.4)
     ax_tone.set_yticks([0, 1, 2])
-    marks = dict(ms=2.6, mec="none", zorder=3)
+    marks = dict(ms=2.6, mec="none", zorder=3, clip_on=False)   # 最后一步的点正好在右边框上，不裁
     still_line, = ax_error.plot([], [], "-o", color=GREY, lw=0.5, **marks)
-    model_line, = ax_error.plot([], [], "-o", color=SLOT, lw=0.5, **marks)
+    model_line, = ax_error.plot([], [], "-o", color=PREDICTION, lw=0.5, **marks)
     both = np.concatenate([error_model, error_still])
     ax_error.set_yscale("log")
     ax_error.set_ylim(np.nanmin(both[both > 0]) / 1.6, np.nanmax(both) * 1.6)
@@ -278,8 +409,8 @@ def page(run, stem, discs, data, pred, track, path):
     ticks = [value for value in (0.1, 1, 10, 100, 1000) if low <= value <= top_value]
     ax_error.set_yticks(ticks, [f"{value:g}" for value in ticks])
     ax_error.minorticks_off()
-    camera_lines = [ax.plot([], [], color=MAIN, lw=0.9)[0] for ax in (ax_area, ax_ratio)]
-    model_points = [ax.plot([], [], "o", color=SLOT, **marks)[0] for ax in (ax_area, ax_ratio)]
+    camera_lines = [ax.plot(line_times, gapped(values), color=MAIN, lw=0.9)[0] for ax, values in ((ax_area, area), (ax_ratio, ratio))]  # 整条先画好，放到哪里露到哪里
+    model_points = [ax.plot([], [], "o", color=PREDICTION, **marks)[0] for ax in (ax_area, ax_ratio)]
     for ax, values, answer in ((ax_area, area, said_area), (ax_ratio, ratio, said_ratio)):
         low, top_value = np.nanmin(np.append(values, answer)), np.nanmax(np.append(values, answer))
         ax.set_ylim(low - 0.12 * (top_value - low), top_value + 0.12 * (top_value - low))
@@ -289,57 +420,74 @@ def page(run, stem, discs, data, pred, track, path):
             ax.axvline(begin, color=STEP_LINE, lw=0.4, zorder=0)
         ax.set_xlim(times[0], times[-1])
         ax.set_ylabel(label, labelpad=2, rotation=0, ha="right", va="center", linespacing=1.1)
-        ax.yaxis.set_label_coords(-0.36 / (WIDTH_IN - 0.14 - curves), 0.5)
+        ax.yaxis.set_label_coords(-0.36 / (legend_right - curves), 0.5)
         ax.tick_params(labelbottom=ax is ax_ratio)
         cursors.append(ax.axvline(0, color=INK, lw=0.8))
     ax_ratio.set_xlabel("Time (s)", labelpad=1)
     key = dict(bbox_transform=over.transData, frameon=False, borderpad=0.0, borderaxespad=0.0, handletextpad=0.4, columnspacing=1.1, fontsize=TEXT_PT)
-    over.text(curves, type_level, "Step type", ha="left", va="center", fontsize=TEXT_PT, color=INK)
-    over.add_artist(over.legend(handles=[Patch(facecolor=ACTION_COLOURS[a], edgecolor="none", label=ACTION_WORDS[a]) for a in ACTIONS if a in actions],
-                                loc="center left", bbox_to_anchor=(curves + 0.55, type_level), ncol=len(ACTIONS), handlelength=0.9, **key))
-    over.legend(handles=[Line2D([], [], color=MAIN, lw=0.9, label="Camera"), Line2D([], [], ls="none", marker="o", ms=3, mfc=SLOT, mec="none", label="Model"),
+    # 两行图例都靠 legend_right 右对齐；"Step type" 这两个词当成第一格（它前面的色块不画）
+    over.add_artist(over.legend(handles=[Patch(facecolor="none", edgecolor="none", label="Step type")]
+                                + [Patch(facecolor=ACTION_COLOURS[a], edgecolor="none", label=ACTION_WORDS[a]) for a in ACTIONS if a in actions],
+                                loc="center right", bbox_to_anchor=(legend_right, type_level), ncol=len(ACTIONS) + 1, handlelength=0.9, **key))
+    over.legend(handles=[Line2D([], [], color=MAIN, lw=0.9, label="Camera"), Line2D([], [], ls="none", marker="o", ms=3, mfc=PREDICTION, mec="none", label="Model"),
                          Line2D([], [], ls="none", marker="o", ms=3, mfc=GREY, mec="none", label="No change")],
-                loc="center right", bbox_to_anchor=(WIDTH_IN - 0.14, key_level), ncol=3, handlelength=1.2, **key)
+                loc="center right", bbox_to_anchor=(legend_right, key_level), ncol=3, handlelength=1.2, **key)
 
-    def show(frame, step, offset):
+    def box_of(step, part):
+        """b 的方框在第 step 步放到 part（0–1）时的（中心, 半边长）：一步的中间不动，一步的最后 GLIDE、下一步的最初 GLIDE 里匀着滑过去。"""
+        if part > 1 - GLIDE and step < steps - 1:
+            first, x = step, (part - (1 - GLIDE)) / (2 * GLIDE)
+        elif part < GLIDE and step > 0:
+            first, x = step - 1, 0.5 + part / (2 * GLIDE)
+        else:
+            return centres[step], halves[step]
+        share = x * x * (3 - 2 * x)
+        return (1 - share) * centres[first] + share * centres[first + 1], (1 - share) * halves[first] + share * halves[first + 1]
+
+    def show(beat):
+        """画第 beat 拍（一步 beats 拍；最后一拍是最后一张存下来的画面）。"""
+        step = min(beat // beats, steps - 1)
+        within = beat - step * beats
+        frame, part = divmod(beat, BETWEEN)                     # 这一拍在第 frame 张存下来的画面之后 part / BETWEEN 处，位置和时刻按直线补
+        share = part / BETWEEN
+        where_m = positions[frame] if part == 0 else (1 - share) * positions[frame] + share * positions[frame + 1]
+        moment = times[frame] if part == 0 else (1 - share) * times[frame] + share * times[frame + 1]
+        spots = np.where(np.isfinite(where_m[:, :1]), where_m[:, [1, 0]] * 1e6, right + 1e4)   # 离了场的挪到画面外面，不画
+        outlines = [np.column_stack(outline) for outline in run.outlines_at(where_m)]
+        fresh = 1.0 if step == 0 else min(1.0, (within + 1) / FADE)   # 这一步的答案淡入到几成了
         for ax, parts in drawn.items():
-            for old in parts["now"]:
-                old.remove()
-            parts["now"] = [ax.plot(a, b, color=INK, lw=0.5 * parts["weight"], zorder=5)[0] for _, a, b in run.outlines(frame)]
-            parts["dots"].set_offsets(spots[frame])
-            if offset > 0:
-                continue                                        # 下面的只在一步开头换
-            for old in parts["said"]:
-                old.remove()
-            parts["said"] = [ellipse(ax, numbers, 0.5 * parts["weight"], 0.4 * parts["weight"]) for answer in others[step] for numbers in answer]
-            parts["said"] += [ellipse(ax, numbers, 1.0 * parts["weight"], 0.5 * parts["weight"]) for numbers in answers[step]]
-            for patch in parts["said"]:
-                patch.set_zorder(6)
+            parts["dots"].set_offsets(spots)
+            parts["now"].set_segments(outlines)
+            if within == 0:                                     # 一步的开头：换底色、颜色、虚线轮廓、模型的答案
+                for old, _ in parts["said"]:
+                    old.remove()
+                parts["said"] = [part for answer in others[step] for numbers in answer for part in predicted(ax, numbers, 0.6 * parts["weight"], 0.5 * parts["weight"])]
+                parts["said"] += [part for numbers in answers[step] for part in predicted(ax, numbers, 1.3 * parts["weight"], 0.7 * parts["weight"])]
                 if ax is ax_view:
-                    patch.set_clip_path(channel)
-            parts["image"].set_data(fields[step])
-            parts["dots"].set_facecolors(paint[step])
-            parts["then"].set_data(*outline_then[step])
-            aimed = knobs["step_class"][step] != designed.RANDOM
-            parts["aim"].set_data(*([[knobs["aim_m"][step, 1] * 1e6], [knobs["aim_m"][step, 0] * 1e6]] if aimed else [[], []]))
-        stamp.set_text(f"t = {times[frame]:.2f} s")
-        shown = step * (per + 2) + offset + 1
-        for line, values in zip(camera_lines, (area, ratio)):
-            line.set_data(line_times[:shown], gapped(values)[:shown])
+                    for patch, _ in parts["said"]:
+                        patch.set_clip_path(channel)
+                parts["image"].set_data(fields[step])
+                parts["dots"].set_facecolors(paint[step])
+                parts["then"].set_data(*outline_then[step])
+            for patch, full in parts["said"]:
+                patch.set_alpha(full * fresh)
+        stamp.set_text(f"t = {moment:.3f} s")
+        for line in camera_lines:
+            line.set_clip_box(TransformedBbox(Bbox([[times[0], 0], [moment, 1]]), line.axes.get_xaxis_transform()))
         for line, values in ((still_line, error_still), (model_line, error_model)):
-            line.set_data(ends[:step + (offset == per)], values[:step + (offset == per)])
+            line.set_data(ends[:beat // beats], values[:beat // beats])
         for cursor in cursors:
-            cursor.set_xdata([times[frame], times[frame]])
-        if offset > 0:
-            return
-        centre, half = centres[step], halves[step]
+            cursor.set_xdata([moment, moment])
+        centre, half = box_of(step, within / beats)
         box.set_bounds(centre[0] - half, centre[1] - half, 2 * half, 2 * half)
         ax_zoom.set_xlim(centre[0] - half, centre[0] + half)
         ax_zoom.set_ylim(centre[1] + half, centre[1] - half)
         length = next(bar for bar in ZOOM_BARS_UM if bar <= half / 2)
-        zoom_bar.set_data([zoom_left, zoom_left + length * tall / (2 * half)], [high - tall - 0.10] * 2)
-        zoom_text.set_x(zoom_left + length * tall / (2 * half) + 0.06)
+        bar_half = length * tall / (4 * half)                  # 横线的半长（英寸）
+        zoom_bar.set_data([bar_centre - bar_half, bar_centre + bar_half], [high - 0.24] * 2)
         zoom_text.set_text(f"{length} µm")
+        if within > 0:
+            return                                              # 下面的只在一步开头换
         ax_dial.clear()
         style.dial_ring(ax_dial, discs, knobs["on"][step], knobs["strength"][step], knobs["timing_rad"][step], knobs["tone_Hz"][step], knobs["stem_peak_Pa"][step])
         for hand in ax_dial.lines:
@@ -351,14 +499,13 @@ def page(run, stem, discs, data, pred, track, path):
         for points, values in zip(model_points, (said_area, said_ratio)):
             points.set_data(ends[:step + 1], values[:step + 1])
 
-    shots = [(step * per + offset, step, offset, HOLD_START if offset == 0 else HOLD_END if offset == per else HOLD_MIDDLE)
-             for step in range(steps) for offset in range(per + 1)]
     writer = FFMpegWriter(fps=FRAMES_PER_SECOND, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "16"])
     with writer.saving(fig, str(path), dpi=DPI):
-        for frame, step, offset, hold in shots:
-            show(frame, step, offset)
-            for _ in range(hold):
-                writer.grab_frame()
+        for beat in range(steps * beats + 1):
+            show(beat)
+            writer.grab_frame()
+        for _ in range(END_HOLD):
+            writer.grab_frame()
     style.save(fig, path.parent, path.stem)
     plt.close(fig)
     print("saved", path)
@@ -394,25 +541,46 @@ def whole_run(data, pred, seed):
     return dict(test_samples=len(mine), median_position_error_um=dict(model=float(np.median(of("model"))), no_change=float(np.median(of("still")))))
 
 
-def main(site_json, data_dir, model_dir, out_dir, *seeds):
+def draw(job):
+    """画一条运行的动画（main 里一个进程画一条）。job = (SITE_JSON, DATA_DIR, MODEL_DIR, OUT_DIR, 种子)。
+    返回这条运行记进 TEST_CASES.json 的数：page 给的，加上它全部测试样本上的位置差。"""
+    site_json, data_dir, model_dir, out_dir, seed = job
+    data, pred = dict(np.load(Path(data_dir) / "dataset_main_clump.npz")), dict(np.load(Path(model_dir) / "PREDICTIONS.npz"))
+    stem = walled_stem_um(json.loads(Path(site_json).read_text()), json.loads((HERE / "configs" / "generator.json").read_text()))
+    run = Run(Path(data_dir) / "runs" / f"run_{seed:06d}")
+    track = follow(data, seed, run.steps, again=True)
+    shown = page(run, stem, helmet.load_discs(HERE / run.cfg["helmet"]["file"]), data, pred, track, Path(out_dir) / f"test_case_run_{seed:06d}.mp4")
+    return dict(movie=f"test_case_run_{seed:06d}.mp4", all_test_samples_of_the_run=whole_run(data, pred, seed), **shown)
+
+
+def main(site_json, data_dir, model_dir, out_dir, *chosen):
+    """chosen：没有 = 按规则挑六条（pick_cases）；只有 reliability 一个词 = 按答得可靠不可靠挑（pick_by_reliability）；别的 = 这几个种子。"""
     style.use_arial()
     plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
-    site, data_dir, out_dir = json.loads(Path(site_json).read_text()), Path(data_dir), Path(out_dir)
+    data_dir, out_dir = Path(data_dir), Path(out_dir)
     data, pred = dict(np.load(data_dir / "dataset_main_clump.npz")), dict(np.load(Path(model_dir) / "PREDICTIONS.npz"))
-    stem = walled_stem_um(site, json.loads((HERE / "configs" / "generator.json").read_text()))
-    picked = [dict(seed=int(seed), how="given on the command line") for seed in seeds] or pick_cases(data, pred)
     out_dir.mkdir(parents=True, exist_ok=True)
     record_path = out_dir / "TEST_CASES.json"
-    runs = {one["seed"]: one for one in json.loads(record_path.read_text())["runs"]} if seeds and record_path.exists() else {}
-    for one in picked:
-        run = Run(data_dir / "runs" / f"run_{one['seed']:06d}")
-        track = follow(data, one["seed"], run.steps, again=True)
-        shown = page(run, stem, helmet.load_discs(HERE / run.cfg["helmet"]["file"]), data, pred, track, out_dir / f"test_case_run_{one['seed']:06d}.mp4")
-        runs[one["seed"]] = dict(runs.get(one["seed"], one), movie=f"test_case_run_{one['seed']:06d}.mp4",   # 重做的运行：当初是怎么挑的照旧记着
-                                 all_test_samples_of_the_run=whole_run(data, pred, one["seed"]), **shown)
+    by_seed = bool(chosen) and chosen != ("reliability",)
+    earlier = json.loads(record_path.read_text()) if by_seed and record_path.exists() else {}   # 只重做几条时，别的运行的记录和当初挑的记录留着
+    selection = earlier.get("selection")
+    if by_seed:
+        picked = [dict(seed=int(seed), how="given on the command line") for seed in chosen]
+    elif chosen:
+        picked, table = pick_by_reliability(data, pred)
+        selection_figure(table, picked, out_dir)
+        selection = dict(direction_moved_um=MOVED_UM, clear_shape_change_ln=RATIO_CLEAR, clear_steps_needed=CLEAR_STEPS, picked_of_each_kind=EACH, runs=table)
+    else:
+        picked = pick_cases(data, pred)
+    with get_context("fork").Pool(min(len(picked), PROCESSES)) as pool:
+        shown = pool.map(draw, [(site_json, str(data_dir), str(model_dir), str(out_dir), one["seed"]) for one in picked])
+    runs = {one["seed"]: one for one in earlier.get("runs", [])}
+    for one, numbers in zip(picked, shown):
+        runs[one["seed"]] = dict(runs.get(one["seed"], one), **numbers)   # 重做的运行：当初是怎么挑的照旧记着
     record = dict(data_dir=str(data_dir), model_dir=str(model_dir), test_runs=len(np.unique(data["seed"][pred["rows"]])), frames_per_second=FRAMES_PER_SECOND,
-                  hold_frames=dict(start=HOLD_START, middle=HOLD_MIDDLE, end=HOLD_END), pressure_colour_top_kPa=PRESSURE_TOP_KPA,
-                  zoom_usual_percentile=USUAL_PERCENTILE, runs=list(runs.values()))
+                  beats=dict(between_two_saved_pictures=BETWEEN, fade_of_the_predictions=FADE, hold_at_the_end=END_HOLD), zoom_glide_share_of_a_step=GLIDE,
+                  pressure_colour_top_kPa=PRESSURE_TOP_KPA, zoom_usual_percentile=USUAL_PERCENTILE,
+                  **({} if selection is None else dict(selection=selection)), runs=list(runs.values()))
     record_path.write_text(json.dumps(record, indent=1) + "\n")
     print("saved", record_path)
 
