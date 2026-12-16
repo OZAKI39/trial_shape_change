@@ -30,6 +30,12 @@
     两步的总误差里各加 weight × 这一项。训练时把真实的"混进来了没有"告诉网络（它据此答主要的团变成什么样）。
     挑模型用的验证误差 = 最初的算法 + 这一项（验证时同样告诉它真实的）；最初的算法那个数照样记着（total）。
 
+配置里有 alive 时（"主要的团 + 近邻"的样本；2026-12-15 起）：
+    模型多答一个把握"主要的团一步以后还在不在画面里"，和样本里的标准答案比（普通的交叉熵）；
+    两步的总误差里各加 weight × 这一项，挑模型用的验证误差里也加上，做法同 mix_in。
+
+配置里有 features.local_field 时不做练习题（配置的 practice 是 null）：团所在位置的声场由公式层算（field.py），没有要练的。
+
 样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：每一遍的验证误差另外按这两类分开算一遍
     （validation.by_action.random、validation.by_action.designed；设计步含"捞回来的一步"）。标签只用来分开看，不喂给模型，也不参加挑模型。
 """
@@ -64,6 +70,12 @@ def mix_error(out, batch):
     """每个近邻"泡会不会混进来"的把握答得对不对（交叉熵）；只算有这个近邻、也有主要的团的。"""
     valid = batch["before_mask"][:, 1:] & batch["before_mask"][:, :1]
     return functional.binary_cross_entropy_with_logits(out["mix"][valid], batch["mixed_true"][valid])
+
+
+def alive_error(out, batch):
+    """主要的团一步以后"还在不在"的把握答得对不对（交叉熵）；只算起点里有主要的团的样本。"""
+    valid = batch["before_mask"][:, 0]
+    return functional.binary_cross_entropy_with_logits(out["alive"][valid], batch["alive_true"][valid])
 
 
 def one_step(cfg, out, truth, truth_mask):
@@ -124,7 +136,8 @@ def next_start(loaded, rows, out, pairing):
 def two_steps(cfg, model, loaded, rows):
     """这几条样本连着算两步。返回（训练用的总误差, 各部分的数）。
     各部分里 total、first、second 按最初的算法（比较用）；select 是挑模型用的数（没有 mix_in 时就是 total）；
-    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 first_mix、second_mix。"""
+    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 first_mix、second_mix；
+    有 alive 时另有 first_alive、second_alive。"""
     mix_in = cfg.get("mix_in")
     batch = data.take(loaded["x"], rows)
     if mix_in:
@@ -147,6 +160,11 @@ def two_steps(cfg, model, loaded, rows):
         objective = objective + mix_in["weight"] * (mix_first + weight * mix_second)
         parts.update(first_mix=float(mix_first), second_mix=float(mix_second))
         parts["select"] = parts["total"] + mix_in["weight"] * (parts["first_mix"] + weight * parts["second_mix"])
+    if cfg.get("alive"):
+        alive_first, alive_second = alive_error(out, batch), alive_error(out_second, following)
+        objective = objective + cfg["alive"]["weight"] * (alive_first + weight * alive_second)
+        parts.update(first_alive=float(alive_first), second_alive=float(alive_second))
+        parts["select"] = parts["select"] + cfg["alive"]["weight"] * (parts["first_alive"] + weight * parts["second_alive"])
     if cfg.get("practice"):
         own = sound_error(out["sound"][batch["sound_known"]], batch["sound"][batch["sound_known"]])
         extra = extra_error(model, loaded["practice"], cfg["practice"]["batch"])

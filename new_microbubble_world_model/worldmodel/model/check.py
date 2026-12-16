@@ -25,6 +25,12 @@
     PREDICTIONS.npz 里另有：mix_sure（每个近邻的把握）、mixed_true（真实的）、told_*（告诉它真实的以后的答案）、
     if_flags、if_*（"哪几个近邻混进来了"的每一种假设各自的答案；按把握加权是画图程序的事）。
 
+带"还在不在"出口的模型（配置里有 alive；2026-12-15 起）：哪些格子算答案换一种读法（answered）：把握过半的格子照旧算；
+    一个都没有过半、而"主要的团还在"的把握过半时，把握最高的那个格子也算。上面各项都按这种读法算（连着两步时每一步
+    各按那一步自己的出口读）。另有 alive：这个出口本身答得怎样（真没了的样本里它说"没了"的占几成，团还在的样本里它说
+    "没了"的占几成），"个数答对"按旧读法（只算把握过半的格子）再报一遍，新读法多算了答案的样本有多少条。
+    PREDICTIONS.npz 里另有 answered（每个格子算不算答案）、alive_sure（这个出口的把握）。
+
 样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：一步的各项按这两类分开再列一遍（one_step_by_action；
     设计步含"捞回来的一步"），区间只在有这一类样本的测试运行里重抽。标签只用来分开看，不喂给模型。
 """
@@ -49,6 +55,17 @@ def in_band(tone_Hz, band):
     """这些音调在不在这一段里。"""
     low, high = BANDS_MHZ[band]
     return (tone_Hz > (low - 0.01) * 1e6) & (tone_Hz < (high + 0.01) * 1e6)
+
+
+def answered(out):
+    """模型的哪些格子算答案：（算不算（批 × 格子）, 每个格子"有泡泡团"的把握）。把握过半的格子算；模型有"还在不在"的出口时，
+    一个格子都没有过半、而这个出口的把握过半的样本里，把握最高的那个格子也算。"""
+    sure = out["presence"].sigmoid()
+    present = sure > 0.5
+    if "alive" in out:
+        rescued = ~present.any(1) & (out["alive"] > 0)
+        present[rescued, sure[rescued].argmax(1)] = True
+    return present, sure
 
 
 def compare(cfg, answer, answer_mask, truth, truth_mask, sure=None):
@@ -167,8 +184,7 @@ def main(model_dir, data_dir):
         # 一步
         batch = data.take(x, rows)
         out = model(batch)
-        sure = out["presence"].sigmoid()
-        present = sure > 0.5
+        present, sure = answered(out)
         one = dict(model=compare(cfg, out["inside"], present, batch["after_inside"], batch["after_mask"], sure),
                    still=compare(cfg, batch["before_inside"], to_answer(cfg, batch["before_mask"]), batch["after_inside"], batch["after_mask"]))
         # 连着两步
@@ -178,9 +194,9 @@ def main(model_dir, data_dir):
         own = model(dict(second, **(own_main_start(first, present[linked], second) if cfg["data"].get("main_clump")
                                     else own_start(first, present[linked], cfg["data"]["clumps_in"]))))
         fresh = model(second)
-        sure_own, sure_fresh = own["presence"].sigmoid(), fresh["presence"].sigmoid()
-        two = dict(own=compare(cfg, own["inside"], sure_own > 0.5, second["after_inside"], second["after_mask"], sure_own),
-                   fresh=compare(cfg, fresh["inside"], sure_fresh > 0.5, second["after_inside"], second["after_mask"], sure_fresh),
+        (present_own, sure_own), (present_fresh, sure_fresh) = answered(own), answered(fresh)
+        two = dict(own=compare(cfg, own["inside"], present_own, second["after_inside"], second["after_mask"], sure_own),
+                   fresh=compare(cfg, fresh["inside"], present_fresh, second["after_inside"], second["after_mask"], sure_fresh),
                    still_two=compare(cfg, batch["before_inside"][linked], to_answer(cfg, batch["before_mask"])[linked], second["after_inside"], second["after_mask"]),
                    still_one=compare(cfg, second["before_inside"], to_answer(cfg, second["before_mask"]), second["after_inside"], second["after_mask"]))
         mixes = {}
@@ -243,6 +259,20 @@ def main(model_dir, data_dir):
                        **table({answer: only(r, keep) for answer, r in one.items()}, seed[keep], [("model", "still")], rng))
             for name, keep in (("random", ~designed), ("designed", designed)) if keep.any()}
     kept = dict(mixes)
+    if "alive" in out:  # "还在不在"的出口本身答得怎样，和"个数答对"按旧读法再报一遍
+        gone_true, gone_said = raw["lost"][rows], (out["alive"] <= 0).numpy()
+        answers_old, truths = (sure > 0.5).sum(1).numpy(), one["model"]["truths"]
+
+        def alive(times):
+            return dict(gone_found=np.average(gone_said[gone_true], weights=times[gone_true]),
+                        gone_false_alarm=np.average(gone_said[~gone_true], weights=times[~gone_true]),
+                        count_right_old_reading=np.average(answers_old == truths, weights=times))
+
+        record["alive"] = dict(gone_samples=int(gone_true.sum()), still_there_samples=int((~gone_true).sum()),
+                               said_gone=int(gone_said.sum()), said_gone_and_gone=int((gone_said & gone_true).sum()),
+                               answers_added_by_the_new_reading=int((present.sum(1).numpy() != answers_old).sum()),
+                               **resample(alive, seed, rng))
+        kept.update(answered=present.numpy(), alive_sure=out["alive"].sigmoid().numpy())
     if "sound" in out:  # 练习题：测试样本里每个团所在位置
         known = batch["sound_known"].numpy()
         sound_sample = np.nonzero(known)[0]
@@ -276,7 +306,7 @@ def main(model_dir, data_dir):
         two_first=rows[linked.numpy()], two_second=loaded["next"].numpy()[rows][linked.numpy()],
         own_sure=sure_own.numpy(), own_numbers=clumps.to_numbers(own["inside"]).numpy(),
         fresh_sure=sure_fresh.numpy(), fresh_numbers=clumps.to_numbers(fresh["inside"]).numpy(), **kept)
-    for name in ("one_step", "one_step_by_action", "more_clumps", "moves", "two_steps", "sound", "spread"):
+    for name in ("one_step", "one_step_by_action", "more_clumps", "moves", "two_steps", "alive", "sound", "spread"):
         if name in record:
             print(name, json.dumps(record[name], indent=1))
 

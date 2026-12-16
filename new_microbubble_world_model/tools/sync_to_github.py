@@ -13,7 +13,7 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                models/   只带训练好的参数（.pt）、设置和记录（.json、.log、.txt、.sh、.py、DONE）；.npz 是能重算的预测结果
                data/     只带汇总表、清单、日志：不带每次仿真的原始输出（sim/、step_*/、*_interrupted/、SUMMARY.json、
                          outcome.npz、trajectory.h5、measured.npz、positions_*.npz）、每条运行各自的文件（PER_RUN，
-                         汇总后的在 dataset*.npz 里）、能重算的大表（practice.npz、per_pascal.npy）。
+                         汇总后的在 dataset*.npz 里）、能重算的大表（practice.npz、per_pascal.npy、声场公式层预先算好的声场 field_*.npz）。
                          例外：“团的大小”测试的起点（data/20261213_size_starts*）除 sim/ 以外全带，重算时不用再造起点；
                          12-14 的两批小批试算（data/20261214_adjust_batch、data/20261214_round2_batch，各 48 条运行）
                          和第二轮另算的四组（data/20261214_round2_clean_holds，64 条运行）每条运行各自的文件也带，
@@ -48,6 +48,7 @@ FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 RAW_FOLDERS = ("sim", "step_")                      # 每次仿真的原始输出所在的文件夹（名字以它们开头）
 RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy"}
+RAW_STARTS = ("positions_", "field_")              # 名字以它们开头的也不带：每条运行的粒子位置大表、声场公式层预先算好的声场（读样本时会重算）
 PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
 PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round2_batch", "20261214_round2_clean_holds",
                 "20261214_round3_batch", "20261214_round3_clean_holds", "20261214_round3_checks",
@@ -75,7 +76,7 @@ def key_data(path):
     """data/ 里的一个文件带不带。"""
     parts = Path(path).parts[2:]                    # data/ 后面的各段
     name = parts[-1]
-    if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith("positions_"):
+    if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith(RAW_STARTS):
         return False
     if parts[0] == SUBSTEP_FOLDER and name == "result.npz":
         return parts[1] == SUBSTEP_SHOWN

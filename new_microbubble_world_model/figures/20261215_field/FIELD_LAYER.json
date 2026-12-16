@@ -1,0 +1,73 @@
+{
+ "check_dir": "/home/lzy/projects/new_microbubble_world_model/data/20261215_field_checks",
+ "formula": {
+  "positions": 1000,
+  "limit": 1e-09,
+  "squared": 1.950097652691377e-14,
+  "slope": 6.494639768181814e-14,
+  "squared_as_used": 3.2989079192832676e-08,
+  "slope_as_used": 3.236082475036884e-08,
+  "passed": true
+ },
+ "step": {
+  "positions": 1000,
+  "h_um": 3.0,
+  "limit": 0.01,
+  "curves": 0.00041534295141084705,
+  "curve_along": 0.00041630563690143004,
+  "curve_across": 0.00041534295141084705,
+  "curve_cross": 0.00018199673127808106,
+  "passed": true
+ },
+ "heading": {
+  "samples": 260,
+  "runs": 69,
+  "limit": 0.9,
+  "mean": 0.9563338756561279,
+  "median": 0.9992176294326782,
+  "share_above_half": 0.9730769230769231,
+  "across_mean": 0.01890287920832634,
+  "passed": true
+ },
+ "example": {
+  "row": 16358,
+  "seed": 141,
+  "step": 13,
+  "clump": 3,
+  "tone_Hz": 2250000.0,
+  "trap_kind": 1,
+  "hold_step": 4,
+  "along_loose": 0.9992231130599976,
+  "along_um": -2126.35009765625,
+  "across_um": -418.37652587890625,
+  "length_um": 29.751205444335938,
+  "width_um": 15.80929183959961,
+  "angle_deg": 60.765159606933594,
+  "loose_direction_deg": 59.6358757019043,
+  "eight_numbers": [
+   0.004620040766894817,
+   -0.10280043631792068,
+   0.060923486948013306,
+   1.2368323802947998,
+   0.6048687100410461,
+   -1.0791094303131104,
+   0.3057710826396942,
+   -0.012059559114277363
+  ],
+  "relative_pressure_range": [
+   2.2959413399803452e-05,
+   1.379265546798706
+  ]
+ },
+ "b_positions_with_zero_difference": 3,
+ "d_by_kind": {
+  "Line trap": {
+   "clusters": 105,
+   "mean": 0.9484819173812866
+  },
+  "Turned line trap": {
+   "clusters": 155,
+   "mean": 0.9616529941558838
+  }
+ }
+}

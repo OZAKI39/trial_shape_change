@@ -25,7 +25,7 @@ SEED 不给时在测试运行里按规则挑六条（pick_cases；挑的时候�
        圆点 = 仿真器里的粒子（一个粒子 = 一组 16 个泡，画成它的接触半径那么大；蓝 = 这一步开始时在跟着的团里的，
        浅蓝 = 在这一步交给模型的三个近邻里的，灰 = 别的），细实线 = 相机画面里跟踪程序描出的每个团的轮廓，
        虚线 = 跟着的团这一步开始时的轮廓（"猜它不动"的答案），橙色椭圆 = 模型在这一步开始时答的"这一步结束时这个团变成的团"
-       （把握过半的格子；粗 = 跟着的团的，细 = 这一步交给模型的别的团各自的答案），十字 = 设计步的声阱对着的地方，
+       （算答案的格子：把握过半的，带“还在不在”出口的模型按 model.check 的新读法；粗 = 跟着的团的，细 = 这一步交给模型的别的团各自的答案），十字 = 设计步的声阱对着的地方，
        黑方框 = b 画的那一块。图例、比例尺、时刻都在通道侧壁外面的两条空白里；模型答的椭圆伸到侧壁外面的部分在 a 里不画
        （b 里照画；哪几步有、伸出去多远记在 TEST_CASES.json 的 labels 里）
     b  方框里的画面放大。方框每一步开始时挪到跟着的团那里，装得下它这一步开始时和结束时的样子；平时一样大
@@ -164,9 +164,10 @@ def page(run, stem, discs, data, pred, track, path):
         paint.append(np.where(owner == main, MAIN, np.where(np.isin(owner, near), NEIGHBOUR, GREY)))
         outline_then.append(next(((a, b) for ident, a, b in run.outlines(step * per) if ident == main), ([], [])))
 
-    # 模型每一步的答案（把握过半的格子）：跟着的团的，和这一步交给模型的别的团各自的
+    # 模型每一步的答案（算答案的格子）：跟着的团的，和这一步交给模型的别的团各自的
     where = {int(row): k for k, row in enumerate(pred["rows"])}
-    said = lambda row: pred["numbers"][where[int(row)]][pred["sure"][where[int(row)]] > 0.5]
+    counted = pred["answered"] if "answered" in pred else pred["sure"] > 0.5      # 哪些格子算答案（带"还在不在"出口的模型按新读法，model.check 存的）
+    said = lambda row: pred["numbers"][where[int(row)]][counted[where[int(row)]]]
     answers = [said(row) if row >= 0 else np.zeros((0, 8)) for row in track]
     others = [[said(row) for row in np.flatnonzero((data["seed"] == run.seed) & (data["step"] == step)) if row != track[step]] for step in range(steps)]
     largest = [numbers[numbers[:, 2].argmax()] if len(numbers) else np.full(8, np.nan) for numbers in answers]

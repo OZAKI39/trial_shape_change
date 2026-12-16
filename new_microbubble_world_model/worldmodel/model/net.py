@@ -23,6 +23,16 @@ data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说�
   出口：消息传完以后，每个近邻的笔记和主要的团的笔记一起交给一个两层的小网络，写出"这个近邻的泡会混进主要的团变成的团里"的把握。
   前提：格子读笔记之前，"混进来了"的近邻的笔记上加一串学出来的数。哪些近邻算"混进来了"由 batch 里的 mixed 给
         （训练时给真实的；想看"如果它混进来了"就给假设的）；没给就按模型自己的把握过半算。
+
+配置里有 features.local_field 时（2026-12-15 起；这时不能再有 practice，两样同时写就报错）：“旋钮 → 声场”这一段不让网络学，
+改用公式算（field.py 的声场公式层，没有可以训练的数）。每个团的笔记的输入里，"声音笔记"的位置换成这个团所在位置的 8 个数
+（相对声压、斜率、曲率、团的朝向相对声场）。batch 带着预先算好的 field、field_place 时，位置和 field_place 相同的团直接用，
+对不上的团现算（连着两步时第二步的主要的团是模型自己答的位置）；没带就全部现算。local_field.drive_level 为真时，
+"读旋钮"那一小块的输入里本步和上一步各多一个数：驱动强度 L（没有上一步时是 0）。声压的绝对大小不在那 8 个数里，只在 L 里。
+配置里 features.plate_knobs 写成 false 时：16 片各自的强弱、强弱 × cos（先后）、强弱 × sin（先后）不再直接交给"读旋钮"那一小块
+（本步和上一步各去掉 48 个数），只留音调、时长、驱动强度；声场公式层照旧从 batch 的 knobs 里取它们来算声场。不写 = true。
+配置里有 alive 时（只用于"主要的团 + 近邻"的样本）多一个出口：消息传完以后（"混进来"那一步之后），主要的团的笔记交给一个
+两层的小网络，写出"主要的团一步以后还在不在画面里"的把握。
 """
 
 import math
@@ -31,7 +41,9 @@ import torch
 from torch import nn
 
 from . import clumps
-from .data import KNOB_NUMBERS
+from .data import DISCS, KNOB_NUMBERS, plate_drive
+from .field import NUMBERS as FIELD_NUMBERS
+from .field import LocalField, drive_level
 
 
 def layers(inputs, width, outputs):
@@ -71,9 +83,17 @@ class ResponseModel(nn.Module):
         self.move_scale_um, self.gap_scale_um = f["move_scale_um"], f["gap_scale_um"]
         self.tone = nn.Embedding(tones + 1, n["tone_width"])  # 最后一个 = "没有上一步"
         self.wall = bool(f.get("wall_strength"))                       # 通道壁修正的强弱也读进去
-        self.knobs = layers(2 * (n["tone_width"] + KNOB_NUMBERS) + 1 + self.wall, width, width)
         self.practice, self.spread = bool(cfg.get("practice")), bool(cfg.get("loss", {}).get("spread"))
-        sound_note = n["sound_note"] if self.practice else 0
+        self.local_field = bool(f.get("local_field"))                  # 团所在位置的声场由公式算好交给网络
+        if self.local_field and self.practice:
+            raise ValueError("features.local_field 和 practice 不能同时用：声场由公式算时不做练习题")
+        self.tone_scale_Hz = f["tone_scale_Hz"]
+        self.level = self.local_field and bool(f["local_field"].get("drive_level"))   # 驱动强度 L 也读进去
+        self.plates = bool(f.get("plate_knobs", True))                 # 每片的强弱和先后直接交给"读旋钮"那一小块
+        self.knobs = layers(2 * (n["tone_width"] + (KNOB_NUMBERS if self.plates else 2) + self.level) + 1 + self.wall, width, width)
+        sound_note = n["sound_note"] if self.practice else FIELD_NUMBERS if self.local_field else 0
+        if self.local_field:
+            self.field = LocalField(f["local_field"])
         if self.practice:
             sizes = [n["tone_width"] + KNOB_NUMBERS - 1 + 2] + [n["sound_width"]] * n["sound_layers"]
             self.sound = nn.Sequential(*(part for a, b in zip(sizes, sizes[1:]) for part in (nn.Linear(a, b), nn.GELU())),
@@ -100,6 +120,32 @@ class ResponseModel(nn.Module):
         if self.mix_in:
             self.mix = layers(2 * width, width, 1)           # 这个近邻的泡会不会混进来
             self.mixed = nn.Parameter(torch.zeros(width))    # "混进来了"加在近邻笔记上的一串数；一开始是 0，加了等于没加
+        self.alive_out = bool(cfg.get("alive"))
+        if self.alive_out:
+            self.alive = layers(width, width, 1)             # 主要的团一步以后还在不在画面里
+
+    def read_knobs(self, knobs, has_history=None):
+        """一步旋钮的一串数（批 × KNOB_NUMBERS）→ 交给"读旋钮"那一小块的数：plate_knobs 为假时只留音调、时长；
+        要驱动强度时后面接上 L（has_history 给了时，没有上一步的样本 L 填 0）。"""
+        seen = [knobs if self.plates else knobs[:, :2]]
+        if self.level:
+            level = drive_level((knobs[:, 2:2 + DISCS] ** 2).sum(-1))
+            seen.append((level if has_history is None else level * has_history.float())[:, None])
+        return torch.cat(seen, dim=-1)
+
+    def field_numbers(self, batch, inside, there):
+        """每个团所在位置的 8 个数（批 × 团 × 8）。batch 带着 field、field_place 时，位置相同的团用预先算好的，其余现算。"""
+        frequency, drive = plate_drive(batch["knobs"], self.tone_scale_Hz)
+        raw = torch.zeros(*there.shape, 6, dtype=torch.float64)
+        need = there
+        if "field" in batch:
+            same = there & (batch["field_place"] == inside[..., :2]).all(-1)
+            raw[same] = batch["field"][same]
+            need = there & ~same
+        if need.any():
+            sample, clump = torch.nonzero(need, as_tuple=True)
+            raw[sample, clump] = self.field.raw(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
+        return self.field.numbers(raw, frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[..., 5:7].detach(), there)
 
     def listen(self, tone, knobs, place):
         """"听声音"：tone（批）音调序号，knobs（批, KNOB_NUMBERS）这一步旋钮的一串数，
@@ -108,7 +154,8 @@ class ResponseModel(nn.Module):
         return self.sound(torch.cat([seen[:, None].expand(-1, place.shape[1], -1), place], dim=-1))
 
     def forward(self, batch):
-        """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall）。
+        """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall；
+        有 features.local_field 时 field、field_place 可有可无）。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -116,9 +163,11 @@ class ResponseModel(nn.Module):
         有练习题时另有 sound（批, 团, 3）：每个团所在位置练习题的答案；loss.spread 为真时另有 spread（批, 格子）：位置的把握范围。
         有 mix_in 时另有 mix（批, 近邻）：每个近邻"泡会混进来"的把握（没过 sigmoid 的数）；这时 batch 里可以有
         mixed（批, 近邻；1 = 这个近邻混进来了），没有就按 mix 过半算。
+        有 alive 时另有 alive（批）：主要的团一步以后还在不在的把握（没过 sigmoid 的数）。
         """
         inside, there = batch["before_inside"], batch["before_mask"]
-        knobs = self.knobs(torch.cat([self.tone(batch["tone"]), batch["knobs"], self.tone(batch["last_tone"]), batch["last_knobs"],
+        knobs = self.knobs(torch.cat([self.tone(batch["tone"]), self.read_knobs(batch["knobs"]),
+                                      self.tone(batch["last_tone"]), self.read_knobs(batch["last_knobs"], batch["has_history"]),
                                       batch["has_history"][:, None].float()] + ([batch["wall"][:, None]] if self.wall else []), dim=-1))
         moved = batch["before_has_move"][..., None].float()
         seen = [(inside - self.shift) / self.scale, batch["before_move"] / self.move_scale_um * moved, moved,
@@ -126,6 +175,8 @@ class ResponseModel(nn.Module):
         if self.practice:
             sound = self.listen(batch["tone"], batch["knobs"], seen[0][..., :2])
             seen.append(sound)
+        if self.local_field:
+            seen.append(self.field_numbers(batch, inside, there))
         notes = self.note(torch.cat(seen, dim=-1))
         # 连线上的数：从这个团看另一个团在哪（沿、横），两个团的边缘隔多远（中心距 ÷ 两个半径之和，取对数）
         apart = inside[:, None, :, :2] - inside[:, :, None, :2]                      # [批, 收, 发, 2]
@@ -146,6 +197,8 @@ class ResponseModel(nn.Module):
             mix = self.mix(torch.cat([notes[:, 1:], notes[:, :1].expand(-1, notes.shape[1] - 1, -1)], dim=-1))[..., 0]
             mixed = batch["mixed"] if "mixed" in batch else ((mix > 0) & there[:, 1:]).float()
             notes = torch.cat([notes[:, :1], notes[:, 1:] + mixed[..., None] * self.mixed], dim=1)
+        if self.alive_out:
+            alive = self.alive(notes[:, 0])[..., 0]
         slots = self.slots[None].expand(len(inside), -1, -1)
         for readout in self.readout:
             slots = readout(slots, notes, ~there)
@@ -166,4 +219,6 @@ class ResponseModel(nn.Module):
             out["spread"] = answer[..., numbers].exp()
         if self.mix_in:
             out["mix"] = mix
+        if self.alive_out:
+            out["alive"] = alive
         return out

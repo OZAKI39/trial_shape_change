@@ -15,6 +15,11 @@
 每条样本另有一个数 wall（2026-12-14 起）：造这条样本的那条运行的通道壁修正的强弱（样本文件的 wall_strength；生成器每条运行
 随机取一个，仿真器里粘成的每一块的整体运动按它减慢）。更早造的样本文件没有这一列，那时没有壁的修正，就是 0。配置的
 features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）；到真机上它是要靠录像定的那一个数。
+
+配置里有 features.local_field 时（2026-12-15 起，声场公式层，见 field.py）：每条样本里每个团真实位置上的声场预先算好，
+连同算它们时用的位置一起放进 x（field：6 个原始量；field_place）。第一次算完写到样本文件夹里的 field_<样本文件名>.npz，
+以后直接读；文件里记着算它用的设置和位置，和现在的对不上就重算。
+配置里有 alive 时另有每条样本的 alive_true：主要的团一步以后还在不在画面里（样本文件里的 lost 取反）。
 """
 
 import json
@@ -24,6 +29,7 @@ import numpy as np
 import torch
 
 from . import clumps
+from .field import LocalField
 
 HERE = Path(__file__).resolve().parents[2]
 DISCS = 16
@@ -43,6 +49,33 @@ def knob_numbers(tone_Hz, duration_s, strength, timing_rad, cfg):
     f = cfg["features"]
     return np.concatenate([(tone_Hz / f["tone_scale_Hz"])[:, None], (duration_s / f["duration_scale_s"])[:, None],
                            strength, strength * np.cos(timing_rad), strength * np.sin(timing_rad)], axis=1, dtype=np.float32)
+
+
+def plate_drive(knobs, tone_scale_Hz):
+    """knob_numbers 写的那一串数（批 × KNOB_NUMBERS）→（频率 Hz（批，双精度）, 每片的“强弱 × e^(i × 先后)”（批 × 片，复数））。
+    tone_scale_Hz：配置的 features.tone_scale_Hz（knob_numbers 里音调除的那个数）。"""
+    frequency = knobs[:, 0].double() * tone_scale_Hz
+    return frequency, torch.complex(knobs[:, 2 + DISCS:2 + 2 * DISCS].double(), knobs[:, 2 + 2 * DISCS:].double())
+
+
+def local_field(data_dir, cfg, x):
+    """每条样本里每个团真实位置上的声场：{"field": 6 个原始量（样本 × 团 × 6，双精度；没有的团是 0）, "field_place": 算它们时
+    用的位置（样本 × 团 × 2）}。读样本文件夹里的 field_<样本文件名>.npz；没有、或者它记的设置、位置和现在的对不上，就算一遍再写。"""
+    settings = cfg["features"]["local_field"]
+    place, there = x["before_inside"][..., :2], x["before_mask"]
+    path = Path(data_dir) / f"field_{Path(cfg['data'].get('file', 'dataset.npz')).stem}.npz"
+    note = json.dumps(dict(settings, tone_scale_Hz=cfg["features"]["tone_scale_Hz"]), sort_keys=True)
+    if path.exists():
+        made = np.load(path)
+        if str(made["settings"]) == note and np.array_equal(made["place"], place.numpy()) and np.array_equal(made["there"], there.numpy()):
+            return dict(field=torch.as_tensor(made["field"]), field_place=place)
+    layer = LocalField(settings)
+    frequency, drive = plate_drive(x["knobs"], cfg["features"]["tone_scale_Hz"])
+    sample, clump = torch.nonzero(there, as_tuple=True)
+    field = torch.zeros(*there.shape, 6, dtype=torch.float64)
+    field[sample, clump] = layer.raw(frequency[sample], drive[sample], place[sample, clump])
+    np.savez(path, field=field.numpy(), place=place.numpy(), there=there.numpy(), settings=note)
+    return dict(field=field, field_place=place)
 
 
 def tone_index(tone_Hz, tones_Hz):
@@ -122,6 +155,7 @@ def load(data_dir, cfg):
     practice   另外出的练习题（tone、knobs、place、sound；place 已除以位置的两个刻度）；配置里没有 practice 时是 None
     配置里有 practice 时 x 里另有 sound（样本 × 团 × 3，练习题的标准答案）和 sound_known（样本 × 团，有这个团并且有答案）。
     配置里有 mix_in 时 x 里另有 mixed_true（样本 × 近邻，1 = 要答的某个团里有原来在这个近邻里的泡）。
+    配置里有 features.local_field 时 x 里另有 field、field_place（见 local_field）；有 alive 时另有 alive_true（样本，1 = 主要的团还在）。
     """
     data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
     tones_Hz = tone_table(data_dir)
@@ -142,6 +176,10 @@ def load(data_dir, cfg):
     )
     if cfg.get("mix_in"):
         x["mixed_true"] = number(((data["after_from"][:, :, 1:] > 0) & data["after_mask"][:, :, None]).any(axis=1) & data["before_mask"][:, 1:])
+    if cfg.get("alive"):
+        x["alive_true"] = number(~data["lost"])
+    if cfg["features"].get("local_field"):
+        x.update(local_field(data_dir, cfg, x))
     practice = None
     if cfg.get("practice"):
         made = np.load(HERE / cfg["practice"]["file"])

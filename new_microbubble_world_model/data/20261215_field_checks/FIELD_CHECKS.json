@@ -1,0 +1,52 @@
+{
+ "config": "/workspace/new_microbubble_world_model/configs/model_field.json",
+ "data_dir": "/workspace/new_microbubble_world_model/data/20261215_pretrain_512",
+ "local_field": {
+  "h_um": 3.0,
+  "ref": 0.1,
+  "sound_speed_m_s": 1500.0,
+  "drive_level": true,
+  "discs": "inputs/helmet_v7A.json",
+  "single_disc_pressure_at_aim_Pa": 6000.0,
+  "correction_file": null
+ },
+ "formula": {
+  "positions": 1000,
+  "limit": 1e-09,
+  "squared": 1.950097652691377e-14,
+  "slope": 6.494639768181814e-14,
+  "squared_as_used": 3.2989079192832676e-08,
+  "slope_as_used": 3.236082475036884e-08,
+  "passed": true
+ },
+ "step": {
+  "positions": 1000,
+  "h_um": 3.0,
+  "limit": 0.01,
+  "curves": 0.00041534295141084705,
+  "curve_along": 0.00041630563690143004,
+  "curve_across": 0.00041534295141084705,
+  "curve_cross": 0.00018199673127808106,
+  "passed": true
+ },
+ "heading": {
+  "samples": 260,
+  "runs": 69,
+  "limit": 0.9,
+  "mean": 0.9563338756561279,
+  "median": 0.9992176294326782,
+  "share_above_half": 0.9730769230769231,
+  "across_mean": 0.01890287920832634,
+  "passed": true
+ },
+ "example": {
+  "row": 16358,
+  "seed": 141,
+  "step": 13,
+  "clump": 3,
+  "tone_Hz": 2250000.0,
+  "trap_kind": 1,
+  "hold_step": 4,
+  "along_loose": 0.9992231130599976
+ }
+}

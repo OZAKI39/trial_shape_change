@@ -35,19 +35,23 @@ LOUDNESS_WORDS = ("1", "0.46-1", "0.22-0.46", "0.1-0.22")             # model.ch
 APART = 0.14                                                          # 同一组里模型和"猜它不动"两个点左右错开多少
 
 
-def paired(ax, groups, key, words):
-    """每一组画两个点（模型、"猜它不动"）和它们的区间。groups：每一组的 {"model": {...}, "still": {...}}；key：取哪个数。返回画出来的数。"""
-    drawn = []
+def side_by_side(ax, groups, words, apart=APART):
+    """每一组并排画几个点和它们的区间。groups：每一组是 [(颜色, {"value": …, "low": …, "high": …}), …]；words：各组在横轴上的字；
+    apart：一组里相邻两个点隔多远的一半。"""
     for k, group in enumerate(groups):
-        for (answer, _, colour), shift in zip(ANSWERS, (-APART, APART)):
-            number = group[answer][key]
-            ax.plot([k + shift] * 2, [number["low"], number["high"]], color=colour, lw=0.8, solid_capstyle="butt")
-            ax.plot(k + shift, number["value"], "o", ms=3.2, color=colour, mec="none")
-            drawn.append(dict(group=words[k].replace("\n", " "), answer=answer, **number))
+        for j, (colour, number) in enumerate(group):
+            x = k + (2 * j - (len(group) - 1)) * apart
+            ax.plot([x] * 2, [number["low"], number["high"]], color=colour, lw=0.8, solid_capstyle="butt")
+            ax.plot(x, number["value"], "o", ms=3.2, color=colour, mec="none")
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels(words)
     ax.set_xlim(-0.55, len(groups) - 0.45)
-    return drawn
+
+
+def paired(ax, groups, key, words):
+    """每一组画两个点（模型、"猜它不动"）和它们的区间。groups：每一组的 {"model": {...}, "still": {...}}；key：取哪个数。返回画出来的数。"""
+    side_by_side(ax, [[(colour, group[answer][key]) for answer, _, colour in ANSWERS] for group in groups], words)
+    return [dict(group=words[k].replace("\n", " "), answer=answer, **group[answer][key]) for k, group in enumerate(groups) for answer, _, _ in ANSWERS]
 
 
 def main(model_dir, fig_dir):
