@@ -146,6 +146,12 @@ class LocalField(nn.Module):
         curve_cross = ((slope[:, 3, 0] - slope[:, 4, 0]) + (slope[:, 1, 1] - slope[:, 2, 1])) / (4 * h)   # 两种算法取平均
         return torch.stack([squared, slope[:, 0, 0], slope[:, 0, 1], curve_along, curve_across, curve_cross], dim=-1)
 
+    @staticmethod
+    def loose(raw):
+        """“松”的方向 n = −A ÷ |A|（…, 2；和团的朝向两个数同一种两倍角的记法）；|A| = 0 时是 0。raw：6 个原始量（…, 6）。"""
+        lean = torch.stack([(raw[..., 3] - raw[..., 4]) / 2, raw[..., 5]], dim=-1)
+        return -(lean / lean.norm(dim=-1).clamp_min(1e-300)[..., None])
+
     @torch.no_grad()
     def numbers(self, raw, frequency_Hz, power, heading, there):
         """6 个原始量 → 交给网络的 8 个数（批 × 团 × 8，单精度）。
@@ -161,10 +167,9 @@ class LocalField(nn.Module):
         squared, g, (h_along, h_across, h_cross) = raw[..., 0], raw[..., 1:3], raw[..., 3:6].unbind(-1)
         g_size = g.norm(dim=-1)
         mean = (h_along + h_across) / 2
-        lean = torch.stack([(h_along - h_across) / 2, h_cross], dim=-1)
-        lean_size = lean.norm(dim=-1)
-        lean_way = lean / lean_size.clamp_min(1e-300)[..., None]         # |A| = 0 时是 0
-        loose = -lean_way
+        lean_size = torch.stack([(h_along - h_across) / 2, h_cross], dim=-1).norm(dim=-1)
+        loose = self.loose(raw)
+        lean_way = -loose
         q = heading.double()
         out = torch.cat([
             fold(squared / R)[..., None],

@@ -8,6 +8,14 @@ MODEL_DIR 里要有 worldmodel.model.check 写的 PREDICTIONS.npz（"主要的�
 （挑的是哪几条、按什么规则、每条运行每一步的数）。只给一部分 SEED 重做时，TEST_CASES.json 里别的运行的记录留着不动。
 几条运行同时画，一个进程画一条（最多 PROCESSES 个进程）。
 
+另一种用法（同一个环境）：把几个模型的 fig_case_selection 排成一行比较（selection_row）
+    python -m worldmodel.figures.test_cases selection CASES_DIR DATA_DIR MODEL_DIR [MODEL_DIR ...]
+CASES_DIR = 按 reliability 画过例子动画的文件夹；每个 MODEL_DIR 里要有 PREDICTIONS.npz。每个模型都在全部测试运行上算一遍方向、变形
+两个数（pick_by_reliability），一个模型一个面板，按给的顺序从左到右排，轴的范围和刻度都一样；只有画例子动画的那个模型
+（CASES_DIR/TEST_CASES.json 的 model_dir；要放在最后一个）的面板标出当初挑中的运行，别的面板只有灰点。写 CASES_DIR/fig_case_selection_methods
+（PNG + PDF）、CASES_DIR/CASE_SELECTION_METHODS.json（每个模型每条测试运行的两个数、中位数），顺带用同样的数重画单张的
+CASES_DIR/fig_case_selection。
+
 模型每一步都从相机看到的真实状态出发，只往后答一步（和检验时一样，答案就是 PREDICTIONS.npz 里存的）；不是让它自己一路接着往下答。
 动画一路跟着一个团：起始画面里最大的那个；它跟不上了（这一步以后找不到了，或者不在这一步交给模型的团里）就改跟当时画面里
 最大的团（sample_movie.follow 的 again）。
@@ -22,7 +30,7 @@ SEED 不给时在测试运行里按规则挑六条（pick_cases；挑的时候�
     （"高音调的……对着跟着的团"：这一步是设计步、在高音调的段里、声阱对着的就是这一步跟着的团）
 
 写 reliability 时改成看着模型的答案挑（pick_by_reliability）：答得可靠的、不可靠的各 EACH 条，另画一张
-OUT_DIR/fig_case_selection（全部测试运行的这两个数，挑中的标出来），两个数和排的名次记在 TEST_CASES.json 的 selection 里。
+OUT_DIR/fig_case_selection（全部测试运行的这两个数，挑中的标出来；黑框白心的菱形加横竖两条线 = 两个数各自的中位数和四分位范围），两个数和排的名次记在 TEST_CASES.json 的 selection 里。
     两个数都只看跟着的团（动画里粗的橙色椭圆、b 和 d 画的那个），模型的答案取算答案的格子里面积最大的那个：
     方向    这一步它只是挪动（没有分裂、合并）、真实挪了 MOVED_UM 微米以上的那些步里，模型说的挪动方向和真实方向的夹角余弦的平均
             （和 model.check 的 direction_cosine 同一个算法，只是换成这一条运行、这一个团）
@@ -78,6 +86,9 @@ from matplotlib.collections import EllipseCollection, LineCollection
 from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.patches import Ellipse, Patch, Rectangle
+from matplotlib.path import Path as MplPath
+from matplotlib.text import Text
+from matplotlib.ticker import MultipleLocator
 from matplotlib.transforms import Bbox, TransformedBbox
 from scipy.stats import rankdata, spearmanr
 
@@ -87,6 +98,7 @@ from . import style
 from .adjust import ACTION_COLOURS, ACTION_WORDS, ACTIONS, action_of
 from .answer_movie import ellipse
 from .architecture import DIAL_HAND, FRAME, INK, KNOB, MAIN, NEIGHBOUR
+from .field import METHODS
 from .objective import FIELD_MAP
 from .pairs import GREY, pressure_map
 from .runs import Run, walled_stem_um
@@ -107,6 +119,10 @@ RATIO_CLEAR = 0.05               # 一步里长宽比的对数变了这么多以
 CLEAR_STEPS = 10                 # 按答得可靠不可靠挑时，形状明显变了的步不少于这么多（一条运行的三分之一）的运行才拿来挑
 EACH = 3                         # 可靠的、不可靠的各挑几条
 RELIABLE, UNRELIABLE = "#009E73", "#CC79A7"   # fig_case_selection 里挑中的两类运行的颜色
+DIRECTION_WORDS = "Move direction: cosine (mean over steps)"        # fig_case_selection 的横轴
+SHAPE_WORDS = "Shape change: rank correlation\n(over steps)"       # fig_case_selection 的纵轴
+SUMMARY_WORDS = "Median and interquartile range"                  # fig_case_selection 里中位数十字的图例
+ROW_GAP_IN, ROW_PANEL_HEIGHT_IN = 0.22, 1.40   # fig_case_selection_methods 里相邻两个面板之间空多少、一个面板多高（英寸）
 WALL = "#6A3D9A"                 # 通道侧壁的线：紫色，和外框、图上别的东西都不同色
 PRESSURE_TOP_KPA = 30.0          # 声压底色的上端：生成器里竖通道最大声压的上限
 FIELD_GRID = (321, 181)          # 声压底色算在多少个点上（沿 × 横）
@@ -210,26 +226,198 @@ def pick_by_reliability(data, pred):
     return picked, table
 
 
-def selection_figure(table, picked, out_dir):
-    """全部测试运行的方向、变形两个数，一条运行一个点；挑中的标上种子。存成 out_dir/fig_case_selection.png、.pdf。"""
-    fig, ax = plt.subplots(figsize=(3.5, 2.9))
-    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.14, top=0.87)
-    pooled = lambda inside: np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for one in table if ("rank_sum" in one) == inside])
-    ax.plot(*pooled(True).T, "o", ms=3.2, mfc=GREY, mec="none", label="Ranked runs")
-    ax.plot(*pooled(False).T, "o", ms=3.2, mfc="none", mec=GREY, mew=0.6, label="Not ranked: shape hardly changes")
+# 挑中的运行的标签放在哪：从近到远（LABEL_DISTANCES，pt）、每个距离上按 LABEL_ANGLES 的方向（度，0 = 右，先左右、后上下、再斜着）
+# 一个一个试，用第一个合适的：字不出框、不压点、不压已经摆好的字，连到点上的细线（离点远时才画）不贴着别的点、不穿过已经摆好的字，
+# 已经摆好的细线也不穿过它；没有细线时，离字最近的得是它自己的点（别的点离字比它还近就看不出标的是哪个）。
+# 都不行就用第一个（紧挨着点的左边）。从上往下一个一个摆。
+LABEL_DISTANCES = (4.5, 12.0, 20.0, 30.0, 42.0, 56.0, 72.0, 90.0, 110.0)
+LABEL_ANGLES = (180, 0, 90, 270, 135, 225, 45, 315, 158, 202, 22, 338, 112, 248, 68, 292)
+
+
+def place_labels(fig, ax, labels, points, frame=None):
+    """labels：[(字, x, y)]，points：图上所有的点（个数 × 2，数据坐标）。规则见 LABEL_DISTANCES 上面的说明。
+    frame：字可以放在哪个范围里（像素的 Bbox）；不给就是坐标轴的框。"""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    frame, marks = ax.get_window_extent(renderer) if frame is None else frame, ax.transData.transform(points)
+    room, scale = 2.4 * fig.dpi / 72, fig.dpi / 72                  # 点的半径（像素）再留一点；1 pt 是几个像素
+    boxes, lines = [], []
+    for word, x, y in sorted(labels, key=lambda one: -one[2]):
+        at = ax.transData.transform((x, y))
+        first = None
+        for distance in LABEL_DISTANCES:
+            for angle in LABEL_ANGLES:
+                along, up = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+                far = distance > 6
+                label = ax.annotate(word, (x, y), xytext=(distance * along, distance * up), textcoords="offset points", fontsize=7, color=INK,
+                                    ha="left" if along > 0.3 else "right" if along < -0.3 else "center",
+                                    va="bottom" if up > 0.3 else "top" if up < -0.3 else "center",
+                                    arrowprops=dict(arrowstyle="-", lw=0.4, color=INK, shrinkA=0.5, shrinkB=2.8) if far else None)
+                label.update_positions(renderer)
+                box = Text.get_window_extent(label, renderer)       # 只要字的框（细线另算）
+                start = at + distance * scale * np.array([along, up])
+                line = MplPath([start, at]) if far else None
+                near = box.padded(room)
+                covers = ((marks[:, 0] >= near.x0) & (marks[:, 0] <= near.x1) & (marks[:, 1] >= near.y0) & (marks[:, 1] <= near.y1)).any()
+                own = np.hypot(*(marks - at).T) <= room            # 它自己的点
+                if far:                                         # 细线离别的点有多近
+                    share = np.clip(((marks - start) @ (at - start)) / ((at - start) @ (at - start)), 0.0, 1.0)
+                    gap = np.hypot(*(start + share[:, None] * (at - start) - marks).T)
+                    covers |= ((gap < room) & ~own).any()
+                else:                                           # 各个点离字的框多远：别的点不能比它自己的点还近
+                    gap = np.hypot(marks[:, 0] - np.clip(marks[:, 0], box.x0, box.x1), marks[:, 1] - np.clip(marks[:, 1], box.y0, box.y1))
+                    covers |= (gap[~own] <= gap[own].min() + room).any()
+                good = (frame.x0 <= box.x0 and box.x1 <= frame.x1 and frame.y0 <= box.y0 and box.y1 <= frame.y1 and not covers
+                        and not any(box.overlaps(other) for other in boxes) and not any(other.intersects_bbox(box) for other in lines)
+                        and (line is None or not any(line.intersects_bbox(other) for other in boxes)))
+                if good:
+                    if first is not None:
+                        first[0].remove()
+                    first = (label, box, line)
+                    break
+                if first is None:
+                    first = (label, box, line)                  # 留着备用
+                else:
+                    label.remove()
+            else:
+                continue
+            break
+        boxes.append(first[1])
+        if first[2] is not None:
+            lines.append(first[2])
+
+
+def middle_of(table):
+    """全部运行两个数各自的中位数和四分位：（中位数, 第 25 百分位, 第 75 百分位），每个都是 (方向, 变形)。"""
+    both = np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for one in table])
+    return (np.median(both, axis=0), *np.percentile(both, (25, 75), axis=0))
+
+
+def selection_panel(ax, table, picked):
+    """一个模型在全部测试运行上的方向、变形两个数，一条运行一个点：实心灰 = 拿来挑的，空心灰 = 形状没怎么变、不挑；
+    黑框白心的菱形加横竖两条线 = 全部运行两个数各自的中位数和四分位范围（大部分点在哪里）；picked 里的运行按可靠、不可靠上色
+    （picked 是空的就没有）。轴的范围、刻度和名字由调用的一方定。"""
+    both = np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for one in table])
+    ranked = np.array(["rank_sum" in one for one in table])
+    ax.plot(*both[ranked].T, "o", ms=3.0, mfc=GREY, mec="white", mew=0.3, zorder=2, label="Ranked runs")
+    ax.plot(*both[~ranked].T, "o", ms=3.0, mfc="white", mec=GREY, mew=0.6, zorder=2, label="Not ranked: shape hardly changes")
+    middle, low, high = middle_of(table)
+    ax.errorbar(*middle, xerr=[[middle[0] - low[0]], [high[0] - middle[0]]], yerr=[[middle[1] - low[1]], [high[1] - middle[1]]], fmt="D", ms=4.0,
+                mfc="white", mec=INK, mew=0.9, ecolor=INK, elinewidth=0.9, capsize=2.0, capthick=0.9, zorder=4, label=SUMMARY_WORDS)
     for kind, colour, word in (("reliable", RELIABLE, "Picked as reliable"), ("unreliable", UNRELIABLE, "Picked as unreliable")):
         chosen = [one for one in picked if one["kind"] == kind]
-        ax.plot([one["direction_cosine"] for one in chosen], [one["shape_rank_correlation"] for one in chosen], "o", ms=4.4, mfc=colour, mec="white", mew=0.5, label=word)
-        for one in chosen:
-            ax.annotate(f"run {one['seed']}", (one["direction_cosine"], one["shape_rank_correlation"]), xytext=(-4.5, 0), textcoords="offset points",
-                        ha="right", va="center", fontsize=6, color=INK)
-    ax.set_xlabel("Move direction: cosine, model vs camera (mean over steps)")
-    ax.set_ylabel("Shape change: rank correlation,\nmodel vs camera (over steps)")
+        ax.plot([one["direction_cosine"] for one in chosen], [one["shape_rank_correlation"] for one in chosen], "o", ms=4.4, mfc=colour, mec="white",
+                mew=0.5, zorder=5, label=word)
+    ax.tick_params(labelsize=7)
     ax.grid(color=STEP_LINE, lw=0.4)
     ax.set_axisbelow(True)
-    fig.legend(loc="upper left", bbox_to_anchor=(0.02, 0.995), ncol=2, handletextpad=0.3, columnspacing=1.0, borderpad=0.0, borderaxespad=0.0, labelspacing=0.35)
+
+
+def legend_entries(ax):
+    """selection_panel 画的东西的图例，顺序固定：两种灰点、中位数十字、两种挑中的点。"""
+    found = {label: handle for handle, label in zip(*ax.get_legend_handles_labels())}
+    order = ("Ranked runs", "Not ranked: shape hardly changes", SUMMARY_WORDS, "Picked as reliable", "Picked as unreliable")
+    return [found[label] for label in order], list(order)
+
+
+def selection_labels(fig, ax, table, picked, frame=None):
+    """挑中的运行旁边写上种子（标签的位置见 place_labels；frame 同 place_labels）。中位数十字的两条线也算标签不能压的地方。"""
+    middle, low, high = middle_of(table)
+    along = np.linspace(0.0, 1.0, 15)
+    bars = np.concatenate([np.column_stack([low[0] + along * (high[0] - low[0]), np.full(15, middle[1])]),
+                           np.column_stack([np.full(15, middle[0]), low[1] + along * (high[1] - low[1])])])
+    place_labels(fig, ax, [(f"run {one['seed']}", one["direction_cosine"], one["shape_rank_correlation"]) for one in picked],
+                 np.concatenate([np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for one in table]), bars]), frame)
+
+
+def selection_figure(table, picked, out_dir):
+    """一个模型的 fig_case_selection（单张）：selection_panel 加上标签。存成 out_dir/fig_case_selection.png、.pdf。"""
+    fig, ax = plt.subplots(figsize=(3.5, 3.0))
+    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.135, top=0.83)
+    selection_panel(ax, table, picked)
+    ax.set_xlabel(DIRECTION_WORDS)
+    ax.set_ylabel(SHAPE_WORDS)
+    low, high = ax.get_ylim()
+    ax.set_ylim(low, high + 0.12 * (high - low))                     # 上面、右边各留出一条放标签的地方（右边那条不标刻度）
+    ticks, (left, right) = ax.get_xticks(), ax.get_xlim()
+    ax.set_xlim(left, right + 0.15 * (right - left))
+    ax.set_xticks(ticks[(ticks >= left) & (ticks <= right)])
+    fig.legend(*legend_entries(ax), loc="upper left", bbox_to_anchor=(0.02, 0.995), ncol=2, fontsize=7, handletextpad=0.4, columnspacing=1.2,
+               borderpad=0.0, borderaxespad=0.0, labelspacing=0.35)
+    selection_labels(fig, ax, table, picked)
     style.save(fig, out_dir, "fig_case_selection")
     plt.close(fig)
+
+
+def method_word(folder):
+    """模型文件夹 → figures.field 里这种方法的英文名（METHODS；文件夹名 = 开头 + 随机数种子）。"""
+    name = Path(folder).name
+    return next(word for stem, word, *_ in METHODS if name.startswith(stem) and name[len(stem):].isdigit())
+
+
+def selection_row(cases_dir, data_dir, *model_dirs):
+    """几个模型的 fig_case_selection 排成一行（用法见本文件开头）。
+    各面板的轴范围、刻度一样：两个轴的下端比所有模型里最小的数再低 0.05 以上、往下凑到 0.05 的整数倍，上端都是 1.05（两个数最大都是 1）；
+    主刻度每 0.5 一个，网格线每 0.25 一条；面板高 ROW_PANEL_HEIGHT_IN，宽 = 页宽减去两边和面板之间的空以后均分。
+    最上面一行是图例（在几个面板的正上方居中），下面一行是字母和方法名（方法名只占一行，都在同一条基线上；最后一个面板的名字长，可以伸到右边距里），
+    横轴的名字写在整行下面的中间，纵轴的名字只写在第一个面板。挑中的运行的标签可以放到图的右边距里（右上角的点旁边没有地方），
+    所以画例子动画的那个模型要放在最后一个。"""
+    style.use_arial()
+    cases_dir = Path(cases_dir)
+    record = json.loads((cases_dir / "TEST_CASES.json").read_text())
+    data = dict(np.load(Path(data_dir) / "dataset_main_clump.npz"))
+    tables = [pick_by_reliability(data, dict(np.load(Path(folder) / "PREDICTIONS.npz")))[1] for folder in model_dirs]
+    picked = [one for one in record["runs"] if "kind" in one]
+    shown = [Path(folder).resolve() == (HERE / record["model_dir"]).resolve() for folder in model_dirs]
+    values = np.array([(one["direction_cosine"], one["shape_rank_correlation"]) for table in tables for one in table])
+    low, high = np.floor((np.nanmin(values, axis=0) - 0.05) * 20) / 20, 1.05
+    n = len(model_dirs)
+    left_in, right_in, bottom_in = 0.52, 0.48, 0.42                    # 左边放纵轴的字，右边放标签，下边放横轴的字（英寸）
+    title_in, legend_in, top_in = 0.13, 0.33, 0.49                     # 面板上沿以上：方法名的基线、图例的下沿、图的上沿
+    width_in = (style.PAGE_WIDTH_IN - left_in - right_in - (n - 1) * ROW_GAP_IN) / n
+    height_in = ROW_PANEL_HEIGHT_IN
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, bottom_in + height_in + top_in))
+    w, h = fig.get_size_inches()
+    top = bottom_in + height_in
+    axes = []
+    for k, (folder, table, mine) in enumerate(zip(model_dirs, tables, shown)):
+        x0 = left_in + k * (width_in + ROW_GAP_IN)
+        ax = fig.add_axes((x0 / w, bottom_in / h, width_in / w, height_in / h), sharex=axes[0] if axes else None, sharey=axes[0] if axes else None)
+        selection_panel(ax, table, picked if mine else [])
+        ax.grid(which="minor", color=STEP_LINE, lw=0.4)
+        ax.tick_params(which="minor", length=0)
+        if k:
+            ax.tick_params(labelleft=False)
+        fig.text(x0 / w, (top + title_in) / h, "abcdefgh"[k], fontsize=8, fontweight="bold", ha="left", va="baseline")
+        fig.text((x0 + 0.13) / w, (top + title_in) / h, method_word(folder), fontsize=7, ha="left", va="baseline")
+        axes.append(ax)
+    axes[0].set_xlim(low[0], high)
+    axes[0].set_ylim(low[1], high)
+    for axis in (axes[0].xaxis, axes[0].yaxis):
+        axis.set_major_locator(MultipleLocator(0.5))
+        axis.set_minor_locator(MultipleLocator(0.25))
+    axes[0].set_ylabel(SHAPE_WORDS)
+    centre = (left_in + (n * width_in + (n - 1) * ROW_GAP_IN) / 2) / w
+    fig.text(centre, 0.03 / h, DIRECTION_WORDS, fontsize=7, ha="center", va="bottom")
+    marked = axes[shown.index(True)]
+    fig.legend(*legend_entries(marked), loc="lower center", bbox_to_anchor=(centre, (top + legend_in) / h), ncol=5, fontsize=7,
+               handletextpad=0.4, columnspacing=1.6, borderpad=0.0, borderaxespad=0.0)
+    box = marked.get_window_extent()
+    selection_labels(fig, marked, tables[shown.index(True)], picked, Bbox.from_extents(box.x0, box.y0, fig.bbox.x1 - 0.03 * fig.dpi, box.y1))
+    style.save(fig, cases_dir, "fig_case_selection_methods")
+    plt.close(fig)
+    selection_figure(tables[shown.index(True)], picked, cases_dir)
+    numbers = dict(cases_dir=str(cases_dir), data_dir=str(data_dir), clear_steps_needed=CLEAR_STEPS, axis_low=low.tolist(), axis_high=high, models=[])
+    for folder, table, mine in zip(model_dirs, tables, shown):
+        middle, first, third = middle_of(table)
+        numbers["models"].append(dict(
+            model_dir=str(folder), method=method_word(folder), picked_runs_shown=mine, test_runs=len(table), ranked_runs=sum("rank_sum" in one for one in table),
+            median=dict(direction_cosine=middle[0], shape_rank_correlation=middle[1]),
+            interquartile_range=dict(direction_cosine=[first[0], third[0]], shape_rank_correlation=[first[1], third[1]]),
+            runs=[dict(seed=one["seed"], direction_cosine=one["direction_cosine"], shape_rank_correlation=one["shape_rank_correlation"], ranked="rank_sum" in one)
+                  for one in table]))
+    (cases_dir / "CASE_SELECTION_METHODS.json").write_text(json.dumps(numbers, indent=1) + "\n")
+    print("saved", cases_dir / "CASE_SELECTION_METHODS.json")
 
 
 def windows(data, track, view_centre_um):
@@ -586,4 +774,7 @@ def main(site_json, data_dir, model_dir, out_dir, *chosen):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1] == "selection":
+        selection_row(*sys.argv[2:])
+    else:
+        main(*sys.argv[1:])

@@ -1,8 +1,13 @@
 """在没参加训练、也没用来挑模型的运行（测试运行）上检验响应模型。
 
 用法（在本工程根目录，用带 PyTorch 的环境，见 README）：
-    python -m worldmodel.model.check MODEL_DIR DATA_DIR
-写出 MODEL_DIR/CHECK.json（各项总数）和 MODEL_DIR/PREDICTIONS.npz（每条测试样本的答案和配对，画图用）。
+    python -m worldmodel.model.check MODEL_DIR DATA_DIR [--largest-fraction-min 数]
+写出 MODEL_DIR/CHECK.json（各项总数）和 MODEL_DIR/PREDICTIONS.npz（每条测试样本的答案和配对，画图用；答案存两种写法：
+numbers = 样本里的 8 个数，inside = 网络里的 9 个数（2026-12-17 起，比形状的一步误差用））。
+模型按 shape_net.load_model 读：文件夹里有 shape_net.pt 的是组合模型（模型 B + 形状小网络），别的是一个 ResponseModel。
+--largest-fraction-min（2026-12-17 起）：给了就只用这个范围里的测试样本（配置的 data.scope 换成它，见 data.py：从"已经分散"的状态
+    开始的样本不用，连着两步时也不连到它们），结果写到 CHECK_SCOPE.json、PREDICTIONS_SCOPE.npz，不覆盖原来的；不给就按模型自己存的配置。
+    check_by_tag、check_holds 的这个参数同样用法（scoped）。
 
 怎么比：
     模型的答案 = "有泡泡团"的把握过半的那些格子。它们和真实的泡泡团一一配对（和训练同一个配对），
@@ -35,8 +40,8 @@
     设计步含"捞回来的一步"），区间只在有这一类样本的测试运行里重抽。标签只用来分开看，不喂给模型。
 """
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -44,28 +49,36 @@ import torch
 from scipy.stats import spearmanr
 
 from . import clumps, data
-from .net import ResponseModel
+from .net import answered
+from .shape_net import load_model
 
 BOOTSTRAPS = 300
 MOVED_UM = 1.0  # 真实挪动超过这么多的团才谈"方向对不对"
 BANDS_MHZ = dict(low=(0.1, 0.3), mid=(0.35, 0.95), high=(1.0, 2.75))  # 低音：团往声音大的一边去；中间：过渡；高音：往声音小的一边去
 
 
+def arguments():
+    """三个检验程序的命令行：MODEL_DIR DATA_DIR [--largest-fraction-min 数] → (MODEL_DIR, DATA_DIR, 数或 None)。"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("model_dir")
+    parser.add_argument("data_dir")
+    parser.add_argument("--largest-fraction-min", type=float)
+    given = parser.parse_args()
+    return given.model_dir, given.data_dir, given.largest_fraction_min
+
+
+def scoped(cfg, largest_fraction_min):
+    """检验用哪个范围：给了 largest_fraction_min 时，配置的 data.scope 换成它、结果的文件名加 _SCOPE；没给时配置原样、文件名不加。
+    返回（配置, 文件名里加的字）。"""
+    if largest_fraction_min is None:
+        return cfg, ""
+    return dict(cfg, data=dict(cfg["data"], scope=dict(largest_fraction_min=largest_fraction_min))), "_SCOPE"
+
+
 def in_band(tone_Hz, band):
     """这些音调在不在这一段里。"""
     low, high = BANDS_MHZ[band]
     return (tone_Hz > (low - 0.01) * 1e6) & (tone_Hz < (high + 0.01) * 1e6)
-
-
-def answered(out):
-    """模型的哪些格子算答案：（算不算（批 × 格子）, 每个格子"有泡泡团"的把握）。把握过半的格子算；模型有"还在不在"的出口时，
-    一个格子都没有过半、而这个出口的把握过半的样本里，把握最高的那个格子也算。"""
-    sure = out["presence"].sigmoid()
-    present = sure > 0.5
-    if "alive" in out:
-        rescued = ~present.any(1) & (out["alive"] > 0)
-        present[rescued, sure[rescued].argmax(1)] = True
-    return present, sure
 
 
 def compare(cfg, answer, answer_mask, truth, truth_mask, sure=None):
@@ -175,16 +188,13 @@ def moves(raw, rows, result, answer_numbers):
     return sample, parent, raw["after"][rows[sample], t, :2] - origin, answer_numbers[sample, a, :2] - origin
 
 
-def main(model_dir, data_dir):
+def main(model_dir, data_dir, largest_fraction_min=None):
     model_dir = Path(model_dir)
-    saved = torch.load(model_dir / "model.pt", weights_only=True)
-    cfg = saved["config"]
+    model, cfg, _ = load_model(model_dir)
+    cfg, suffix = scoped(cfg, largest_fraction_min)
     torch.set_num_threads(cfg["training"]["threads"])
     loaded = data.load(data_dir, cfg)
     x, raw = loaded["x"], loaded["data"]
-    model = ResponseModel(cfg, len(saved["tones_Hz"]))
-    model.load_state_dict(saved["state"])
-    model.eval()
     rows = torch.as_tensor(loaded["rows"]["test"])
     rng = np.random.default_rng(0)
     with torch.no_grad():
@@ -253,7 +263,7 @@ def main(model_dir, data_dir):
     np.add.at(count_table, (one["model"]["truths"], one["model"]["answers"]), 1)
     seed_two = seed[linked.numpy()]
     record = dict(
-        data_dir=str(Path(data_dir).resolve()), samples=int(len(rows)), runs=int(len(np.unique(seed))), bootstraps=BOOTSTRAPS,
+        data_dir=str(Path(data_dir).resolve()), scope=cfg["data"].get("scope"), samples=int(len(rows)), runs=int(len(np.unique(seed))), bootstraps=BOOTSTRAPS,
         one_step=table(one, seed, [("model", "still")], rng), more_clumps=resample(more, seed, rng),
         moves=dict(clumps=int(len(move_sample)), moved_um=MOVED_UM, clumps_moved=int((far > MOVED_UM).sum()), **resample(moved, seed, rng)),
         count_table_true_by_model=count_table.tolist(),
@@ -304,11 +314,11 @@ def main(model_dir, data_dir):
 
         record["spread"] = resample(sure_of_place, seed, rng)
         kept.update(spread=out["spread"].numpy())
-    (model_dir / "CHECK.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
+    (model_dir / f"CHECK{suffix}.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
     for name, result in (*one.items(), *two.items()):
         kept.update({f"{name}_{key}": value for key, value in result.items()})
     np.savez_compressed(
-        model_dir / "PREDICTIONS.npz", rows=rows, sure=sure.numpy(), numbers=answer_numbers, points=out["points"].numpy(),
+        model_dir / f"PREDICTIONS{suffix}.npz", rows=rows, sure=sure.numpy(), numbers=answer_numbers, inside=out["inside"].numpy(), points=out["points"].numpy(),
         reference=clumps.to_numbers(out["reference"]).numpy(), move_sample=move_sample, move_parent=move_parent, move_true=move_true, move_model=move_model,
         two_first=rows[linked.numpy()], two_second=loaded["next"].numpy()[rows][linked.numpy()],
         own_sure=sure_own.numpy(), own_numbers=clumps.to_numbers(own["inside"]).numpy(),
@@ -319,4 +329,4 @@ def main(model_dir, data_dir):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*arguments())

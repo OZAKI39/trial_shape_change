@@ -1,0 +1,45 @@
+{
+ "model_dir": "models/20261217_shape_net/field_no_plates_shape_net_seed0",
+ "base_dir": "models/20261215_field/field_no_plates_seed0",
+ "base_parameters": 843116,
+ "inputs": [
+  "relative_pressure",
+  "slope_along",
+  "slope_across",
+  "mean_curvature",
+  "curvature_lean_1",
+  "curvature_lean_2",
+  "heading_along_loose",
+  "heading_across_loose",
+  "drive_level",
+  "tone_MHz",
+  "ln_area",
+  "flatness",
+  "waist",
+  "solidity",
+  "wall"
+ ],
+ "outputs": [
+  "ln_length",
+  "ln_width",
+  "heading_along_loose",
+  "heading_across_loose",
+  "ln_area"
+ ],
+ "width": 128,
+ "parameters": 19205,
+ "samples": {
+  "train": 39230,
+  "validation": 6761,
+  "test": 6348
+ },
+ "best_epoch": 39,
+ "training": {
+  "epochs": 120,
+  "batch": 256,
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "seed": 0
+ },
+ "largest_fraction_min": 0.5
+}

@@ -1,0 +1,32 @@
+field_no_plates_shape_net_seed0 start 2026-12-17T00:36:34Z cores 12-15,28-31
+20261215_field_field_no_plates_seed0 start 2026-12-17T00:36:34Z cores 0-11
+20261215_field_field_no_plates_seed0 exit 0 2026-12-17T00:36:48Z
+20261215_field_field_no_plates_seed1 start 2026-12-17T00:36:48Z cores 0-11
+20261216_shape_shape_loss_seed0 start 2026-12-17T00:36:57Z cores 16-27
+20261215_field_field_no_plates_seed1 exit 0 2026-12-17T00:37:02Z
+20261215_field_field_no_plates_seed2 start 2026-12-17T00:37:02Z cores 0-11
+20261215_field_field_no_plates_seed2 exit 0 2026-12-17T00:37:17Z
+20261215_field_field_seed0 start 2026-12-17T00:37:17Z cores 0-11
+20261216_shape_shape_loss_seed0 exit 0 2026-12-17T00:37:19Z
+20261216_shape_shape_rollout_seed0 start 2026-12-17T00:37:19Z cores 16-27
+field_no_plates_shape_net_seed0 exit 0 2026-12-17T00:37:22Z
+field_no_plates_shape_net_seed1 start 2026-12-17T00:37:22Z cores 12-15,28-31
+20261215_field_field_seed0 exit 0 2026-12-17T00:37:32Z
+20261215_field_field_seed1 start 2026-12-17T00:37:32Z cores 0-11
+20261216_shape_shape_rollout_seed0 exit 0 2026-12-17T00:37:40Z
+20261216_shape_shape_history_seed0 start 2026-12-17T00:37:40Z cores 16-27
+20261215_field_field_seed1 exit 0 2026-12-17T00:37:46Z
+20261215_field_field_seed2 start 2026-12-17T00:37:46Z cores 0-11
+20261215_field_field_seed2 exit 0 2026-12-17T00:38:01Z
+20261215_pretrain_512_mix_in_seed0 start 2026-12-17T00:38:01Z cores 0-11
+20261216_shape_shape_history_seed0 exit 0 2026-12-17T00:38:02Z
+20261216_shape_weight1_shape_loss_seed0 start 2026-12-17T00:38:02Z cores 16-27
+field_no_plates_shape_net_seed1 exit 0 2026-12-17T00:38:10Z
+field_no_plates_shape_net_seed2 start 2026-12-17T00:38:10Z cores 12-15,28-31
+20261215_pretrain_512_mix_in_seed0 exit 0 2026-12-17T00:38:12Z
+20261216_shape_weight1_shape_loss_seed0 exit 0 2026-12-17T00:38:22Z
+20261216_shape_weight1_shape_rollout_seed0 start 2026-12-17T00:38:22Z cores 16-27
+20261216_shape_weight1_shape_rollout_seed0 exit 0 2026-12-17T00:38:42Z
+20261216_shape_weight1_shape_history_seed0 start 2026-12-17T00:38:42Z cores 16-27
+field_no_plates_shape_net_seed2 exit 0 2026-12-17T00:38:59Z
+20261216_shape_weight1_shape_history_seed0 exit 0 2026-12-17T00:39:03Z

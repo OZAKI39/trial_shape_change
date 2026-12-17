@@ -21,17 +21,21 @@
         e  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成          f  个数答对的样本：空心 = 旧读法，实心 = 新读法，灰带 = “猜它不动”
         g–i  声阱对着的团一步里长宽比变成原来的几倍：横轴 = 真实的，纵轴 = 模型答的（三个模型各一格）
     python -m worldmodel.figures.field seeds FIG_DIR DATA_DIR MODELS_DIR [MODELS_DIR ...]
-        各种方法并排的对比图，期刊的写法（2026-12-16 起；这一条要带 PyTorch 的环境，因为重抽的算法和三段频率用检验程序自己的）。
-        MODELS_DIR 里名字是“METHODS 里的开头 + 随机数种子”的文件夹都算进来（现在的模型 mix_in_seed、模型 A field_seed、
-        模型 B field_no_plates_seed，形状这一轮的 shape_loss_seed、shape_rollout_seed、shape_history_seed、shape_history3_seed），
-        每个都要跑过 model.check、model.check_by_tag、model.check_holds。写出 FIG_DIR/fig_field_seeds（PNG 400 dpi + PDF）和
-        FIG_DIR/FIELD_SEEDS.json（每个模型在五个面板上的数；position_common = 同一批团上的位置误差；paired = 形状这一轮的每个模型
-        对模型 B 种子 0、和同一个种子里后一档对前一档的配对差；criteria = 这些模型按清单的两条判据怎样，见 criteria）。
-        柱 = 各种子的平均，白圆点 = 单个种子，竖线 = 这个种子的 95 % 区间（把测试运行整条重抽）；只有一个种子的方法只画一个点
-        （方法的颜色）。方法用颜色加填充纹理区分，图例在顶上；纵轴名字后面朝上的箭头 = 越大越好，朝下的 = 越小越好。
+        各种方法并排的对比图，期刊的写法（2026-12-17 版；这一条要带 PyTorch 的环境，因为重抽的算法、三段频率和团的 9 个数用检验程序自己的）。
+        读带范围的检验结果（三个检验程序加 --largest-fraction-min 跑出的 *_SCOPE 文件）。MODELS_DIR 里名字是“METHODS 里的开头 +
+        随机数种子”的文件夹算进图里（第 38 节的旧模型 mix_in_seed、模型 A field_seed、模型 B field_no_plates_seed、组合模型
+        field_no_plates_shape_net_seed），上一版清单的三档（TIERS 里的文件夹名，两种放大倍数各一个）只进对照表。
+        写出 FIG_DIR/fig_field_seeds（PNG 400 dpi + PDF）、FIG_DIR/FIELD_SEEDS.json（每个模型的数；position_common = 图里同一批团上的
+        位置误差；table_position_common = 对照表那几个模型的同一批团；paired = 组合模型对它配的模型 B、对照表每一行对模型 B 种子 0 的
+        配对差；criteria = 组合模型按清单的两条判据怎样，见 criteria；one_step_shape_errors = 一步的形状误差，见 shape_errors）
+        和 FIG_DIR/TABLE_SHAPE_COMPARISON.md（对照表，见 shape_table）。
+        柱 = 各种子的平均，白圆点 = 单个种子，竖线 = 这个种子的 95 % 区间（把测试运行整条重抽）；只有一个种子的方法（第 38 节的
+        旧模型，浅灰色的柱子）柱子就是这个种子的数。方法用颜色加填充纹理区分，图例在顶上一行；纵轴名字后面朝上的箭头 = 越大越好，
+        朝下的 = 越小越好。
         a  挪动方向（模型说的方向和真实方向的夹角余弦），按频率分三段
-        b  位置差的中位数，按频率分三段，在同一批团上比（每个模型都和“猜它不动”一样配上了答案的那些真实的团；比较的模型变了，
-           这批团就重新取）；虚线 = 同样这些团上“猜它不动”的位置差
+        b  位置差的中位数，按频率分三段，在同一批团上比（每个模型都和“猜它不动”一样配上了答案的那些真实的团，组合模型也算在里面）；
+           虚线 = 同样这些团上“猜它不动”的位置差。组合模型答的位置就是配的模型 B 的，所以 a、b 上它和模型 B 的数相同（检验配对时
+           组合模型和模型 B 配上了不同的团的那几条样本，这两个团都不在同一批团里）
         c  声阱对着主要的团的一步样本里，长宽比变大还是变小说对的占几成；每种方法上面的虚线 = 永远答占多数的那一边能对几成
         d  同样这些样本里模型答“变长”的占几成；虚线 = 真实变长的占几成
         e  保持段整段往后推：模型说的整段长宽比变化和真实的排序相关（model.check_holds）；虚线 = 0
@@ -353,19 +357,26 @@ def seed_models(now_dir, models_dir):
 
 # ---- 各种方法并排的对比图（seeds）：期刊的写法 ----
 # 一种方法 = 模型文件夹名的开头（后面跟随机数种子）、图里的名字、柱子的底色、线和纹理的颜色、填充纹理；画的顺序就是这里的顺序。
-# 新增的几档（形状这一轮）用同一色系（紫）、不同的纹理和深浅。
-METHODS = (("mix_in_seed", "Learned field", "#0072B2", "#0072B2", ""),
+METHODS = (("mix_in_seed", "Learned field", "#DADADA", "#7A7A7A", ""),
            ("field_seed", "Analytic field + commands", "#F3CDB0", "#D55E00", "//////"),
            ("field_no_plates_seed", "Analytic field only", "#B7E0D2", "#009E73", "......"),
-           ("shape_loss_seed", "+ scaled shape loss", "#E6DAF3", "#B79AD9", ""),
-           ("shape_rollout_seed", "+ rollout training", "#D6C3EA", "#8E6BBF", "\\\\\\\\\\\\"),
-           ("shape_history_seed", "+ shape history", "#C4AADF", "#6A3D9A", "xxxxxx"),
-           ("shape_history3_seed", "+ shape history (3 steps)", "#B093D2", "#4B2A73", "++++++"))
-REFERENCE = "field_no_plates_seed0"   # 判据里拿来配对比较的模型：模型 B、种子 0
+           ("field_no_plates_shape_net_seed", "Analytic field only + shape network", "#DCCDEE", "#6A3D9A", "xxxxxx"))
+COMBINED = "field_no_plates_shape_net_seed"   # 组合模型（模型 B + 形状小网络）：面板 a、b 不画，这两项它和配的模型 B 逐位相同
+REFERENCE = "field_no_plates_seed0"            # 对照表里拿来配对比较的模型：模型 B、种子 0
+TIERS = (("shape_loss_seed0", "S1, scaled shape loss"), ("shape_rollout_seed0", "S2, + rollout training"),
+         ("shape_history_seed0", "S3, + shape history"))   # 上一版清单的三档（各训练了一个种子）：对照表的行
+SCOPE = "_SCOPE"                      # 读带范围的检验结果（检验程序加 --largest-fraction-min 跑出的）
 BAND_WORDS = dict(low="0.1–0.3", mid="0.35–0.95", high="1.0–2.75")   # 三段频率在图里的写法（MHz）；段的边见 model.check 的 BANDS_MHZ
 UP, DOWN = "→", "←"                   # 纵轴的名字是竖着写的（逆时针转 90°），里面的 → 在纸面上朝上（越大越好），← 朝下（越小越好）
-SMALL_NET_RANK = 0.58                 # 判据一的上限线：只学形状的小网络试算时三个种子里最低的整段排序相关
 CODE = 16                             # 一个真实的团的编号 = 第几条测试样本 × CODE + 它是这条样本的第几个真实的团
+ANSWER_KEYS = ("rows", "model_sample", "model_truth", "model_shared", "model_apart_um", "model_answers", "model_truths", "still_sample",
+               "still_truth", "still_apart_um", "move_sample", "move_true", "move_model", "answered", "inside")   # PREDICTIONS 里要读的几项
+ONE_STEP_ARRAYS = ("model_apart_um", "model_answers", "move_model")   # 判据二（一步）里逐位比的每个团、每条样本的数
+
+
+def name_of(folder):
+    """一个模型在记录里的名字：上一层文件夹名/文件夹名（上一版的六个模型在两个文件夹里同名）。"""
+    return f"{Path(folder).parent.name}/{Path(folder).name}"
 
 
 def method_folders(models_dirs):
@@ -378,26 +389,40 @@ def method_folders(models_dirs):
     return found
 
 
+def tier_folders(models_dirs):
+    """这些文件夹里上一版清单的模型：[(文件夹, 表里的写法)]，按形状几项的放大倍数（loss.shape_terms.weight）、再按档排。"""
+    found = []
+    for root in models_dirs:
+        for folder_name, word in TIERS:
+            folder = Path(root) / folder_name
+            if folder.exists():
+                weight = json.loads((folder / "TRAINING.json").read_text())["config"]["loss"]["shape_terms"]["weight"]
+                found.append((weight, word, folder))
+    return [(folder, f"{word}, weight {weight:g}") for weight, word, folder in sorted(found, key=lambda one: one[:2])]
+
+
 def read_model(folder):
-    """一个训练好、三样检验都跑过的模型的文件夹 → 画图和配对比较要用的东西。"""
+    """一个模型文件夹（三样检验都带范围跑过）→ 画图和配对比较要用的东西。PREDICTIONS 只读 ANSWER_KEYS 里它有的几项。"""
     read = lambda name: json.loads((folder / name).read_text())
-    return dict(folder=folder, check=read("CHECK.json"), tag=read("CHECK_BY_TAG.json"), holds=read("CHECK_HOLDS.json"), training=read("TRAINING.json"),
-                answers=dict(np.load(folder / "PREDICTIONS.npz")), aimed=dict(np.load(folder / "CHECK_BY_TAG.npz")),
-                hold=dict(np.load(folder / "CHECK_HOLDS.npz")))
+    with np.load(folder / f"PREDICTIONS{SCOPE}.npz") as made:
+        answers = {key: made[key] for key in ANSWER_KEYS if key in made.files}
+    return dict(folder=folder, check=read(f"CHECK{SCOPE}.json"), tag=read(f"CHECK_BY_TAG{SCOPE}.json"), holds=read(f"CHECK_HOLDS{SCOPE}.json"),
+                training=read("TRAINING.json"), answers=answers, aimed=dict(np.load(folder / f"CHECK_BY_TAG{SCOPE}.npz")),
+                hold=dict(np.load(folder / f"CHECK_HOLDS{SCOPE}.npz")))
 
 
-def position_common(models, raw, resample, in_band):
-    """同一批团上的位置误差（微米，中位数）。models：{名字: read_model 的结果}。
-    同一批团 = 每个模型都和"猜它不动"一样配上了答案的那些真实的团（各模型 PREDICTIONS.npz 里 model_shared 为真的对，取交集）。
+def position_common(models, raw, resample, in_band, reference):
+    """同一批团上的位置误差（微米，中位数）。models：{名字: read_model 的结果}；reference：拿来相减的那个模型的名字。
+    同一批团 = 每个模型都和"猜它不动"一样配上了答案的那些真实的团（各模型 PREDICTIONS 里 model_shared 为真的对，取交集）。
     返回 {"clusters_true": 真实的团共几个, 段的名字（all、low、mid、high）: {"clusters", "no_change", "models": {名字: 数},
-    "minus_reference": {名字: 这个模型 − REFERENCE，同一次重抽里各算一个中位数再相减}}}，数都带区间。"""
+    "minus_reference": {名字: 这个模型 − reference，同一次重抽里各算一个中位数再相减}}}，数都带区间。"""
     code = {name: (m["answers"]["model_sample"] * CODE + m["answers"]["model_truth"])[m["answers"]["model_shared"]] for name, m in models.items()}
-    common = code[REFERENCE]
+    common = code[reference]
     for one in code.values():
         common = np.intersect1d(common, one)
     place = lambda codes: np.argsort(codes)[np.searchsorted(np.sort(codes), common)]     # common 里每个团在这一串编号里排第几
     apart = {name: m["answers"]["model_apart_um"][m["answers"]["model_shared"]][place(code[name])] for name, m in models.items()}
-    still = models[REFERENCE]["answers"]
+    still = models[reference]["answers"]
     no_change = still["still_apart_um"][place(still["still_sample"] * CODE + still["still_truth"])]
     rows = still["rows"][common // CODE]
     bands = dict(all=np.ones(len(common), bool), **{band: in_band(raw["tone_Hz"][rows], band) for band in BAND_WORDS})
@@ -409,7 +434,7 @@ def position_common(models, raw, resample, in_band):
             medians = {name: np.median(values[chosen]) for name, values in apart.items()}
             out[f"{band}|no_change"] = np.median(no_change[chosen])
             out.update({f"{band}|models|{name}": value for name, value in medians.items()})
-            out.update({f"{band}|minus_reference|{name}": value - medians[REFERENCE] for name, value in medians.items() if name != REFERENCE})
+            out.update({f"{band}|minus_reference|{name}": value - medians[reference] for name, value in medians.items() if name != reference})
         return out
 
     made = {band: dict(clusters=int(keep.sum()), models={}, minus_reference={}) for band, keep in bands.items()}
@@ -425,6 +450,7 @@ def position_common(models, raw, resample, in_band):
 def paired(new, old, raw, resample, in_band, moved_um):
     """两个模型在同一批测试运行上的配对差（new − old，都带区间：同一次重抽里两个模型各算一个数再相减）：
     hold_rank_correlation  保持段整段的排序相关（只用两个模型都每一步有答案的保持段）
+    end_position_error_um  保持段结束时的位置误差的中位数（同样这些保持段）
     direction_cosine_段    挪动方向的夹角余弦（各模型在自己配上答案的、只是挪动、真实挪了 moved_um 以上的团上算，同 model.check）
     count_right            团的个数答对的样本占几成"""
     both = new["hold"]["answered"] & old["hold"]["answered"]
@@ -432,8 +458,9 @@ def paired(new, old, raw, resample, in_band, moved_um):
 
     def hold(times):
         pairs = np.repeat(np.flatnonzero(both), times)
-        return dict(hold_rank_correlation=spearmanr(new["hold"]["model_change_ln"][pairs], true[pairs])[0]
-                    - spearmanr(old["hold"]["model_change_ln"][pairs], true[pairs])[0])
+        rank = lambda m: spearmanr(m["hold"]["model_change_ln"][pairs], true[pairs])[0]
+        end = lambda m: np.median(m["hold"]["end_position_error_um"][pairs])
+        return dict(hold_rank_correlation=rank(new) - rank(old), end_position_error_um=end(new) - end(old))
 
     rows = new["answers"]["rows"]
 
@@ -467,57 +494,132 @@ def says_longer(model, resample):
     return resample(statistic, aimed["aimed_seed"], np.random.default_rng(0))["says_longer"], float(np.mean(aimed["aimed_true_change"] > 1))
 
 
-def criteria(name, one, paired_with, position):
-    """形状这一轮的一个模型按清单的两条判据怎样（都是和 REFERENCE 配对比较；"明显" = 配对差的 95 % 区间不含 0）：
-    shape          判据一：整段排序相关明显高于 REFERENCE、而且自己的区间上限不低于 SMALL_NET_RANK = learned；
-                   明显高、但上限低于它 = improved_below_small_net；分不开 = no_effect
-    regressed      判据二：明显变差的项（位置误差在同一批团上三段频率各一个、挪动方向三段各一个、个数答对的比例）；空 = 没有退步
-    clearly_above  整段排序相关明显高于哪些模型（REFERENCE 和同一个种子的前一档）
-    one：这个模型在各面板上的数；paired_with：{对手的名字: paired 的结果}；position：position_common 的结果。"""
-    reference = paired_with[REFERENCE]
-    above = [other for other, numbers in paired_with.items() if numbers["hold_rank_correlation"]["low"] > 0]
-    shape = "no_effect" if REFERENCE not in above else "learned" if one["hold_rank"]["high"] >= SMALL_NET_RANK else "improved_below_small_net"
-    regressed = [f"position_{band}" for band in BAND_WORDS if position[band]["minus_reference"][name]["low"] > 0]
-    regressed += [key for key in [f"direction_cosine_{band}" for band in BAND_WORDS] + ["count_right"] if reference[key]["high"] < 0]
-    return dict(shape=shape, regressed=regressed, clearly_above=above)
+def criteria(new, base, versus):
+    """组合模型按清单的两条判据怎样（和它配的模型 B 比，种子对种子；versus = paired(组合, B)）：
+    shape_learned           判据一：整段排序相关的配对差（组合 − B）的 95 % 区间整个在 0 以上
+    one_step_identical      判据二（一步）：带范围的一步检验里位置误差、个数答对、三段频率的挪动方向（CHECK_SCOPE.json 里的数，连区间），
+                            和每个团的位置差、每条样本答了几个团、每个团说的挪动（PREDICTIONS_SCOPE.npz 的 ONE_STEP_ARRAYS）都和 B 逐位相同
+    end_position_not_worse  判据二（连推）：保持段结束时的位置误差的配对差，区间下限不在 0 以上（含 0，或者整个偏向更好）"""
+    pick = lambda m: (m["check"]["one_step"]["model"]["position_error_um"], m["check"]["one_step"]["model"]["count_right"],
+                      [m["check"]["moves"][f"direction_cosine_{band}"] for band in BAND_WORDS])
+    identical = pick(new) == pick(base) and all(np.array_equal(new["answers"][key], base["answers"][key]) for key in ONE_STEP_ARRAYS)
+    return dict(shape_learned=versus["hold_rank_correlation"]["low"] > 0, one_step_identical=identical,
+                end_position_not_worse=versus["end_position_error_um"]["low"] <= 0)
+
+
+def largest_holds(model, raw, resample):
+    """被对准的是画面里最大的团（保持段第一步那条样本的 clump = 0）的保持段：段数，和这些段上的整段排序相关（带区间；只报告）。"""
+    h = model["hold"]
+    keep = np.flatnonzero(h["answered"] & (raw["clump"][h["first_row"]] == 0))
+
+    def statistic(times):
+        pairs = np.repeat(keep, times)
+        return dict(rank_correlation=spearmanr(h["model_change_ln"][pairs], h["true_change_ln"][pairs])[0])
+
+    return dict(holds=int(len(keep)), **resample(statistic, h["seed"][keep], np.random.default_rng(0)))
+
+
+def shape_errors(combined, base, raw, to_inside):
+    """一步的形状误差（只报告）：团保持完整（主要的团一步以后还在、没有裂开、lost 为假）、模型 B 正好答一个团的测试样本上，
+    组合模型（形状是小网络答的）、模型 B、"猜它不动"各自的平均绝对误差。ln 长、ln 宽、ln 面积 = 差的绝对值；
+    朝向 = 两个朝向数（q = 扁的程度 × (cos 2θ, sin 2θ)）之差的模。to_inside：样本里的 8 个数 → 网络里的 9 个数。"""
+    rows, present = base["answers"]["rows"], base["answers"]["answered"]
+    which = np.flatnonzero((present.sum(1) == 1) & raw["after_mask"][rows, 0] & ~raw["lost"][rows] & ~raw["split"][rows])
+    slot = present[which].argmax(1)
+    true = to_inside(raw["after"][rows[which], 0, :8])
+    answers = dict(shape_network=combined["answers"]["inside"][which, slot], analytic_field_only=base["answers"]["inside"][which, slot],
+                   no_change=to_inside(raw["before"][rows[which], 0, :8]))
+    errors = lambda said: dict(ln_length=float(np.abs(said[:, 3] - true[:, 3]).mean()), ln_width=float(np.abs(said[:, 4] - true[:, 4]).mean()),
+                               orientation=float(np.hypot(*(said[:, 5:7] - true[:, 5:7]).T).mean()), ln_area=float(np.abs(said[:, 2] - true[:, 2]).mean()))
+    return dict(samples=int(len(which)), **{name: errors(said) for name, said in answers.items()})
+
+
+def shape_table(rows, per_model, position, pairs, reference):
+    """对照表（README 和补充材料用，英文）：每一行一个模型，每格 = 这个模型的数（对模型 B 种子 0 的配对差；95 % 区间）；
+    明显变差的（区间整个在变差的一边）加粗。表头的 ↑ = 越大越好，↓ = 越小越好。rows：[(名字, 表里的写法)]；
+    position：这些模型的 position_common；pairs：{(名字, reference): paired 的结果}。返回 Markdown 的表和表下的说明。"""
+    def cell(value, change, digits, scale=1.0, worse_up=False):
+        text = f"{scale * value:.{digits}f}"
+        if change is None:
+            return text
+        low, high = scale * change["low"], scale * change["high"]
+        text += f" ({scale * change['value']:+.{digits}f}; {low:+.{digits}f} to {high:+.{digits}f})".replace("-", "−")
+        return f"**{text}**" if (low > 0 if worse_up else high < 0) else text
+
+    head = (["Model", "Whole-hold rank correlation ↑"] + [f"Direction, {word} MHz ↑" for word in BAND_WORDS.values()]
+            + [f"Position error, {word} MHz (µm) ↓" for word in BAND_WORDS.values()] + ["Cluster count right (%) ↑"])
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for name, word in rows:
+        one, versus = per_model[name], pairs.get((name, reference))
+        get = lambda key: None if versus is None else versus[key]
+        cells = [word, cell(one["hold_rank"]["value"], get("hold_rank_correlation"), 2)]
+        cells += [cell(one["direction"][band]["value"], get(f"direction_cosine_{band}"), 2) for band in BAND_WORDS]
+        cells += [cell(position[band]["models"][name]["value"], None if name == reference else position[band]["minus_reference"][name], 1, worse_up=True)
+                  for band in BAND_WORDS]
+        cells.append(cell(one["count_right"]["value"], get("count_right"), 1, scale=100.0))
+        lines.append("| " + " | ".join(cells) + " |")
+    first = per_model[reference]
+    lines += ["", f"Each cell: the model's value; in parentheses, the paired difference from {rows[0][1]} and its 95% bootstrap confidence interval "
+              f"(test runs resampled). Bold: the interval lies entirely on the worse side. Whole-hold rank correlation over {first['holds']} trap holds "
+              f"from {first['hold_runs']} test runs; direction and cluster count over all test samples in scope; position error on the "
+              f"{position['all']['clusters']:,} clusters matched by every model in the table and by the no-change prediction. "
+              "The six models of the previous list (S1–S3, two loss weights) were each trained with one seed only."]
+    return "\n".join(lines) + "\n"
 
 
 def seeds(fig_dir, data_dir, *models_dirs):
-    from ..model import check                     # 要 PyTorch 的环境：重抽的算法、三段频率都用检验程序自己的
-    raw = np.load(Path(data_dir) / "dataset_main_clump.npz")
-    raw = dict(seed=raw["seed"], tone_Hz=raw["tone_Hz"])
-    found = method_folders(models_dirs)
-    models = {folder.name: read_model(folder) for _, folders in found for folder in folders}
-    position = position_common(models, raw, check.resample, check.in_band)
-    numbers = dict(reference=REFERENCE, small_net_rank=SMALL_NET_RANK, bootstraps=check.BOOTSTRAPS, methods={}, position_common=position, paired={},
-                   criteria={})
+    import torch
 
-    # 每个模型在五个面板上的数（带区间的是 {"value", "low", "high"}）
+    from ..model import check, clumps             # 要 PyTorch 的环境：重抽的算法、三段频率、团的 9 个数都用检验程序自己的
+    with np.load(Path(data_dir) / "dataset_main_clump.npz") as made:
+        raw = {key: made[key] for key in ("seed", "tone_Hz", "clump", "before", "after", "after_mask", "lost", "split")}
+    to_inside = lambda numbers: clumps.to_inside(torch.as_tensor(numbers)).numpy()
+    found, tiers = method_folders(models_dirs), tier_folders(models_dirs)
+    keys = {k: [name_of(folder) for folder in folders] for k, folders in found}
+    models = {name_of(folder): read_model(folder) for folder in [f for _, folders in found for f in folders] + [f for f, _ in tiers]}
+    reference = next(name for name in models if name.endswith("/" + REFERENCE))
+    combined = [name for k, names in keys.items() if METHODS[k][0] == COMBINED for name in names]
+    base_of = {name: name_of(HERE / json.loads((models[name]["folder"] / "BASE.json").read_text())["base_dir"]) for name in combined}
+    every = [k for k, _ in found]                                       # 图里画的方法（五个面板都画）
+    position = position_common({name: models[name] for k in every for name in keys[k]}, raw, check.resample, check.in_band, reference)
+    table_rows = [(reference, "Analytic field only, seed 0")] + [(name_of(folder), word) for folder, word in tiers] + \
+        [(combined[0], "Analytic field only + shape network, seed 0")]
+    table_position = position_common({name: models[name] for name, _ in table_rows}, raw, check.resample, check.in_band, reference)
+    scope = models[reference]["check"]
+    numbers = dict(reference=reference, bootstraps=check.BOOTSTRAPS, scope=scope["scope"], test_samples=scope["samples"], test_runs=scope["runs"],
+                   methods={}, position_common=position, table_position_common=table_position, paired={}, criteria={})
+
+    # 每个模型在五个面板上的数（带区间的是 {"value", "low", "high"}），和只报告的几样
     per_model = {}
     for name, m in models.items():
         share, truly = says_longer(m, check.resample)
+        holds = m["holds"]
         per_model[name] = dict(
             seed=m["training"]["config"]["training"]["seed"],
             direction={band: m["check"]["moves"][f"direction_cosine_{band}"] for band in BAND_WORDS},
-            position={band: position[band]["models"][name] for band in BAND_WORDS},
             sign=m["tag"]["aimed"]["same_side_of_one"], says_longer=share, truly_longer=truly, majority=max(truly, 1.0 - truly),
-            aimed_samples=m["tag"]["aimed"]["samples"], hold_rank=m["holds"]["rank_correlation"], holds=m["holds"]["holds"],
-            holds_without_an_answer=m["holds"]["without_an_answer"], hold_error_ln=m["holds"]["error_ln"],
-            hold_no_change_error_ln=m["holds"]["no_change_error_ln"], hold_same_side=m["holds"]["same_side"], hold_says_longer=m["holds"]["says_longer"],
+            aimed_samples=m["tag"]["aimed"]["samples"], hold_rank=holds["rank_correlation"], holds=holds["holds"], hold_runs=holds["runs"],
+            holds_without_an_answer=holds["without_an_answer"], hold_error_ln=holds["error_ln"], hold_no_change_error_ln=holds["no_change_error_ln"],
+            hold_same_side=holds["same_side"], hold_truly_longer=holds["truly_longer"], hold_says_longer=holds["says_longer"],
+            hold_end_position_error_um=holds["end_position_error_um"], largest_cluster_holds=largest_holds(m, raw, check.resample),
             count_right=m["check"]["one_step"]["model"]["count_right"], position_own_scoring=m["check"]["one_step"]["model"]["position_error_um"],
             best_epoch=m["training"]["best_epoch"], minutes=m["training"]["seconds"] / 60)
-    for k, folders in found:
-        numbers["methods"][METHODS[k][1]] = {folder.name: per_model[folder.name] for folder in folders}
+        if any(name in keys[k] for k in every):
+            per_model[name]["position"] = {band: position[band]["models"][name] for band in BAND_WORDS}
+    for k, names in keys.items():
+        numbers["methods"][METHODS[k][1]] = {name: per_model[name] for name in names}
+    numbers["previous_list"] = {name: dict(label=word, **per_model[name]) for name, word in table_rows[1:-1]}
 
-    # 配对比较：形状这一轮的每个模型对 REFERENCE，和同一个种子里后一档对前一档
-    tiers = [(k, folders) for k, folders in found if METHODS[k][0].startswith("shape_")]
-    for n, (k, folders) in enumerate(tiers):
-        for folder in folders:
-            seed = per_model[folder.name]["seed"]
-            versus = [REFERENCE] + [earlier.name for _, others in tiers[max(n - 1, 0):n] for earlier in others if per_model[earlier.name]["seed"] == seed]
-            against = {other: paired(models[folder.name], models[other], raw, check.resample, check.in_band, check.MOVED_UM) for other in versus}
-            numbers["paired"].update({f"{folder.name}_minus_{other}": value for other, value in against.items()})
-            numbers["criteria"][folder.name] = criteria(folder.name, per_model[folder.name], against, position)
+    # 配对比较：组合模型对它配的模型 B（种子对种子，判据）；对照表的每一行对模型 B 种子 0
+    pairs = {}
+    for new, old in [(name, base_of[name]) for name in combined] + [(name, reference) for name, _ in table_rows[1:]]:
+        if (new, old) not in pairs:
+            pairs[new, old] = paired(models[new], models[old], raw, check.resample, check.in_band, check.MOVED_UM)
+            numbers["paired"][f"{new} - {old}"] = pairs[new, old]
+    for name in combined:
+        numbers["criteria"][name] = dict(base=base_of[name], **criteria(models[name], models[base_of[name]], pairs[name, base_of[name]]))
+    numbers["one_step_shape_errors"] = {name: shape_errors(models[name], models[base_of[name]], raw, to_inside) for name in combined}
+    numbers["table"] = shape_table(table_rows, per_model, table_position, pairs, reference)
 
     # ---- 画图 ----
     style.use_arial()
@@ -527,26 +629,25 @@ def seeds(fig_dir, data_dir, *models_dirs):
         fig.add_gridspec(1, 3, left=0.07, right=0.995, top=0.4, bottom=0.075, wspace=0.34)
     a, b = (fig.add_subplot(cell) for cell in top)
     c, d, e = (fig.add_subplot(cell) for cell in bottom)
-    width = 0.84 / len(found)
 
-    def group(ax, centre, take, scale=1.0):
-        """在横轴的 centre 这里画一组：每种方法一个位置。几个种子的方法画柱子（各种子的平均）和每个种子一个白圆点；
-        只有一个种子的方法只画一个点（方法的颜色）。竖线 = 这个种子的 95 % 区间。返回每种方法在横轴上的位置。"""
-        places = centre + width * (np.arange(len(found)) - (len(found) - 1) / 2)
-        for x, (k, folders) in zip(places, found):
+    def group(ax, centre, take, methods, scale=1.0):
+        """在横轴的 centre 这里画一组：methods 里每种方法一个位置，画一根柱子（各种子的平均；只有一个种子的方法就是这个种子的数）
+        和每个种子一个白圆点，竖线 = 这个种子的 95 % 区间。返回每种方法在横轴上的位置和一种方法占多宽。"""
+        width = 0.84 / len(methods)
+        places = centre + width * (np.arange(len(methods)) - (len(methods) - 1) / 2)
+        for x, k in zip(places, methods):
             _, _, face, edge, hatch = METHODS[k]
-            values = [take(per_model[folder.name]) for folder in folders]
-            if len(values) > 1:
-                ax.bar(x, scale * np.mean([v["value"] for v in values]), width=0.86 * width, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.5, zorder=2)
+            values = [take(per_model[name]) for name in keys[k]]
+            ax.bar(x, scale * np.mean([v["value"] for v in values]), width=0.86 * width, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.5, zorder=2)
             for xx, v in zip(x + 0.5 * width * (np.arange(len(values)) - (len(values) - 1) / 2) / max(len(values), 2), values):
                 ax.plot([xx, xx], [scale * v["low"], scale * v["high"]], color=INK, lw=0.6, solid_capstyle="butt", zorder=3)
-                ax.plot(xx, scale * v["value"], "o", ms=2.6 if len(values) > 1 else 3.4, mfc="white" if len(values) > 1 else edge, mec=INK, mew=0.45, zorder=4)
-        return places
+                ax.plot(xx, scale * v["value"], "o", ms=2.6, mfc="white", mec=INK, mew=0.45, zorder=4)
+        return places, width
 
     dash = dict(color=INK, lw=0.7, ls=(0, (3, 2)), zorder=5)
     for ax, key in ((a, "direction"), (b, "position")):
         for n, band in enumerate(BAND_WORDS):
-            group(ax, n, lambda one: one[key][band])
+            group(ax, n, lambda one: one[key][band], every)
             if ax is b:
                 ax.plot([n - 0.46, n + 0.46], [position[band]["no_change"]["value"]] * 2, **dash)
         ax.set_xticks(range(len(BAND_WORDS)))
@@ -562,10 +663,10 @@ def seeds(fig_dir, data_dir, *models_dirs):
                (d, lambda one: one["says_longer"], 100.0, "Predicted elongation (%)", "Trap on main cluster, 2.0–2.75 MHz", "truly_longer", "Ground truth"),
                (e, lambda one: one["hold_rank"], 1.0, f"Rank correlation {UP}", "Trap holds of 4+ steps, 2.0–2.75 MHz", None, None))
     for ax, take, scale, word, below, line, line_word in singles:
-        places = group(ax, 0.0, take, scale)
+        places, width = group(ax, 0.0, take, every, scale)
         if line is not None:   # 每种方法上面一小段虚线：这种方法各个种子的这个数的平均
-            for x, (k, folders) in zip(places, found):
-                ax.plot([x - 0.5 * width, x + 0.5 * width], [scale * np.mean([per_model[folder.name][line] for folder in folders])] * 2, **dash)
+            for x, k in zip(places, every):
+                ax.plot([x - 0.5 * width, x + 0.5 * width], [scale * np.mean([per_model[name][line] for name in keys[k]])] * 2, **dash)
             ax.legend(handles=[Line2D([], [], label=line_word, **dash)], loc="upper left", borderaxespad=0.2, handlelength=2.2)
             ax.set_ylim(0, 100)
         else:
@@ -580,23 +681,17 @@ def seeds(fig_dir, data_dir, *models_dirs):
         box = ax.get_position()
         fig.text(box.x0 - 0.062, box.y1 + 0.022, letter, fontsize=8, fontweight="bold", ha="left", va="bottom")
         fig.text(box.x0 - 0.062 + 0.022, box.y1 + 0.022, title, fontsize=7, ha="left", va="bottom")
-    handles = [Patch(facecolor=METHODS[k][2], edgecolor=METHODS[k][3], hatch=METHODS[k][4], lw=0.5, label=METHODS[k][1]) if len(folders) > 1
-               else Line2D([], [], marker="o", ls="", ms=3.4, mfc=METHODS[k][3], mec=INK, mew=0.45, label=METHODS[k][1])   # 只有一个种子：图上是一个点
-               for k, folders in found]
+    handles = [Patch(facecolor=METHODS[k][2], edgecolor=METHODS[k][3], hatch=METHODS[k][4], lw=0.5, label=METHODS[k][1]) for k in every]
     handles.append(Line2D([], [], marker="o", ms=2.6, mfc="white", mec=INK, mew=0.45, color=INK, lw=0.6, label="Seed, 95% CI"))
-    for columns in (len(handles), (len(handles) + 1) // 2):   # 一行放得下就放一行，放不下分两行
-        legend = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=columns, borderaxespad=0.3, handlelength=1.5,
-                            handleheight=0.9, handletextpad=0.4, columnspacing=1.0)
-        fig.canvas.draw()
-        if legend.get_window_extent().width <= fig.bbox.width:
-            break
-        legend.remove()
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=len(handles), borderaxespad=0.3, handlelength=1.5,
+               handleheight=0.9, handletextpad=0.4, columnspacing=1.0)
     out = Path(fig_dir)
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / "fig_field_seeds.png", dpi=400)
     fig.savefig(out / "fig_field_seeds.pdf")
     plt.close(fig)
     (out / "FIELD_SEEDS.json").write_text(json.dumps(numbers, indent=1, ensure_ascii=False) + "\n")
+    (out / "TABLE_SHAPE_COMPARISON.md").write_text(numbers["table"])
     print("saved", out / "fig_field_seeds.png")
 
 

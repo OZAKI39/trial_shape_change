@@ -56,6 +56,17 @@ def layers(inputs, width, outputs):
     return nn.Sequential(nn.Linear(inputs, width), nn.GELU(), nn.Linear(width, outputs))
 
 
+def answered(out):
+    """模型的哪些格子算答案：（算不算（批 × 格子）, 每个格子"有泡泡团"的把握）。把握过半的格子算；模型有"还在不在"的出口时，
+    一个格子都没有过半、而这个出口的把握过半的样本里，把握最高的那个格子也算。检验、连着往后推、组合模型换形状都按这个读法。"""
+    sure = out["presence"].sigmoid()
+    present = sure > 0.5
+    if "alive" in out:
+        rescued = ~present.any(1) & (out["alive"] > 0)
+        present[rescued, sure[rescued].argmax(1)] = True
+    return present, sure
+
+
 class Readout(nn.Module):
     """格子读一遍笔记：格子之间先互相看一眼（免得两个格子写同一个团），再各自去看笔记，再各自想一想。"""
 
@@ -139,8 +150,9 @@ class ResponseModel(nn.Module):
             seen.append((level if has_history is None else level * has_history.float())[:, None])
         return torch.cat(seen, dim=-1)
 
-    def field_numbers(self, batch, inside, there):
-        """每个团所在位置的 8 个数（批 × 团 × 8）。batch 带着 field、field_place 时，位置相同的团用预先算好的，其余现算。"""
+    def field_raw(self, batch, inside, there):
+        """每个团所在位置的 6 个原始量（批 × 团 × 6，双精度；没有的团是 0）。batch 带着 field、field_place 时，
+        位置和 field_place 相同的团用预先算好的，其余现算。"""
         frequency, drive = plate_drive(batch["knobs"], self.tone_scale_Hz)
         raw = torch.zeros(*there.shape, 6, dtype=torch.float64)
         need = there
@@ -151,7 +163,13 @@ class ResponseModel(nn.Module):
         if need.any():
             sample, clump = torch.nonzero(need, as_tuple=True)
             raw[sample, clump] = self.field.raw(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
-        return self.field.numbers(raw, frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[..., 5:7].detach(), there)
+        return raw
+
+    def field_numbers(self, batch, inside, there):
+        """每个团所在位置的 8 个数（批 × 团 × 8）：field_raw 的 6 个原始量，经 LocalField.numbers 整理。"""
+        frequency, _ = plate_drive(batch["knobs"], self.tone_scale_Hz)
+        return self.field.numbers(self.field_raw(batch, inside, there), frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
+                                  inside[..., 5:7].detach(), there)
 
     def listen(self, tone, knobs, place):
         """"听声音"：tone（批）音调序号，knobs（批, KNOB_NUMBERS）这一步旋钮的一串数，

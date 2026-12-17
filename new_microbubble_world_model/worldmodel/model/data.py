@@ -22,6 +22,11 @@ features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）
 配置里有 alive 时另有每条样本的 alive_true：主要的团一步以后还在不在画面里（样本文件里的 lost 取反）。
 配置里 features.shape_history 是 1 或 3 时（2026-12-16 起；只用于"主要的团 + 近邻"的样本）另有主要的团的形状历史
 （before_shape_move、before_has_shape_move，见 shape_history）：读样本时现算，不改样本文件。
+
+配置的 data 里有 scope 时（2026-12-17 起；只用于"主要的团 + 近邻"的样本）：从"已经分散"的状态开始的样本不用。
+"已经分散" = 这一步开始时画面里最大的团，面积不到同一条运行第 0 步时的 scope.largest_fraction_min（largest_fraction）；
+这一步里各个团的样本都不用。它们从训练、验证、测试三份样本序号里去掉，指向它们的 next 记为 −1（连不上）；
+起点还没分散、一步以后散了的样本（"走散的那一步"）照常用。样本文件本身不改。不写 scope 时不筛，和以前一样。
 """
 
 import json
@@ -174,12 +179,22 @@ def shape_history(data, following, steps):
     return move, has
 
 
+def largest_fraction(data):
+    """"主要的团 + 近邻"的样本：每条样本那一步开始时画面里最大的团的面积（那一步 clump = 0 的样本里第 0 个团的面积），
+    除以同一条运行第 0 步的这个数（样本）。样本文件里没有第 0 步的运行，它的样本是空值（NaN；和任何数比都不小，不算分散）。"""
+    first = data["clump"] == 0
+    largest = {(int(s), int(k)): float(a) for s, k, a in zip(data["seed"][first], data["step"][first], data["before"][first, 0, 2])}
+    start = np.array([largest.get((int(s), 0), np.nan) for s in data["seed"]])
+    now = np.array([largest[(int(s), int(k))] for s, k in zip(data["seed"], data["step"])])
+    return now / start
+
+
 def load(data_dir, cfg):
     """一批样本 → dict：
 
     x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱（见本文件开头）
-    next, next_from   连着的两条样本（见 chain）
-    rows       {"train" / "validation" / "test": 样本序号}，按运行划分
+    next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1
+    rows       {"train" / "validation" / "test": 样本序号}，按运行划分；配置的 data 里有 scope 时不含"已经分散"的样本
     tones_Hz   音调表
     data       样本文件（data.file，没写就是 dataset.npz）的原样内容（numpy），检验和画图用
     practice   另外出的练习题（tone、knobs、place、sound；place 已除以位置的两个刻度）；配置里没有 practice 时是 None
@@ -232,6 +247,10 @@ def load(data_dir, cfg):
     remainder = data["seed"] % d["seed_modulus"]
     rows = dict(train=np.flatnonzero((remainder != d["validation_remainder"]) & (remainder != d["test_remainder"])),
                 validation=np.flatnonzero(remainder == d["validation_remainder"]), test=np.flatnonzero(remainder == d["test_remainder"]))
+    if d.get("scope"):  # 从"已经分散"的状态开始的样本不用
+        gone = largest_fraction(data) < d["scope"]["largest_fraction_min"]
+        rows = {name: r[~gone[r]] for name, r in rows.items()}
+        following[np.isin(following, np.flatnonzero(gone))] = -1
     return dict(x=x, next=torch.as_tensor(following), next_from=torch.as_tensor(following_from), rows=rows, tones_Hz=tones_Hz, data=data,
                 practice=practice)
 
