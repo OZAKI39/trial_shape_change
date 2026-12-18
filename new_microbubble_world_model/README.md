@@ -3,7 +3,7 @@
 这个工程放"预训练模型"这条线上的程序。现在有四部分：
 
 - `worldmodel/datagen`：**造样本的程序**。在仿真器里生成带小团的起始状态，按随机旋钮跑仿真，换成相机看到的泡泡团，写成样本。设置 `configs/generator.json` 现在让仿真器按"整团阻力"算（第 31、32 节）；12-08 造好的那批样本是按以前的算法算的，按新设置重新生成的正式一批（512 条运行 × 30 步，15262 步样本）2026-12-15 算完（第 38 节）：先算完的 53 条以后原来的服务器断了，其余 459 条换到另一台机器上、按“加快预训练数据生成的改动清单”改过的设置算（改了六处，逐项对照过，第 39 节）。12-18 又按同样的设置多算了 256 条只进验证组、测试组的运行（`data/20261218_check_runs`，第 45 节）。
-- `worldmodel/model`：**响应模型**和它的训练、检验程序。两种：旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团（第 13 节）；旋钮 + 主要的团 + 离它最近的 3 个团 → 主要的团一步以后变成的团（第 15 节），后一种可以给每个近邻再加一个出口：几成把握它的泡会混进来（第 16 节）。带这个出口的模型 2026-12-15 在正式的那一批样本上重新训练了一个并在测试运行上检验过（第 38 节）。同一天又照“声场由公式算好交给模型”的改动清单加了三样由配置打开的东西：声场公式层（团所在位置的声场不再让网络学，按旋钮用造样本的同一个公式算好交给它）、不再把每片喇叭的强弱和先后直接交给网络、“还在不在”的出口；训练了两个模型（之后各再换两个随机种子训练），和第 38 节的模型在同一批测试运行上并排检验（第 40 节）。64 条测试运行里种子 0 的模型 B 答得可靠的、不可靠的各挑了三条，做成连着放的例子动画（第 41 节）。12-16 的清单想让同一个模型学会形状变化，形状学进去了、挪动却退步，停了（第 42 节）；12-17 的清单改成模型 B 不动、另训一个只管形状的小网络，模型 B 答出正好一个团时换上小网络答的形状（“组合模型”，`worldmodel/model/shape_net.py`）：形状学会了，挪动方向、个数和模型 B 相同，两条判据都过了（一步检验的位置误差因为检验的配对差在小数点后第二、三位，用户定为算过；第 43 节）。12-18 的清单让幅度按档次来学、按档次来评：一整段的长宽比变化分成五档，在小网络后面接一个只训练它自己的“档次头”学一步里变化的分布，三个种子抽样连推合起来给出一整段落在各档的概率，再用验证运行定出交给控制器的“档次范围”；组合模型平时的输出和连推都不变，三条判据都过了（第 44 节）。为了看清档次范围稳不稳，又多算了一批只进验证组、测试组的运行，测试段从 45 段加到 168 段、验证段从 52 段加到 130 段：第 44 节定的档次范围在新的测试段上包住 88.6 %，用全部验证段重定的包住 91.1 %；“概率偏向变长”在测试段上是真的（平均多说约 0.06，范围整个在 0 以上）；模型没有重训，默认的模型和档次范围都没有换（第 45 节）。**默认用的是带档次头的组合模型种子 0：`models/20261218_shape_levels/field_no_plates_shape_levels_seed0`**（三个检验程序读模型都用 `shape_net.load_model`：文件夹里有 `shape_net.pt` 就是组合模型，再有 `level_head.pt` 就接上档次头；档次的概率和档次范围要三个种子一起算，`seed0`、`seed1`、`seed2` 三个文件夹都要在，合抽的结果在 `models/20261218_shape_levels/CHECK_LEVELS_SCOPE.*`）。
+- `worldmodel/model`：**响应模型**和它的训练、检验程序。两种：旋钮 + 此刻最大的 4 个泡泡团 → 一步以后的泡泡团（第 13 节）；旋钮 + 主要的团 + 离它最近的 3 个团 → 主要的团一步以后变成的团（第 15 节），后一种可以给每个近邻再加一个出口：几成把握它的泡会混进来（第 16 节）。带这个出口的模型 2026-12-15 在正式的那一批样本上重新训练了一个并在测试运行上检验过（第 38 节）。同一天又照“声场由公式算好交给模型”的改动清单加了三样由配置打开的东西：声场公式层（团所在位置的声场不再让网络学，按旋钮用造样本的同一个公式算好交给它）、不再把每片喇叭的强弱和先后直接交给网络、“还在不在”的出口；训练了两个模型（之后各再换两个随机种子训练），和第 38 节的模型在同一批测试运行上并排检验（第 40 节）。64 条测试运行里种子 0 的模型 B 答得可靠的、不可靠的各挑了三条，做成连着放的例子动画（第 41 节）。12-16 的清单想让同一个模型学会形状变化，形状学进去了、挪动却退步，停了（第 42 节）；12-17 的清单改成模型 B 不动、另训一个只管形状的小网络，模型 B 答出正好一个团时换上小网络答的形状（“组合模型”，`worldmodel/model/shape_net.py`）：形状学会了，挪动方向、个数和模型 B 相同，两条判据都过了（一步检验的位置误差因为检验的配对差在小数点后第二、三位，用户定为算过；第 43 节）。12-18 的清单让幅度按档次来学、按档次来评：一整段的长宽比变化分成五档，在小网络后面接一个只训练它自己的“档次头”学一步里变化的分布，三个种子抽样连推合起来给出一整段落在各档的概率，再用验证运行定出交给控制器的“档次范围”；组合模型平时的输出和连推都不变，三条判据都过了（第 44 节）。为了看清档次范围稳不稳，又多算了一批只进验证组、测试组的运行，测试段从 45 段加到 168 段、验证段从 52 段加到 130 段：第 44 节定的档次范围在新的测试段上包住 88.6 %，用全部验证段重定的包住 91.1 %；“概率偏向变长”在测试段上是真的（平均多说约 0.06，范围整个在 0 以上）；模型没有重训，默认的模型和档次范围都没有换（第 45 节）。12-18 的第二份清单让小网络多读一个输入“声阱已开几步”，再看训练数据够不够：多读这个输入，168 个测试段上整段误差、档次答对率略好，但整段误差成对的差的范围碰到 0，判据没过，没有采用，什么都没换；小网络只用一半训练运行训时，整段误差明显变大（成对的差的范围整个在 0 以下），按清单定好的规则，再生成一批训练数据值得做，等用户同意（第 46 节）。**默认用的是带档次头的组合模型种子 0：`models/20261218_shape_levels/field_no_plates_shape_levels_seed0`**（三个检验程序读模型都用 `shape_net.load_model`：文件夹里有 `shape_net.pt` 就是组合模型，再有 `level_head.pt` 就接上档次头；档次的概率和档次范围要三个种子一起算，`seed0`、`seed1`、`seed2` 三个文件夹都要在，合抽的结果在 `models/20261218_shape_levels/CHECK_LEVELS_SCOPE.*`）。
 - `worldmodel/planner`：**规划程序**和它的测试。给定此刻的泡泡团和想要的泡泡团，在模型里试很多组旋钮，挑出模型认为结果最接近目标的一组。第一次测试用答 4 个团的模型（第 14 节）；接上"主要的团 + 近邻"的模型、只给主要的团打分以后在同样的案例上重做了一遍（第 17 节）。这里还有一个不用模型的测试："只开一对相对的喇叭"，看泡泡团的变形跟不跟着喇叭的方向走（第 19 节）；和一个不走时间步的计算：每个团自己偏爱哪两个音调（"一起呼吸"和"跷跷板"），变形是不是按它排的（集体响应谱，第 20 节）。接着的"保持"测试把音调定在团自己跷跷板频率的 0.8、0.9、1.0 倍，同一组旋钮连着保持 10 步，看团能不能一直顺着连线被拉长（第 21 节）；再用它存下的粒子位置把变形以后的团的跷跷板频率重算一遍：团一被拉长这个频率就往下掉，音调落到它上面以后团就不再被拉长（第 22 节）。按这个结果做了"音调跟着团走"的测试：每一步开始前重新读团此刻的跷跷板频率，把音调定在它的 0.8 倍，和音调不变的做法比（第 23 节）。第 20–23 节这一段（声音怎么压在团上、整团怎么振、声力往哪边使、团怎么变、变了以后又怎样）用同一个团从头到尾走了一遍，画成一张流程图和两段动画（第 24 节）。流程图上声力是"顺着连线拉长、两边往里收"，按这个试了"拉 + 四面压"：拉的那一对之外再开垂直的那一对、让它的波峰压在团上，看团是不是被压长而不是被扯开（第 25 节）。再换一种做法，不拉，改成用外面的声阱压：只开一对喇叭时声阱是一条线，再开垂直的那一对时是一个点，按"线 → 点 → 线"切换，团原样（紧）和摊开（松）各走一遍（第 26 节）。这个办法缺一组把压实的团重新弄松的旋钮，先不算新的仿真，在已有的数据里找了一遍：有，是"波峰压在团上、音调按团的大小取"（第 27 节）。把这组旋钮和声阱接起来真算了一遍：弄松一步、压十步，依次换线形、点形、转过 90° 的线形声阱，压实的中团能先朝一个方向变窄、再朝垂直的方向变窄，不散；不弄松的一点不动（第 28 节）。再把别的配法全面扫了一遍（70 种配法 × 小、中、大的团 15 个起点）：声阱要开强，弄松的音调要按团的大小取，每一档大小都找到了比第 28 节更好的配法，可是最好的都落在扫的范围的边上（第 29 节）。第二轮扫描把声阱加强、把范围往边外延，又挑了 27 个没用过的起点，标准改成"一眼看得出"（长宽比变到 1.5 倍以上）：中团用"弄松一步 + 三对喇叭合成的声阱"做到了明显的形变（15 个起点里 11 个两个方向都明显，每片喇叭不超过单片的上限），大团还没有可靠的配法，小团还没算（第 30 节）。另有一个不在这条线上的验证测试：仿真器里一团粒子被拖着走时，阻力是全部泡泡的阻力加起来；换成把连在一起的一团当成一个实心球来算（"整团阻力"，仿真器里一个默认关着的开关），两种算法各算一遍，看团跟不跟得上挪动的声阱（第 31 节）。用户看完决定预训练改用整团阻力：样本生成器的设置改了，并把第 30 节里"三对喇叭合成的声阱"那一行在整团阻力下原样重算了一遍。结果是只用声阱压时形变和以前一样，弄松的那一步却把团整个甩走、扯散，第 30 节的配法基本不管用了（中团最好的那一种从 15 个起点里 11 个掉到 1 个）；整团阻力下的配法要重新找（第 32 节）。用户接着提出这是因为团不够大：单独长出 2000–16000 个泡（直径 59–155 µm）的团重算，团大了长宽比只多约 0.1，弄松照样把团甩走，大团还会沿零线漂出声阱，这个想法没有被证实；同时试了两种把大团算快的办法（解联立方程时留着旧分解每步只迭代修正；一组放 64 或 128 个泡），加速有限，不建议改正式的分组（第 33 节）。12-14 用户给了一份修改方案，照它把问题一到三做了：粒子的阻力半径换成接触半径、整团阻力换成"粒子间流体相互影响"（都是仿真器里默认关着的开关），摊开的团在声阱里变形快了 6–9 倍，压实的团照样压不动；方案原样的"粒子间流体相互影响"会让压实的团自己流开、自己漂，加了"粘在一起的一块当成不变形的一块"才能用；粒子离开团时速度的突变从 4.5–6.8 倍降到 1.2–1.35 倍；弄松时把团留在原地，"在零点上弄松"不行，"声阱稳着、同时弄松"在 6 个起点里最多 4 个通过，最大的两个团都没通过；样本生成器的设置没有动（第 34 节）。同一天用户又给了"预训练数据生成前的调整清单"，照它把大批生成之前的 14 件事做了：生成器的粘力设为 0、换成第 34 节的新算法，粘成的一块连转动也按整块算（团能带着形状跟着声阱转），样本里随机的动作和对着团的声阱交叉出现并带上标记；粘力一去掉，压实的团直接就能被压变形，"弄松"和第二个音调先放下；改完以后的 48 条小批试算没有达到清单建议的门槛（65 % 的运行提前停下，12.8 % 的样本有团找不到），原因是音调低的步里团一步走得太远，大批生成没有做（第 35 节）。接着照"小批试算之后的改动清单"又改了一轮：粒子走到通道尽头时只让它离场、整条运行接着算，加了通道壁的修正，设计步换了抽法；重跑的 48 条里 47 条走完，但样本里"被设计的动作压变形的团"还不够多，原因是一段设计步里夹着低音调的步，把压出来的形状毁掉（第 36 节）。再照"大批生成前的改动清单"改了第三轮：一段设计步先抽一类音调（六成的段全程在 2 MHz 及以上）、一条运行 30 步、被"粒子互相压进对方"停下的一步把仿真小步减半重算、随机步加一个总音量把声压往低处抽宽；重跑的 48 条全部走完 30 步，高音调的段把团压出了形状，清单定的五行验收里四行达到、一行差 0.01；大批生成等用户发话（第 37 节）。用户 12-15 发话以后，正式的一批开始在服务器上生成；算了 3 小时服务器登不上了，512 条里现在有 53 条，其余还没有算，用它重新训练模型和检验也还没有做（第 38 节）。
 - `worldmodel/figures`：给一批样本、给模型的检验结果、给规划程序的测试画图、做动画。
 
@@ -124,13 +124,14 @@ $PY -m worldmodel.datagen.practice configs/model.json DATA_DIR PRACTICE_DIR     
 ```bash
 TORCH_PY=/home/lzy/projects/new_microbubble_experiment/experiment/.venv_baseline312/bin/python
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.train configs/model.json DATA_DIR MODEL_DIR     # 训练（MODEL_DIR 必须是新文件夹）；换成 configs/model_main_clump.json 就是"主要的团 + 近邻"的模型（第 15 节），configs/model_mix_in.json 是再加上"混进来"出口的（第 16 节），configs/model_field.json、configs/model_field_no_plates.json 是声场由公式算好交给模型的两个（第 40 节；PYTHONPATH 里不需要仿真器），configs/model_field_shape_loss.json、configs/model_field_shape_rollout.json、configs/model_field_shape_history.json 是在后一个上面一档一档加东西、让它学形状变化的三档（第 42 节）
-PYTHONPATH=. $TORCH_PY -m worldmodel.model.shape_net configs/shape_net.json DATA_DIR BASE_DIR OUT_DIR   # 给训练好的模型 B（BASE_DIR）另训一个只管形状的小网络（第 43 节；OUT_DIR 必须是新文件夹，写 shape_net.pt、TRAINING.json、BASE.json）；OUT_DIR 之后和别的模型文件夹一样交给下面三个检验程序，读出来就是组合模型
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.shape_net configs/shape_net.json DATA_DIR BASE_DIR OUT_DIR [--train-runs-fraction 数]   # 给训练好的模型 B（BASE_DIR）另训一个只管形状的小网络（第 43 节；OUT_DIR 必须是新文件夹，写 shape_net.pt、TRAINING.json、BASE.json）；OUT_DIR 之后和别的模型文件夹一样交给下面三个检验程序，读出来就是组合模型。换成 configs/shape_net_held.json 就多读一个输入“声阱已开几步”（16 个输入，第 46 节，没有采用；shape_net.pt 里存着读哪几个输入，以前存的没有这一项，按 15 个读）；--train-runs-fraction 只用这么多成的训练运行（384 条按固定的顺序取前面的，0.25、0.5 是 96、192 条，少的那份包在多的那份里；数据量—准确率曲线用，第 46 节），用了哪几条记在 TRAINING.json 的 train_runs 里
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.level_head configs/level_head.json DATA_DIR SHAPE_DIR OUT_DIR   # 给组合模型（SHAPE_DIR）的小网络接一个档次头，只训练这个头（第 44 节；OUT_DIR 必须是新文件夹，就是带档次头的组合模型：shape_net.pt、BASE.json 从 SHAPE_DIR 复制，写 level_head.pt、TRAINING.json）；换随机种子用只改了 training.seed 的拷贝（models/20261218_shape_levels/configs/level_head_seed<k>.json，种子 k 的头接种子 k 的组合模型）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.check MODEL_DIR DATA_DIR [--largest-fraction-min 0.5]   # 在测试运行上检验；加 --largest-fraction-min 就不用已经分散的步的样本，结果写进带 _SCOPE 的文件（CHECK_SCOPE.json、PREDICTIONS_SCOPE.npz），原来的不覆盖（第 43 节；下面两个程序同样）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.check_by_tag MODEL_DIR DATA_DIR [--largest-fraction-min 0.5]   # 把检验结果按样本里存下的标记分组再报一遍（第 38 节；先用同样的范围跑过 check；写 MODEL_DIR/CHECK_BY_TAG.json、CHECK_BY_TAG.npz）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.check_holds MODEL_DIR DATA_DIR [--largest-fraction-min 0.5]   # 整段检验（第 42 节）：在测试运行里高音调、对着主要的团的保持段上（一段从头到尾跟着同一个团，按团的编号往下接，第 44 节），让模型接着自己的答案一步步往下答，看整段压长了多少答得对不对，和保持段结束时的位置误差（第 43 节加的）、整段的五档答对率（第 44 节加的）；带档次头的模型再在测试段、验证段上各抽样连推 100 份，给出这个种子的五档概率（写 MODEL_DIR/CHECK_HOLDS.json、CHECK_HOLDS.npz）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.check_levels OUT_DIR SEED_DIR [SEED_DIR …] [--largest-fraction-min 0.5]   # 三个种子合抽（第 44 节；先给每个 SEED_DIR 用同样的范围跑过 check_holds）：五档概率的指标、校准过的 90 % 档次范围、可靠性表；写 OUT_DIR/CHECK_LEVELS.json、CHECK_LEVELS.npz（带范围时是 CHECK_LEVELS_SCOPE.*）；几秒
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.hold_paths OUT_NPZ DATA_DIR MODEL_DIR [MODEL_DIR …] [--largest-fraction-min 0.5]   # 测试保持段每一步以后真实的、连推一次的、抽样连推 100 份的长宽比变化（第 44 节；例子动画的 e 行用；MODEL_DIR 是各个种子的带档次头的组合模型）
+PYTHONPATH=. $TORCH_PY -m worldmodel.model.compare_holds OUT_JSON --old DIR [DIR …] --new DIR [DIR …]   # 新旧两组模型（一般各三个种子）在同一批测试保持段上成对比整段的结果（第 46 节；每个 DIR 先用同样的范围跑过 check_holds，两组的段必须相同，否则报错）：整段误差、五档答对率、平均差几档、排序相关，新 − 旧的差和 95 % 范围（按测试运行整条重抽 2000 次），按段长（4–6 步、7 步以上）分开的整段误差；写 OUT_JSON；几秒
 PYTHONPATH=.:/home/lzy/projects/new_microbubble_aggregation $TORCH_PY -m worldmodel.model.field_check CONFIG_JSON DATA_DIR OUT_DIR   # 声场公式层的三项核对（第 40 节；CONFIG_JSON 要有 features.local_field；要仿真器在 PYTHONPATH 里，拿它的算法对照；写 OUT_DIR/FIELD_CHECKS.json、FIELD_CHECKS.npz）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.speed MODEL_DIR DATA_DIR                        # 量模型算一步要多久（写 MODEL_DIR/SPEED.json）
 PYTHONPATH=. $TORCH_PY -m worldmodel.model.neighbours MODEL_DIR DATA_DIR                   # 把另外三个团换掉，模型给这个团的答案变多少（写 MODEL_DIR/NEIGHBOURS.npz）
@@ -306,6 +307,8 @@ PYTHONPATH=. $TORCH_PY -m worldmodel.figures.field seeds FIG_DIR DATA_DIR MODELS
 $PY -m worldmodel.figures.field seed_bars FIG_DIR NOW_DIR MODELS_DIR                                        # 同样这些模型画成机器学习论文常见的柱状图（第 40 节）：一张图（fig_field_seed_bars）、FIELD_SEED_BARS.json
 $PY -m worldmodel.figures.accel CHECKS_DIR FIG_DIR [CASE]                                                   # 加快生成的改动清单（第 39 节）各处改动的对照：一张图（fig_accel_checks）、两段动画、ACCEL_CHECKS.json；CHECKS_DIR = data/20261215_accel_checks；CASE = 动画和 d 图用哪一个低音调的步
 PYTHONPATH=. $TORCH_PY -m worldmodel.figures.check_runs OUT_DIR CHECK_DIR OLD_DIR DATA_DIR FIRST_NEW         # 多算的一批检验运行（第 45 节）：默认模型在原来的运行、新运行、两者合起来的保持段上，档次范围包得住几成、概率偏向“变长”多少、比基础概率好多少。只读 data/20261218_run_scripts/check_batch.sh 写下的检验结果，不跑模型：CHECK_DIR = models/20261218_check_runs，OLD_DIR = models/20261218_shape_levels（取第 44 节定的阈值），DATA_DIR = data/20261218_check_runs_with_512，FIRST_NEW = 512；写 OUT_DIR/fig_check_runs（PNG + PDF）、CHECK_RUNS.json
+PYTHONPATH=. $TORCH_PY -m worldmodel.figures.held_steps OUT_DIR DATA_DIR OLD_DIR NEW_DIR                   # “声阱已开几步”这个输入有没有用（第 46 节）：a 一步的形状误差按声阱已开几步分开，旧、新小网络对比（小网络只往前算一遍）；b 整段误差的成对的差；c 五档答对率。DATA_DIR = data/20261218_check_runs_with_512，OLD_DIR = models/20261217_shape_net，NEW_DIR = models/20261218_held_steps（要有 compare_holds 写的 COMPARE_HOLDS.json）；写 OUT_DIR/fig_held_steps（PNG + PDF）、HELD_STEPS.json；几秒
+PYTHONPATH=. $TORCH_PY -m worldmodel.figures.learning_curve OUT_DIR CURVE_DIR KIND                       # 数据量—准确率曲线（第 46 节）：形状小网络用 25 %、50 %、100 % 的训练运行训出来，整段误差和五档答对率。CURVE_DIR = models/20261218_held_steps/learning_curve，KIND = field_no_plates_shape_net；只读训练记录、整段检验和 compare_holds 的结果，不跑模型；写 OUT_DIR/learning_curve（PNG + PDF）、LEARNING_CURVE.json
 ```
 
 配置里有练习题（`practice` 一块）时，训练前要先出题：练习题文件的位置写在 `practice.file` 里（`configs/model.json` 的是 `data/20261208_practice/practice.npz`，`configs/model_main_clump.json` 和 `configs/model_mix_in.json` 的是 `data/20261209_practice_main_clump/practice.npz`）。`configs/model_field.json` 和 `configs/model_field_no_plates.json` 没有练习题，不用出题；它们第一次读一批样本时会把每条样本团所在位置的声场算好，存成样本文件夹里的 `field_<样本文件名>.npz`（第 40 节）。
@@ -6389,8 +6392,183 @@ Each cell: the model's value; in parentheses, the paired difference from Analyti
 
 - `data/20261218_check_runs/`：`BATCH_RECORD.json`、`DATASET.json`、`DATASET_MAIN_CLUMP.json`、`dataset.npz`（7633 条）、`dataset_main_clump.npz`（29428 条）；`runs/` 里 256 个运行文件夹，每个有 `RUN.json`、`knobs.npz`、`objects.npz`、`samples.npz`、`start.npz`、`trajectory.npz`（同第 38 节那一批在笔记本上的样子；仿真器每一段的原始输出只在机器上）。
 - `data/20261218_check_runs_with_512/`：合起来的一份，`runs/` 里是 768 个相对链接；`dataset.npz`（22895 条）、`dataset_main_clump.npz`（88397 条）、`DATASET.json`、`DATASET_MAIN_CLUMP.json`，和检验时算好的声场缓存 `field_dataset_main_clump.npz`。
-- `models/20261218_check_runs/`：合抽的 `CHECK_LEVELS_SCOPE.json`、`.npz`；三个种子的文件夹，里面是指向默认模型文件的链接和带范围的整段检验结果 `CHECK_HOLDS_SCOPE.json`、`.npz`。
+- `models/20261218_check_runs/`：合抽的 `CHECK_LEVELS_SCOPE.json`、`.npz`；三个种子的文件夹，里面是指向默认模型文件的链接和带范围的整段检验结果 `CHECK_HOLDS_SCOPE.json`、`.npz`。第 46 节的例子动画用的 `HOLD_PATHS_SCOPE.npz` 和种子 0 的一步检验结果也放在这里（见第 46 节）。
 - `figures/20261218_check_runs/`：`fig_check_runs.png`、`.pdf`、`CHECK_RUNS.json`。
 - `data/20261218_run_scripts/`：`check_batch.sh`、`same_old_part.py`、`check_record.json`。
 - `data/20261218_run_logs/`：`check_batch.log`、`check_holds_seed0.log`（1、2）、`check_levels.log`、`order.txt`（启动顺序），`runs/` 里每条运行一份日志（256 份；日志里机器上的用户名换成了 `<user>`）。
 - 这一节的代码、脚本和日志，新一批的汇总（`BATCH_RECORD.json`、两个数据集文件和它们的 `.json`）和每条运行的记录、旋钮、样本（`RUN.json`、`knobs.npz`、`samples.npz`），合起来的一份的数据集文件，三个种子和合抽的检验结果（JSON），图（PNG）和 `CHECK_RUNS.json`，12-18 同步到了 GitHub（`OZAKI39/trial_shape_change`）。不带的：新运行的起始状态、粒子位置和跟踪结果（同第 38 节那一批）；合起来的一份 `runs/` 里的链接；声场缓存 `field_dataset_main_clump.npz`（读样本时会重算）；检验结果的 `.npz`（重画 `fig_check_runs` 之前，照 `check_batch.sh` 的最后一段重跑三个种子的 `check_holds` 和 `check_levels`）；图的 `.pdf`。`models/20261218_check_runs/` 里那几个指向默认模型的链接，在仓库里是文件本身（内容和默认模型的相同）。
+
+## 46. 响应模型的改动清单“形状小网络多看一样东西（声阱已开几步），再看训练数据够不够”：多读这个输入没有采用，训练数据还没到头（2026-12-18；训练和检验在另租的机器上跑，图和动画在笔记本上画）
+
+**这一节记的是 12-18 的第二份清单（“响应模型的改动清单：形状小网络多看一样东西（声阱已开几步），再看训练数据够不够（12-18 之二）”）的实现和结果。** 清单做两件事。第一件（改动 1、2）：形状小网络现在读的是此刻团的形状、团所在位置的声场、强弱和音调、离壁多远，不知道声阱已经对着这个团开了几步；给它多读这一个输入，用三个随机种子重训，在第 45 节合起来的测试保持段上和现在的小网络逐段成对比较，判据过了才采用。第二件（改动 3）：现在的小网络只用 25 %、50 % 的训练运行重训，画一条数据量—准确率曲线，按清单事先定好的规则决定下一步是再生成训练数据，还是先去做控制器。模型 B、档次头的参数，样本、仿真器、声场公式层都没动；第 43–45 节的结果文件都不覆盖。
+
+**结果。**
+
+- **多读“声阱已开几步”没有采用：判据一没过。** 168 个测试段上，三个种子平均的整段误差从 0.1409 降到 0.1343，成对的差 −0.0066，95 % 范围 −0.0180 到 +0.0045，碰到了 0；要求范围整个在 0 以下。
+- **判据二过了。** 五档答对率 58.9 % → 62.5 %（+3.6 个百分点，−1.2 到 +8.4），平均差几档 0.440 → 0.409（−0.032，−0.086 到 +0.024）。清单要一、二都过才采用。
+- **判据三（只是核对）没过，按清单先查了代码，代码没错。** 一步的验证误差三个种子 0.4223、0.4220、0.4224，都比现在的 0.4219、0.4215、0.4212 略高。新输入接对了，网络也用了它（把它换成 0，一步答的长宽比变化中位数变 0.008–0.010）；只是没有带来好处，连声阱已开几步不为 0 的 695 条验证样本上，一步的误差也没有变小（见“判据三没过以后查的代码”）。
+- **没通过，按清单什么都不改。** 默认模型、档次头、档次范围（阈值 0.731）都没有换；清单里“采用以后”的几步（重训档次头、抽样的整段检验、重定阈值、换默认模型、重画第 45 节的图、写给控制器的要求）都没有做。
+- **训练数据还没到头。** 只用一半训练运行（192 条）训的小网络，整段误差平均 0.1575；用全部 384 条的是 0.1409。成对的差（全部 − 一半）−0.0166（−0.0259 到 −0.0074），范围整个在 0 以下。按清单定好的规则，再生成 384 条训练运行（清单估约 2.4 小时）值得做；这件事要用户同意，没有开始。
+- **曲线不平滑。** 只用四分之一（96 条）训的整段误差 0.1540，反而比一半的小；全部 − 四分之一是 −0.0131（−0.0274 到 +0.0016），范围碰到 0。一步的验证误差一路降（三个种子平均 0.4509 → 0.4259 → 0.4215），五档答对率（56.5 % → 58.1 % → 58.9 %）和排序相关（0.771 → 0.773 → 0.821）也一路升。
+- **例子动画**：默认模型没换，按第 44 节的挑法在第 45 节合起来的 168 个测试段上重挑了可靠的、不可靠的各三段（见“例子动画”）。
+
+叫法：
+
+- **声阱已开几步**（输入名 `held_steps`）：一步的样本里，这一步之前声阱已经对着这个团开了几步（样本里存的 `hold_step`；保持段的第一步是 0）。只在设计步（`step_class` = 1）、声阱对着主要的团（`target_slot` = 0）时取这个数；随机步、捞回来的一步、声阱对着别的团的步都给 0。交给网络的是 min(这个数, 11)，再按训练样本的平均、标准差归一。
+- **现在的小网络 / 新的小网络**：现在的 = 第 43 节的形状小网络（15 个输入，默认模型里用的就是它）；新的 = 多读“声阱已开几步”的（16 个输入）。种子 k 的新小网络和现在的一样接种子 k 的模型 B。图里叫 Shape network, 15 inputs (current) 和 + held steps (16 inputs)。
+- **整段误差**：一个保持段从第一步开始到最后一步结束，ln(长/宽) 变了多少；模型接着自己的答案连推一次答的，和真实的差的绝对值。
+- **成对的差**：在同一批段上逐段相减：每一段先在三个种子上平均，再在段上平均，新 − 旧；95 % 范围按测试运行整条有放回地重抽 2000 次（同一条运行的几段一起进出，随机数种子 0）。一个模型自己的五档答对率在 168 段上就有约 ±7 个百分点的不确定，逐段相减能把段本身的难易抵掉。
+- **数据量—准确率曲线**：小网络只用一部分训练运行训，别的设置都不变，看整段的结果随训练运行数怎么变。
+
+### 怎么算的
+
+- **改动 1 的代码**（`worldmodel/model/data.py`、`shape_net.py`）：`data.load` 给每条样本多算一个 `held_steps`（定义见上；12-14 以前的样本文件没有 `step_class`、`hold_step`、`target_slot` 这三列，都给 0）。小网络能读的输入变成 16 个（`shape_net.INPUTS`），一个小网络读其中哪几个存在 `shape_net.pt` 的 `inputs` 里，`load_model` 按存的读；以前存的 `shape_net.pt` 没有这一项，按原来的 15 个读。`configs/shape_net_held.json` 和 `configs/shape_net.json` 只差 `inputs.held_steps = true`，网络多 128 个参数（19333 个，原来 19205 个）。
+- **旧的结果不变**：在机器上用改过的代码给默认模型种子 0 重推 169 个测试段（`models/20261218_held_steps/same_old_rollout.py`），每段的起点、真实的整段变化、答没答、连推一次的整段变化，和第 45 节逐位相同。下面改动 3 用改过的代码重训的 100 % 的三个小网络，参数和第 43 节的逐位相同。
+- **训练**：三个种子（种子 k 用 `models/20261218_held_steps/configs/shape_net_held_seed<k>.json`，只改了随机种子），设置同第 43 节：120 遍，留下验证误差最小的一遍；训练样本 39230 条、验证样本 6761 条。声阱已开几步不为 0 的训练样本 3911 条（清单估约 3300 条），最大 11；验证样本里 695 条。
+- **整段检验**：每个种子跑 `check_holds --largest-fraction-min 0.5`，用第 45 节合起来的样本（`data/20261218_check_runs_with_512`），169 个测试段，新的三个种子答不出的段 0、0、1 段（种子 2 答不出的是运行 423 的那一段，和现在的种子 2 一样）。
+- **改动 2：成对比较**（新文件 `worldmodel/model/compare_holds.py`）：旧的一组是第 45 节的三个检验结果（`models/20261218_check_runs/field_no_plates_shape_levels_seed<k>`；连推一次不用档次头，就是现在的小网络的答案），新的一组是这一节的三个。程序先核对所有文件夹的段（起点的样本）相同，只用六个模型都答得出的段：168 段，来自 98 条测试运行。程序先拿旧的一组和自己比过一次，四个差都是 0。
+- **改动 3：数据量—准确率曲线**：`shape_net.py` 加了 `--train-runs-fraction`：384 条训练运行的种子从小到大排好，用 `numpy.random.default_rng(0).permutation` 打乱一次，取前 25 %（96 条，9969 条训练样本）、前 50 %（192 条，19675 条），96 条的那份包在 192 条的那份里；用了哪几条记在 `TRAINING.json` 的 `train_runs` 里。每份用第 43 节的设置（15 个输入，种子 0–2 各自的设置文件 `models/20261217_shape_net/configs/shape_net_seed<k>.json`）训三个小网络；100 % 的三个也重训了一遍（和第 43 节逐位相同，所以 100 % 的点就是现在的小网络）。验证样本、测试段都不变；九个模型各跑一次 `check_holds`，再用 `compare_holds` 成对比 50 % 对 100 %、25 % 对 100 %（旧 = 少的那份，新 = 100 %）。
+- **规则**（清单定的，先定后算）：50 % → 100 % 的整段误差成对的差，95 % 范围整个在 0 以下，就值得再生成 384 条训练运行；否则先去做控制器。
+- **用时**（机器上，UTC）：改动 1、2 从核对旧的结果、三个种子同时训练和检验，到成对比较，一共 35 秒（17:05:39–17:06:14；训练一个小网络 10、10、24 秒，种子 2 在慢核上）；改动 3 九个模型的训练、检验和两次成对比较 70 秒（18:04:20 起）；例子动画要的默认模型的一步检验和三个种子的 `hold_paths` 约 4 分钟（18:07:23–18:11:20）。
+
+### 判据
+
+| 判据 | 现在的小网络 | 新的小网络 | 新 − 现在（95 % 范围） | 要求 | |
+|---|---|---|---|---|---|
+| 一：整段误差（168 段，三个种子平均） | 0.1409 | 0.1343 | −0.0066（−0.0180 到 +0.0045） | 范围整个 < 0 | 没过 |
+| 二：五档答对率 | 58.9 % | 62.5 % | +3.6 个百分点（−1.2 到 +8.4） | 不低于现在的 | 过 |
+| 二：平均差几档 | 0.440 | 0.409 | −0.032（−0.086 到 +0.024） | 不高于现在的 | 过 |
+| 三：一步的验证误差，种子 0 / 1 / 2（只是核对） | 0.4219 / 0.4215 / 0.4212 | 0.4223 / 0.4220 / 0.4224 | +0.0005 / +0.0005 / +0.0012 | 每个种子都更低 | 没过 |
+| 只报告：排序相关（每个种子算一次再平均） | 0.821 | 0.819 | −0.002（−0.028 到 +0.025） | — | |
+
+一、二都过才采用；一没过，所以没有采用。
+
+| 每个种子 | 整段误差 | 五档答对率 | 平均差几档 | 排序相关 | 最好的一遍 | 训练误差（最好的一遍） |
+|---|---|---|---|---|---|---|
+| 现在的，种子 0 / 1 / 2 | 0.1405 / 0.1455 / 0.1367 | 55.4 / 60.7 / 60.7 % | 0.470 / 0.429 / 0.423 | 0.816 / 0.818 / 0.830 | 第 39 / 40 / 29 遍 | 0.4249 / 0.4240 / 0.4282 |
+| 新的，种子 0 / 1 / 2 | 0.1380 / 0.1326 / 0.1323 | 63.7 / 63.7 / 60.1 % | 0.405 / 0.399 / 0.423 | 0.814 / 0.812 / 0.831 | 第 36 / 34 / 33 遍 | 0.4250 / 0.4269 / 0.4262 |
+
+三个种子的整段误差都略小、答对率两个种子高、一个种子差不多；每个种子的变化都在三个种子之间本来就有的差别以内（现在的三个种子整段误差 0.137–0.146、答对率 55–61 %）。
+
+| 按段长分开（只报告） | 段数（运行） | 现在的 | 新的 | 新 − 现在 |
+|---|---|---|---|---|
+| 4–6 步 | 67（49） | 0.1471 | 0.1483 | +0.0011（−0.0095 到 +0.0108） |
+| 7–12 步 | 101（76） | 0.1368 | 0.1250 | −0.0117（−0.0288 到 +0.0049） |
+
+按音调分开清单也要报告，没做：`check_holds` 的保持段起点要 `high_tone_hold` = 1，169 段全是高音调的段。一步的误差按两类保持段（高音调的、其余的）分开的数见下面“一步的形状误差按声阱已开几步分开”。
+
+### 判据三没过以后查的代码（`models/20261218_held_steps/CHECK_HELD_INPUT.json`，`check_held_input.py`）
+
+- **接线**：新的小网络读 16 个输入，最后一个是 `held_steps`；训练样本里它的平均 0.398、标准差 1.458，用来归一的就是这两个数。
+- **网络用了它**：验证样本上把这个输入换成 0，一步答的 Δln(长/宽) 变了，中位数 0.0078、0.0093、0.0099（三个种子）。
+- **一步的验证误差按这个输入是不是 0 分开**：
+
+| | 声阱已开几步 ≠ 0（695 条） | = 0（6066 条） |
+|---|---|---|
+| 现在的，种子 0 / 1 / 2 | 0.3469 / 0.3442 / 0.3431 | 0.4304 / 0.4304 / 0.4301 |
+| 新的，种子 0 / 1 / 2 | 0.3470 / 0.3453 / 0.3474 | 0.4310 / 0.4308 / 0.4310 |
+
+- **一步的长宽比变化按声阱已开几步分开**（验证样本里设计步、声阱对着主要的团的；|Δa| 的中位数，真实 / 现在的种子 0 / 新的种子 0）：第 0–1 步（299 条）0.074 / 0.047 / 0.045；第 2–5 步（369 条）0.054 / 0.038 / 0.038；第 6 步以后（192 条）0.051 / 0.029 / 0.031。
+- 我的判断：代码接对了，网络也用了这个输入。真实的一步变化随声阱开的步数变小，现在的小网络答的也跟着变小（上一条），说明不读这个输入，它从团此刻的样子已经能大致分出一段的前后，所以多读它没有多出东西；这一条没有另做检验。新的验证误差略高（差 0.0005–0.0012），我的猜测是多一个输入换了初始的参数带来的训练上的晃动。
+
+### 一步的形状误差按声阱已开几步分开（`fig_held_steps` 的 a，`HELD_STEPS.json`）
+
+第 45 节合起来的样本里验证、测试运行的设计步、声阱对着主要的团的样本（4903 条，都没参加训练），一步的长宽比变化答错多少（|答的 Δln(长/宽) − 相机看到的|），三个种子各自的平均再平均：
+
+| 声阱已开几步 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 样本数 | 974 | 811 | 675 | 532 | 415 | 406 | 326 | 270 | 214 | 143 | 94 | 43 |
+| 现在的 | 0.129 | 0.108 | 0.104 | 0.100 | 0.101 | 0.101 | 0.089 | 0.091 | 0.080 | 0.079 | 0.090 | 0.129 |
+| 新的 | 0.130 | 0.108 | 0.103 | 0.099 | 0.102 | 0.099 | 0.091 | 0.090 | 0.081 | 0.086 | 0.096 | 0.130 |
+
+- 两条线几乎重合；第 9、10 步新的略差（这两步样本少）。
+- 只看高音调的保持段（3006 条）：现在的从第 0 步的 0.113 降到第 11 步的 0.036，新的 0.114 → 0.037，每一步差不到 0.004。其余的段（1897 条）两个都在 0.13–0.21 之间。
+- 相机看到的一步变化里有跟踪的抖动，所以这里比的是两个小网络在同一批样本上的误差，不拿“答的变化有多大”和相机的比。
+
+### 数据量—准确率曲线（`figures/20261218_learning_curve/`）
+
+| 训练运行 | 训练样本 | 一步的验证误差，种子 0 / 1 / 2 | 最好的一遍 | 训练误差（最好的一遍） | 整段误差，种子 0 / 1 / 2 → 平均 | 五档答对率 → 平均 | 平均差几档 | 排序相关 |
+|---|---|---|---|---|---|---|---|---|
+| 96（25 %） | 9969 | 0.4523 / 0.4513 / 0.4491 | 第 46 / 47 / 46 遍 | 0.424 / 0.424 / 0.423 | 0.1561 / 0.1570 / 0.1488 → 0.1540 | 54.8 / 58.3 / 56.5 → 56.5 % | 0.478 | 0.771 |
+| 192（50 %） | 19675 | 0.4269 / 0.4257 / 0.4251 | 第 28 / 39 / 33 遍 | 0.432 / 0.427 / 0.429 | 0.1568 / 0.1555 / 0.1601 → 0.1575 | 59.5 / 60.7 / 54.2 → 58.1 % | 0.460 | 0.773 |
+| 384（100 %，现在的） | 39230 | 0.4219 / 0.4215 / 0.4212 | 第 39 / 40 / 29 遍 | 0.425 / 0.424 / 0.428 | 0.1405 / 0.1455 / 0.1367 → 0.1409 | 55.4 / 60.7 / 60.7 → 58.9 % | 0.440 | 0.821 |
+| 永远答“基本不变” | — | — | — | — | 0.2451 | 38.1 % | — | — |
+
+| 成对的差（168 段，98 条运行） | 全部 − 一半 | 全部 − 四分之一 |
+|---|---|---|
+| 整段误差 | −0.0166（−0.0259 到 −0.0074） | −0.0131（−0.0274 到 +0.0016） |
+| 五档答对率 | +0.8 个百分点（−3.3 到 +5.2） | +2.4 个百分点（−3.3 到 +8.1） |
+| 平均差几档 | −0.020（−0.064 到 +0.023） | −0.038（−0.101 到 +0.023） |
+| 排序相关 | +0.048（+0.023 到 +0.076） | +0.050（+0.010 到 +0.095） |
+| 整段误差，4–6 步的段（67 段） | −0.0167（−0.0310 到 −0.0032） | −0.0132（−0.0364 到 +0.0121） |
+| 整段误差，7–12 步的段（101 段） | −0.0165（−0.0293 到 −0.0045） | −0.0130（−0.0297 到 +0.0044） |
+
+- **按规则：值得再生成训练数据。** 全部 − 一半的整段误差范围整个在 0 以下，长短两类段上也都是。整段误差少了 0.017，约是现在的 0.141 的 12 %。
+- **一步的验证误差降得越来越慢**：96 → 192 条少了 0.025，192 → 384 条只少了 0.004。96 条时训练误差（0.42）比验证误差（0.45）低得多（我的判断：运行少，网络记住了训练运行的样子）；192 条起两者差不多。
+- **整段的数不是一路变好**：四分之一的整段误差（0.154）比一半的（0.158）还小，答对率、排序相关却是一半的略好。我的猜测：每一份训练运行只抽了一次，抽到哪几条运行带来的晃动不在上面的范围里（范围只重抽测试运行），三个点之间小的差别分不清。
+
+### 图
+
+`figures/20261218_held_steps/fig_held_steps.png`（PDF 同名，183 毫米宽）。图注（英文，n 已经填好）：
+
+> Effect of giving the shape network the number of steps the trap has already been held on the cluster (“held steps”) as a 16th input. Current, the shape network of the default model (15 inputs); new, the same network with held steps added, retrained with the same three seeds. (a) Mean one-step error of the predicted change of ln(length/width) by hold step, on validation and test samples in which a designed trap is aimed at the main cluster (n = 4,903 samples from runs not used for training; 974 at hold step 0 down to 43 at step 11); each line, mean of three seeds. (b) Paired difference (new − current) of the whole-hold error of the change of ln(length/width) on test trap holds, each hold first averaged over the three seeds: all holds (n = 168), holds of 4–6 steps (n = 67) and holds of 7–12 steps (n = 101); bars, 95% bootstrap confidence intervals from resampling test runs (2,000 resamples). (c) Five-level accuracy of the whole-hold change on the same 168 holds; thin lines, individual seeds; thick line, three seeds together (each hold averaged over seeds); dashed line, always predicting “unchanged”.
+
+`figures/20261218_learning_curve/learning_curve.png`（PDF 同名，120 毫米宽）。图注（英文）：
+
+> Learning curve of the shape network. The network was retrained on 96, 192 and 384 training runs (25%, 50% and 100%; each smaller set is contained in the larger ones) with three seeds each, all other settings unchanged, and evaluated on the same 168 test trap holds (98 runs) with each model rolled forward once on its own predictions. (a) Mean whole-hold error of the change of ln(length/width); text, paired differences of the three-seed mean with 95% bootstrap confidence intervals from resampling test runs (2,000 resamples). (b) Five-level accuracy of the whole-hold change. Open circles, individual seeds (shifted sideways for visibility); filled circles and line, mean of three seeds; dashed lines, always predicting “unchanged”. Horizontal axes are logarithmic.
+
+### 例子动画（`figures/20261218_held_steps_cases/`）
+
+默认模型没有换，所以这一节没有新模型的动画；按第 44 节的挑法和画法（`test_cases ... levels`），用默认模型（带档次头的组合模型种子 0）在第 45 节合起来的样本上重挑。三个种子都算进来的 168 个测试保持段（98 条测试运行）里：
+
+- **可靠**：真实的档在档次范围里、又不是“基本不变”的段（94 段）里，合抽给真实那一档的概率最大的三段。
+- **不可靠**：真实的档不在档次范围里的段（16 段）里，给真实那一档的概率最小的三段。
+- 一条运行只挑一段。
+
+| 类别 | 运行（种子） | 第几步（从 1 数） | 真实的整段变化（档） | 合抽的五档概率（第 0–4 档） | 档次范围 | 抽样连推：中位数（5–95 %） |
+|---|---|---|---|---|---|---|
+| 可靠 | 847 | 11–16 | +0.710（第 4 档） | 0.00 / 0.00 / 0.00 / 0.00 / 0.99 | 第 4 档 | +1.60（+1.09 到 +2.12） |
+| 可靠 | 359 | 4–13 | +0.738（第 4 档） | 0.00 / 0.00 / 0.00 / 0.01 / 0.98 | 第 4 档 | +0.74（+0.49 到 +1.23） |
+| 可靠 | 783 | 1–11 | +1.038（第 4 档） | 0.00 / 0.00 / 0.00 / 0.02 / 0.97 | 第 4 档 | +0.85（+0.49 到 +1.29） |
+| 不可靠 | 1031 | 1–10 | +0.056（第 2 档） | 0.00 / 0.02 / 0.03 / 0.13 / 0.81 | 第 4 档 | +0.76（+0.12 到 +1.32） |
+| 不可靠 | 871 | 16–25 | −0.089（第 2 档） | 0.00 / 0.02 / 0.04 / 0.22 / 0.72 | 第 3–4 档 | +0.53（+0.09 到 +0.94） |
+| 不可靠 | 751 | 1–4 | +0.619（第 4 档） | 0.00 / 0.19 / 0.39 / 0.32 / 0.09 | 第 2–3 档 | +0.05（−0.21 到 +0.47） |
+
+- **档次范围按哪个阈值。** 动画里的范围取自 `models/20261218_check_runs/CHECK_LEVELS_SCOPE.npz`，是第 45 节在全部 130 个验证段上重定的阈值 0.747 下的范围。按现在用的 0.731，挑中的还是这六段，它们的范围也一样；168 段里在范围里的，0.731 时 148 段，0.747 时 152 段。
+- **可靠的三段**都是明显变长（第 4 档），概率几乎全给了第 4 档。359 就是第 44 节挑中的那一段，数略有不同，是第 45 节说的抽样换了一组随机数。783 是只有 50 个粒子的小运行，长宽比从约 1.0 一路拉到 2.9。847 是档对了、幅度说多了：真实的长宽比头两步就从约 1.2 拉到 2.5（第一步里有近邻的泡并了进来，样本里 `merge` 为真），后四步不再变长；抽样连推的中位数却是 +1.60，是真实的两倍多。第 4 档没有上限，所以档算对了。
+- **不可靠的三段。** 1031 是点形声阱：第 6 步里这个团和一个大得多的团并成了一个（面积从 985 变成 5041 平方微米，样本里 `merge` 为真），并成的团长宽比 1.51，之后慢慢变圆到 1.16，整段几乎不变（1.10 → 1.16）；模型说明显变长。871 是转过去的线形声阱，最后一刻团贴着通道壁（b 格）：长宽比头两步从 1.51 变圆到 1.07，之后慢慢变回 1.38，整段基本不变；模型说变长、明显变长。751 前三步变化不大（1.37 → 1.05 → 1.27 → 1.57），第 4 步一步里从 1.57 拉到 2.54；模型说基本不变或变长，这一步的突然拉长没有料到。
+- **范围外的 16 段**里，11 段的范围比真实的档高（说得偏长），5 段偏低，和第 45 节的“概率偏向变长”一致。
+
+**动画怎么放**同第 44 节：一段一个 `test_case_run_<种子>_steps_<AA>-<BB>.mp4`，只放这一段的几步（一步 1 秒，最后多停 1 秒）；a–e 的画法和 e 行的图注同第 44 节。每段最后一刻另存 PNG 和 PDF。笔记本上画六段（几段同时画）约 12 分钟。
+
+`fig_level_holds.png`（PDF 同名）：168 个保持段一段一个点，挑中的六段标了运行。图注（英文）：
+
+> Whole-hold aspect-ratio change on the 168 test trap holds counted for all three seeds, from the original and the additional test runs (98 runs). x, true change of ln(length/width) from the start to the end of the hold; y, median of the 300 sampled rollouts pooled over three seeds (100 per seed; the aspect-ratio change of each step drawn from the level head), with whiskers spanning the 5th–95th percentiles. Dashed lines, level edges (±0.10, ±0.40); grey diagonal, prediction equal to the truth. Filled grey, true level inside the 90% level range (threshold recalibrated on 130 validation holds); open, outside. Green, the three holds picked as reliable (true level inside the range and not “unchanged”; largest pooled probability of the true level); pink, the three picked as unreliable (true level outside the range; smallest probability of the true level); one hold per run.
+
+挑中的六段的数（概率、范围、真实的和抽样的变化、挑法，和每一步的数）在 `TEST_CASES.json` 的 `runs` 里，全部 168 段的同样的数在 `selection` 里。
+
+### 读这些数要知道的几件事
+
+- **判据一差一点。** 成对的差的范围上头是 +0.0045；4–6 步的段上新旧几乎一样，差主要在 7 步以上的段上（−0.0117，范围也碰到 0）。我的判断：就算真有好处，也只在长的段上、而且小（约 0.01）。
+- **按音调分开只做了一步的。** 清单要按音调分开报告；整段检验的段全是高音调的段，分不了；一步的误差按两类保持段分开了（上面）。
+- **声阱已开几步不为 0 的训练样本是 3911 条，清单估约 3300 条。** 差在哪里没有查，这个数只用来说明这个输入在训练样本里有多少。
+- **测试段的四分之三来自第 45 节的新运行**（168 段里 123 段），判据用的是全部 168 段。
+- **学习曲线只对形状小网络。** 模型 B（位置、个数）没有按数据量重训，它要不要更多数据这一节没看。
+- **只在仿真数据上量过**；到了真机上要重新查。
+
+### 各处改了什么
+
+- `worldmodel/model/data.py`：样本多一个 `held_steps`；“一步的类别”的两个常数 `RANDOM`、`DESIGNED` 搬到这里（原来在 `check_by_tag.py`），`check_by_tag.py`、`check_holds.py` 从这里引入。
+- `worldmodel/model/shape_net.py`：16 个输入、小网络存自己读哪几个输入（见“怎么算的”）；`training_samples` 把 `held_steps` 和每条样本的运行种子也交出来；`fewer_runs` 和 `--train-runs-fraction`；命令行改用 `argparse`。
+- `worldmodel/model/check.py`：`resample` 多一个参数 `bootstraps`（重抽几次，默认还是 300），`compare_holds` 用 2000。
+- 新文件：`worldmodel/model/compare_holds.py`、`configs/shape_net_held.json`、`worldmodel/figures/held_steps.py`、`worldmodel/figures/learning_curve.py`（命令见第 4 节）；`models/20261218_held_steps/` 里的 `configs/shape_net_held_seed0.json`（1、2）、`same_old_rollout.py`（核对旧的结果不变）、`run_held_steps.sh`（改动 1、2）、`check_held_input.py`（判据三没过以后查代码）、`run_learning_curve.sh`（改动 3）、`run_default_cases.sh`（例子动画要的默认模型的一步检验和 `hold_paths`）。三个 `.sh` 脚本里的 Python 路径是机器上的。
+- `models/20261218_check_runs/field_no_plates_shape_levels_seed0/` 加了一个指向默认模型 `TRAINING.json` 的链接（`test_cases` 挑例子时要读训练用的随机种子）。
+- 没有动：仿真器、生成器、样本、模型 B、档次头、`check_holds` 的算法、`check_levels.py`、`hold_paths.py`、`test_cases.py`，第 43–45 节的结果文件。
+
+### 文件在哪里
+
+- `models/20261218_held_steps/`：三个新的小网络 `field_no_plates_held_steps_seed0`（1、2；`shape_net.pt`、`BASE.json`、`TRAINING.json`、`CHECK_HOLDS_SCOPE.json`、`.npz`），成对比较 `COMPARE_HOLDS.json`，代码核对 `CHECK_HELD_INPUT.json`，设置、脚本，`logs/`（机器上的日志和 `DONE` 里的起止时刻）。
+- `models/20261218_held_steps/learning_curve/`：九个小网络 `field_no_plates_shape_net_runs{25,50,100}_seed{0,1,2}`（同样的文件），`COMPARE_HOLDS_runs50_to_100.json`、`COMPARE_HOLDS_runs25_to_100.json`，`logs/`。
+- `models/20261218_check_runs/`：例子动画用的 `HOLD_PATHS_SCOPE.npz`（三个种子），`field_no_plates_shape_levels_seed0/` 里默认模型在合起来的样本上不带范围的一步检验 `CHECK.json`、`PREDICTIONS.npz`。
+- `figures/20261218_held_steps/`：`fig_held_steps.png`、`.pdf`、`HELD_STEPS.json`。`figures/20261218_learning_curve/`：`learning_curve.png`、`.pdf`、`LEARNING_CURVE.json`。`figures/20261218_held_steps_cases/`：例子动画（见“例子动画”）。
+- 这一节的代码、脚本和日志，三个新的小网络和数据量—准确率曲线的九个小网络（参数、训练记录、整段检验结果的 JSON），三份成对比较和查代码的结果，默认模型种子 0 在合起来的样本上的一步检验结果 `CHECK.json`，两张图的 PNG 和 JSON，六个例子动画（mp4 和最后一刻的 PNG）、`fig_level_holds.png` 和 `TEST_CASES.json`，12-18 同步到了 GitHub（`OZAKI39/trial_shape_change`）。例子动画画的五条新测试运行（种子 751、783、847、871、1031）每条运行各自的文件都带（359 前面已有）。不带的：各模型的 `.npz`（`CHECK_HOLDS_SCOPE.npz`、`PREDICTIONS.npz`、`HOLD_PATHS_SCOPE.npz`，能由模型参数和样本重算，命令照这一节的脚本）、图的 `.pdf`。`models/20261218_check_runs/field_no_plates_shape_levels_seed0/` 里新加的指向 `TRAINING.json` 的链接，在仓库里是文件本身。

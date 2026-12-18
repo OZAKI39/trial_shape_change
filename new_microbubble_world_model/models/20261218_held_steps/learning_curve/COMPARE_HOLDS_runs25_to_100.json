@@ -1,0 +1,178 @@
+{
+ "old_dirs": [
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs25_seed0",
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs25_seed1",
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs25_seed2"
+ ],
+ "new_dirs": [
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs100_seed0",
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs100_seed1",
+  "models/20261218_held_steps/learning_curve/field_no_plates_shape_net_runs100_seed2"
+ ],
+ "holds": 169,
+ "holds_used": 168,
+ "runs": 98,
+ "bootstraps": 2000,
+ "level_edges": [
+  0.1,
+  0.4
+ ],
+ "error_ln": {
+  "old": {
+   "value": 0.15395595961146885,
+   "low": 0.12982516169527883,
+   "high": 0.18154955495354771
+  },
+  "new": {
+   "value": 0.1408876401800958,
+   "low": 0.11881105588926938,
+   "high": 0.16463102432763013
+  },
+  "new_minus_old": {
+   "value": -0.013068319431373043,
+   "low": -0.027379877238300786,
+   "high": 0.0016249216218517009
+  }
+ },
+ "level_accuracy": {
+  "old": {
+   "value": 0.5654761904761905,
+   "low": 0.49533906149607404,
+   "high": 0.6291683377896613
+  },
+  "new": {
+   "value": 0.5892857142857143,
+   "low": 0.5234905189620758,
+   "high": 0.6553030303030302
+  },
+  "new_minus_old": {
+   "value": 0.023809523809523836,
+   "low": -0.0325203252032521,
+   "high": 0.08145102813852817
+  }
+ },
+ "level_difference": {
+  "old": {
+   "value": 0.47817460317460325,
+   "low": 0.39814682539682533,
+   "high": 0.5642651857429718
+  },
+  "new": {
+   "value": 0.44047619047619047,
+   "low": 0.3643410852713178,
+   "high": 0.5185246504782929
+  },
+  "new_minus_old": {
+   "value": -0.037698412698412787,
+   "low": -0.10119902846195947,
+   "high": 0.02279182340419324
+  }
+ },
+ "rank_correlation": {
+  "old": {
+   "value": 0.7708707690283002,
+   "low": 0.6786794953551788,
+   "high": 0.8394780837719018
+  },
+  "new": {
+   "value": 0.8211151661174694,
+   "low": 0.740064575583662,
+   "high": 0.8792121252849365
+  },
+  "new_minus_old": {
+   "value": 0.05024439708916917,
+   "low": 0.009859466912849446,
+   "high": 0.09470694999434887
+  }
+ },
+ "by_length": {
+  "short": {
+   "old": {
+    "value": 0.16031912191590267,
+    "low": 0.12000747960057283,
+    "high": 0.20769202971958592
+   },
+   "new": {
+    "value": 0.1471200926386895,
+    "low": 0.10848142577874373,
+    "high": 0.19601206605479385
+   },
+   "new_minus_old": {
+    "value": -0.01319902927721317,
+    "low": -0.036425774406988146,
+    "high": 0.012148651969495853
+   },
+   "steps": [
+    4,
+    6
+   ],
+   "holds": 67,
+   "runs": 49
+  },
+  "long": {
+   "old": {
+    "value": 0.14973485194417116,
+    "low": 0.12194284349120053,
+    "high": 0.18055251352038587
+   },
+   "new": {
+    "value": 0.13675324102439504,
+    "low": 0.1132640614898705,
+    "high": 0.16427177723694295
+   },
+   "new_minus_old": {
+    "value": -0.012981610919776121,
+    "low": -0.029697537850846452,
+    "high": 0.004438569910266084
+   },
+   "steps": [
+    7,
+    12
+   ],
+   "holds": 101,
+   "runs": 76
+  }
+ },
+ "seeds": {
+  "old": [
+   {
+    "error_ln": 0.1560817885966528,
+    "level_accuracy": 0.5476190476190477,
+    "level_difference": 0.49404761904761907,
+    "rank_correlation": 0.7648093500235371
+   },
+   {
+    "error_ln": 0.15699463727928342,
+    "level_accuracy": 0.5833333333333334,
+    "level_difference": 0.4642857142857143,
+    "rank_correlation": 0.7627973132348997
+   },
+   {
+    "error_ln": 0.1487914529584703,
+    "level_accuracy": 0.5654761904761905,
+    "level_difference": 0.47619047619047616,
+    "rank_correlation": 0.7850056438264638
+   }
+  ],
+  "new": [
+   {
+    "error_ln": 0.14053625932761601,
+    "level_accuracy": 0.5535714285714286,
+    "level_difference": 0.47023809523809523,
+    "rank_correlation": 0.8158391585383756
+   },
+   {
+    "error_ln": 0.14545691793873197,
+    "level_accuracy": 0.6071428571428571,
+    "level_difference": 0.42857142857142855,
+    "rank_correlation": 0.8177702076826906
+   },
+   {
+    "error_ln": 0.1366697432739394,
+    "level_accuracy": 0.6071428571428571,
+    "level_difference": 0.4226190476190476,
+    "rank_correlation": 0.829736132131342
+   }
+  ]
+ }
+}

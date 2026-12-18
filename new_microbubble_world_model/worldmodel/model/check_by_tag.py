@@ -27,9 +27,9 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from . import check
+from .data import DESIGNED, RANDOM                               # 一步的类别（data.py 里写着它们的由来）
 from .shape_net import load_model
 
-RANDOM, DESIGNED = 0, 1                                          # 一步的类别，同 datagen/designed.py（那个文件要仿真器的环境，这里不引入）
 KINDS = ("line", "cross", "point")                               # 声阱的种类，同 datagen/designed.py
 FAR_UM = 150.0                                                   # 主要的团一步挪了这么多微米以上算"挪得远"
 LOUDNESS_EDGES = (0.1, 0.1 * 10 ** (1 / 3), 0.1 * 10 ** (2 / 3), 1.0)   # 总音量小于 1 的三档的边（按倍数等分）

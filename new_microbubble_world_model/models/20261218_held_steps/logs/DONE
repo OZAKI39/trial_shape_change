@@ -1,0 +1,15 @@
+same_old_rollout start 2026-12-18T17:05:39Z
+same_old_rollout exit 0 2026-12-18T17:05:42Z
+field_no_plates_held_steps_seed0 start cores 0-7 2026-12-18T17:05:42Z
+field_no_plates_held_steps_seed2 start cores 16-31 2026-12-18T17:05:42Z
+field_no_plates_held_steps_seed1 start cores 8-15 2026-12-18T17:05:42Z
+field_no_plates_held_steps_seed1 exit 0 2026-12-18T17:05:56Z
+field_no_plates_held_steps_seed0 exit 0 2026-12-18T17:05:56Z
+field_no_plates_held_steps_seed2 exit 0 2026-12-18T17:06:12Z
+compare_holds start 2026-12-18T17:06:12Z
+compare_holds exit 0 2026-12-18T17:06:14Z
+BATCH_DONE 2026-12-18T17:06:14Z
+default check start 2026-12-18T18:07:23Z
+default check exit 0 2026-12-18T18:07:52Z
+default hold_paths exit 0 2026-12-18T18:11:20Z
+CASES_DONE 2026-12-18T18:11:20Z

@@ -22,7 +22,8 @@
     真实的整段变化 = ln（最后一步以后的长 ÷ 宽）− ln（第一步之前的长 ÷ 宽）；"以后的"取主要的团变成的最大的那个团。
 
 模型怎样往后推（roll）：
-    第一步的起点用真实的。之后每一步：旋钮和近邻取这一步样本里真实的；主要的团换成模型上一步的答案
+    第一步的起点用真实的。之后每一步：旋钮、近邻和声阱已开几步（held_steps，动作的一部分，见 data.py）取这一步样本里真实的；
+    主要的团换成模型上一步的答案
     （算答案的格子里面积最大的那个；哪些格子算答案按 net.answered）；"上一步挪了多少"= 答的位置 − 原样的位置；
     模型带形状历史时，形状历史 = 答的形状 − 原样的形状（check.own_main_start）；声场在模型说的位置上现算（net.py）；
     "混进来了没有"按模型自己的把握。
@@ -63,7 +64,8 @@ import torch
 from scipy.stats import spearmanr
 
 from . import check, clumps, data
-from .check_by_tag import DESIGNED, KINDS
+from .check_by_tag import KINDS
+from .data import DESIGNED
 from .net import answered
 from .shape_net import load_model
 

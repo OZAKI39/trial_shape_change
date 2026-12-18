@@ -1,0 +1,22 @@
+field_no_plates_shape_net_runs25_seed0 start cores 0-7 2026-12-18T18:04:20Z
+field_no_plates_shape_net_runs25_seed2 start cores 16-31 2026-12-18T18:04:20Z
+field_no_plates_shape_net_runs25_seed1 start cores 8-15 2026-12-18T18:04:20Z
+field_no_plates_shape_net_runs25_seed0 exit 0 2026-12-18T18:04:27Z
+field_no_plates_shape_net_runs50_seed0 start cores 0-7 2026-12-18T18:04:27Z
+field_no_plates_shape_net_runs25_seed1 exit 0 2026-12-18T18:04:27Z
+field_no_plates_shape_net_runs50_seed1 start cores 8-15 2026-12-18T18:04:27Z
+field_no_plates_shape_net_runs25_seed2 exit 0 2026-12-18T18:04:35Z
+field_no_plates_shape_net_runs50_seed2 start cores 16-31 2026-12-18T18:04:35Z
+field_no_plates_shape_net_runs50_seed1 exit 0 2026-12-18T18:04:37Z
+field_no_plates_shape_net_runs100_seed1 start cores 8-15 2026-12-18T18:04:37Z
+field_no_plates_shape_net_runs50_seed0 exit 0 2026-12-18T18:04:37Z
+field_no_plates_shape_net_runs100_seed0 start cores 0-7 2026-12-18T18:04:37Z
+field_no_plates_shape_net_runs100_seed1 exit 0 2026-12-18T18:04:51Z
+field_no_plates_shape_net_runs100_seed0 exit 0 2026-12-18T18:04:52Z
+field_no_plates_shape_net_runs50_seed2 exit 0 2026-12-18T18:04:55Z
+field_no_plates_shape_net_runs100_seed2 start cores 16-31 2026-12-18T18:04:55Z
+field_no_plates_shape_net_runs100_seed2 exit 0 2026-12-18T18:05:25Z
+same_as_section43 exit 0 2026-12-18T18:05:25Z
+compare_holds runs50 to 100 exit 0 2026-12-18T18:05:28Z
+compare_holds runs25 to 100 exit 0 2026-12-18T18:05:30Z
+BATCH_DONE 2026-12-18T18:05:30Z

@@ -115,11 +115,11 @@ def only(result, keep):
     return dict(kept, sample=(np.cumsum(keep) - 1)[result["sample"][pairs]])
 
 
-def resample(statistic, seed, rng):
-    """statistic(每条样本用几次) → {名字: 数}。返回 {名字: {value, low, high}}：整批的值，和把运行整条重抽后的 95 % 区间。"""
+def resample(statistic, seed, rng, bootstraps=BOOTSTRAPS):
+    """statistic(每条样本用几次) → {名字: 数}。返回 {名字: {value, low, high}}：整批的值，和把运行整条重抽 bootstraps 次后的 95 % 区间。"""
     runs, run_of = np.unique(seed, return_inverse=True)
     exact = statistic(np.ones(len(seed), int))
-    draws = [statistic(np.bincount(rng.integers(len(runs), size=len(runs)), minlength=len(runs))[run_of]) for _ in range(BOOTSTRAPS)]
+    draws = [statistic(np.bincount(rng.integers(len(runs), size=len(runs)), minlength=len(runs))[run_of]) for _ in range(bootstraps)]
     return {name: dict(value=float(exact[name]), low=float(np.percentile([d[name] for d in draws], 2.5)),
                        high=float(np.percentile([d[name] for d in draws], 97.5))) for name in exact}
 

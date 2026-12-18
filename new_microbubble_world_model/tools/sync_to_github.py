@@ -26,9 +26,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          正式的一批预训练数据（data/20261215_pretrain_512，512 条运行）和只用来检验的一批
                          （data/20261218_check_runs，256 条运行）每条运行只带小的三个文件：记录、旋钮和样本（RUN.json、knobs.npz、
                          samples.npz），不带起始状态、粒子位置和跟踪结果（512 条约 0.6 GB），
-                         只有“测试运行的例子动画”画的二十二条（SHOWN_RUNS：第 38、40 节的六条，第 41 节的六条，
-                         第 43 节的六条里前面没有的四条，第 44 节的七条里前面没有的六条）这三样也带（约 15 MB），
-                         figures/test_cases.py 要读粒子位置和跟踪结果；把这两批合起来的那一份（data/20261218_check_runs_with_512）
+                         只有“测试运行的例子动画”画的二十七条（SHOWN：前一批里第 38、40 节的六条，第 41 节的六条，
+                         第 43 节的六条里前面没有的四条，第 44 节的七条里前面没有的六条；后一批里第 46 节的六条里
+                         前面没有的五条）这三样也带（约 18 MB），figures/test_cases.py 要读粒子位置和跟踪结果；把这两批合起来的那一份（data/20261218_check_runs_with_512）
                          的 runs/ 里都是指向两批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
                          （figures/accel.py 要读粒子位置和记录）；接触步窄名单的对照里每一遍的粒子位置和画面（result.npz，
@@ -58,10 +58,11 @@ PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round
                 "20261215_accel_checks")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行各自的文件也带
 PER_RUN_RECORDS = {"RUN.json", "knobs.npz", "samples.npz"}   # 每条运行各自的文件里小的三个：记录、旋钮、样本
 PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs")   # data/ 下这几个文件夹里，每条运行只带上面这三个
-SHOWN_FOLDER, SHOWN_RUNS = "20261215_pretrain_512", ("run_000007", "run_000087", "run_000191", "run_000359", "run_000415", "run_000447",
-                              "run_000127", "run_000207", "run_000263", "run_000303", "run_000423", "run_000439",
-                              "run_000311", "run_000335", "run_000367", "run_000511",
-                              "run_000015", "run_000055", "run_000119", "run_000135", "run_000151", "run_000343")   # 例子动画画的二十二条测试运行：每条运行各自的文件全带
+SHOWN = {"20261215_pretrain_512": ("run_000007", "run_000087", "run_000191", "run_000359", "run_000415", "run_000447",
+                                   "run_000127", "run_000207", "run_000263", "run_000303", "run_000423", "run_000439",
+                                   "run_000311", "run_000335", "run_000367", "run_000511",
+                                   "run_000015", "run_000055", "run_000119", "run_000135", "run_000151", "run_000343"),
+         "20261218_check_runs": ("run_000751", "run_000783", "run_000847", "run_000871", "run_001031")}   # 例子动画画的二十七条测试运行：每条运行各自的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 FIGURE_KINDS = {".png", ".json", ".mp4"}
@@ -90,7 +91,7 @@ def key_data(path):
         return parts[1:4] == ACCEL_SHOWN
     if name in PER_RUN_RECORDS and parts[0].startswith(PER_RUN_RECORDS_KEPT):
         return True
-    if parts[0] == SHOWN_FOLDER and parts[1:3] in [("runs", run) for run in SHOWN_RUNS]:
+    if parts[1:3] in [("runs", run) for run in SHOWN.get(parts[0], ())]:
         return True
     return name not in PER_RUN or parts[0].startswith(PER_RUN_KEPT)
 

@@ -16,6 +16,10 @@
 随机取一个，仿真器里粘成的每一块的整体运动按它减慢）。更早造的样本文件没有这一列，那时没有壁的修正，就是 0。配置的
 features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）；到真机上它是要靠录像定的那一个数。
 
+每条样本另有一个数 held_steps（2026-12-18 起；形状小网络可以把它当第 16 个输入，见 shape_net.py）：这一步之前，同一种声阱已经
+对着这个团开了几步 = 样本文件的 hold_step，只在设计步（step_class = DESIGNED）并且声阱对着的就是第 0 个团（target_slot = 0；
+"主要的团 + 近邻"的样本里就是主要的团）时取它；随机步、捞回来的一步、对着别的团的设计步都是 0。hold_step 换声阱种类时从 0 重新数。
+读样本时现算，不改样本文件；更早造的样本文件没有设计步（没有 step_class 这一列），全是 0。
 配置里有 features.local_field 时（2026-12-15 起，声场公式层，见 field.py）：每条样本里每个团真实位置上的声场预先算好，
 连同算它们时用的位置一起放进 x（field：6 个原始量；field_place）。第一次算完写到样本文件夹里的 field_<样本文件名>.npz，
 以后直接读；文件里记着算它用的设置和位置，和现在的对不上就重算。
@@ -41,6 +45,7 @@ from .field import LocalField
 HERE = Path(__file__).resolve().parents[2]
 DISCS = 16
 KNOB_NUMBERS = 2 + 3 * DISCS  # 音调、时长，每片的强弱、强弱 × cos(先后)、强弱 × sin(先后)
+RANDOM, DESIGNED = 0, 1       # 一步的类别（样本文件的 step_class；捞回来的一步是 2），同 datagen/designed.py（那个文件要仿真器的环境，这里不引入）
 
 
 def tone_table(data_dir):
@@ -192,7 +197,7 @@ def largest_fraction(data):
 def load(data_dir, cfg):
     """一批样本 → dict：
 
-    x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱（见本文件开头）
+    x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱，held_steps 是声阱已经对着这个团开了几步（见本文件开头）
     next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1
     rows       {"train" / "validation" / "test": 样本序号}，按运行划分；配置的 data 里有 scope 时不含"已经分散"的样本
     tones_Hz   音调表
@@ -219,6 +224,8 @@ def load(data_dir, cfg):
         tone=torch.as_tensor(tone), knobs=number(knobs), last_tone=torch.as_tensor(last_tone), last_knobs=number(last_knobs),
         has_history=torch.as_tensor(data["has_history"]),
         wall=number(data["wall_strength"] if "wall_strength" in data else np.zeros(len(tone))),
+        held_steps=number(np.where((data["step_class"] == DESIGNED) & (data["target_slot"] == 0), data["hold_step"], 0)
+                          if "step_class" in data else np.zeros(len(tone))),
     )
     if cfg.get("mix_in"):
         x["mixed_true"] = number(((data["after_from"][:, :, 1:] > 0) & data["after_mask"][:, :, None]).any(axis=1) & data["before_mask"][:, 1:])
