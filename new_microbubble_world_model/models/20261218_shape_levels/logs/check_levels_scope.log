@@ -1,0 +1,150 @@
+{
+ "seed_dirs": [
+  "models/20261218_shape_levels/field_no_plates_shape_levels_seed0",
+  "models/20261218_shape_levels/field_no_plates_shape_levels_seed1",
+  "models/20261218_shape_levels/field_no_plates_shape_levels_seed2"
+ ],
+ "scope": {
+  "largest_fraction_min": 0.5
+ },
+ "copies_per_seed": 100,
+ "alpha": 0.1,
+ "base_probabilities": [
+  0.08383233532934131,
+  0.19161676646706588,
+  0.3592814371257485,
+  0.2275449101796407,
+  0.1377245508982036
+ ],
+ "test_holds": 47,
+ "test_holds_counted": 46,
+ "validation_holds": 54,
+ "threshold_holds": 54,
+ "threshold_rank": 50,
+ "range_threshold": 0.7735537190082645,
+ "range_covered_holds": 42,
+ "bootstraps": 300,
+ "log_loss": {
+  "value": 0.9522406846512321,
+  "low": 0.7789729173862556,
+  "high": 1.1093119845670276
+ },
+ "base_log_loss": {
+  "value": 1.4864626687739364,
+  "low": 1.353009092653629,
+  "high": 1.6243527558265607
+ },
+ "log_loss_minus_base": {
+  "value": -0.5342219841227043,
+  "low": -0.7257427943967387,
+  "high": -0.3622096911421963
+ },
+ "brier": {
+  "value": 0.1520071983678948,
+  "low": 0.09425680037468168,
+  "high": 0.21876898533472533
+ },
+ "base_brier": {
+  "value": 0.2505787695631907,
+  "low": 0.21148623851275963,
+  "high": 0.28782952904594317
+ },
+ "brier_minus_base": {
+  "value": -0.09857157119529589,
+  "low": -0.16278551252359655,
+  "high": -0.026406273214945743
+ },
+ "most_likely_accuracy": {
+  "value": 0.5,
+  "low": 0.31313420621931265,
+  "high": 0.6702380952380951
+ },
+ "unchanged_accuracy": {
+  "value": 0.3695652173913043,
+  "low": 0.2497100802854594,
+  "high": 0.5084677419354835
+ },
+ "range_coverage": {
+  "value": 0.9130434782608695,
+  "low": 0.8188450292397661,
+  "high": 0.9803921568627451
+ },
+ "range_levels": {
+  "value": 1.9782608695652173,
+  "low": 1.8522515527950312,
+  "high": 2.081746427384513
+ },
+ "uncalibrated_coverage": {
+  "value": 0.9782608695652174,
+  "low": 0.9334285187914517,
+  "high": 1.0
+ },
+ "uncalibrated_levels": {
+  "value": 2.9347826086956523,
+  "low": 2.733979591836735,
+  "high": 3.1112895256916997
+ },
+ "range_only_longer": {
+  "holds": 12,
+  "truly_longer": 11
+ },
+ "reliability": {
+  "test": [
+   {
+    "low": 0.0,
+    "high": 0.3333333333333333,
+    "holds": 16,
+    "said": 0.19648760330578513,
+    "actual": 0.1875
+   },
+   {
+    "low": 0.3333333333333333,
+    "high": 0.6666666666666666,
+    "holds": 15,
+    "said": 0.4440771349862259,
+    "actual": 0.26666666666666666
+   },
+   {
+    "low": 0.6666666666666666,
+    "high": 1.0,
+    "holds": 15,
+    "said": 0.876473829201102,
+    "actual": 0.8666666666666667
+   }
+  ],
+  "validation": [
+   {
+    "low": 0.0,
+    "high": 0.3333333333333333,
+    "holds": 20,
+    "said": 0.1028099173553719,
+    "actual": 0.0
+   },
+   {
+    "low": 0.3333333333333333,
+    "high": 0.6666666666666666,
+    "holds": 14,
+    "said": 0.5534828807556079,
+    "actual": 0.42857142857142855
+   },
+   {
+    "low": 0.6666666666666666,
+    "high": 1.0,
+    "holds": 20,
+    "said": 0.9161983471074379,
+    "actual": 0.95
+   }
+  ]
+ },
+ "uncalibrated": {
+  "threshold": 0.95,
+  "test_covered_holds": 45,
+  "only_longer": {
+   "holds": 7,
+   "truly_longer": 7
+  },
+  "validation_coverage": 0.9629629629629629,
+  "validation_covered_holds": 52,
+  "validation_levels": 2.925925925925926
+ }
+}

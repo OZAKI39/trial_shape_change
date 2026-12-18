@@ -21,14 +21,17 @@
         e  声阱对着的团变长还是变圆说对的比例；虚线 = 过关线，灰短线 = 每一条都答“变长”能对几成          f  个数答对的样本：空心 = 旧读法，实心 = 新读法，灰带 = “猜它不动”
         g–i  声阱对着的团一步里长宽比变成原来的几倍：横轴 = 真实的，纵轴 = 模型答的（三个模型各一格）
     python -m worldmodel.figures.field seeds FIG_DIR DATA_DIR MODELS_DIR [MODELS_DIR ...]
-        各种方法并排的对比图，期刊的写法（2026-12-17 版；这一条要带 PyTorch 的环境，因为重抽的算法、三段频率和团的 9 个数用检验程序自己的）。
-        读带范围的检验结果（三个检验程序加 --largest-fraction-min 跑出的 *_SCOPE 文件）。MODELS_DIR 里名字是“METHODS 里的开头 +
-        随机数种子”的文件夹算进图里（第 38 节的旧模型 mix_in_seed、模型 A field_seed、模型 B field_no_plates_seed、组合模型
-        field_no_plates_shape_net_seed），上一版清单的三档（TIERS 里的文件夹名，两种放大倍数各一个）只进对照表。
-        写出 FIG_DIR/fig_field_seeds（PNG 400 dpi + PDF）、FIG_DIR/FIELD_SEEDS.json（每个模型的数；position_common = 图里同一批团上的
-        位置误差；table_position_common = 对照表那几个模型的同一批团；paired = 组合模型对它配的模型 B、对照表每一行对模型 B 种子 0 的
-        配对差；criteria = 组合模型按清单的两条判据怎样，见 criteria；one_step_shape_errors = 一步的形状误差，见 shape_errors）
-        和 FIG_DIR/TABLE_SHAPE_COMPARISON.md（对照表，见 shape_table）。
+        各种方法并排的对比图，期刊的写法（2026-12-18 版；这一条要带 PyTorch 的环境，因为重抽的算法、三段频率、团的 9 个数和整段的档次
+        用检验程序自己的）。读带范围的检验结果（三个检验程序加 --largest-fraction-min 跑出的 *_SCOPE 文件）。MODELS_DIR 里名字是
+        “METHODS 里的开头 + 随机数种子”的文件夹算进图里（第 38 节的旧模型 mix_in_seed、模型 A field_seed、模型 B field_no_plates_seed、
+        组合模型 field_no_plates_shape_net_seed），上一版清单的三档（TIERS 里的文件夹名，两种放大倍数各一个）只进对照表；
+        名字是 LEVEL_STEM + 种子的文件夹（带档次头的组合模型；加档次头不改组合模型原有的任何一个数，所以图里的柱子不用它）只进档次的表：
+        每个种子 CHECK_HOLDS_SCOPE.json 里的档次概率，和这些文件夹上一层里 check_levels 写的 CHECK_LEVELS_SCOPE.json（三个种子合抽）。
+        写出 FIG_DIR/fig_field_seeds（PNG 400 dpi + PDF）、FIG_DIR/FIELD_SEEDS.json（每个模型的数，其中 levels = 整段的档次指标；
+        position_common = 图里同一批团上的位置误差；table_position_common = 对照表那几个模型的同一批团；paired = 组合模型对它配的模型 B、
+        对照表每一行对模型 B 种子 0 的配对差；criteria = 组合模型按 12-17 清单的两条判据怎样，见 criteria；one_step_shape_errors =
+        一步的形状误差，见 shape_errors；level_head = 档次头每个种子的和合抽的概率指标、档次范围、可靠性表）
+        和 FIG_DIR/TABLE_SHAPE_COMPARISON.md（对照表，见 shape_table；后面接档次的四张表，见 level_tables）。
         柱 = 各种子的平均，白圆点 = 单个种子，竖线 = 这个种子的 95 % 区间（把测试运行整条重抽）；只有一个种子的方法（第 38 节的
         旧模型，浅灰色的柱子）柱子就是这个种子的数。方法用颜色加填充纹理区分，图例在顶上一行；纵轴名字后面朝上的箭头 = 越大越好，
         朝下的 = 越小越好。
@@ -37,7 +40,9 @@
            虚线 = 同样这些团上“猜它不动”的位置差。组合模型答的位置就是配的模型 B 的，所以 a、b 上它和模型 B 的数相同（检验配对时
            组合模型和模型 B 配上了不同的团的那几条样本，这两个团都不在同一批团里）
         c  声阱对着主要的团的一步样本里，长宽比变大还是变小说对的占几成；每种方法上面的虚线 = 永远答占多数的那一边能对几成
-        d  同样这些样本里模型答“变长”的占几成；虚线 = 真实变长的占几成
+        d  保持段整段长宽比的变化分五档（clumps.elongation_level）：模型连推一次得到的档和真实的档相同的占几成（check_holds.level_record，
+           从各模型的 CHECK_HOLDS_SCOPE.npz 算）；每种方法上面的虚线 = 永远答“基本不变”（第 2 档）能对几成，取这种方法各个种子的平均。
+           原来这一格的“一步里模型答变长的占几成”挪进了档次的第一张表
         e  保持段整段往后推：模型说的整段长宽比变化和真实的排序相关（model.check_holds）；虚线 = 0
     python -m worldmodel.figures.field seed_bars FIG_DIR NOW_DIR MODELS_DIR
         同样这些模型，画成机器学习论文里常见的柱状图：一个模型一根柱子（柱顶的形状 = 随机数种子，细竖线 = 95 % 区间），
@@ -365,6 +370,7 @@ COMBINED = "field_no_plates_shape_net_seed"   # 组合模型（模型 B + 形状
 REFERENCE = "field_no_plates_seed0"            # 对照表里拿来配对比较的模型：模型 B、种子 0
 TIERS = (("shape_loss_seed0", "S1, scaled shape loss"), ("shape_rollout_seed0", "S2, + rollout training"),
          ("shape_history_seed0", "S3, + shape history"))   # 上一版清单的三档（各训练了一个种子）：对照表的行
+LEVEL_STEM = "field_no_plates_shape_levels_seed"   # 带档次头的组合模型（第 44 节）：只进档次的表
 SCOPE = "_SCOPE"                      # 读带范围的检验结果（检验程序加 --largest-fraction-min 跑出的）
 BAND_WORDS = dict(low="0.1–0.3", mid="0.35–0.95", high="1.0–2.75")   # 三段频率在图里的写法（MHz）；段的边见 model.check 的 BANDS_MHZ
 UP, DOWN = "→", "←"                   # 纵轴的名字是竖着写的（逆时针转 90°），里面的 → 在纸面上朝上（越大越好），← 朝下（越小越好）
@@ -567,10 +573,82 @@ def shape_table(rows, per_model, position, pairs, reference):
     return "\n".join(lines) + "\n"
 
 
+def interval(one, digits, scale=1.0, sign=False):
+    """带区间的数 {"value", "low", "high"} → “值 (下 to 上)”，负号写成 −；sign = 正数也写 +。"""
+    form = lambda v: f"{scale * v:{'+' if sign else ''}.{digits}f}"
+    return f"{form(one['value'])} ({form(one['low'])} to {form(one['high'])})".replace("-", "−")
+
+
+def level_tables(rows, per_model, seeds_said, pooled):
+    """档次的四张表（英文，接在对照表后面）。rows：[(名字, 表里的写法)]，图里四种方法的各个种子；per_model：每个模型的数；
+    seeds_said：[(表里的写法, 带档次头的这个种子 CHECK_HOLDS_SCOPE.json 里的 levels.probabilities)]；pooled：check_levels 写的
+    CHECK_LEVELS_SCOPE.json。返回 Markdown。"""
+    lines = ["", "**Whole-hold aspect-ratio change in five levels.** Level of Δ = ln(L/W) at the end of a trap hold minus at its start: "
+             "0, Δ ≤ −0.40 (markedly rounder); 1, −0.40 < Δ ≤ −0.10 (rounder); 2, |Δ| < 0.10 (unchanged); 3, 0.10 ≤ Δ < 0.40 (longer); "
+             "4, Δ ≥ 0.40 (markedly longer).", ""]
+    head = ["Model", "Holds", "Level accuracy (%) ↑", "Always “unchanged” (%)", "Mean level difference ↓", "Reversed (%) ↓",
+            "One step: predicted elongation (%)", "One step: truly elongating (%)"]
+    lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for name, word in rows:
+        one = per_model[name]
+        lines.append("| " + " | ".join([word, str(one["level_holds"]), interval(one["levels"]["level_accuracy"], 1, 100.0),
+                                        f"{100.0 * one['level_unchanged']:.1f}", interval(one["levels"]["level_difference"], 2),
+                                        interval(one["levels"]["reversed"], 1, 100.0), interval(one["says_longer"], 1, 100.0),
+                                        f"{100.0 * one['truly_longer']:.1f}"]) + " |")
+    lines += ["", "Each model rolled forward once on its own predictions over the trap holds of 4+ steps at 2.0–2.75 MHz in the test runs "
+              "(holds in which the model returned no cluster at some step are left out). Level accuracy, share of holds whose predicted level equals "
+              "the true level; always “unchanged”, the same share for always predicting level 2; mean level difference, mean absolute difference "
+              "of the level numbers; reversed, share of holds predicted rounder (levels 0–1) when truly longer (levels 3–4), or the reverse. "
+              "The last two columns are the one-step numbers formerly shown in panel d: share of the one-step test samples with a designed trap "
+              "aimed at the main cluster (2.0–2.75 MHz) that the model predicts as elongating, and the true share. "
+              "In parentheses: 95% bootstrap confidence intervals (test runs resampled).", ""]
+
+    lines += ["**Level probabilities from the level head** (analytic field only + shape network + level head). "
+              f"Each hold is rolled forward {pooled['copies_per_seed']} times per seed with the aspect-ratio change of every step drawn from the "
+              "level head; probability of level j = (n_j + 0.5) / (N + 2.5), n_j of the N completed rollouts ending in level j. Base probabilities: "
+              "the share of each level among the training holds (" + ", ".join(f"{p:.3f}" for p in pooled["base_probabilities"]) + ").", ""]
+    head = ["Model", "Test holds", "Log loss ↓", "Log loss − base ↓", "Brier, at least longer ↓", "Brier − base ↓", "Most-likely-level accuracy (%) ↑"]
+    lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for word, one in seeds_said + [(f"Pooled over the {len(seeds_said)} seeds", dict(pooled, holds_counted=pooled["test_holds_counted"]))]:
+        lines.append("| " + " | ".join([word, str(one["holds_counted"]), interval(one["log_loss"], 3), interval(one["log_loss_minus_base"], 3, sign=True),
+                                        interval(one["brier"], 3), interval(one["brier_minus_base"], 3, sign=True),
+                                        interval(one["most_likely_accuracy"], 1, 100.0)]) + " |")
+    lines.append("| " + " | ".join(["Base probabilities", str(pooled["test_holds_counted"]), f"{pooled['base_log_loss']['value']:.3f}", "—",
+                                    f"{pooled['base_brier']['value']:.3f}", "—", f"{100.0 * pooled['unchanged_accuracy']['value']:.1f} (always “unchanged”)"]) + " |")
+    lines += ["", "Log loss, mean of −ln of the probability given to the true level (five levels); Brier, mean squared difference between the "
+              "probability of levels 3–4 and whether the hold truly ended in levels 3–4. A hold counts if at least half of its rollouts were completed; "
+              f"the pooled row uses the {pooled['test_holds_counted']} test holds counted for every seed. In parentheses: 95% bootstrap confidence "
+              "intervals (test runs resampled).", ""]
+
+    cover = lambda covered, holds, share: f"{covered} of {holds}" + ("" if share is None else f", {interval(share, 1, 100.0)}")
+    loose = pooled["uncalibrated"]
+    lines += ["**Level range.** Levels j whose score max(F(j−1), 1 − F(j)) is at most the threshold, F = cumulative pooled probability. "
+              f"Calibrated: threshold = the {pooled['threshold_rank']}th smallest true-level score of the {pooled['threshold_holds']} validation holds "
+              f"(split conformal, 90%). Uncalibrated: threshold {loose['threshold']:g}.", "",
+              "| Range | Threshold | Test holds covered (%) | Mean levels per range | Validation holds covered | Range only in levels 3–4: holds (truly longer) |",
+              "|---|---|---|---|---|---|",
+              "| " + " | ".join(["Calibrated 90%", f"{pooled['range_threshold']:.3f}", cover(pooled["range_covered_holds"], pooled["test_holds_counted"],
+                                                                               pooled["range_coverage"]),
+                                 interval(pooled["range_levels"], 2), "used for the threshold",
+                                 f"{pooled['range_only_longer']['holds']} ({pooled['range_only_longer']['truly_longer']})"]) + " |",
+              "| " + " | ".join(["Uncalibrated", f"{loose['threshold']:g}", cover(loose["test_covered_holds"], pooled["test_holds_counted"],
+                                                                             pooled["uncalibrated_coverage"]),
+                                 interval(pooled["uncalibrated_levels"], 2), f"{loose['validation_covered_holds']} of {pooled['validation_holds']}",
+                                 f"{loose['only_longer']['holds']} ({loose['only_longer']['truly_longer']})"]) + " |", ""]
+
+    lines += ["**Reliability of the pooled probability of levels 3–4** (holds grouped by the predicted probability).", "",
+              "| Predicted probability | Validation holds | Mean predicted | Observed | Test holds | Mean predicted | Observed |",
+              "|---|---|---|---|---|---|---|"]
+    for val, test in zip(pooled["reliability"]["validation"], pooled["reliability"]["test"]):
+        lines.append(f"| {val['low']:.2f}–{val['high']:.2f} | {val['holds']} | {val['said']:.2f} | {val['actual']:.2f} | "
+                     f"{test['holds']} | {test['said']:.2f} | {test['actual']:.2f} |")
+    return "\n".join(lines) + "\n"
+
+
 def seeds(fig_dir, data_dir, *models_dirs):
     import torch
 
-    from ..model import check, clumps             # 要 PyTorch 的环境：重抽的算法、三段频率、团的 9 个数都用检验程序自己的
+    from ..model import check, check_holds, clumps   # 要 PyTorch 的环境：重抽的算法、三段频率、团的 9 个数、整段的档次都用检验程序自己的
     with np.load(Path(data_dir) / "dataset_main_clump.npz") as made:
         raw = {key: made[key] for key in ("seed", "tone_Hz", "clump", "before", "after", "after_mask", "lost", "split")}
     to_inside = lambda numbers: clumps.to_inside(torch.as_tensor(numbers)).numpy()
@@ -593,8 +671,10 @@ def seeds(fig_dir, data_dir, *models_dirs):
     per_model = {}
     for name, m in models.items():
         share, truly = says_longer(m, check.resample)
-        holds = m["holds"]
+        holds, done = m["holds"], m["hold"]["answered"]
+        levels = check_holds.level_record(m["hold"]["true_change_ln"][done], m["hold"]["model_change_ln"][done], m["hold"]["seed"][done])
         per_model[name] = dict(
+            levels=levels, level_holds=int(done.sum()), level_unchanged=levels["unchanged_accuracy"]["value"],
             seed=m["training"]["config"]["training"]["seed"],
             direction={band: m["check"]["moves"][f"direction_cosine_{band}"] for band in BAND_WORDS},
             sign=m["tag"]["aimed"]["same_side_of_one"], says_longer=share, truly_longer=truly, majority=max(truly, 1.0 - truly),
@@ -619,7 +699,14 @@ def seeds(fig_dir, data_dir, *models_dirs):
     for name in combined:
         numbers["criteria"][name] = dict(base=base_of[name], **criteria(models[name], models[base_of[name]], pairs[name, base_of[name]]))
     numbers["one_step_shape_errors"] = {name: shape_errors(models[name], models[base_of[name]], raw, to_inside) for name in combined}
-    numbers["table"] = shape_table(table_rows, per_model, table_position, pairs, reference)
+    # 档次头：每个种子自己的概率指标（CHECK_HOLDS_SCOPE.json），三个种子合抽的（上一层文件夹的 CHECK_LEVELS_SCOPE.json）
+    heads = sorted((int(d.name[len(LEVEL_STEM):]), d) for root in models_dirs for d in Path(root).glob(LEVEL_STEM + "[0-9]*"))
+    seeds_said = [(f"Analytic field only + shape network + level head, seed {k}",
+                   json.loads((folder / f"CHECK_HOLDS{SCOPE}.json").read_text())["levels"]["probabilities"]) for k, folder in heads]
+    pooled = json.loads((heads[0][1].parent / f"CHECK_LEVELS{SCOPE}.json").read_text())
+    numbers["level_head"] = dict(seeds={name_of(folder): said for (_, folder), (_, said) in zip(heads, seeds_said)}, pooled=pooled)
+    level_rows = [(name, f"{METHODS[k][1]}, seed {per_model[name]['seed']}") for k in every for name in keys[k]]
+    numbers["table"] = shape_table(table_rows, per_model, table_position, pairs, reference) + level_tables(level_rows, per_model, seeds_said, pooled)
 
     # ---- 画图 ----
     style.use_arial()
@@ -660,7 +747,8 @@ def seeds(fig_dir, data_dir, *models_dirs):
     b.set_ylabel(f"Median error (µm) {DOWN}")
     b.legend(handles=[Line2D([], [], label="No-change prediction", **dash)], loc="upper left", borderaxespad=0.2, handlelength=2.2)
     singles = ((c, lambda one: one["sign"], 100.0, f"Accuracy (%) {UP}", "Trap on main cluster, 2.0–2.75 MHz", "majority", "Majority-class prediction"),
-               (d, lambda one: one["says_longer"], 100.0, "Predicted elongation (%)", "Trap on main cluster, 2.0–2.75 MHz", "truly_longer", "Ground truth"),
+               (d, lambda one: one["levels"]["level_accuracy"], 100.0, f"Level accuracy (%) {UP}", "Trap holds of 4+ steps, 2.0–2.75 MHz",
+                "level_unchanged", "Always “unchanged”"),
                (e, lambda one: one["hold_rank"], 1.0, f"Rank correlation {UP}", "Trap holds of 4+ steps, 2.0–2.75 MHz", None, None))
     for ax, take, scale, word, below, line, line_word in singles:
         places, width = group(ax, 0.0, take, every, scale)
@@ -677,7 +765,7 @@ def seeds(fig_dir, data_dir, *models_dirs):
         ax.set_xlabel(below)
         ax.set_ylabel(word)
     for ax, letter, title in zip((a, b, c, d, e), "abcde", ("Displacement direction", "Position", "Sign of aspect-ratio change",
-                                                               "Predicted elongation rate", "Whole-hold shape change")):
+                                                               "Whole-hold aspect-ratio change, 5 levels", "Whole-hold shape change")):
         box = ax.get_position()
         fig.text(box.x0 - 0.062, box.y1 + 0.022, letter, fontsize=8, fontweight="bold", ha="left", va="bottom")
         fig.text(box.x0 - 0.062 + 0.022, box.y1 + 0.022, title, fontsize=7, ha="left", va="bottom")

@@ -8,6 +8,9 @@
   - 方向：179° 和 1° 其实只差 2°，圆的团方向没有意义。按通常的做法换成两个数
     （扁的程度 × cos 2θ，扁的程度 × sin 2θ），扁的程度 = (长 − 宽) / (长 + 宽)；圆的团这两个数自动接近 0。
 换完以后每个泡泡团是 9 个数（INSIDE），网络里面、误差里面用的都是这 9 个数；要给人看时再换回那 8 个数。
+
+形状变化的"幅度"（2026-12-18 起）：一整段（保持段）里长宽比的变化分五档（elongation_level），界线是 LEVEL_EDGES。
+整段的检验、合抽的档次概率和图都调用这一个函数。
 """
 
 import numpy as np
@@ -17,6 +20,17 @@ from scipy.optimize import linear_sum_assignment
 INSIDE = ("along_um", "across_um", "ln_area_um2", "ln_length_um", "ln_width_um", "flat_cos", "flat_sin", "waist", "solidity")
 TERMS = ("position", "area", "length", "width", "direction", "waist", "solidity")  # 一对泡泡团的差别分成这七项
 SHAPE = slice(2, 7)  # INSIDE 里说形状的 5 个数（ln 面积、ln 长、ln 宽、两个朝向数）：形状历史用这 5 个
+LEVEL_EDGES = (0.10, 0.40)  # 五档的界线（ln(长/宽) 的变化）：±0.10 ≈ 1.1 倍（超出不加声时的晃动），±0.40 ≈ 1.5 倍（一眼看得出来）
+LEVELS = 5                  # 档号 0–4：明显变圆、变圆、基本不变、变长、明显变长
+
+
+def elongation_level(delta):
+    """一整段 ln(长/宽) 的变化（数组，Δa = 最后一步结束时的 ln(长/宽) − 第一步开始时的）→ 档号（同形状的整数数组）：
+    0 明显变圆 Δa ≤ −0.40；1 变圆 −0.40 < Δa ≤ −0.10；2 基本不变 −0.10 < Δa < 0.10；3 变长 0.10 ≤ Δa < 0.40；4 明显变长 Δa ≥ 0.40。
+    空值（没有答案）的档号没有意义，由调用的一方挡掉。"""
+    delta = np.asarray(delta)
+    small, large = LEVEL_EDGES
+    return 2 + (delta >= small).astype(int) + (delta >= large) - (delta <= -small) - (delta <= -large)
 
 
 def to_inside(numbers):

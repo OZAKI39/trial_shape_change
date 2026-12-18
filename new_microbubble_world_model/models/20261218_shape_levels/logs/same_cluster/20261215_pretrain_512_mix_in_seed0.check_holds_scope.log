@@ -1,0 +1,135 @@
+{
+ "data_dir": "/workspace/new_microbubble_world_model/data/20261215_pretrain_512",
+ "scope": {
+  "largest_fraction_min": 0.5
+ },
+ "min_steps": 4,
+ "holds": 46,
+ "runs": 27,
+ "without_an_answer": 4,
+ "steps_per_hold": {
+  "least": 4,
+  "most": 12
+ },
+ "all_holds": {
+  "truly_longer": 0.6739130434782609,
+  "no_change_error_ln": 0.1326756477355957
+ },
+ "bootstraps": 300,
+ "rank_correlation": {
+  "value": 0.04853739567296005,
+  "low": -0.23506626859837748,
+  "high": 0.3162583338718952
+ },
+ "error_ln": {
+  "value": 0.1677868366241455,
+  "low": 0.127274751663208,
+  "high": 0.27489638328552246
+ },
+ "no_change_error_ln": {
+  "value": 0.1326756477355957,
+  "low": 0.08115410804748535,
+  "high": 0.2109367847442627
+ },
+ "same_side": {
+  "value": 0.35714285714285715,
+  "low": 0.1974390243902439,
+  "high": 0.5
+ },
+ "truly_longer": {
+  "value": 0.6666666666666666,
+  "low": 0.5263157894736842,
+  "high": 0.8140692640692639
+ },
+ "says_longer": {
+  "value": 0.023809523809523808,
+  "low": 0.0,
+  "high": 0.07692307692307693
+ },
+ "end_position_error_um": {
+  "value": 31.21885757666591,
+  "low": 24.450525264770146,
+  "high": 54.054412434983014
+ },
+ "by_kind": {
+  "line": {
+   "holds": 11,
+   "with_an_answer": 10,
+   "true_change_ln_median": 0.10679471492767334,
+   "model_change_ln_median": -0.09220945835113525
+  },
+  "cross": {
+   "holds": 15,
+   "with_an_answer": 14,
+   "true_change_ln_median": 0.18059730529785156,
+   "model_change_ln_median": -0.09621787071228027
+  },
+  "point": {
+   "holds": 20,
+   "with_an_answer": 18,
+   "true_change_ln_median": 0.0008188486099243164,
+   "model_change_ln_median": -0.06153154373168945
+  }
+ },
+ "levels": {
+  "edges": [
+   0.1,
+   0.4
+  ],
+  "holds_by_level": {
+   "train": [
+    27,
+    61,
+    118,
+    77,
+    46
+   ],
+   "validation": [
+    5,
+    10,
+    12,
+    11,
+    14
+   ],
+   "test": [
+    3,
+    5,
+    20,
+    11,
+    7
+   ]
+  },
+  "base_probabilities": [
+   0.08206686930091185,
+   0.18541033434650456,
+   0.3586626139817629,
+   0.23404255319148937,
+   0.1398176291793313
+  ],
+  "level_accuracy": {
+   "value": 0.40476190476190477,
+   "low": 0.27194444444444443,
+   "high": 0.5442207792207792
+  },
+  "level_difference": {
+   "value": 0.9761904761904762,
+   "low": 0.6790494166094715,
+   "high": 1.259642857142857
+  },
+  "reversed": {
+   "value": 0.16666666666666666,
+   "low": 0.05,
+   "high": 0.28234392419175025
+  },
+  "unchanged_accuracy": {
+   "value": 0.42857142857142855,
+   "low": 0.2891666666666667,
+   "high": 0.5924005681818181
+  },
+  "unchanged_difference": {
+   "value": 0.8095238095238095,
+   "low": 0.5576130319148936,
+   "high": 1.0244345238095236
+  }
+ }
+}

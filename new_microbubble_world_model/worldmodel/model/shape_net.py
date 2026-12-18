@@ -27,6 +27,9 @@ TRAINING.json（每一遍的训练和验证误差、留下的是第几遍、样�
     3. 大模型照常作答；按 net.answered 的读法它正好答了一个格子时，这个格子的 5 个形状数（clumps.SHAPE）换成第 2 步的结果；
        答了 0 个或不止 1 个格子时不换。位置、腰、实心度、"有没有团"、混进来、"还在不在"、reference 都是大模型的原样。
     连着往后推（check.own_main_start）拿到的是换过形状的答案，下一步小网络就从它出发。
+组合模型可以再接一个档次头（2026-12-18 起，level_head.py；模型文件夹里有 level_head.pt 时 load_model 接上）：小网络一个参数都不动，
+    档次头读小网络第二层的数，多给一项 aspect_bins（这一步长宽比变化的分布）；打开 draw_aspect 时，连推的每一步从这个分布里抽
+    长宽比的变化（见 WithShapeNet）。
 """
 
 import copy
@@ -87,17 +90,28 @@ class ShapeNet(nn.Module):
         self.register_buffer("in_std", torch.ones(len(INPUTS)))
         self.register_buffer("out_std", torch.ones(len(OUTPUTS)))
 
+    def features(self, inputs):
+        """输入（批 × 15，原样）→ 第二层 GELU 之后的数（批 × width）：最后一层看到的就是它们，档次头（level_head.py）也读它们。"""
+        return self.net[:-1]((inputs - self.in_mean) / self.in_std)
+
     def forward(self, inputs):
         """输入（批 × 15，原样）→ 网络答的变化（批 × 5，除以输出的标准差以后的值；乘 out_std 就是原样的单位）。"""
-        return self.net((inputs - self.in_mean) / self.in_std)
+        return self.net[-1](self.features(inputs))
 
 
 class WithShapeNet(nn.Module):
-    """组合模型：大模型（ResponseModel，带声场公式层）+ 形状小网络，见本文件开头。"""
+    """组合模型：大模型（ResponseModel，带声场公式层）+ 形状小网络，见本文件开头。
+    levels：档次头（level_head.LevelHead，2026-12-18 起；没有就是 None）。有它时小网络第二层的数只算一次，交给小网络的最后一层，
+    也交给档次头；输出多一项 aspect_bins（批 × 箱数）：主要的团（或裂开后最大的那块）这一步长宽比的变化 Δa = Δln 长 − Δln 宽
+    落在各箱的概率。别的各项算法不变。
+    draw_aspect：抽样的开关，默认 None（关）。设成一个 torch.Generator 就打开（只在有档次头时起作用）：这一步的 Δa 不用小网络的答案，
+    从 aspect_bins 里抽（LevelHead.draw，随机数取自这个 Generator，结果可以重现）；大小的变化 Δs = (Δln 长 + Δln 宽) ÷ 2 仍用小网络的，
+    换回 Δln 长 = Δs + Δa ÷ 2、Δln 宽 = Δs − Δa ÷ 2 再交给 apply。关着时输出和没有档次头时逐位相同。"""
 
-    def __init__(self, base, shape):
+    def __init__(self, base, shape, levels=None):
         super().__init__()
-        self.base, self.shape = base, shape
+        self.base, self.shape, self.levels = base, shape, levels
+        self.draw_aspect = None
 
     def forward(self, batch):
         inside, there = batch["before_inside"], batch["before_mask"]
@@ -105,19 +119,28 @@ class WithShapeNet(nn.Module):
         out = self.base(dict(batch, field=raw, field_place=inside[..., :2]))
         frequency, _ = plate_drive(batch["knobs"], self.base.tone_scale_Hz)
         inputs, n = seen(self.base.field, raw[:, 0], frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[:, 0], batch["wall"])
-        after = apply(inside[:, 0], self.shape(inputs) * self.shape.out_std, n)
+        hidden = self.shape.features(inputs)
+        step, extra = self.shape.net[-1](hidden) * self.shape.out_std, {}
+        if self.levels is not None:
+            extra["aspect_bins"] = self.levels(hidden).softmax(-1)
+            if self.draw_aspect is not None:
+                size, aspect = (step[:, 0] + step[:, 1]) / 2, self.levels.draw(extra["aspect_bins"], self.draw_aspect)
+                step = torch.cat([(size + aspect / 2)[:, None], (size - aspect / 2)[:, None], step[:, 2:]], dim=-1)
+        after = apply(inside[:, 0], step, n)
         present, _ = answered(out)
         one = torch.nonzero(present.sum(1) == 1)[:, 0]
         slot = present[one].float().argmax(1)
         shaped = out["inside"].clone()
         shaped[one, slot, clumps.SHAPE] = after[one, clumps.SHAPE]
-        return dict(out, inside=shaped)
+        return dict(out, inside=shaped, **extra)
 
 
 def load_model(model_dir):
     """读一个模型文件夹 → (模型（eval 状态）, 配置, 音调表)。三个检验程序（以后的规划器也）都用它。
     文件夹里有 shape_net.pt 时是组合模型：按 BASE.json 读出大模型、包上小网络，配置和音调表是大模型的；
-    没有就是一个 ResponseModel（model.pt），和以前一样。"""
+    另有 level_head.pt 时（2026-12-18 起）再接上档次头（模型的 levels；头的配置在 levels.config 里）：它存的五档界线要和
+    clumps.LEVEL_EDGES 相同，不同就报错。没有 shape_net.pt 就是一个 ResponseModel（model.pt），和以前一样。"""
+    from .level_head import LevelHead             # level_head 要用本文件里的东西，所以在这里才读进来
     model_dir = Path(model_dir)
     combined = (model_dir / "shape_net.pt").exists()
     base_dir = HERE / json.loads((model_dir / "BASE.json").read_text())["base_dir"] if combined else model_dir
@@ -126,11 +149,33 @@ def load_model(model_dir):
     model.load_state_dict(saved["state"])
     if combined:
         made = torch.load(model_dir / "shape_net.pt", weights_only=True)
-        shape = ShapeNet(made["config"]["network"]["width"])
+        width = made["config"]["network"]["width"]
+        shape = ShapeNet(width)
         shape.load_state_dict(made["state"])
-        model = WithShapeNet(model, shape)
+        levels = None
+        if (model_dir / "level_head.pt").exists():
+            head = torch.load(model_dir / "level_head.pt", weights_only=True)
+            if tuple(head["config"]["levels"]["edges"]) != clumps.LEVEL_EDGES:
+                raise ValueError(f"{model_dir / 'level_head.pt'} 存的五档界线 {head['config']['levels']['edges']} 和 clumps.LEVEL_EDGES {clumps.LEVEL_EDGES} 不同")
+            levels = LevelHead(head["config"], width)
+            levels.load_state_dict(head["state"])
+        model = WithShapeNet(model, shape, levels)
     model.eval()
     return model, saved["config"], saved["tones_Hz"]
+
+
+def training_samples(data_dir, base, scope):
+    """小网络（和档次头，level_head.py）用的样本：主要的团一步以后还在（after_mask 的第 0 个为真、lost 为假）、在范围 scope 之内的样本。
+    base：配的大模型存的配置（声场公式层的设置、样本文件、分法）。返回 dict：inputs（样本 × 15，顺序同 INPUTS）、target（真实的一步变化，
+    样本 × 5，顺序同 OUTPUTS）、rows（{"train" / "validation" / "test": 这些样本的序号}）。"""
+    loaded = data.load(data_dir, dict(base, data=dict(base["data"], scope=scope)))
+    x, raw = loaded["x"], loaded["data"]
+    kept = x["after_mask"][:, 0].numpy() & ~raw["lost"]          # 主要的团一步以后还在
+    rows = {name: torch.as_tensor(r[kept[r]]) for name, r in loaded["rows"].items()}
+    frequency, _ = plate_drive(x["knobs"], base["features"]["tone_scale_Hz"])
+    inputs, n = seen(LocalField(base["features"]["local_field"]), x["field"][:, 0], frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
+                     x["before_inside"][:, 0], x["wall"])
+    return dict(inputs=inputs, target=change(x["before_inside"][:, 0], x["after_inside"][:, 0], n), rows=rows)
 
 
 def main(config_file, data_dir, base_dir, out_dir):
@@ -142,14 +187,8 @@ def main(config_file, data_dir, base_dir, out_dir):
     torch.manual_seed(t["seed"])
     started = time.time()
     base = torch.load(Path(base_dir) / "model.pt", weights_only=True)["config"]
-    loaded = data.load(data_dir, dict(base, data=dict(base["data"], scope=cfg["data"]["scope"])))
-    x, raw = loaded["x"], loaded["data"]
-    kept = x["after_mask"][:, 0].numpy() & ~raw["lost"]          # 主要的团一步以后还在
-    rows = {name: torch.as_tensor(r[kept[r]]) for name, r in loaded["rows"].items()}
-    frequency, _ = plate_drive(x["knobs"], base["features"]["tone_scale_Hz"])
-    inputs, n = seen(LocalField(base["features"]["local_field"]), x["field"][:, 0], frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
-                     x["before_inside"][:, 0], x["wall"])
-    target = change(x["before_inside"][:, 0], x["after_inside"][:, 0], n)
+    made = training_samples(data_dir, base, cfg["data"]["scope"])
+    inputs, target, rows = made["inputs"], made["target"], made["rows"]
     net = ShapeNet(cfg["network"]["width"])
     train_in, train_out = inputs[rows["train"]], target[rows["train"]]
     net.in_mean.copy_(train_in.mean(0))
