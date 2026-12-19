@@ -359,7 +359,7 @@ OUT_DIR/
     resume.pkl、resume_frames/   只在没跑完的运行里有：走完的最后一步的存档，和到那一步为止的粒子位置、相机画面；跑完就删掉
     ERROR.txt、STOP  成批跑时看护的主程序留下的（第 48 节）：算这条运行的子进程出过什么事（每件事一行）；STOP = 这条运行卡住过，被停下了
   logs/run_<种子>.log    成批跑时每条运行的输出（摘要、出错信息、出事时的调用栈）
-  prefix/run_<种子>/     读档分叉（第 48 节）时把原来的运行重算到分叉那一步留下的存档：start.npz、resume.pkl、resume_frames/、parts/、PREFIX.json
+  prefix/run_<种子>/     读档分叉（第 48 节）时把原来的运行重算到分叉那一步留下的存档：start.npz、resume.pkl、resume_frames/、parts/、PREFIX.json；分叉都算完以后存档可以删（12-19 那一批已删，留着 start.npz 和 PREFIX.json）
   dataset.npz        所有运行的样本拼在一起，一行一条样本
   DATASET.json       统计和每条运行的一行摘要
   dataset_main_clump.npz    "主要的团 + 近邻"的样本（generate retake 写的），一行 = 一步里的一个主要的团
@@ -6899,7 +6899,7 @@ Each cell: the model's value; in parentheses, the paired difference from Analyti
 - **看护没有出过手**：没有一条运行写 `ERROR.txt` 或 `STOP`，没有重启的。
 - **汇总**：`collect`、`retake` 7 秒。1368 个分叉都走完了（`runs_by_end.all_steps` = 1368），样本 8208 条（每个分叉 6 步）。
 - **种子 919 的那一条，我手动把它的存档时间刷新了一次。** 这条运行 12-18 算的时候第 9 步用了 2103 秒，超过 1800 秒的时限；照这样它的 `prefix` 会被看护停下，这个起点的 15 个分叉就都算不成。所以它算到那一步的时候，我在 16:06:48 UTC 对它的存档 `resume.pkl` 执行了一次 `touch`（机器上记在 `manual_actions.log`，日志里有），让看护从这一刻重新计时。事后看这一次用不着：这条 `prefix` 21 步一共只用了 1665 秒，没有哪一步超过时限。我的猜测：12-18 那一步慢，是当时 24 条大的运行挤在一起算；这一次它是最后一条，别的核都闲着。1800 秒对最大的那几条运行偏紧：12-18 那一步是正常算完的，照现在的时限会被当成卡死停下。时限的数没有改。
-- **`prefix` 的存档还留在机器上**（`data/20261219_fork_test/prefix/`，5.9 GB），没有下载到笔记本，也不进同步。分叉都算完了，再用不着；删不删等用户定。
+- **`prefix` 的存档算完以后删了。** 92 条的存档（`data/20261219_fork_test/prefix/` 里每条的 `resume.pkl`、`resume_frames/`、`parts/`，一共 4033 个文件、5.9 GB）只在机器上放过，没有下载到笔记本，也不进同步。分叉都算完以后再用不着，用户同意以后在 12-19 20:55:54 UTC 删掉，机器的数据盘空出 6 GB（删了哪些，一行一个记在 `data/20261219_run_logs/batch/prefix_archives_deleted.log`）。每条的 `PREFIX.json` 和 `start.npz` 留着，机器上和笔记本上的相同。以后要从这些起点再分叉，得先用 `generate prefix` 把要用的那几条重算出来（92 条全算是 3.6 核时）；`forks` 看到 `PREFIX.json` 会当成已经算过而跳过这一步。
 
 ### 判据一：“原样”的分叉和原来那条运行比（`figures/20261219_fork_test/FORK_SAME.json`）
 
@@ -7070,10 +7070,10 @@ Each cell: the model's value; in parentheses, the paired difference from Analyti
 
 ### 文件在哪里
 
-- `data/20261219_fork_test/`：起点和候选的清单 `FORK_STATES.json`；`runs/`（1368 个分叉，一个分叉一个文件夹 `run_<分叉的编号>`，里面的文件同普通的运行）；`prefix/`（92 条重算到分叉那一步的运行，笔记本上只有 `PREFIX.json` 和 `start.npz`，存档在机器上）；`logs/`（每条 `prefix`、每个分叉的输出）；汇总的 `DATASET.json`、`DATASET_MAIN_CLUMP.json`、`dataset.npz`、`dataset_main_clump.npz`。机器上和笔记本上各一份。
+- `data/20261219_fork_test/`：起点和候选的清单 `FORK_STATES.json`；`runs/`（1368 个分叉，一个分叉一个文件夹 `run_<分叉的编号>`，里面的文件同普通的运行）；`prefix/`（92 条重算到分叉那一步的运行，每条留着 `PREFIX.json` 和 `start.npz`；存档只在机器上放过，分叉算完以后已删）；`logs/`（每条 `prefix`、每个分叉的输出）；汇总的 `DATASET.json`、`DATASET_MAIN_CLUMP.json`、`dataset.npz`、`dataset_main_clump.npz`。机器上和笔记本上各一份。
 - `figures/20261219_fork_test/`：判据一 `FORK_SAME.json`；判据二到四和只报告的数 `FORK_TEST.json`，每个起点 × 每个候选的数 `FORK_TEST.npz`，每一步的连推 `FORK_PATHS.npz`；三张图和 `FORK_CASES.json`。
 - `figures/20261219_fork_test_cases/`：七段例子动画（mp4，每段最后一刻的 PNG、PDF）和 `TEST_CASES.json`。
 - `models/20261219_fork_test/`：`field_no_plates_shape_levels_seed0/`（指向默认模型种子 0 的链接，和它在分叉样本上的一步检验 `CHECK.json`、`PREDICTIONS.npz`），`run_fork_cases.sh`，`logs/`。
 - `models/20261218_held_steps/learning_curve/`：带验证段的成对比较 `COMPARE_HOLDS_runs100_to_200_with_validation.json`；六个小网络文件夹里重跑的 `CHECK_HOLDS_SCOPE.json`、`.npz`。
-- `data/20261219_run_scripts/`：机器上跑的脚本和核对用的小程序。`data/20261219_run_logs/`：`checks/`（改动 1 的三项核对）、`trial/`（一个起点的试跑）、`batch/`（成批跑、汇总、判据一、三遍被停掉的打分和调试器下面跑完的那一遍、查“浮点异常”的两遍、顺带的改动的日志）。日志里机器的用户名换成了 `<user>`。
-- 这一节的代码、配置、起点和候选的清单、汇总的数据集、每个分叉的记录、旋钮和样本（图和例子动画画到的 36 个分叉别的文件也带）、92 个 `PREFIX.json`、脚本和日志、判据和结果的 JSON、三张图的 PNG、七段例子动画（mp4 和最后一刻的 PNG）、`TEST_CASES.json`、带验证段的成对比较，12-19 同步到了 GitHub（`OZAKI39/trial_shape_change`；重跑的六个 `CHECK_HOLDS_SCOPE.json` 和仓库里已有的完全相同）。不带的：`prefix` 的存档（只在机器上）；其余分叉的起始状态、粒子位置和跟踪结果（约 0.65 GB，照 `fork_batch.sh` 能重算）；`.npz` 的结果文件（`FORK_TEST.npz`、`FORK_PATHS.npz`、`PREDICTIONS.npz`、`CHECK_HOLDS_SCOPE.npz`，能由模型参数和样本重算）；图的 `.pdf`。
+- `data/20261219_run_scripts/`：机器上跑的脚本和核对用的小程序。`data/20261219_run_logs/`：`checks/`（改动 1 的三项核对）、`trial/`（一个起点的试跑）、`batch/`（成批跑、汇总、判据一、三遍被停掉的打分和调试器下面跑完的那一遍、查“浮点异常”的两遍、顺带的改动的日志，和删 `prefix` 存档的清单）。日志里机器的用户名换成了 `<user>`。
+- 这一节的代码、配置、起点和候选的清单、汇总的数据集、每个分叉的记录、旋钮和样本（图和例子动画画到的 36 个分叉别的文件也带）、92 个 `PREFIX.json`、脚本和日志、判据和结果的 JSON、三张图的 PNG、七段例子动画（mp4 和最后一刻的 PNG）、`TEST_CASES.json`、带验证段的成对比较，12-19 同步到了 GitHub（`OZAKI39/trial_shape_change`；重跑的六个 `CHECK_HOLDS_SCOPE.json` 和仓库里已有的完全相同）。不带的：`prefix` 的存档（只在机器上放过，已删）；其余分叉的起始状态、粒子位置和跟踪结果（约 0.65 GB，照 `fork_batch.sh` 能重算）；`.npz` 的结果文件（`FORK_TEST.npz`、`FORK_PATHS.npz`、`PREDICTIONS.npz`、`CHECK_HOLDS_SCOPE.npz`，能由模型参数和样本重算）；图的 `.pdf`。
