@@ -1,0 +1,36 @@
+{
+ "states": 1,
+ "positions_identical": 1,
+ "largest_difference_um": 0.0,
+ "main_agrees": 1,
+ "main_agrees_share": 1.0,
+ "tolerance": {
+  "position_um": 1.0,
+  "change_ln": 0.02,
+  "share": 0.9
+ },
+ "states_with_different_samples_before_the_last_step": 0,
+ "states_with_different_samples_at_the_last_step": 0,
+ "passed": true,
+ "per_state": [
+  {
+   "state": 0,
+   "seed": 1519,
+   "step": 14,
+   "frames": [
+    101,
+    101
+   ],
+   "identical": true,
+   "main_steps": [
+    6,
+    6
+   ],
+   "main_end_apart_um": 0.0,
+   "main_change_apart_ln": 0.0,
+   "main_agrees": true,
+   "steps_with_different_samples": 0,
+   "last_step_samples_differ": false
+  }
+ ]
+}

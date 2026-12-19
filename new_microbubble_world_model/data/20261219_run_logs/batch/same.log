@@ -1,0 +1,17 @@
+/workspace/new_microbubble_world_model/worldmodel/planner/fork_test.py:378: RuntimeWarning: invalid value encountered in scalar divide
+  ratio = lambda numbers: np.log(numbers[3] / numbers[4])
+{
+ "states": 24,
+ "positions_identical": 24,
+ "largest_difference_um": 0.0,
+ "main_agrees": 23,
+ "main_agrees_share": 0.9583333333333334,
+ "tolerance": {
+  "position_um": 1.0,
+  "change_ln": 0.02,
+  "share": 0.9
+ },
+ "states_with_different_samples_before_the_last_step": 0,
+ "states_with_different_samples_at_the_last_step": 4,
+ "passed": true
+}

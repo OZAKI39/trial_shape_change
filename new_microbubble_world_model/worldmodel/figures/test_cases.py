@@ -2,7 +2,7 @@
 汇报用，图上的字是英文（泡泡团写 cluster，音调写 Frequency）。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境；不需要 PyTorch）：
-    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | SEED ...]
+    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | forks TEST_DIR | SEED ...]
 MODEL_DIR 里要有 worldmodel.model.check 写的 PREDICTIONS.npz（"主要的团 + 近邻"的模型）；SEED 要是测试运行。
 每条运行写 OUT_DIR/test_case_run_XXXXXX.mp4 和最后一刻的 .png、.pdf，另写 OUT_DIR/TEST_CASES.json
 （挑的是哪几条、按什么规则、每条运行每一步的数）。只给一部分 SEED 重做时，TEST_CASES.json 里别的运行的记录留着不动。
@@ -48,6 +48,16 @@ HOLD_PATHS_SCOPE.npz（每一步以后的连推）。只看三个种子都算进
     一条运行只挑一段。每段一个动画 test_case_run_XXXXXX_steps_AA-BB.mp4（第 AA 到 BB 步，从 1 数）：只放这一段的几步，跟着的团就是
     这一段声阱对着的团（各步样本里的主要的团），版面下面多一行 e（level_row）。另画 OUT_DIR/fig_level_holds（level_figure），
     全部保持段的数和挑法记在 TEST_CASES.json 的 selection 里。
+
+写 forks TEST_DIR 时（2026-12-19 起）画分叉检验的例子（fork_holds、pick_by_forks）。DATA_DIR = 分叉的那一批，MODEL_DIR 里的 PREDICTIONS.npz 是
+模型在分叉的样本上的一步检验，TEST_DIR 里是 planner/fork_test.py score 写的 FORK_TEST.json、FORK_TEST.npz、FORK_PATHS.npz。一个例子 = 一个起点上
+模型挑中的那个候选的分叉，放它保持的那几步（第 AA 到 BB 步），版面同按档次挑的例子；真实的保持段中途断了的（团没了，或者不在面积
+最大的几个团里了），断了以后的步照样放，只是没有跟着的团。挑法：
+    变形   模型为“变长”“变圆”挑中的候选里，成了的（挑中的候选真实里成功）取真实的整段变化朝目标方向最大的，没成的取模型说的整段变化
+           朝目标方向最大的（模型最有把握却没成；先在撑到最后一步的里面取，一段都没有才取没撑到的）；两类各取“变长”FORK_EACH[0] 段、
+           “变圆”FORK_EACH[1] 段
+    搬运   模型挑中、撑到最后一步的候选里，第 1 步真实位移朝目标方向走的距离最接近中位数的一段（典型的）、最少的一段
+    一条原来的运行（一个起点）只出一段。动画叫 fork_case_run_<原来的种子>_steps_AA-BB_candidate_CC.mp4，挑法和每段的数记在 TEST_CASES.json 的 selection 里。
 
 版面（上面一行 a、b，下面一行 c、d，两行之间留一条空白）：
     a  整幅相机画面的范围。底色 = 这一步的声压幅值（粒子起始那一层高度上，只画通道里面；和生成器用的是同一个算法），
@@ -129,6 +139,7 @@ PROCESSES = 6                    # 最多几个进程同时画
 RATIO_CLEAR = 0.05               # 一步里长宽比的对数变了这么多以上（约 5 %）算形状明显变了的一步
 CLEAR_STEPS = 10                 # 按答得可靠不可靠挑时，形状明显变了的步不少于这么多（一条运行的三分之一）的运行才拿来挑
 EACH = 3                         # 可靠的、不可靠的各挑几条
+FORK_EACH = (2, 1)               # 分叉检验的例子：成了的、没成的各挑几段“变长”的、几段“变圆”的
 RELIABLE, UNRELIABLE = "#009E73", "#CC79A7"   # fig_case_selection 里挑中的两类运行的颜色
 DIRECTION_WORDS = "Move direction: cosine (mean over steps)"        # fig_case_selection 的横轴
 SHAPE_WORDS = "Shape change: rank correlation\n(over steps)"       # fig_case_selection 的纵轴
@@ -139,7 +150,7 @@ PRESSURE_TOP_KPA = 30.0          # 声压底色的上端：生成器里竖通道
 FIELD_GRID = (321, 181)          # 声压底色算在多少个点上（沿 × 横）
 USUAL_PERCENTILE = 75            # b 平时的半边长取各步需要的半边长的第几百分位
 VIEW_BAR_UM = 200                # a 的比例尺
-ZOOM_BARS_UM = (200, 100, 50, 20)  # b 的比例尺：取不超过半边长一半的最长的一个
+ZOOM_BARS_UM = (200, 100, 50, 20, 10, 5)  # b 的比例尺：取不超过半边长一半的最长的一个（半边长最小 10 微米，见 windows）
 STEP_WORDS = dict(ACTION_WORDS, random="Random step")  # c 下面写的这一步是哪一类动作
 HOLD_ROW_IN = 1.875              # 按档次挑的例子动画下面多出来的一行（e）有多高（英寸；正好 500 个像素，画面的高还是偶数个像素）
 LEVEL_NAMES = ("Much rounder", "Rounder", "About the same", "Longer", "Much longer")   # 五档（档号 0–4）在图里的写法
@@ -280,6 +291,80 @@ def pick_by_levels(holds):
                 picked.append(dict(one, kind=kind, how=f"{kind}: {how} ({len(pool)} holds to choose from, one hold per run)"))
                 runs.add(one["seed"])
     return picked, table
+
+
+def fork_holds(data, model_dir, test_dir):
+    """分叉检验里每个分叉的保持段，一段一个 dict，各项同 level_holds（true_level：没撑到最后一步的是 −1；rows 里没有真实样本的步是 −1），
+    另有 state、candidate、origin（原来那条运行的种子）、survived、true_change_ln、model_change_ln（三个种子的平均）、
+    move_first_um（第 1 步真实的位移：沿、横）、movie（动画的文件名）。没有保持段的分叉不在里面。"""
+    test_dir = Path(test_dir)
+    made, paths = np.load(test_dir / "FORK_TEST.npz"), np.load(test_dir / "FORK_PATHS.npz")
+    record = json.loads((test_dir / "FORK_TEST.json").read_text())
+    mine = list(paths["seeds"]).index(json.loads((Path(model_dir) / "TRAINING.json").read_text())["config"]["training"]["seed"])
+    found = []
+    for s, c in zip(*np.nonzero(paths["rows"][:, :, 0] >= 0)):
+        rows = paths["rows"][s, c]
+        first = int(data["step"][rows[0]])
+        steps = list(range(first, first + len(rows)))
+        candidate = int(made["candidates"][c])
+        found.append(dict(hold=len(found), run=int(data["seed"][rows[0]]), steps=steps, rows=rows, probabilities=made["probabilities"][s, c],
+                          range=made["in_range"][s, c], true_level=int(made["true_level"][s, c]) if made["survived"][s, c] else -1,
+                          counted=bool(made["counted"][s, c]), true_path=paths["true_path"][s, c], model_path=paths["model_path"][mine, s, c],
+                          draws=paths["draw_path"][:, s, c].reshape(-1, len(rows)), edges=tuple(record["level_edges"]), state=int(s), candidate=candidate,
+                          origin=int(made["seed"][s]), survived=bool(made["survived"][s, c]), true_change_ln=float(made["true_change_ln"][s, c]),
+                          model_change_ln=float(made["model_change_ln"][s, c]), move_first_um=made["true_move_first_um"][s, c],
+                          movie=f"fork_case_run_{int(made['seed'][s]):06d}_steps_{first + 1:02d}-{first + len(rows):02d}_candidate_{candidate:02d}.mp4"))
+    return found
+
+
+def pick_by_forks(holds, test_dir):
+    """分叉检验的例子怎么挑（规则见本文件开头）。返回（挑中的 [dict]：seed = 分叉的编号、hold、kind、how 和这一段的数；模型挑中的全部段的表 [dict]）。"""
+    made = np.load(Path(test_dir) / "FORK_TEST.npz")
+    record = json.loads((Path(test_dir) / "FORK_TEST.json").read_text())
+    edge, test = record["level_edges"][0], record["config"]["test"]
+    at = {(one["state"], one["candidate"]): one for one in holds}
+    listed = lambda one: None if np.isnan(one) else float(one)
+    table = []
+    for goal, sign, picks in (("longer", 1.0, made["pick_longer"]), ("rounder", -1.0, made["pick_rounder"])):
+        for s, candidate in enumerate(picks):
+            one = at.get((s, int(candidate)))
+            if one is None or (goal == "rounder" and not made["long"][s]):
+                continue
+            success = one["survived"] and sign * one["true_change_ln"] >= edge
+            table.append(dict(hold=one["hold"], seed=one["run"], origin=one["origin"], state=s, candidate=one["candidate"], goal=goal, success=bool(success),
+                              first_step=one["steps"][0] + 1, last_step=one["steps"][-1] + 1, survived=one["survived"],
+                              true_change_ln=listed(one["true_change_ln"]), model_change_ln=listed(one["model_change_ln"]),
+                              order=sign * (one["true_change_ln"] if success else one["model_change_ln"])))
+    aims = np.array([[0.0, 1.0], [1.0, 0.0], [0.0, -1.0], [-1.0, 0.0]])        # 四个目标方向（沿、横），顺序同 planner/fork_test.py 的 AIMS
+    for s, row in enumerate(made["pick_move"]):
+        for direction, candidate in enumerate(row):
+            one = at.get((s, int(candidate)))
+            if one is not None and np.isfinite(one["move_first_um"]).all():
+                table.append(dict(hold=one["hold"], seed=one["run"], origin=one["origin"], state=s, candidate=one["candidate"], goal="move",
+                                  target_direction=("across +", "along +", "across -", "along -")[direction], first_step=one["steps"][0] + 1,
+                                  last_step=one["steps"][-1] + 1, survived=one["survived"], toward_target_first_step_um=float(one["move_first_um"] @ aims[direction]),
+                                  picked_the_candidate_aimed_that_way=bool(int(candidate) == test["move_candidates"][direction])))
+    pools = [(f"picked to make the cluster {goal} and it worked", [t for t in table if t["goal"] == goal and t["success"]], count,
+              f"model's pick for '{goal}' succeeded in the simulator; largest true change toward the goal")
+             for goal, count in zip(("longer", "rounder"), FORK_EACH)]
+    for goal, count in zip(("longer", "rounder"), FORK_EACH):
+        missed = [t for t in table if t["goal"] == goal and not t["success"]]
+        pools.append((f"picked to make the cluster {goal} and it did not work", [t for t in missed if t["survived"]] or missed, count,
+                      f"model's pick for '{goal}' did not succeed in the simulator (holds kept all steps first); largest change toward the goal according to the model"))
+    moves = [t for t in table if t["goal"] == "move" and t["survived"]]
+    middle = float(np.median([t["toward_target_first_step_um"] for t in moves]))
+    pools += [("picked to move the cluster: a typical first step", [dict(t, order=-abs(t["toward_target_first_step_um"] - middle)) for t in moves], 1,
+               f"model's pick for a target direction, kept all steps; first-step move toward the target closest to the median ({middle:.1f} um)"),
+              ("picked to move the cluster: least toward the target", [dict(t, order=-t["toward_target_first_step_um"]) for t in moves], 1,
+               "model's pick for a target direction, kept all steps; smallest first-step move toward the target")]
+    picked, origins = [], set()
+    for kind, pool, count, how in pools:
+        for one in sorted(pool, key=lambda t: -t["order"]):
+            if one["origin"] not in origins and sum(p["kind"] == kind for p in picked) < count:
+                picked.append(dict({key: value for key, value in one.items() if key != "order"}, kind=kind,
+                                   how=f"{how} ({len(pool)} to choose from, one hold per start state)"))
+                origins.add(one["origin"])
+    return picked, [{key: value for key, value in one.items() if key != "order"} for one in table]
 
 
 def level_figure(table, picked, edges, out_dir):
@@ -580,7 +665,7 @@ def level_row(place, over, hold, times, per, curves, right):
     for j in range(len(LEVEL_NAMES)):
         ax_bars.barh(j, hold["probabilities"][j], height=0.7, color=PREDICTION, alpha=IN_RANGE if hold["range"][j] else OUTSIDE_RANGE, lw=0, zorder=2)
     level = hold["true_level"]
-    truth = ax_bars.add_patch(Rectangle((0, level - 0.46), 1.0, 0.92, fill=False, edgecolor=MAIN, lw=1.3, zorder=3, clip_on=False))
+    truth = ax_bars.add_patch(Rectangle((0, level - 0.46), 1.0, 0.92, fill=False, edgecolor=MAIN, lw=1.3, zorder=3, clip_on=False))   # level = −1（分叉没撑到最后一步）时不显示
     ax_bars.set_xlim(0, 1)
     ax_bars.set_ylim(-0.5, len(LEVEL_NAMES) - 0.5)
     ax_bars.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
@@ -613,7 +698,7 @@ def level_row(place, over, hold, times, per, curves, right):
         reach = at[-1] + 0.05 * (at[-1] - at[0]) if finished else moment   # 放完了：最后一个点整个露出来
         camera.set_clip_box(TransformedBbox(Bbox([[at[0] - 1.0, -0.05], [reach, 1.05]]), ax_fan.get_xaxis_transform()))
         cursor.set_xdata([moment, moment])
-        truth.set_visible(finished)
+        truth.set_visible(finished and level >= 0)
 
     return show
 
@@ -655,7 +740,7 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     said = answer_reader(pred)
     followed = followed_numbers(data, said, track)
     answers, largest = followed["answers"], followed["model"]
-    others = [[said(row) for row in np.flatnonzero((data["seed"] == run.seed) & (data["step"] == step)) if row != track[step]] for step in range(steps)]
+    others = [[said(row) for row in np.flatnonzero((data["seed"] == run.ident) & (data["step"] == step)) if row != track[step]] for step in range(steps)]
     said_area, said_ratio = largest[:, 2], largest[:, 3] / largest[:, 4]
     seen = np.isfinite(followed["truth"][:, 0])               # 这一步结束时相机还看得到由它变来的团
     error_model = np.linalg.norm(largest[:, :2] - followed["truth"][:, :2], axis=1)
@@ -915,7 +1000,8 @@ def draw(job):
     if hold is None:
         track, movie = follow(data, seed, run.steps, again=True), f"test_case_run_{seed:06d}.mp4"
     else:
-        track, movie = np.full(run.steps, -1), f"test_case_run_{seed:06d}_steps_{hold['steps'][0] + 1:02d}-{hold['steps'][-1] + 1:02d}.mp4"
+        track = np.full(run.steps, -1)
+        movie = hold.get("movie", f"test_case_run_{seed:06d}_steps_{hold['steps'][0] + 1:02d}-{hold['steps'][-1] + 1:02d}.mp4")
         track[hold["steps"]] = hold["rows"]
     shown = page(run, stem, helmet.load_discs(HERE / run.cfg["helmet"]["file"]), data, pred, track, Path(out_dir) / movie, hold)
     return dict(movie=movie, all_test_samples_of_the_run=whole_run(data, pred, seed), **shown)
@@ -923,14 +1009,14 @@ def draw(job):
 
 def main(site_json, data_dir, model_dir, out_dir, *chosen):
     """chosen：没有 = 按规则挑六条（pick_cases）；只有 reliability 一个词 = 按答得可靠不可靠挑（pick_by_reliability）；
-    只有 levels 一个词 = 按整段的档次挑保持段（pick_by_levels）；别的 = 这几个种子。"""
+    只有 levels 一个词 = 按整段的档次挑保持段（pick_by_levels）；forks TEST_DIR = 分叉检验的例子（pick_by_forks）；别的 = 这几个种子。"""
     style.use_arial()
     plt.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
     data_dir, out_dir = Path(data_dir), Path(out_dir)
     data, pred = dict(np.load(data_dir / "dataset_main_clump.npz")), dict(np.load(Path(model_dir) / "PREDICTIONS.npz"))
     out_dir.mkdir(parents=True, exist_ok=True)
     record_path = out_dir / "TEST_CASES.json"
-    by_seed = bool(chosen) and chosen not in (("reliability",), ("levels",))
+    by_seed = bool(chosen) and chosen not in (("reliability",), ("levels",)) and chosen[0] != "forks"
     earlier = json.loads(record_path.read_text()) if by_seed and record_path.exists() else {}   # 只重做几条时，别的运行的记录和当初挑的记录留着
     selection, holds = earlier.get("selection"), None
     if by_seed:
@@ -940,6 +1026,10 @@ def main(site_json, data_dir, model_dir, out_dir, *chosen):
         picked, table = pick_by_levels(holds)
         level_figure(table, picked, holds[0]["edges"], out_dir)
         selection = dict(level_edges=list(holds[0]["edges"]), sampled_percentiles=list(FAN[0][:2]), picked_of_each_kind=EACH, holds=table)
+    elif chosen[:1] == ("forks",):
+        holds = fork_holds(data, model_dir, chosen[1])
+        picked, table = pick_by_forks(holds, chosen[1])
+        selection = dict(level_edges=list(holds[0]["edges"]), sampled_percentiles=list(FAN[0][:2]), picked_of_each_goal=list(FORK_EACH), picks=table)
     elif chosen:
         picked, table = pick_by_reliability(data, pred)
         selection_figure(table, picked, out_dir)

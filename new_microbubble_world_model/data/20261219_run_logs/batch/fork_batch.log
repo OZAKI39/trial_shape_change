@@ -1,0 +1,15 @@
+BATCH_START 2026年 12月 19日 星期六 15:46:31 UTC
+FORKS exit 0 finished 1368 errors 0 2026年 12月 19日 星期六 17:26:09 UTC
+DATASET exit 0 2026年 12月 19日 星期六 17:26:16 UTC
+SAME exit 0 2026年 12月 19日 星期六 17:26:17 UTC
+data/20261219_run_scripts/fork_batch.sh: 第 29 行： 3573873 浮点异常            PYTHONPATH=. taskset -c 0-15 $TORCH -B -m worldmodel.planner.fork_test score configs/fork_test.json $OUT/FORK_STATES.json $OUT $FIG > $L/score.log 2>&1
+SCORE exit 136 2026年 12月 19日 星期六 17:32:03 UTC
+SIDE_CHECK_HOLDS runs100_seed0 exit 0 2026年 12月 19日 星期六 17:32:07 UTC
+SIDE_CHECK_HOLDS runs100_seed1 exit 0 2026年 12月 19日 星期六 17:32:10 UTC
+SIDE_CHECK_HOLDS runs100_seed2 exit 0 2026年 12月 19日 星期六 17:32:13 UTC
+SIDE_CHECK_HOLDS runs200_seed0 exit 0 2026年 12月 19日 星期六 17:32:16 UTC
+SIDE_CHECK_HOLDS runs200_seed1 exit 0 2026年 12月 19日 星期六 17:32:20 UTC
+SIDE_CHECK_HOLDS runs200_seed2 exit 0 2026年 12月 19日 星期六 17:32:23 UTC
+SIDE_SAME exit 0 2026年 12月 19日 星期六 17:32:24 UTC
+SIDE_COMPARE exit 0 2026年 12月 19日 星期六 17:32:29 UTC
+BATCH_DONE 2026年 12月 19日 星期六 17:32:29 UTC

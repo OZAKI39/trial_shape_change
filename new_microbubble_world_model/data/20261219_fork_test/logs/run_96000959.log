@@ -1,0 +1,54 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 6.13 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.70 ms  (cached)
+PRETRAIN run_96000959_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000959_step_16 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000959_step_17 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000959_step_18 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000959_step_19 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000959_step_20 PARTICLES_AT_END 0.0357 steps 70
+PRETRAIN run_96000959_step_20_c01 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_96000959_step_20_c02 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_96000959_step_20_c03 PASS 0.0030600000000000002 steps 6
+PRETRAIN run_96000959_step_20_c04 PARTICLES_AT_END 0.0076500000000000005 steps 15
+PRETRAIN run_96000959_step_20_c05 PARTICLES_AT_END 0.00408 steps 8
+PRETRAIN run_96000959_step_20_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_96000959_step_20_c07 PARTICLES_AT_END 0.00408 steps 8
+PRETRAIN run_96000959_step_20_c08 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_96000959_step_20_c09 PASS 0.0030600000000000002 steps 6
+PRETRAIN run_96000959_step_20_c10 PARTICLES_AT_END 0.0030600000000000002 steps 6
+PRETRAIN run_96000959_step_20_c11 PARTICLES_AT_END 0.0071400000000000005 steps 14
+PRETRAIN run_96000959_step_20_c12 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_96000959_step_20_c13 PARTICLES_AT_END 0.00816 steps 16
+PRETRAIN run_96000959_step_20_c14 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_96000959_step_20_c15 PASS 0.00051 steps 1
+PRETRAIN run_96000959_step_20_c16 PASS 0.0204 steps 40
+{
+ "fork": {
+  "seed": 959,
+  "step": 15,
+  "state": 53,
+  "candidate": 11,
+  "id": 96000959
+ },
+ "steps_done": 21,
+ "events": {
+  "merge": 0,
+  "split": 0,
+  "appear": 26,
+  "lost": 20,
+  "enter": 2,
+  "exit": 1
+ },
+ "seconds": {
+  "prepare": 5.784254771948326,
+  "simulate": 118.13117443211377,
+  "camera_and_samples": 17.609232600952964
+ }
+}

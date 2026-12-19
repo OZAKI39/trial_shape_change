@@ -1,0 +1,9 @@
+start: traps enabled = 0
+after load_model: traps enabled = 0
+after set_num_threads(12): traps enabled = 0
+after data.load: traps enabled = 0
+after padded: traps enabled = 0
+after roll: traps enabled = 0
+after one model call: traps enabled = 0
+after sampled: traps enabled = 0
+after knob_numbers: traps enabled = 0

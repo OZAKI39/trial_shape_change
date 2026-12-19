@@ -53,7 +53,10 @@
     validation                   验证运行的保持段（取法同上，只是起点和往后接的每一步从验证样本里取）有几段，一次连推有答案的、
                                  抽样以后算的各几段；验证段只给 check_levels 定档次范围用，原有的各项指标仍只用测试段
   CHECK_HOLDS*.npz 另存（只有有档次头的模型）：level_probabilities（测试段 × 5，不算的段是空值）、level_draws（测试段 × COPIES，每份的整段
-  变化，答不出的是空值）、level_base_probabilities；验证段的 val_first_row、val_true_change_ln、val_answered（一次连推有没有答案）、val_level_draws。
+  变化，答不出的是空值）、level_base_probabilities；验证段的 val_level_draws。
+验证段连推一次的结果（2026-12-19 起，有没有档次头都存进 CHECK_HOLDS*.npz；compare_holds 拿它在验证段上再比一遍）：val_first_row
+  （每段第一条样本的序号）、val_seed（每段在哪条运行）、val_true_change_ln、val_model_change_ln（真实的、模型连推一次的整段变化）、
+  val_answered（是不是每一步都有答案）。JSON 里的各项不变。
 """
 
 import json
@@ -75,9 +78,10 @@ COPIES = 100                 # 抽样连推时每个保持段复制几份
 DRAW_SEEDS = dict(test=100, validation=200)   # 抽样的随机数种子 = 这个数 + 档次头的随机数种子 k
 
 
-def holds(raw, rows):
-    """测试运行里的保持段：每一段是一串样本序号（一步一条，从保持段的第 0 步起）。raw：样本文件的内容；
-    rows：这次检验用的测试样本的序号（起点和往后接的每一步都只从这里面取）。"""
+def followed(raw, rows):
+    """每个起点（见本文件开头"保持段怎样取"）往后接到接不上为止：每一段是一串样本序号（一步一条，从保持段的第 0 步起），
+    不管接上了几步、最后一步以后主要的团还在不在。holds 从里面留够长、最后还在的；分叉检验（planner/fork_test.py）要全部的。
+    raw：样本文件的内容；rows：用哪些样本的序号（起点和往后接的每一步都只从这里面取）。"""
     aimed = (raw["step_class"] == DESIGNED) & (raw["high_tone_hold"] == 1) & (raw["target_slot"] == 0)
     still_there = raw["after_mask"][:, 0] & ~raw["lost"]
     # （运行, 第几步, 主要的团的编号）→ 声阱对着主要的团的那条样本
@@ -91,9 +95,15 @@ def holds(raw, rows):
             if following is None or raw["hold_step"][following] != raw["hold_step"][now] + 1:
                 break
             steps.append(following)
-        if len(steps) >= MIN_STEPS and still_there[steps[-1]]:
-            found.append(np.array(steps))
+        found.append(np.array(steps))
     return found
+
+
+def holds(raw, rows):
+    """测试运行里的保持段：每一段是一串样本序号（一步一条，从保持段的第 0 步起）。raw：样本文件的内容；
+    rows：这次检验用的测试样本的序号（起点和往后接的每一步都只从这里面取）。"""
+    still_there = raw["after_mask"][:, 0] & ~raw["lost"]
+    return [chain for chain in followed(raw, rows) if len(chain) >= MIN_STEPS and still_there[chain[-1]]]
 
 
 def ratio_ln(inside):
@@ -223,6 +233,8 @@ def main(model_dir, data_dir, largest_fraction_min=None):
     by_level = lambda changes: np.bincount(clumps.elongation_level(changes), minlength=clumps.LEVELS).tolist()
     train_true = ends(x, holds(raw, loaded["rows"]["train"]))[-1]
     val_first, _, val_start, _, val_true = ends(x, val_chains)
+    with torch.no_grad():
+        val_said_end, val_complete, _ = roll(model, x, val_chains)
     base = np.bincount(clumps.elongation_level(train_true), minlength=clumps.LEVELS) / len(train_true)
     levels = dict(edges=list(clumps.LEVEL_EDGES), holds_by_level=dict(train=by_level(train_true), validation=by_level(val_true), test=by_level(true)),
                   base_probabilities=base.tolist(), **level_record(true[complete], said[complete], seed[complete]))
@@ -230,8 +242,6 @@ def main(model_dir, data_dir, largest_fraction_min=None):
     if getattr(model, "levels", None) is not None:   # 有档次头：测试段、验证段抽样连推，这个种子的档次概率
         k = model.levels.config["training"]["seed"]
         draws, _ = sampled(model, x, chains, start, DRAW_SEEDS["test"] + k)
-        with torch.no_grad():
-            _, val_complete, _ = roll(model, x, val_chains)
         val_draws, _ = sampled(model, x, val_chains, val_start, DRAW_SEEDS["validation"] + k)
         probabilities, there = level_probabilities(draws)
         counted = np.flatnonzero(2 * there >= COPIES)
@@ -243,13 +253,13 @@ def main(model_dir, data_dir, largest_fraction_min=None):
         levels["validation"] = dict(holds=len(val_chains), with_an_answer=int(val_complete.sum()), draw_seed=DRAW_SEEDS["validation"] + k,
                                     holds_counted=int((2 * level_probabilities(val_draws)[1] >= COPIES).sum()))
         extra = dict(level_probabilities=np.where((2 * there >= COPIES)[:, None], probabilities, np.nan), level_draws=draws,
-                     level_base_probabilities=base, val_first_row=val_first, val_true_change_ln=val_true, val_answered=val_complete,
-                     val_level_draws=val_draws)
+                     level_base_probabilities=base, val_level_draws=val_draws)
     record["levels"] = levels
     (model_dir / f"CHECK_HOLDS{suffix}.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
     np.savez_compressed(model_dir / f"CHECK_HOLDS{suffix}.npz", seed=seed, kind=kind, steps=np.array([len(chain) for chain in chains]), first_row=first,
                         last_row=last, start_ratio_ln=start, true_change_ln=true, model_change_ln=said, answered=complete,
-                        end_position_error_um=apart_um, **extra)
+                        end_position_error_um=apart_um, val_first_row=val_first, val_seed=raw["seed"][val_first], val_true_change_ln=val_true,
+                        val_model_change_ln=ratio_ln(val_said_end) - val_start, val_answered=val_complete, **extra)
     print(json.dumps(record, indent=1, ensure_ascii=False))
 
 

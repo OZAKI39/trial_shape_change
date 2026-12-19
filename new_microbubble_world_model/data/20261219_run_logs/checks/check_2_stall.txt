@@ -1,0 +1,11 @@
+{
+ "steps_done": 26,
+ "ended": "stopped",
+ "status": "STALLED",
+ "reason": "第 27 步超时（STALLED）：超过 watch.stall_s 没有算完，被成批跑的看护停下",
+ "resumes": 1
+}
+STOP: 2026-12-19T15:43:13Z stalled: no new step for 120 s, stopped by the supervisor
+ERROR.txt: 2026-12-19T15:43:13Z stalled: no new step for 120 s, stopped by the supervisor; see /workspace/scratch/fork_20261219/stall/logs/run_000785.log
+samples: 26
+STACK_LINES_IN_LOG 10

@@ -1,0 +1,208 @@
+model models/20261219_766_train_runs/field_no_plates_shape_levels_seed0 holds 14 padded 6
+model models/20261219_766_train_runs/field_no_plates_shape_levels_seed1 holds 14 padded 6
+model models/20261219_766_train_runs/field_no_plates_shape_levels_seed2 holds 14 padded 6
+/workspace/new_microbubble_world_model/worldmodel/planner/fork_test.py:312: RuntimeWarning: Mean of empty slice
+  picked_rounder=float(np.nanmean(picked(over, "rounder")))),
+{
+ "criteria": {
+  "2_shape": {
+   "longer": {
+    "value": 0.30000000000000004,
+    "low": 0.30000000000000004,
+    "high": 0.30000000000000004
+   },
+   "rounder": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "passed": false
+  },
+  "3_move": {
+   "model_um": {
+    "value": 39.91873550415039,
+    "low": 39.91873550415039,
+    "high": 39.91873550415039
+   },
+   "passed": true
+  },
+  "4_safety": {
+   "model_minus_random": {
+    "value": 0.3,
+    "low": 0.3,
+    "high": 0.3
+   },
+   "passed": false
+  }
+ },
+ "goals": {
+  "longer": {
+   "states": 1,
+   "states_without_a_pick": 0,
+   "picked": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "model": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "hand": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "random": {
+    "value": 0.7,
+    "low": 0.7,
+    "high": 0.7
+   },
+   "best": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "model_minus_random": {
+    "value": 0.30000000000000004,
+    "low": 0.30000000000000004,
+    "high": 0.30000000000000004
+   },
+   "model_minus_hand": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "best_minus_model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "rounder": {
+   "states": 1,
+   "states_without_a_pick": 0,
+   "picked": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "hand": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "random": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "best": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "model_minus_random": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "model_minus_hand": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "best_minus_model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  }
+ },
+ "move": {
+  "states": 1,
+  "directions": 4,
+  "picks_without_a_true_move": 0,
+  "picked_the_candidate_aimed_that_way": 1.0,
+  "model": {
+   "value": 39.91873550415039,
+   "low": 39.91873550415039,
+   "high": 39.91873550415039
+  },
+  "hand": {
+   "value": 39.91873550415039,
+   "low": 39.91873550415039,
+   "high": 39.91873550415039
+  },
+  "random": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "best": {
+   "value": 39.91873550415039,
+   "low": 39.91873550415039,
+   "high": 39.91873550415039
+  },
+  "model_minus_random": {
+   "value": 39.91873550415039,
+   "low": 39.91873550415039,
+   "high": 39.91873550415039
+  },
+  "model_minus_hand": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "best_minus_model": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  }
+ },
+ "safety": {
+  "model": {
+   "value": 0.5,
+   "low": 0.5,
+   "high": 0.5
+  },
+  "random": {
+   "value": 0.2,
+   "low": 0.2,
+   "high": 0.2
+  },
+  "model_minus_random": {
+   "value": 0.3,
+   "low": 0.3,
+   "high": 0.3
+  }
+ }
+}

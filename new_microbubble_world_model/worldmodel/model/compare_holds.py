@@ -22,6 +22,10 @@
     两组的验证段要相同，不同就报错）。只用两组都算的测试段（每个种子答得出的份数都不少于一半），每组五个数：五档的对数损失、
     "至少变长"的 Brier 分数、"最可能的一档"答对的比例（check_holds.probability_scores），档次范围的覆盖、范围平均几档。
     每组的值和新 − 旧都带 95 % 范围（同样把测试运行整条重抽 BOOTSTRAPS 次，随机数种子 0）；两组的阈值另记在 range_threshold。
+验证段上再比一遍（2026-12-19 起；每个文件夹的 npz 里都有 check_holds 存的 val_model_change_ln 时才做）：测试段已经用来做过几次决定，
+    以后每次比较多看一批段，两批方向一致才算变好。多两项 validation（验证段）、both（测试段和验证段接在一起），各有同样的四个数
+    （每组的值和新 − 旧，带 95 % 范围：把这一批段所在的运行整条重抽 BOOTSTRAPS 次，随机数种子 0）和 holds、holds_used、runs。
+    所有文件夹的 val_first_row 必须逐个相同，不同就报错；只用每个模型都有答案的段。原有的各项不变。
 """
 
 import argparse
@@ -86,6 +90,17 @@ def compare_levels(old, new):
                 **nest(check.resample(statistic, seed, np.random.default_rng(0), BOOTSTRAPS)))
 
 
+def versus(said, true, seed):
+    """两组模型在同一批段上的四个数和成对的差。said：{"old" / "new": 种子 × 段的整段变化}；true：真实的整段变化（段）；
+    seed：每段在哪条运行。返回 {名字: {old / new / new_minus_old: {value, low, high}}}，范围 = 把运行整条重抽 BOOTSTRAPS 次的中间 95 %。"""
+    def statistic(times):
+        out = {f"{key}.{name}": value for name, values in said.items() for key, value in group_numbers(values, true, times).items()}
+        out.update({f"{key}.new_minus_old": out[f"{key}.new"] - out[f"{key}.old"] for key in NAMES})
+        return out
+
+    return nest(check.resample(statistic, seed, np.random.default_rng(0), BOOTSTRAPS))
+
+
 def read(folders):
     """几个模型文件夹 → 各自的 CHECK_HOLDS_SCOPE.npz（dict 的列表）。"""
     return [dict(np.load(Path(folder) / "CHECK_HOLDS_SCOPE.npz")) for folder in folders]
@@ -132,8 +147,22 @@ def main(out_json, old_dirs, new_dirs):
                   seeds={name: [{key: float(value) for key, value in ones(one).items()} for one in values] for name, values in said.items()})
     if all("level_draws" in made for made in old + new):    # 两组都带档次头：再比合抽的档次概率
         record["levels"] = compare_levels(old, new)
+    if all("val_model_change_ln" in made for made in old + new):    # 验证段上再比一遍，再把两批段接在一起比一遍
+        for folder, made in zip(list(old_dirs) + list(new_dirs), old + new):
+            if not np.array_equal(made["val_first_row"], old[0]["val_first_row"]):
+                raise ValueError(f"{folder} 的验证段和 {old_dirs[0]} 的不是同一批（val_first_row 不同）")
+        val_keep = np.logical_and.reduce([made["val_answered"] for made in old + new])
+        val_true, val_seed = old[0]["val_true_change_ln"][val_keep], old[0]["val_seed"][val_keep]
+        val_said = {"old": np.stack([made["val_model_change_ln"][val_keep] for made in old]),
+                    "new": np.stack([made["val_model_change_ln"][val_keep] for made in new])}
+        record["validation"] = dict(holds=int(len(val_keep)), holds_used=int(val_keep.sum()), runs=int(len(np.unique(val_seed))),
+                                    **versus(val_said, val_true, val_seed))
+        both_seed = np.concatenate([seed, val_seed])
+        record["both"] = dict(holds=int(len(first) + len(val_keep)), holds_used=int(len(both_seed)), runs=int(len(np.unique(both_seed))),
+                              **versus({name: np.concatenate([said[name], val_said[name]], axis=1) for name in said},
+                                       np.concatenate([true, val_true]), both_seed))
     Path(out_json).write_text(json.dumps(record, indent=1, ensure_ascii=False))
-    print(json.dumps({name: record[name] for name in NAMES + ("levels",) if name in record}, indent=1, ensure_ascii=False))
+    print(json.dumps({name: record[name] for name in NAMES + ("levels", "validation", "both") if name in record}, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

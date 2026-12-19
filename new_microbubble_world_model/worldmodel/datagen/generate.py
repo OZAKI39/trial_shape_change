@@ -9,6 +9,12 @@
     python -m worldmodel.datagen.generate collect OUT_DIR                        把跑完的运行汇总成一个数据文件
     python -m worldmodel.datagen.generate retake  OUT_DIR WORKERS                从跑完的运行重新取"主要的团 + 近邻"样本
                                                                                  （不重跑仿真；写 OUT_DIR/dataset_main_clump.npz）
+    python -m worldmodel.datagen.generate prefix  SITE_JSON RUN_FOLDER STEP OUT_DIR
+                                                                                 把一条算完的运行重算到第 STEP 步开始之前，留下存档（见下“读档分叉”）
+    python -m worldmodel.datagen.generate fork    SITE_JSON STATES_JSON OUT_DIR STATE CANDIDATE
+                                                                                 清单里第 STATE 个起点换成第 CANDIDATE 个候选动作再走几步
+    python -m worldmodel.datagen.generate forks   SITE_JSON STATES_JSON OUT_DIR WORKERS
+                                                                                 成批跑清单里全部的 prefix 和 fork，同时跑 WORKERS 个
 
 SITE_JSON：这台机器上的路径和算力设置（configs/site_laptop.json、configs/site_server.json）。
 CHANGES_JSON：可以不给。给了就是一个只写"要改的数"的文件，形如 {"start": {"bubbles_per_group": 16}}，盖在
@@ -24,7 +30,21 @@ configs/generator.json 上（做对比时用）；每条运行实际用的整份
     parts/step_XX/sim/   配置里有 designed 的运行一步一步交给仿真器（见下），每一步的输出各放一个文件夹，XX = 第几步；
                          这一步里有粒子离场、要接着算时，后面每一次的输出在 parts/step_XX_cYY/sim/（YY = 这一步里的第几次，从 1 数）
     resume.pkl、resume_frames/   没算完的运行的存档（见下“断了接着算”）；RUN.json 写完以后删掉
+    ERROR.txt、STOP  成批跑时看护的主程序留下的（见下“成批跑的看护”）：子进程出过什么事；STOP = 这条运行卡住过，被停下了
 已经有 RUN.json 的运行，成批跑时跳过；没有 RUN.json 但有存档的运行从存档的那一步接着算；两样都没有的半截文件夹清掉重算。
+成批跑时每条运行的输出（run 命令打印的摘要、出错信息、出事时的调用栈）接在 OUT_DIR/logs/run_<SEED 六位>.log 后面。
+
+成批跑的看护（2026-12-19 起，“控制器的改动清单（第一轮）”改动 1；watch，batch 和 forks 都用它）：每条运行单开一个子进程
+（python -m worldmodel.datagen.generate run …，解释器和它的选项同主程序，单线程），主程序每隔 POLL_S 秒把在跑的子进程看一遍。
+    子进程没了      退出码不是 0（程序出错是 1；被信号结束时是哪个信号）：写进这条运行的 ERROR.txt；文件夹里有存档时从存档再启动
+                    一次，只一次。以前用进程池，子进程被直接结束时主程序会一直空等。
+    卡住了          超过配置的 watch.stall_s 秒没有算完新的一步（看存档 resume.pkl 的修改时间；这一次启动以后还没有新存档时
+                    从启动算起）：主程序给子进程发 SIGABRT 结束它，在文件夹里写 STOP，也记进 ERROR.txt，再从存档启动一次。in_parts
+                    读到 STOP 就不再交给仿真器，这条运行按“停下”收尾（RUN.json 的 simulation：ended = stopped，status = STALLED，
+                    reason 写第几步超时），算完的整步照常取样本。仿真器自己的时限（simulation.budget_s）只在每个小步开头看表，
+                    一个小步里面出不来时管不到，所以另设这一道。还没有存档就卡住的运行（第 0 步里）没有算完的整步，只记 ERROR.txt。
+    调用栈          子进程开着 PYTHONFAULTHANDLER：崩溃、被 SIGABRT 结束时把 Python 的调用栈写进它的日志。
+配置的 watch 一节只给看护用，不影响算出来的数：存档对不对得上（read_checkpoint）不看它，所以加上它以前留下的存档照样能接着算。
 
 断了接着算（2026-12-15 起，“加快预训练数据生成的改动清单”改动 2；只有配置里有 designed、一步一步交给仿真器的运行）：
 每算完一步旋钮，in_parts 把这一刻的状态存进这条运行的文件夹。resume.pkl 是整份重写的一小份：下一步的序号、全部粒子的位置和
@@ -62,6 +82,26 @@ in_parts 把它们从起始状态里拿掉，从它们到尽头之前最后算�
 
 collect、retake 把动作表里每一步的标记（designed.TAGS，和 designed_share）、每一步的总音量（loudness；helmet.py）、这条运行的
 wall_strength 按步写进样本文件；标记和总音量只存不喂给模型，wall_strength 是模型的一个输入。
+
+读档分叉（2026-12-19 起，“控制器的改动清单（第一轮）”改动 2）：回到一条算完的运行的某一步，换一个动作再走几步，看同一个状态下
+不同的动作各有什么结果。仿真器里一条运行的状态只有粒子的位置，存档里另有相机噪声的随机数状态，所以不用新写仿真的代码：把存档里
+后面几步的动作表换掉，照常接着算。清单 STATES_JSON 由 planner/fork_states.py 写：hold（steps = 保持几步，tone_Hz = 音调）、
+states（每个起点：run_folder = 原来那条运行的文件夹，step = 第几步分叉，candidates = 各个候选，每个是交给 designed.clean_hold 的
+几个数；null = “原样”，动作表不改，核对用）。
+    prefix   运行算完以后存档就删了，所以先照原来那条运行 RUN.json 里记的种子和整份配置把它重算到第 STEP 步开始之前（起始状态、
+             旋钮、动作表按种子重新生成，同 one_run），留下存档。写在 OUT_DIR/prefix/run_<种子六位>/：start.npz、resume.pkl、
+             resume_frames/、parts/，算完写 PREFIX.json（不写 RUN.json，collect 不会把它当成一条运行）。第 0 步分叉的起点不用 prefix。
+    fork     一个分叉是一条新的运行，写在 OUT_DIR/runs/run_<分叉的编号>/，编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1）
+             （除以 8 的余数和原来的种子相同，按运行划分训练、验证、测试时它和原来那条运行在同一份里）。prefix 的 resume.pkl 复制
+             一份、把动作表第 STEP 步起的 hold.steps 步换成候选（designed.clean_hold），resume_frames/ 里旧的画面用链接；第 0 步
+             分叉的照种子从头造起始状态，直接改动作表。只算到第 STEP + hold.steps 步开始之前（in_parts 的 until），然后照
+             finish_run 收尾。跟踪程序连续看到一个团 camera.FRAMES_TO_CONFIRM 张画面才认它，所以交给跟踪程序的画面在最后多加
+             FRAMES_TO_CONFIRM − 1 张（粒子停在最后那一刻，只有相机噪声在变；同 planner/execute.py 的做法），样本只取到最后算完的
+             那一步。RUN.json 多一项 fork（seed 原来的种子、step、state、candidate、id 分叉的编号），steps_requested = 要它算到的
+             那一步；算完以后自己的存档和 parts/ 删掉。
+    forks    先算全部 prefix，再算全部分叉，都由 watch 看着；已经有 PREFIX.json、RUN.json 的跳过。prefix 的存档留着不删。
+collect、retake 对分叉只留第 STEP 步以后的样本（前面的步是原来那条运行的重复），seed 一列写分叉的编号，另有两列
+fork_state、fork_candidate。
 """
 
 import copy
@@ -70,9 +110,11 @@ import multiprocessing
 import os
 import pickle
 import shutil
+import signal
+import subprocess
 import sys
 import time
-import traceback
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -82,6 +124,10 @@ SINGLE_THREAD = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "
 CHECKPOINT = "resume.pkl"                                   # 一条没算完的运行的存档（in_parts）
 CHECKPOINT_FRAMES = "resume_frames"                         # 存档里按步追加的画面和粒子位置
 FEWEST_PARTICLES = 4                                        # 仿真器至少要这么多个粒子（microbubble/analysis.py 的 geometry）；场里少于它，运行提前结束
+STOP = "STOP"                                               # 看护的主程序停过一条卡住的运行时在它的文件夹里留下的文件（watch、in_parts）
+POLL_S = 5.0                                                # 看护的主程序每隔这么久把在跑的子进程看一遍
+ABORT_WAIT_S = 30.0                                         # 给卡住的子进程发 SIGABRT 以后等这么久，还不退出就 SIGKILL
+FORK_STRIDE = 8_000_000                                     # 分叉的编号 = 原来的种子 + 它 ×（候选号 + 1）；是 8 的倍数，余数不变
 
 
 def load(site_json, changes_json=None):
@@ -105,24 +151,26 @@ def build_table(site_json):
           meta["seconds_total"], "s")
 
 
-def one_run(site_json, out_dir, seed, steps=None, changes_json=None):
-    """一条运行的全过程：画面位置 → 起始状态 → 旋钮 → 仿真 → 相机画面 → 跟踪 → 样本。返回 RUN.json 的内容。"""
+def apparatus(site, cfg):
+    """这份配置用的通道和声源清单：(仿真器的通道对象, 16 片圆片的清单)。"""
+    from . import chip, helmet
+
+    return chip.load_cavity(Path(site["simulator_root"]), cfg["chip"]["apparatus"]), helmet.load_discs(HERE / cfg["helmet"]["file"])
+
+
+def prepare(site, cfg, seed):
+    """一条运行开算之前按种子定下来的东西：画面位置、起始状态、旋钮、动作表（同一个种子、同一份配置得到同样的）。
+    配置里有 wall 时把这条运行的通道壁修正的强弱写进 cfg["simulation"]["wall_strength"]（改的是传进来的 cfg）。
+    返回 dict：cavity、discs（apparatus）、view_centre_y_m、start、start_record（starts.make_start）、knobs（helmet.draw_knobs）、
+    plan（designed.draw_plan；配置里没有 designed 时是 None）。"""
     import workflows.f10ag as f10ag
 
     from . import chip, designed, helmet, starts
 
-    begin = time.perf_counter()
-    site, cfg = load(site_json, changes_json)
-    if steps is not None:
-        cfg["knobs"]["steps_per_run"] = steps
     root = Path(site["simulator_root"])
-    folder = Path(out_dir) / "runs" / f"run_{seed:06d}"
-    folder.mkdir(parents=True, exist_ok=True)                     # 有存档的运行，文件夹已经在了
     policy = f10ag.load_pretrain_policy(root)
-    cavity = chip.load_cavity(root, cfg["chip"]["apparatus"])
+    cavity, discs = apparatus(site, cfg)
     stem = chip.walled_stem(cavity)
-    discs = helmet.load_discs(HERE / cfg["helmet"]["file"])
-
     reach = cfg["camera"]["view_centre_range_m"]
     view_centre_y_m = float(np.random.default_rng([seed, 4]).uniform(-reach, reach))
     start, start_record = starts.make_start(seed, policy, cfg, stem, view_centre_y_m, root, site["table_dir"])
@@ -130,7 +178,20 @@ def one_run(site_json, out_dir, seed, steps=None, changes_json=None):
     plan = designed.draw_plan(seed, cfg, len(discs)) if "designed" in cfg else None
     if "wall" in cfg:  # 这条运行的通道壁修正的强弱
         cfg["simulation"]["wall_strength"] = float(np.random.default_rng([seed, 7]).uniform(*cfg["wall"]["strength_range"]))
-    return finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan)
+    return dict(cavity=cavity, discs=discs, view_centre_y_m=view_centre_y_m, start=start, start_record=start_record, knobs=knobs, plan=plan)
+
+
+def one_run(site_json, out_dir, seed, steps=None, changes_json=None):
+    """一条运行的全过程：画面位置 → 起始状态 → 旋钮 → 仿真 → 相机画面 → 跟踪 → 样本。返回 RUN.json 的内容。"""
+    begin = time.perf_counter()
+    site, cfg = load(site_json, changes_json)
+    if steps is not None:
+        cfg["knobs"]["steps_per_run"] = steps
+    folder = Path(out_dir) / "runs" / f"run_{seed:06d}"
+    folder.mkdir(parents=True, exist_ok=True)                     # 有存档的运行，文件夹已经在了
+    made = prepare(site, cfg, seed)
+    return finish_run(site, cfg, made["cavity"], made["discs"], folder, seed, made["view_centre_y_m"], made["start"], made["start_record"],
+                      made["knobs"], begin, made["plan"])
 
 
 def write_whole(path, write):
@@ -141,21 +202,29 @@ def write_whole(path, write):
     os.replace(part, path)
 
 
+def identity(cfg):
+    """一份配置里决定算出来的数的那一部分，写成一行字（存档里记的就是它）：只给看护用的 watch 一节不算在内。"""
+    return json.dumps({section: values for section, values in cfg.items() if section != "watch"}, sort_keys=True)
+
+
 def read_checkpoint(folder, seed, cfg):
-    """读一条运行的存档（in_parts 每算完一步写的 resume.pkl）。没有存档、或者存档里记的种子、整份配置和这一次不同时返回 None。"""
+    """读一条运行的存档（in_parts 每算完一步写的 resume.pkl）。没有存档、或者存档里记的种子、配置（identity）和这一次不同时返回 None。"""
     if not (folder / CHECKPOINT).is_file():
         return None
     with open(folder / CHECKPOINT, "rb") as handle:
         state = pickle.load(handle)
-    return state if state["seed"] == seed and state["config"] == json.dumps(cfg, sort_keys=True) else None
+    return state if state["seed"] == seed and state["config"] == identity(cfg) else None
 
 
-def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adhesion_force_N, knobs, plan, begin=None):
+def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adhesion_force_N, knobs, plan, begin=None, until=None, linger=0):
     """有动作表的运行的仿真：每一步之前停下；是设计步（或捞回来的那一步）就按团此刻的位置出这一步的旋钮，再交给仿真器算这一步。
     knobs、plan 里设计步的那几行在这里填上（没算到的设计步，knobs 里留着随机抽的那一份，没有用过）。
     有粒子到了尽头时（仿真器的 status 是 PARTICLES_AT_END）把它们拿掉，从停下的那个小步接着算这一步剩下的（见本文件开头）。
     拿掉以后场里不到 FEWEST_PARTICLES 个粒子时，不再交给仿真器：这条运行到此为止（ended = too_few_particles），没算完的这一步不要。
     有粒子互相压进对方时（PRETRAIN_OVERLAP），回到这一步开始时的状态，小步减半重算这一步（见本文件开头）。
+    文件夹里有 STOP 时（看护的主程序停过这条运行，见本文件开头）不再交给仿真器：ended = stopped，status = STALLED，reason 写第几步超时。
+    until：只算到第 until 步开始之前为止（读档分叉用；不写 = 算到旋钮的最后一步），这样结束的也记 ended = all_steps。
+    linger：算完以后再多画这么多张画面接在 pictures 后面，粒子停在最后那一刻、只有相机噪声在变（times_s、positions_m 里没有它们）。
     返回 (times_s, positions_m, summary, pictures)，都只含算完的整步；positions_m 是全部粒子的（离了场的是空值）。
     summary 的各项是各次合起来的（用时、小步数相加，每个小步各部分的用时按小步数平均），另有 ended（这条运行怎么结束的）、
     particles_left（一共有几个粒子离了场）、substep_halvings（算过的每一步小步减半了几次）、parts：每一次是第几步、交进去几个
@@ -186,6 +255,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
         return sounds[tone_Hz]
 
     target, parts, n, empty, ended = np.zeros(len(bubbles), bool), [], 0, 0, None
+    last, stalled = steps if until is None else until, None       # 算到哪一步为止；被看护停下的是第几步（没有 = None）
     kept = False                                                  # 这一段的声阱是不是沿用上一段对着的团（每一段开头定）
     entered = time.perf_counter()
     saved, resumes, checkpoint_s, earlier = 0, 0, 0.0, dict(total=0.0, prepare=0.0)   # saved：已经存进存档的画面张数
@@ -210,7 +280,10 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
         for old in ("parts", CHECKPOINT_FRAMES):
             shutil.rmtree(folder / old, ignore_errors=True)
         (folder / CHECKPOINT_FRAMES).mkdir()
-    while n < steps and ended is None:
+    while n < last and ended is None:
+        if (folder / STOP).is_file():                             # 看护的主程序停过这条运行（这一步一直没算完）：不再交给仿真器
+            ended, stalled = "stopped", n
+            break
         if plan["step_class"][n] != designed.RANDOM:
             if plan["hold_step"][n] == 0:                         # 一段的开头：沿用上一段的团（它还有粒子在画面里时），或者重新挑一个
                 kept = bool(plan["keep_target"][n]) and bool((target & camera.pixels(now_m, view_centre_y_m, cfg["camera"])[2]).any())
@@ -281,7 +354,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
             write_whole(folder / CHECKPOINT_FRAMES / f"step_{n - 1:02d}.npz",
                         lambda handle: np.savez(handle, positions_m=np.array(positions_m[saved:]), pictures=np.array(pictures[saved:])))
             saved = len(positions_m)
-            state = dict(seed=seed, config=json.dumps(cfg, sort_keys=True), next_step=n, ended=ended, empty=empty, target=target, kept=kept,
+            state = dict(seed=seed, config=identity(cfg), next_step=n, ended=ended, empty=empty, target=target, kept=kept,
                          now_m=now_m, here=here, shots=shots, parts=parts, knobs=knobs, plan=plan, resumes=resumes,
                          checkpoint_s=checkpoint_s + time.perf_counter() - saving,
                          elapsed_s=earlier["total"] + time.perf_counter() - begin, prepare_s=earlier["prepare"] + entered - begin)
@@ -293,8 +366,11 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     counted = [part for part in parts if not part["redone"]]                        # 没有被丢掉重算的那些次
     kinds = dict(all_steps="PASS", no_cluster_in_view="ENDED_NO_CLUSTER_IN_VIEW", all_particles_left="ENDED_ALL_PARTICLES_LEFT",
                  too_few_particles="ENDED_TOO_FEW_PARTICLES")
+    status, reason = kinds.get(ended, parts[-1]["status"]), parts[-1]["reason"] if ended == "stopped" else None
+    if stalled is not None:
+        status, reason = "STALLED", f"第 {stalled + 1} 步超时（STALLED）：超过 watch.stall_s 没有算完，被成批跑的看护停下"
     summary = dict(
-        parts[-1], status=kinds.get(ended, parts[-1]["status"]), reason=parts[-1]["reason"] if ended == "stopped" else None, ended=ended,
+        parts[-1], status=status, reason=reason, ended=ended,
         particles_left=int((~here).sum()), substep_halvings=plan["substep_halvings"][:n].tolist(),
         completed_s=sum(part["completed_s"] for part in counted), requested_s=float(knobs["duration_s"].sum()),
         accepted_steps=total, wall_s=sum(part["wall_s"] for part in parts),
@@ -314,15 +390,20 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     if begin is not None:
         summary.update(resumes=resumes, checkpoint_s=checkpoint_s, earlier_s=earlier)
     times_s = np.arange(whole) * coarse_every * sim["fixed_step_s"]
-    return times_s, np.array(positions_m[:whole]), summary, np.array(pictures[:whole])
+    shown = np.array(pictures[:whole])
+    if linger:                                                    # 最后那一刻再多看几张：粒子不动，只有相机噪声在变
+        shown = np.concatenate([shown, shots.add(np.repeat(positions_m[whole - 1][None], linger, axis=0))])
+    return times_s, np.array(positions_m[:whole]), summary, shown
 
 
-def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan=None):
+def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan=None, until=None, fork=None):
     """一条运行从“起始状态和旋钮都有了”往后的全过程：存起始状态和旋钮 → 仿真 → 相机画面 → 跟踪 → 样本 → RUN.json。
     one_run 用它；起始状态不是按造样本的规则抽的运行也用它（planner/size.py 的单个大团），写出来的文件夹和造样本的一样。
     folder：这条运行的文件夹（已经建好）；begin：这条运行开始的时刻（time.perf_counter()）。
     plan：这条运行的动作表（designed.draw_plan）；不写 = 全部照 knobs 一次算完。有动作表的运行每算完一步存档，被打断后
-    再启动时从存档接着算（in_parts）；RUN.json 写完以后存档删掉。返回 RUN.json 的内容。"""
+    再启动时从存档接着算（in_parts）；RUN.json 写完以后存档删掉。
+    until、fork（读档分叉用，见本文件开头；要有动作表）：只算到第 until 步开始之前，交给跟踪程序的画面在最后多加
+    camera.FRAMES_TO_CONFIRM − 1 张停住的；fork 原样记进 RUN.json。返回 RUN.json 的内容。"""
     from . import camera, designed, samples, simulate
 
     np.savez_compressed(folder / "start.npz", **start)
@@ -343,7 +424,8 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
         np.savez_compressed(folder / "knobs.npz", **knobs)
     else:
         times_s, positions_m, summary, pictures = in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start,
-                                                           start_record["adhesion_force_N"], knobs, plan, begin)
+                                                           start_record["adhesion_force_N"], knobs, plan, begin, until,
+                                                           0 if until is None else camera.FRAMES_TO_CONFIRM - 1)
         earlier = summary.pop("earlier_s")
         simulate_s = sum(part["call_s"] for part in summary["parts"])
         done = (len(times_s) - 1) // frames_per_step
@@ -379,7 +461,7 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
 
     record = dict(
         seed=seed, view_centre_y_m=view_centre_y_m, wall_strength=sim.get("wall_strength", 0.0), start=start_record,
-        steps_requested=cfg["knobs"]["steps_per_run"],
+        steps_requested=cfg["knobs"]["steps_per_run"] if until is None else until,
         steps_done=int(done), frames=len(times_s), simulation=summary,
         events={kind: sum(e["type"] == kind for e in events) for kind in ("merge", "split", "appear", "lost", "enter", "exit")},
         seconds=dict(prepare=prepare_s, simulate=simulate_s, camera_and_samples=total_s - prepare_s - simulate_s),
@@ -388,6 +470,8 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
     if plan is not None:
         record["designed"] = dict(designed_share=plan["designed_share"], base_pair=plan["base_pair"],
                                   steps_by_class=np.bincount(plan["step_class"][:done], minlength=3).tolist())
+    if fork is not None:
+        record["fork"] = fork
     (folder / "RUN.json").write_text(json.dumps(record, indent=1, default=float) + "\n")
     if plan is not None:  # 算完了，存档用不着了
         (folder / CHECKPOINT).unlink()
@@ -403,19 +487,70 @@ def at_step_ends(positions_m, frames_per_step, steps, view_centre_y_m, camera_cf
     return np.isfinite(at[:, :, 0]), np.array([camera.pixels(x, view_centre_y_m, camera_cfg)[2] for x in at])
 
 
-def worker(job):
-    """成批跑时一条运行的外壳：程序本身出错时把出错信息写进这条运行的文件夹（ERROR.txt），其余运行照常进行。"""
-    site_json, out_dir, seed, changes_json = job
-    begin = time.perf_counter()
+def launch(words, log):
+    """启动一个子进程：python -m worldmodel.datagen.generate <words>。解释器和它的选项（-B、-W …）同主程序；每个进程只用一个线程
+    （线程数要在载入 numpy 之前定好）；开着 PYTHONFAULTHANDLER；输出接在 log 这个文件后面。返回 subprocess.Popen。"""
+    options = sys.orig_argv[1:sys.orig_argv.index("-m")]
+    env = dict(os.environ, PYTHONFAULTHANDLER="1", **dict.fromkeys(SINGLE_THREAD, "1"))
+    with open(log, "ab") as handle:
+        return subprocess.Popen([sys.executable, *options, "-m", "worldmodel.datagen.generate", *map(str, words)],
+                                stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT, env=env)
+
+
+def modified(path):
+    """文件最后一次改动的时刻（time.time() 的秒）；没有这个文件时是 0。"""
     try:
-        record = one_run(site_json, out_dir, seed, changes_json=changes_json)
-    except Exception:
-        (Path(out_dir) / "runs" / f"run_{seed:06d}" / "ERROR.txt").write_text(traceback.format_exc())
-        return seed, 0, "ERROR", 0, time.perf_counter() - begin
-    return seed, record["steps_done"], record["simulation"]["status"], record["start"]["particles"], sum(record["seconds"].values())
+        return path.stat().st_mtime
+    except FileNotFoundError:
+        return 0.0
+
+
+def watch(jobs, workers, stall_s):
+    """成批跑的看护（见本文件开头）：同时最多开 workers 个子进程把 jobs 算完，每隔 POLL_S 秒看一遍；一个 job 有了最后的结果
+    （算完了，或者出了事又不再启动）就交回它的名字。
+    jobs：[(名字, 这条运行的文件夹, generate 后面的那几个词, 日志文件), ...]；stall_s：超过这么多秒没有算完新的一步算卡住。
+    出过事的 job 在它的文件夹里留下 ERROR.txt（每件事一行）；卡住的另留下 STOP。子进程没了、卡住各自最多从存档再启动一次。"""
+    waiting, running = list(jobs), {}
+    while waiting or running:
+        while waiting and len(running) < workers:
+            name, folder, words, log = waiting.pop(0)
+            running[name] = dict(folder=folder, words=words, log=log, process=launch(words, log), began=time.time(), restarted=False, stopped=False)
+        time.sleep(POLL_S)
+        for name, job in list(running.items()):
+            folder, process = job["folder"], job["process"]
+            code = process.poll()
+            if code == 0:
+                del running[name]
+                yield name
+                continue
+            if code is None and time.time() - max(job["began"], modified(folder / CHECKPOINT)) <= stall_s:
+                continue
+            folder.mkdir(parents=True, exist_ok=True)             # 子进程还没建文件夹就没了的也要记
+            now = f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}"
+            if code is None:                                      # 卡住了
+                process.send_signal(signal.SIGABRT)               # 开着 PYTHONFAULTHANDLER：把 Python 的调用栈写进日志再退出
+                try:
+                    process.wait(ABORT_WAIT_S)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                what, again = f"stalled: no new step for {stall_s:g} s, stopped by the supervisor", not job["stopped"]
+                job["stopped"] = True
+                (folder / STOP).write_text(f"{now} {what}\n")
+            else:                                                 # 子进程没了
+                what = f"killed by signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
+                again, job["restarted"] = not job["restarted"], True
+            with open(folder / "ERROR.txt", "a") as handle:
+                handle.write(f"{now} {what}; see {job['log']}\n")
+            if again and (folder / CHECKPOINT).is_file():         # 从存档再启动一次
+                job.update(process=launch(job["words"], job["log"]), began=time.time())
+            else:
+                del running[name]
+                yield name
 
 
 def batch(site_json, out_dir, first, last, workers, changes_json=None):
+    """成批跑 SEED = first … last − 1，由 watch 看着，同时跑 workers 条；每条有了结果打印一行。"""
     out_dir = Path(out_dir)
     todo = [seed for seed in range(first, last) if not (out_dir / "runs" / f"run_{seed:06d}" / "RUN.json").is_file()]
     for seed in todo:  # 上次中断留下的半截运行（没有 RUN.json）：有存档的留着接着算，没有存档的清掉重跑
@@ -425,25 +560,154 @@ def batch(site_json, out_dir, first, last, workers, changes_json=None):
         else:
             shutil.rmtree(folder, ignore_errors=True)
     print(len(todo), "runs to do,", workers, "at a time", flush=True)
-    # 每条运行只用一个线程，线程数要在子进程启动、载入 numpy 之前定好
-    for name in SINGLE_THREAD:
+    for name in SINGLE_THREAD:                                    # 主程序自己也只用一个线程
         os.environ[name] = "1"
-    site, _ = load(site_json)
+    site, cfg = load(site_json, changes_json)
     from . import simulate
 
     simulate.libraries(site)  # 先在这里编译好，子进程都用缓存
+    (out_dir / "logs").mkdir(parents=True, exist_ok=True)
+    extra = [cfg["knobs"]["steps_per_run"], changes_json] if changes_json else []     # run 命令里 CHANGES_JSON 排在 STEPS 后面
+    jobs = [(f"run_{seed:06d}", out_dir / "runs" / f"run_{seed:06d}", ["run", site_json, out_dir, seed, *extra], out_dir / "logs" / f"run_{seed:06d}.log")
+            for seed in todo]
     begin = time.perf_counter()
     samples_done = 0
-    with multiprocessing.get_context("spawn").Pool(workers, maxtasksperchild=1) as pool:
-        for count, (seed, done, status, particles, seconds) in enumerate(
-                pool.imap_unordered(worker, [(site_json, str(out_dir), seed, changes_json) for seed in todo]), start=1):
-            samples_done += done
-            print(f"{count}/{len(todo)} run {seed}: {status}, {done} steps, {particles} particles, {seconds:.0f} s; "
-                  f"{samples_done} samples in {time.perf_counter() - begin:.0f} s", flush=True)
+    for count, name in enumerate(watch(jobs, workers, cfg["watch"]["stall_s"]), start=1):
+        done, words = outcome(out_dir / "runs" / name)
+        samples_done += done
+        print(f"{count}/{len(todo)} {name}: {words}; {samples_done} samples in {time.perf_counter() - begin:.0f} s", flush=True)
+
+
+def outcome(folder):
+    """一条运行有了结果以后：(算完几步, 成批跑时打印的一句话)。没有 RUN.json 的（出了事，见它的 ERROR.txt）算 0 步。"""
+    if not (folder / "RUN.json").is_file():
+        return 0, "ERROR, 0 steps"
+    record = json.loads((folder / "RUN.json").read_text())
+    return record["steps_done"], (f"{record['simulation']['status']}, {record['steps_done']} steps, {record['start']['particles']} particles, "
+                                  f"{sum(record['seconds'].values()):.0f} s")
+
+
+def prefix(site_json, run_folder, step, out_dir):
+    """读档分叉的第一步（见本文件开头）：把 run_folder 这条算完的运行照它 RUN.json 里记的种子和整份配置重算到第 step 步开始之前
+    （step ≥ 1），存档留在 out_dir/prefix/run_<种子六位>/，算完写 PREFIX.json。被打断后再启动时从存档接着算。"""
+    begin = time.perf_counter()
+    site = json.loads(Path(site_json).read_text())
+    record = json.loads((Path(run_folder) / "RUN.json").read_text())
+    cfg, seed = record["config"], record["seed"]
+    folder = Path(out_dir) / "prefix" / f"run_{seed:06d}"
+    folder.mkdir(parents=True, exist_ok=True)
+    made = prepare(site, cfg, seed)
+    np.savez_compressed(folder / "start.npz", **made["start"])
+    _, _, summary, _ = in_parts(site, cfg, made["cavity"], made["discs"], folder, seed, made["view_centre_y_m"], made["start"],
+                                made["start_record"]["adhesion_force_N"], made["knobs"], made["plan"], begin, until=step)
+    note = dict(seed=seed, step=step, run_folder=str(run_folder), ended=summary["ended"], resumes=summary["resumes"],
+                seconds=summary["earlier_s"]["total"] + time.perf_counter() - begin)
+    (folder / "PREFIX.json").write_text(json.dumps(note, indent=1) + "\n")
+    return note
+
+
+def fork(site_json, states_json, out_dir, state, candidate):
+    """读档分叉（见本文件开头）：清单 states_json 里第 state 个起点、第 candidate 个候选，从分叉那一步起换成候选的动作（“原样”的
+    候选不换）走 hold.steps 步，照 finish_run 收尾，写在 out_dir/runs/run_<分叉的编号>/。被打断后再启动时从自己的存档接着算。
+    返回 RUN.json 的内容。"""
+    from . import designed
+
+    begin = time.perf_counter()
+    site, listed = json.loads(Path(site_json).read_text()), json.loads(Path(states_json).read_text())
+    one, hold = listed["states"][state], listed["hold"]
+    change, step = one["candidates"][candidate], one["step"]
+    record = json.loads((Path(one["run_folder"]) / "RUN.json").read_text())
+    cfg, seed = record["config"], record["seed"]
+    ident = seed + FORK_STRIDE * (candidate + 1)
+    folder, source = Path(out_dir) / "runs" / f"run_{ident:06d}", Path(out_dir) / "prefix" / f"run_{seed:06d}"
+
+    def switch(plan):
+        """动作表第 step 步起的 hold.steps 步换成这个候选；“原样”的候选不动。"""
+        if change is not None:
+            designed.clean_hold(plan, step, hold["steps"], tone_Hz=hold["tone_Hz"], **change)
+
+    if step:                                                      # 从 prefix 的存档出发
+        if not (folder / CHECKPOINT).is_file():                   # 第一次启动：存档复制一份、换掉动作表，旧的画面用链接
+            (folder / CHECKPOINT_FRAMES).mkdir(parents=True)
+            for old in sorted((source / CHECKPOINT_FRAMES).iterdir()):
+                (folder / CHECKPOINT_FRAMES / old.name).symlink_to(old.resolve())
+            with open(source / CHECKPOINT, "rb") as handle:
+                saved = pickle.load(handle)
+            switch(saved["plan"])
+            write_whole(folder / CHECKPOINT, lambda handle: pickle.dump(saved, handle))
+        with open(folder / CHECKPOINT, "rb") as handle:
+            saved = pickle.load(handle)
+        cavity, discs = apparatus(site, cfg)
+        made = dict(cavity=cavity, discs=discs, view_centre_y_m=record["view_centre_y_m"], start=dict(np.load(source / "start.npz")),
+                    start_record=record["start"], knobs=saved["knobs"], plan=saved["plan"])
+    else:                                                         # 第 0 步分叉：没有要重算的步，照种子从头造，直接改动作表
+        folder.mkdir(parents=True, exist_ok=True)
+        made = prepare(site, cfg, seed)
+        switch(made["plan"])
+    made = finish_run(site, cfg, made["cavity"], made["discs"], folder, seed, made["view_centre_y_m"], made["start"], made["start_record"],
+                      made["knobs"], begin, made["plan"], until=step + hold["steps"],
+                      fork=dict(seed=seed, step=step, state=state, candidate=candidate, id=ident))
+    shutil.rmtree(folder / "parts", ignore_errors=True)           # 一步都没交给仿真器的分叉（一启动就读到 STOP）没有这个文件夹
+    return made
+
+
+def forks(site_json, states_json, out_dir, workers):
+    """成批跑读档分叉（见本文件开头）：清单 states_json 里每个起点先算 prefix（第 0 步分叉的不用），再算它的每个候选，都由 watch 看着，
+    同时跑 workers 个。已经有 PREFIX.json、RUN.json 的跳过；上次中断留下的半截分叉，有存档的接着算，没有存档的清掉重算。"""
+    out_dir = Path(out_dir)
+    listed = json.loads(Path(states_json).read_text())
+    for name in SINGLE_THREAD:                                    # 主程序自己也只用一个线程
+        os.environ[name] = "1"
+    site, cfg = load(site_json)                                   # 看护的时限用现在的配置里的
+    from . import simulate
+
+    simulate.libraries(site)  # 先在这里编译好，子进程都用缓存
+    (out_dir / "logs").mkdir(parents=True, exist_ok=True)
+    begin = time.perf_counter()
+    seeds = [json.loads((Path(one["run_folder"]) / "RUN.json").read_text())["seed"] for one in listed["states"]]
+
+    def prefixed(seed):
+        """这条运行的 prefix 算到分叉那一步了没有（被看护停下的、提前结束的不算，它的分叉不算）。"""
+        note = out_dir / "prefix" / f"run_{seed:06d}" / "PREFIX.json"
+        return note.is_file() and json.loads(note.read_text())["ended"] == "all_steps"
+
+    def run_all(jobs, what, say):
+        """看着 jobs 算完，每个有了结果打印一行；say(名字) = 这一行里说结果的那句话。"""
+        print(len(jobs), what, "to do,", workers, "at a time", flush=True)
+        for count, name in enumerate(watch(jobs, workers, cfg["watch"]["stall_s"]), start=1):
+            print(f"{count}/{len(jobs)} {name}: {say(name)}; {time.perf_counter() - begin:.0f} s", flush=True)
+
+    run_all([(f"prefix_run_{seed:06d}", out_dir / "prefix" / f"run_{seed:06d}", ["prefix", site_json, one["run_folder"], one["step"], out_dir],
+              out_dir / "logs" / f"prefix_run_{seed:06d}.log")
+             for seed, one in zip(seeds, listed["states"]) if one["step"] and not prefixed(seed)],
+            "prefixes", lambda name: "done" if prefixed(int(name[-6:])) else "ERROR")
+    jobs = []
+    for state, (seed, one) in enumerate(zip(seeds, listed["states"])):
+        if one["step"] and not prefixed(seed):
+            print(f"state {state} (run {seed}): no prefix, its forks are left out", flush=True)
+            continue
+        for candidate in range(len(one["candidates"])):
+            name = f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
+            folder = out_dir / "runs" / name
+            if (folder / "RUN.json").is_file():
+                continue
+            if (folder / CHECKPOINT).is_file():
+                (folder / "ERROR.txt").unlink(missing_ok=True)    # 上一次出错时写的，这一次重新来过
+            else:
+                shutil.rmtree(folder, ignore_errors=True)
+            jobs.append((name, folder, ["fork", site_json, states_json, out_dir, state, candidate], out_dir / "logs" / f"{name}.log"))
+    run_all(jobs, "forks", lambda name: outcome(out_dir / "runs" / name)[1])
+
+
+def kept_from(record):
+    """这条运行在样本文件里记的编号，和从第几步起的样本才留：(编号, 第几步)。平常的运行是 (种子, 0)；读档分叉是
+    (分叉的编号, 分叉那一步)，前面的步是原来那条运行的重复，不留。"""
+    return (record["fork"]["id"], record["fork"]["step"]) if "fork" in record else (record["seed"], 0)
 
 
 def collect(out_dir):
-    """把所有跑完的运行汇总成 OUT_DIR/dataset.npz（一行一条样本）和 OUT_DIR/DATASET.json（统计）。"""
+    """把所有跑完的运行汇总成 OUT_DIR/dataset.npz（一行一条样本）和 OUT_DIR/DATASET.json（统计）。
+    读档分叉的运行只留分叉那一步以后的样本，seed 一列是分叉的编号，另有 fork_state、fork_candidate 两列（见本文件开头）。"""
     from . import designed
 
     out_dir = Path(out_dir)
@@ -453,7 +717,8 @@ def collect(out_dir):
             continue
         record = json.loads((folder / "RUN.json").read_text())
         steps = record["steps_done"]
-        runs.append(dict(seed=record["seed"], steps_done=steps, status=record["simulation"]["status"],
+        ident, first = kept_from(record)
+        runs.append(dict(seed=ident, steps_done=steps, status=record["simulation"]["status"],
                          reason=record["simulation"]["reason"], particles=record["start"]["particles"],
                          bubbles=record["start"]["bubbles"], large_clumps=record["start"]["large_clumps"],
                          small_clumps=record["start"]["small_clumps"], view_centre_y_m=record["view_centre_y_m"],
@@ -466,7 +731,7 @@ def collect(out_dir):
             continue
         made, knobs = np.load(folder / "samples.npz"), np.load(folder / "knobs.npz")
         row = {name: made[name] for name in made.files}
-        row.update(seed=np.full(steps, record["seed"]), step=np.arange(steps),
+        row.update(seed=np.full(steps, ident), step=np.arange(steps),
                    view_centre_y_um=np.full(steps, record["view_centre_y_m"] * 1e6),
                    wall_strength=np.full(steps, record.get("wall_strength", 0.0)))   # 更早造的运行没有壁的修正，就是强弱 0
         for name in ("tone_Hz", "duration_s", "strength", "timing_rad", "stem_peak_Pa"):
@@ -475,8 +740,10 @@ def collect(out_dir):
         row["loudness"] = knobs["loudness"][:steps]                                  # 每一步的总音量（只存不喂）
         if "designed" in record:  # 有设计步的运行：每一步的标记（只存不喂）
             row.update({name: knobs[name][:steps] for name in designed.TAGS}, designed_share=np.full(steps, knobs["designed_share"]))
+        if "fork" in record:
+            row.update(fork_state=np.full(steps, record["fork"]["state"]), fork_candidate=np.full(steps, record["fork"]["candidate"]))
         for name, values in row.items():
-            columns.setdefault(name, []).append(values)
+            columns.setdefault(name, []).append(values[first:])
     dataset = {name: np.concatenate(values) for name, values in columns.items()}
     np.savez_compressed(out_dir / "dataset.npz", **dataset)
     statuses = [run["status"] for run in runs]
@@ -492,6 +759,7 @@ def collect(out_dir):
         # 从存档接着算过的运行有几条；被仿真器每一步的时限（配置的 simulation.budget_s）停下的运行有几条
         summary["runs_resumed"] = sum(run.get("resumes", 0) > 0 for run in runs)
         summary["runs_stopped_by_step_budget"] = sum("PRETRAIN_WALL_BUDGET" in str(run["reason"]) for run in runs)
+        summary["runs_stopped_by_the_supervisor"] = sum("STALLED" in str(run["reason"]) for run in runs)   # 卡住、被成批跑的看护停下的
     if "step_class" in dataset:  # 有设计步的一批：随机步、各种设计步、捞回来的步各有多少条样本，各自有多少条里有团找不到了
         action = np.where(dataset["step_class"] == designed.DESIGNED, 1 + dataset["trap_kind"],
                           np.where(dataset["step_class"] == designed.RESCUE, 1 + len(designed.KINDS), 0))
@@ -513,6 +781,7 @@ def collect(out_dir):
 
 def retake_run(job):
     """一条跑完的运行重新取"主要的团 + 近邻"样本。返回 {列名: 数组}（一行一条样本）；这条运行一步都没跑完时返回 None。
+    读档分叉的运行只留分叉那一步以后的样本，seed 一列是分叉的编号，另有 fork_state、fork_candidate 两列（kept_from）。
 
     每个粒子属于哪个团，照造样本时的做法从存下来的粒子位置和轮廓重新定（存的位置是单精度的，压在轮廓边上的粒子可能和当时差一个像素）。
     """
@@ -534,7 +803,8 @@ def retake_run(job):
     row = samples.around_main(objects, owners, bubbles, record["view_centre_y_m"], cfg["camera"], steps, frames_per_step,
                               how["mains"], how["neighbours"], how["slots_out"])
     step, knobs = row["step"], np.load(folder / "knobs.npz")
-    row.update(seed=np.full(len(step), record["seed"]), view_centre_y_um=np.full(len(step), record["view_centre_y_m"] * 1e6),
+    ident, first = kept_from(record)
+    row.update(seed=np.full(len(step), ident), view_centre_y_um=np.full(len(step), record["view_centre_y_m"] * 1e6),
                wall_strength=np.full(len(step), record.get("wall_strength", 0.0)))
     here, in_view = at_step_ends(positions_m, frames_per_step, steps, record["view_centre_y_m"], cfg["camera"])
     went = [samples.gone(owners[k], ids, bubbles, here[k + 1], in_view[k + 1]) for k, ids in zip(step, row["before_id"])]
@@ -548,6 +818,9 @@ def retake_run(job):
         row.update({name: knobs[name][step] for name in designed.TAGS}, designed_share=np.full(len(step), knobs["designed_share"]))
         aimed = [samples.aimed_at(owners[k], owners[k + 1], ids, knobs["target_particles"][k], bubbles) for k, ids in zip(step, row["before_id"])]
         row.update(target_slot=np.array([slot for slot, _ in aimed], np.int32), target_seen=np.array([seen for _, seen in aimed], np.float32))
+    if "fork" in record:  # 读档分叉：只留分叉那一步以后的样本
+        row.update(fork_state=np.full(len(step), record["fork"]["state"]), fork_candidate=np.full(len(step), record["fork"]["candidate"]))
+        row = {name: values[step >= first] for name, values in row.items()}
     return row
 
 
@@ -589,3 +862,10 @@ if __name__ == "__main__":
         collect(sys.argv[2])
     elif command == "retake":
         retake(sys.argv[2], int(sys.argv[3]))
+    elif command == "prefix":
+        print(json.dumps(prefix(sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]), indent=1))
+    elif command == "fork":
+        record = fork(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6]))
+        print(json.dumps({key: record[key] for key in ("fork", "steps_done", "events", "seconds")}, indent=1, default=float))
+    elif command == "forks":
+        forks(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]))

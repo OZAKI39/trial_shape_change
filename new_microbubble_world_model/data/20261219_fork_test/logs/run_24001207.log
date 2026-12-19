@@ -1,0 +1,38 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 12.35 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.88 ms  (cached)
+PRETRAIN run_24001207_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_24001207_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_24001207_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_24001207_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_24001207_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_24001207_step_09 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 1207,
+  "step": 4,
+  "state": 60,
+  "candidate": 2,
+  "id": 24001207
+ },
+ "steps_done": 10,
+ "events": {
+  "merge": 2,
+  "split": 1,
+  "appear": 12,
+  "lost": 4,
+  "enter": 0,
+  "exit": 1
+ },
+ "seconds": {
+  "prepare": 2.8880294110276736,
+  "simulate": 9.559206051984802,
+  "camera_and_samples": 9.30267535400344
+ }
+}

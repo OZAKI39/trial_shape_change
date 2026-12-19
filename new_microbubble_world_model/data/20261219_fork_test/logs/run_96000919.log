@@ -1,0 +1,47 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.31 ms  (cached)
+PRETRAIN run_96000919_step_21 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000919_step_22 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000919_step_23 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000919_step_24 PARTICLES_AT_END 0.00255 steps 5
+PRETRAIN run_96000919_step_24_c01 PARTICLES_AT_END 0.00204 steps 4
+PRETRAIN run_96000919_step_24_c02 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_96000919_step_24_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_96000919_step_24_c04 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_96000919_step_24_c05 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_96000919_step_24_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_96000919_step_24_c07 PASS 0.01173 steps 23
+PRETRAIN run_96000919_step_24_c08 PASS 0.0816 steps 160
+PRETRAIN run_96000919_step_25 PASS 0.10200000000000001 steps 200
+PRETRAIN run_96000919_step_26 PARTICLES_AT_END 0.09435 steps 185
+PRETRAIN run_96000919_step_26_c01 PARTICLES_AT_END 0.0051 steps 10
+PRETRAIN run_96000919_step_26_c02 PASS 0.00255 steps 5
+{
+ "fork": {
+  "seed": 919,
+  "step": 21,
+  "state": 28,
+  "candidate": 11,
+  "id": 96000919
+ },
+ "steps_done": 27,
+ "events": {
+  "merge": 25,
+  "split": 15,
+  "appear": 103,
+  "lost": 89,
+  "enter": 2,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 18.488546566979494,
+  "simulate": 1839.6775823040516,
+  "camera_and_samples": 20.73950189392781
+ }
+}

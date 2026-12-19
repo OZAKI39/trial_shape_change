@@ -23,6 +23,8 @@ class Run:
         self.folder = folder
         self.record = json.loads((folder / "RUN.json").read_text())
         self.seed = self.record["seed"]
+        # 这条运行在样本文件的 seed 一列里记的编号：读档分叉的运行是分叉的编号（datagen/generate.py），别的就是种子
+        self.ident = self.record["fork"]["id"] if "fork" in self.record else self.seed
         self.cfg = self.record["config"]
         self.camera = self.cfg["camera"]
         self.view_centre_y_m = self.record["view_centre_y_m"]

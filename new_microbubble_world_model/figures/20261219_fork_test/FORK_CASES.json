@@ -1,0 +1,255 @@
+{
+ "rule": "长的、圆的起点各一个：面积最接近这一类起点的中位数的",
+ "cases": [
+  {
+   "state": 4,
+   "seed": 1487,
+   "step": 21,
+   "long": true,
+   "area_um2": 3529.24609375,
+   "half_window_um": 124.93948936462402,
+   "picks": {
+    "longer": 5,
+    "rounder": 2
+   },
+   "candidates": [
+    {
+     "candidate": 0,
+     "survived": true,
+     "true_change_ln": 0.13269424438476562,
+     "model_change_ln": 0.17016220092773438,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 1,
+     "survived": true,
+     "true_change_ln": -0.028110980987548828,
+     "model_change_ln": 0.025883197784423828,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 2,
+     "survived": true,
+     "true_change_ln": -0.2975149154663086,
+     "model_change_ln": -0.1959095001220703,
+     "picked": [
+      "rounder"
+     ],
+     "frame": 135
+    },
+    {
+     "candidate": 3,
+     "survived": true,
+     "true_change_ln": 0.014598369598388672,
+     "model_change_ln": 0.009005228678385416,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 4,
+     "survived": true,
+     "true_change_ln": -0.0768427848815918,
+     "model_change_ln": 0.03646246592203776,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 5,
+     "survived": true,
+     "true_change_ln": 0.36923813819885254,
+     "model_change_ln": 0.3551171620686849,
+     "picked": [
+      "longer"
+     ],
+     "frame": 135
+    },
+    {
+     "candidate": 6,
+     "survived": true,
+     "true_change_ln": 0.15320968627929688,
+     "model_change_ln": 0.2333801587422689,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 7,
+     "survived": true,
+     "true_change_ln": 0.051039934158325195,
+     "model_change_ln": -0.049479007720947266,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 8,
+     "survived": true,
+     "true_change_ln": 0.28406214714050293,
+     "model_change_ln": 0.30324570337931317,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 9,
+     "survived": true,
+     "true_change_ln": -0.21916723251342773,
+     "model_change_ln": -0.01908739407857259,
+     "picked": [],
+     "frame": 135
+    },
+    {
+     "candidate": 10,
+     "aim": "across +",
+     "toward_aim_first_step_um": 21.35350799560547,
+     "model_toward_aim_first_step_um": 31.3572260538737,
+     "frame": 110
+    },
+    {
+     "candidate": 11,
+     "aim": "along +",
+     "toward_aim_first_step_um": 28.5089111328125,
+     "model_toward_aim_first_step_um": 27.530924479166668,
+     "frame": 110
+    },
+    {
+     "candidate": 12,
+     "aim": "across -",
+     "toward_aim_first_step_um": 22.58415985107422,
+     "model_toward_aim_first_step_um": 22.3920160929362,
+     "frame": 110
+    },
+    {
+     "candidate": 13,
+     "aim": "along -",
+     "toward_aim_first_step_um": 32.2646484375,
+     "model_toward_aim_first_step_um": 28.741129557291668,
+     "frame": 110
+    }
+   ]
+  },
+  {
+   "state": 43,
+   "seed": 695,
+   "step": 22,
+   "long": false,
+   "area_um2": 2871.8671875,
+   "half_window_um": 120.0,
+   "picks": {
+    "longer": 6,
+    "rounder": 9
+   },
+   "candidates": [
+    {
+     "candidate": 0,
+     "survived": true,
+     "true_change_ln": 0.2411956787109375,
+     "model_change_ln": 0.21552054087320963,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 1,
+     "survived": true,
+     "true_change_ln": 0.15911531448364258,
+     "model_change_ln": 0.2024850845336914,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 2,
+     "survived": true,
+     "true_change_ln": 0.0910797119140625,
+     "model_change_ln": 0.0662080446879069,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 3,
+     "survived": true,
+     "true_change_ln": 0.14209270477294922,
+     "model_change_ln": 0.1606769561767578,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 4,
+     "survived": true,
+     "true_change_ln": -0.041942596435546875,
+     "model_change_ln": -0.0871432622273763,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 5,
+     "survived": true,
+     "true_change_ln": 0.4044485092163086,
+     "model_change_ln": 0.5378983020782471,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 6,
+     "survived": true,
+     "true_change_ln": 0.46160030364990234,
+     "model_change_ln": 0.5786774953206381,
+     "picked": [
+      "longer"
+     ],
+     "frame": 140
+    },
+    {
+     "candidate": 7,
+     "survived": true,
+     "true_change_ln": 0.4723038673400879,
+     "model_change_ln": 0.48656535148620605,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 8,
+     "survived": true,
+     "true_change_ln": 0.5329976081848145,
+     "model_change_ln": 0.576469898223877,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 9,
+     "survived": true,
+     "true_change_ln": -0.11793756484985352,
+     "model_change_ln": -0.09316953023274739,
+     "picked": [],
+     "frame": 140
+    },
+    {
+     "candidate": 10,
+     "aim": "across +",
+     "toward_aim_first_step_um": 38.2703857421875,
+     "model_toward_aim_first_step_um": 36.018310546875,
+     "frame": 115
+    },
+    {
+     "candidate": 11,
+     "aim": "along +",
+     "toward_aim_first_step_um": 42.022064208984375,
+     "model_toward_aim_first_step_um": 38.726298014322914,
+     "frame": 115
+    },
+    {
+     "candidate": 12,
+     "aim": "across -",
+     "toward_aim_first_step_um": 42.850738525390625,
+     "model_toward_aim_first_step_um": 40.084187825520836,
+     "frame": 115
+    },
+    {
+     "candidate": 13,
+     "aim": "along -",
+     "toward_aim_first_step_um": 38.854400634765625,
+     "model_toward_aim_first_step_um": 40.152384440104164,
+     "frame": 115
+    }
+   ]
+  }
+ ]
+}

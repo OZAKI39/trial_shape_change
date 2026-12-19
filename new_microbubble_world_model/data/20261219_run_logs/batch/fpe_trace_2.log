@@ -1,0 +1,22 @@
+start: x87 control word = 0x37f, MXCSR = 0x1fa2
+models/20261219_766_train_runs/field_no_plates_shape_levels_seed0: after load_model: x87 control word = 0x37f, MXCSR = 0x1fa2
+after set_num_threads(12): x87 control word = 0x37f, MXCSR = 0x1fa2
+after np.load: x87 control word = 0x37f, MXCSR = 0x1fa2
+after knob_numbers: x87 control word = 0x37f, MXCSR = 0x1fa2
+after data.load: x87 control word = 0x37f, MXCSR = 0x1fa2
+after padded: x87 control word = 0x37f, MXCSR = 0x1fa2
+after roll: x87 control word = 0x37f, MXCSR = 0x1fa2
+after one model call: x87 control word = 0x37f, MXCSR = 0x1fb2
+after sampled (100 copies): x87 control word = 0x37f, MXCSR = 0x1fa2
+after the risk scores: x87 control word = 0x37f, MXCSR = 0x1fa2
+models/20261219_766_train_runs/field_no_plates_shape_levels_seed1: after load_model: x87 control word = 0x37f, MXCSR = 0x1fa2
+after set_num_threads(12): x87 control word = 0x37f, MXCSR = 0x1fa2
+after np.load: x87 control word = 0x37f, MXCSR = 0x1fa2
+after knob_numbers: x87 control word = 0x37f, MXCSR = 0x1fa2
+after data.load: x87 control word = 0x37f, MXCSR = 0x1fa2
+after padded: x87 control word = 0x37f, MXCSR = 0x1fa2
+after roll: x87 control word = 0x37f, MXCSR = 0x1fa2
+after one model call: x87 control word = 0x37f, MXCSR = 0x1fb2
+after sampled (100 copies): x87 control word = 0x37f, MXCSR = 0x1fa2
+after the risk scores: x87 control word = 0x37f, MXCSR = 0x1fa2
+done

@@ -1,0 +1,13 @@
+SCORE_START 2026年 12月 19日 星期六 17:39:20 UTC
+SAME exit 0 2026年 12月 19日 星期六 17:39:21 UTC
+data/20261219_run_scripts/fork_score.sh: 第 14 行： 3575517 浮点异常            PYTHONPATH=. taskset -c 0-15 $TORCH -B -m worldmodel.planner.fork_test score configs/fork_test.json $OUT/FORK_STATES.json $OUT $FIG > $L/score_2.log 2>&1
+SCORE exit 136 2026年 12月 19日 星期六 17:44:14 UTC
+SCORE_DONE 2026年 12月 19日 星期六 17:44:14 UTC
+SCORE_START 2026年 12月 19日 星期六 18:00:19 UTC
+SAME exit 0 2026年 12月 19日 星期六 18:00:21 UTC
+data/20261219_run_scripts/fork_score.sh: 第 14 行： 3578074 浮点异常            PYTHONPATH=. taskset -c 0-15 $TORCH -B -m worldmodel.planner.fork_test score configs/fork_test.json $OUT/FORK_STATES.json $OUT $FIG > $L/score_2.log 2>&1
+SCORE exit 136 2026年 12月 19日 星期六 18:12:49 UTC
+SCORE_DONE 2026年 12月 19日 星期六 18:12:49 UTC
+GDB_START 2026年 12月 19日 星期六 18:14:40 UTC
+GDB exit 0 2026年 12月 19日 星期六 18:28:48 UTC
+GDB_DONE 2026年 12月 19日 星期六 18:28:48 UTC
