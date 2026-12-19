@@ -1,0 +1,21 @@
+1 runs to do, 1 at a time
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.93 ms  (cached)
+PRETRAIN run_000709_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000709_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000709_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000709_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_000709_step_04 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_000709_step_04_c01 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_000709_step_04_c02 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_000709_step_04_c03 PASS 0.01887 steps 37
+PRETRAIN run_000709_step_04_c04 PASS 0.0816 steps 160
+PRETRAIN run_000709_step_05 PASS 0.10200000000000001 steps 200
+/workspace/envs/microbubble/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

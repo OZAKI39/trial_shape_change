@@ -1,0 +1,81 @@
+{
+ "what": "再造训练运行那一批（data/20261218_train_runs：种子 512–1023 里除以 8 余 0–5 的 384 条，脚本 data/20261218_run_scripts/train_batch.sh）里没算完的两条运行（种子 709、785）：怎么卡住的、怎么停的、查错的结果。README 第 46 节“停掉的两条运行和查错”。",
+ "decision": {
+  "date": "2026-12-19",
+  "by": "用户",
+  "text": "（1）停掉这两条，并且进行记录，进行错误排查；（2）让这一批用算完的 382 条接着合样本、重训三个形状小网络、做整段检验和成对比较"
+ },
+ "batch": {
+  "started_utc": "2026-12-18T18:54:02Z",
+  "runs_finished": 382,
+  "last_run_finished_utc": "2026-12-18T21:07:45Z",
+  "two_runs_stopped_utc": "2026-12-19T07:59:12Z",
+  "after_stopping": "批处理自己接着做：07:59:12Z RUNS_DONE，合两份样本、766 条训练运行上重训三个形状小网络、整段检验、成对比较，08:04:09Z BATCH_DONE（data/20261218_run_logs/train_batch/train_batch.log）。"
+ },
+ "runs": {
+  "709": {
+   "bubbles": 14458,
+   "particles": 905,
+   "particles_in_field_when_stopped": 846,
+   "steps_done": 6,
+   "stuck_in": "第 7 步（序号 6，parts/step_06）：设计步，线形声阱，一段的第一步，音调 350 kHz",
+   "slow_step_before": "第 5 步（序号 4）：团走到有壁那一段的尽头，有粒子离场，这一步分 5 次交给仿真器（905 → 853 → 848 → 846 个粒子），各用 633、834、706、1321、5512 秒，只走了 3、0、0、37、160 个小步；仿真器记的接触计算用时 632、834、705、1315、5494 秒，几乎全部。前四步每步 37–87 秒（接触计算 4–33 秒），第 6 步 152 秒（接触计算 134 秒）。",
+   "what_happened": "2026-12-18T21:30:29Z 第 7 步的输出文件夹 parts/step_06/sim 刚建好（里面没有文件），算这条运行的子程序（进程池的工作进程）就没了：没有写出错文件 ERROR.txt（Python 里的出错会写），日志里也没有出错信息。进程池在同一秒补了一个新的工作进程，它从此一直空等任务；主程序（generate batch 709 710 1）一直等这条运行的结果，到停掉时 10 小时 29 分钟。",
+   "processes_at_2026-12-19T07:58:23Z": {
+    "main_3333409": "睡着（等锁，futex），已运行 13:04:21，CPU 时间 0 秒，19 个线程，内存 143 MB",
+    "replacement_worker_3424297": "睡着（读管道），已运行 10:27:32（从 21:30:29Z 起），CPU 时间 0 秒，1 个线程，内存 29 MB",
+    "resource_tracker_3333887": "睡着"
+   }
+  },
+  "785": {
+   "bubbles": 6772,
+   "particles": 424,
+   "particles_in_field_when_stopped": 5,
+   "steps_done": 26,
+   "stuck_in": "第 27 步（序号 26，parts/step_26）：设计步，线形声阱，一段的第一步，音调 650 kHz",
+   "before": "第 22 步（序号 21）里团走到有壁那一段的尽头，场里的粒子从 424 个降到 14 个（这一步交给仿真器 81 次）；第 24 步（序号 23）里降到 5 个。前 26 步一共交给仿真器 115 次，连同准备一共 791 秒；第 25、26 步每步 1.1 秒。",
+   "what_happened": "2026-12-18T20:45:24Z 第 27 步开始以后再没有算完：工作进程一直占满一个核，到停掉时 11 小时 14 分钟。仿真器每次计算 4 小时的上限（budget_s 14400 秒）没有起作用。",
+   "processes_at_2026-12-19T07:58:23Z": {
+    "main_3411123": "睡着（等锁，futex），已运行 11:26:12，CPU 时间 1 秒",
+    "worker_3411144": "在算（R），已运行 11:26:11（从 20:32Z 这条运行开始时起），CPU 时间 11:26:21，20 个线程，内存 768 MB（最多 875 MB）",
+    "resource_tracker_3411143": "睡着"
+   },
+   "stack_when_stopped": "gdb_core_run785_worker.txt：主线程停在 libcontact_step.so 里：contact_step → QpalmContactSolver::solve → qpalm_solve → update_primal_iterate → newton_set_direction → kkt_update_entering_constraints → ladel_row_add → ladel_rank1_update → ladel_add_nonzero_pattern_to_col_of_L → ladel_set_set（QPALM 1.3.0 和它分解矩阵用的 LADEL）；别的 19 个线程都在等。"
+  }
+ },
+ "stopping": {
+  "time_utc": "2026-12-19T07:59:12Z",
+  "steps": [
+   "用 resource.prlimit 把 785 号工作进程 3411144 的 core 文件软上限从 0 改成不限（硬上限本来就不限）",
+   "SIGTERM 两个主程序 3333409（709）、3411123（785）",
+   "1 秒后 SIGABRT 785 号的工作进程 3411144：它把那一刻的内存存成 core 文件（653660160 字节），挪到 /workspace/scratch/debug_20261219/core_run785_worker（只在机器上）",
+   "SIGTERM 709 号空等的工作进程 3424297；两个 resource_tracker 自己退出",
+   "07:59:23Z 前这六个进程都退出了"
+  ]
+ },
+ "checks": {
+  "not_out_of_memory": "709 号不是内存不够被系统杀掉的：user.slice、user-1000.slice 的 memory.events 里 oom、oom_kill 都是 0，memory.max 不限；这一批算的时候这个用户的进程一共最多用了 33.3 GB（memory.peak），机器 125 GB。",
+  "kernel_log": "这个用户看不了内核日志（dmesg 不允许；journalctl 只看得到自己的消息；不在 adm、systemd-journal 组里）。709 号的工作进程是被什么结束的（段错误还是别的信号）查不到；当时 core 文件的上限是 0，没有存下。",
+  "why_the_main_program_waited": "成批跑用 Python 的进程池（multiprocessing.get_context(\"spawn\").Pool(1, maxtasksperchild=1)，imap_unordered）。工作进程突然没了时，进程池会补一个新的，但交给原来那个的任务就丢了，主程序永远等不到它的结果（Python 进程池本来就这样）。",
+  "why_the_time_limit_did_not_work": "仿真器的 4 小时上限只在每一小步开头看（microbubble/integration.py 主循环开头的 PRETRAIN_WALL_BUDGET），一个小步不交回就看不到。native/qpalm_contact_solver.cpp 只给 QPALM 设了 eps_abs、eps_rel（configs/pretrain_policy.json：1e-6）和 max_iter（10000），没有设 QPALM 设置里的 time_limit。",
+  "size_of_the_stuck_problem": "785 号卡住时场里只剩 5 个粒子：接触计算的二次规划只有 15 个未知数；QPALM 最多迭代 10000 次，这么小的问题正常远用不了一秒。我的判断：是 LADEL 更新分解时进了出不来的循环，不是算得慢；LADEL 里面为什么会这样没有查。"
+ },
+ "reproduction": {
+  "script": "data/20261219_stopped_runs/repro.sh（日志、调用栈在 repro/）",
+  "how": "两条运行的文件夹原样复制到 /workspace/scratch/debug_20261219/repro/runs/（原来的不动），各用 8 个慢核跑 generate run（单个进程），用生成器自己的“从存档接着算”重算出事的那一步；开着 PYTHONFAULTHANDLER 和 core 文件，每 5 秒记一次内存。2026-12-19T08:04:29Z 开始。",
+  "709": "第 7 步 44 秒正常算完（08:04:58–08:05:42Z，200 个小步，PASS），没有再出事；内存最多 916 MB。我的判断：原来那次是偶发的，不是这一步的数让程序必崩。",
+  "785": "第 27 步又卡住了：同样的一步平常约 1 秒，重算 20 分钟没算完，内存一直 698 MB 不变；08:24:37Z 发 SIGABRT。Python 的调用栈（repro/run_785.log）停在 microbubble/contact.py 第 713 行（调编译好的 contact_step）← integration.py 第 311 行 ← simulate.py 第 152 行 ← generate.py 第 241 行（in_parts）；gdb 的调用栈（repro/gdb_core_repro_run785.txt）和原来那次一样，停在 ladel_set_set ← ladel_add_nonzero_pattern_to_col_of_L ← ladel_rank1_update ← ladel_row_add ← kkt_update_entering_constraints ← newton_set_direction ← update_primal_iterate ← qpalm_solve。这个卡住能照原样再现。core 文件只在机器上：/workspace/scratch/debug_20261219/repro/core.3450325（445517824 字节）。"
+ },
+ "weak_points_of_the_generator": [
+  {
+   "what": "工作进程没了，主程序一直等",
+   "suggested_change": "每条运行单开一个进程，看它的退出码：被信号结束的，把是哪个信号写进 ERROR.txt，再从存档接着算一次（709 号这样就能自己算完）；成批跑时打开 PYTHONFAULTHANDLER 和 core 文件，出事时留下调用栈。"
+  },
+  {
+   "what": "4 小时上限管不到一小步里面",
+   "suggested_change": "生成器另设一个看门的：一次交给仿真器的计算超过上限还没交回，就结束那个进程，这条运行按“停下”收尾，算完的整步照常取样本（和被 4 小时上限停下的一样）。给 QPALM 设 time_limit 也可以试，但这次卡在 LADEL 的一次调用里面，QPALM 自己的时限可能也看不到（我的判断，没有试）。"
+  }
+ ],
+ "status": "两处都没有改：改生成器、仿真器要用户同意。",
+ "kept": "两条运行的文件夹原样留在 data/20261218_train_runs/runs/run_000709、run_000785（start.npz、parts/、存档 resume.pkl 和 resume_frames/，没有 RUN.json，所以 collect、retake 不算它们），机器上和笔记本上各一份。改好生成器以后可以从存档接着算。"
+}

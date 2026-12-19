@@ -2,7 +2,8 @@
 
 用法（在本工程根目录，用带 PyTorch 的环境，见 README）：
     python -m worldmodel.model.compare_holds OUT_JSON --old 文件夹 [文件夹 ...] --new 文件夹 [文件夹 ...]
-每组一般是三个随机数种子的模型文件夹，各自跑过 check_holds --largest-fraction-min（一次连推就够，不要档次头）。写 OUT_JSON。
+每组一般是三个随机数种子的模型文件夹，各自跑过 check_holds --largest-fraction-min（一次连推就够，不必带档次头；两组都带档次头时
+另比合抽的档次概率，见最后一段）。写 OUT_JSON。
 
 为什么成对：169 段上一个模型的五档答对率自己就有大约 ±7 个百分点的不确定，两个模型各报一个数再相比，小的改进分不出来；
 在同一批段上逐段相减，段本身的难易就抵掉了。
@@ -16,6 +17,11 @@
     随机数种子 0，check.resample）。每组的值也带同样的范围；seeds 另记每个种子自己的四个数（不带范围）。
 分开看（只报告）：按段长（by_length：short = 4–SHORT_STEPS 步，long = 更长的）各给一次整段误差的新、旧和差（同一次重抽）。
     按音调分开不做：check_holds 的保持段全是高音调的段（holds 的起点要 high_tone_hold = 1），"其余的段"一段也没有。
+两组都带档次头时（2026-12-19 起；每个文件夹的 npz 里都有抽样连推 level_draws、val_level_draws），另比合抽的档次概率（levels）：
+    每组按 check_levels 的算法合抽（check_levels.pool），档次范围的阈值在这一组自己的验证段上定（check_levels.range_threshold；
+    两组的验证段要相同，不同就报错）。只用两组都算的测试段（每个种子答得出的份数都不少于一半），每组五个数：五档的对数损失、
+    "至少变长"的 Brier 分数、"最可能的一档"答对的比例（check_holds.probability_scores），档次范围的覆盖、范围平均几档。
+    每组的值和新 − 旧都带 95 % 范围（同样把测试运行整条重抽 BOOTSTRAPS 次，随机数种子 0）；两组的阈值另记在 range_threshold。
 """
 
 import argparse
@@ -26,10 +32,58 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from . import check, clumps
+from .check_holds import probability_scores
+from .check_levels import pool, range_threshold, scores
 
 BOOTSTRAPS = 2000     # 重抽几次
 SHORT_STEPS = 6       # 段长分两组：不超过这么多步（check_holds 的段最短 4 步）、更长的
 NAMES = ("error_ln", "level_accuracy", "level_difference", "rank_correlation")
+LEVEL_NAMES = ("log_loss", "brier", "most_likely_accuracy", "range_coverage", "range_levels")
+
+
+def nest(flat):
+    """check.resample 的结果（键是用点隔开的几层名字，如 error_ln.new）→ 一层套一层的 dict。"""
+    numbers = {}
+    for key, value in flat.items():
+        *where, last = key.split(".")
+        place = numbers
+        for part in where:
+            place = place.setdefault(part, {})
+        place[last] = value
+    return numbers
+
+
+def pooled(made):
+    """一组带档次头的模型（几个种子的 CHECK_HOLDS_SCOPE.npz 的内容）→（测试段合抽的五档概率（段 × 5）, 这一段算不算,
+    测试段上每一档在不在档次范围里（段 × 5）, 阈值）。阈值在这一组自己的验证段上定，算法同 check_levels。"""
+    probabilities, counted = pool(made, "level_draws")
+    val_probabilities, val_counted = pool(made, "val_level_draws")
+    val_level = clumps.elongation_level(made[0]["val_true_change_ln"])
+    threshold, _ = range_threshold(val_probabilities[val_counted], val_level[val_counted])
+    return probabilities, counted, scores(probabilities) <= threshold, threshold
+
+
+def compare_levels(old, new):
+    """两组带档次头的模型在同一批测试段上成对比较合抽的档次概率（见本文件开头）。"""
+    for made in old + new:
+        if not np.array_equal(made["val_first_row"], old[0]["val_first_row"]):
+            raise ValueError("两组的验证段不是同一批（val_first_row 不同），档次范围的阈值没法比")
+    groups = dict(old=pooled(old), new=pooled(new))
+    both = groups["old"][1] & groups["new"][1]
+    true_level, seed = clumps.elongation_level(old[0]["true_change_ln"][both]), old[0]["seed"][both]
+    base, hit = old[0]["level_base_probabilities"], (np.arange(int(both.sum())), true_level)
+
+    def statistic(times):
+        out = {}
+        for name, (probabilities, _, within, _) in groups.items():
+            got = probability_scores(probabilities[both], base, true_level, times)
+            got.update(range_coverage=np.average(within[both][hit], weights=times), range_levels=np.average(within[both].sum(1), weights=times))
+            out.update({f"{key}.{name}": got[key] for key in LEVEL_NAMES})
+        out.update({f"{key}.new_minus_old": out[f"{key}.new"] - out[f"{key}.old"] for key in LEVEL_NAMES})
+        return out
+
+    return dict(test_holds=int(both.sum()), runs=int(len(np.unique(seed))), range_threshold={name: group[3] for name, group in groups.items()},
+                **nest(check.resample(statistic, seed, np.random.default_rng(0), BOOTSTRAPS)))
 
 
 def read(folders):
@@ -68,13 +122,7 @@ def main(out_json, old_dirs, new_dirs):
             out[f"{key}.new_minus_old"] = out[f"{key}.new"] - out[f"{key}.old"]
         return out
 
-    flat, numbers = check.resample(statistic, seed, np.random.default_rng(0), BOOTSTRAPS), {}
-    for key, value in flat.items():
-        *where, last = key.split(".")
-        place = numbers
-        for part in where:
-            place = place.setdefault(part, {})
-        place[last] = value
+    numbers = nest(check.resample(statistic, seed, np.random.default_rng(0), BOOTSTRAPS))
     for word, part in lengths.items():
         numbers["by_length"][word].update(steps=[int(steps[part].min()), int(steps[part].max())], holds=int(part.sum()),
                                           runs=int(len(np.unique(seed[part]))))
@@ -82,8 +130,10 @@ def main(out_json, old_dirs, new_dirs):
     record = dict(old_dirs=[str(d) for d in old_dirs], new_dirs=[str(d) for d in new_dirs], holds=int(len(first)), holds_used=int(keep.sum()),
                   runs=int(len(np.unique(seed))), bootstraps=BOOTSTRAPS, level_edges=list(clumps.LEVEL_EDGES), **numbers,
                   seeds={name: [{key: float(value) for key, value in ones(one).items()} for one in values] for name, values in said.items()})
+    if all("level_draws" in made for made in old + new):    # 两组都带档次头：再比合抽的档次概率
+        record["levels"] = compare_levels(old, new)
     Path(out_json).write_text(json.dumps(record, indent=1, ensure_ascii=False))
-    print(json.dumps({name: record[name] for name in NAMES}, indent=1, ensure_ascii=False))
+    print(json.dumps({name: record[name] for name in NAMES + ("levels",) if name in record}, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

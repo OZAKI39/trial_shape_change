@@ -51,6 +51,13 @@ def range_threshold(probabilities, true_level):
     return float(np.sort(true_scores)[rank - 1]), rank
 
 
+def pool(made, key):
+    """几个种子的抽样连推接在一起。made：每个种子的 CHECK_HOLDS*.npz 的内容；key：level_draws（测试段）或 val_level_draws（验证段）。
+    返回（合抽的五档概率（段 × 5）, 这一段在每个种子里都算（答得出的份数不少于一半））。compare_holds 比两组的合抽时也用它。"""
+    counted = np.all([2 * level_probabilities(one[key])[1] >= one[key].shape[1] for one in made], axis=0)
+    return level_probabilities(np.concatenate([one[key] for one in made], axis=1))[0], counted
+
+
 def reliability(probabilities, true_level):
     """可靠性表：把"至少变长"的概率（第 3、4 档之和）分成 THIRDS 的三段，每段的段数、平均给的概率、实际至少变长的比例（没有段的格子是空）。"""
     said, longer = probabilities[:, 3:].sum(1), true_level >= 3
@@ -70,14 +77,9 @@ def main(out_dir, seed_dirs, largest_fraction_min=None):
             if not np.array_equal(one[key], made[0][key]):
                 raise ValueError(f"{folder} 的保持段（{key}）和 {seed_dirs[0]} 的不是同一批")
 
-    def combine(key):
-        """几个种子的份接在一起 →（合抽的五档概率（段 × 5）, 这一段在每个种子里都算）。"""
-        counted = np.all([2 * level_probabilities(one[key])[1] >= one[key].shape[1] for one in made], axis=0)
-        return level_probabilities(np.concatenate([one[key] for one in made], axis=1))[0], counted
-
     base = made[0]["level_base_probabilities"]
-    probabilities, counted = combine("level_draws")
-    val_probabilities, val_counted = combine("val_level_draws")
+    probabilities, counted = pool(made, "level_draws")
+    val_probabilities, val_counted = pool(made, "val_level_draws")
     true_level, val_level = clumps.elongation_level(made[0]["true_change_ln"]), clumps.elongation_level(made[0]["val_true_change_ln"])
     seed, c = made[0]["seed"], np.flatnonzero(counted)
 

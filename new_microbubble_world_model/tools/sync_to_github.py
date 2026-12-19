@@ -12,7 +12,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                figures/  只带 .png、.json、.mp4（.pdf 和 .png 是同一张图）
                models/   只带训练好的参数（.pt）、设置和记录（.json、.log、.txt、.sh、.py、DONE）；.npz 是能重算的预测结果
                data/     只带汇总表、清单、日志：不带每次仿真的原始输出（sim/、step_*/、*_interrupted/、SUMMARY.json、
-                         outcome.npz、trajectory.h5、measured.npz、positions_*.npz）、每条运行各自的文件（PER_RUN，
+                         outcome.npz、trajectory.h5、measured.npz、positions_*.npz）、没算完就停掉的运行留下的存档（resume_frames/、
+                         resume.pkl；12-18 再生成的训练运行里停掉的两条，约 160 MB，查错的经过在 data/20261219_stopped_runs）、
+                         每条运行各自的文件（PER_RUN，
                          汇总后的在 dataset*.npz 里）、能重算的大表（practice.npz、per_pascal.npy、声场公式层预先算好的声场 field_*.npz）。
                          例外：“团的大小”测试的起点（data/20261213_size_starts*）除 sim/ 以外全带，重算时不用再造起点；
                          12-14 的两批小批试算（data/20261214_adjust_batch、data/20261214_round2_batch，各 48 条运行）
@@ -23,13 +25,15 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          figures/round3.py 的 accept、clean_hold 要读。"仿真小步减半"那 60 遍每一遍的粒子位置和画面
                          （data/20261214_round3_substep 里的 result.npz，一共约 127 MB，能重算）只带动画用到的那一步
                          （seed43_step01），各遍量出来的数都在带着的 SUBSTEP.json 和 RESULT.json 里；
-                         正式的一批预训练数据（data/20261215_pretrain_512，512 条运行）和只用来检验的一批
-                         （data/20261218_check_runs，256 条运行）每条运行只带小的三个文件：记录、旋钮和样本（RUN.json、knobs.npz、
+                         正式的一批预训练数据（data/20261215_pretrain_512，512 条运行）、只用来检验的一批
+                         （data/20261218_check_runs，256 条运行）和再生成的一批训练运行（data/20261218_train_runs，384 条，
+                         停掉的两条没有这三个文件）每条运行只带小的三个文件：记录、旋钮和样本（RUN.json、knobs.npz、
                          samples.npz），不带起始状态、粒子位置和跟踪结果（512 条约 0.6 GB），
-                         只有“测试运行的例子动画”画的二十七条（SHOWN：前一批里第 38、40 节的六条，第 41 节的六条，
-                         第 43 节的六条里前面没有的四条，第 44 节的七条里前面没有的六条；后一批里第 46 节的六条里
-                         前面没有的五条）这三样也带（约 18 MB），figures/test_cases.py 要读粒子位置和跟踪结果；把这两批合起来的那一份（data/20261218_check_runs_with_512）
-                         的 runs/ 里都是指向两批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
+                         只有“测试运行的例子动画”画的三十一条（SHOWN：正式的一批里第 38、40 节的六条，第 41 节的六条，
+                         第 43 节的六条里前面没有的四条，第 44 节的七条里前面没有的六条；只用来检验的一批里第 46 节的六条里
+                         前面没有的五条，第 47 节的六条里前面没有的四条）这三样也带，figures/test_cases.py 要读粒子位置和跟踪结果；
+                         和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
+                         的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
                          （figures/accel.py 要读粒子位置和记录）；接触步窄名单的对照里每一遍的粒子位置和画面（result.npz，
                          10 个约 22 MB，能重算）只带动画用到的那一步的三遍（candidates/runs/seed36_step04），
@@ -49,20 +53,21 @@ WORLD, SIMULATOR, TRACKER = "new_microbubble_world_model", "new_microbubble_aggr
 FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
 
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
-RAW_FOLDERS = ("sim", "step_")                      # 每次仿真的原始输出所在的文件夹（名字以它们开头）
-RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy"}
+RAW_FOLDERS = ("sim", "step_", "resume_frames")     # 每次仿真的原始输出、没算完的运行的存档所在的文件夹（名字以它们开头）
+RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy", "resume.pkl"}
 RAW_STARTS = ("positions_", "field_")              # 名字以它们开头的也不带：每条运行的粒子位置大表、声场公式层预先算好的声场（读样本时会重算）
 PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
 PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round2_batch", "20261214_round2_clean_holds",
                 "20261214_round3_batch", "20261214_round3_clean_holds", "20261214_round3_checks",
                 "20261215_accel_checks")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行各自的文件也带
 PER_RUN_RECORDS = {"RUN.json", "knobs.npz", "samples.npz"}   # 每条运行各自的文件里小的三个：记录、旋钮、样本
-PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs")   # data/ 下这几个文件夹里，每条运行只带上面这三个
+PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "20261218_train_runs")   # data/ 下这几个文件夹里，每条运行只带上面这三个
 SHOWN = {"20261215_pretrain_512": ("run_000007", "run_000087", "run_000191", "run_000359", "run_000415", "run_000447",
                                    "run_000127", "run_000207", "run_000263", "run_000303", "run_000423", "run_000439",
                                    "run_000311", "run_000335", "run_000367", "run_000511",
                                    "run_000015", "run_000055", "run_000119", "run_000135", "run_000151", "run_000343"),
-         "20261218_check_runs": ("run_000751", "run_000783", "run_000847", "run_000871", "run_001031")}   # 例子动画画的二十七条测试运行：每条运行各自的文件全带
+         "20261218_check_runs": ("run_000751", "run_000783", "run_000847", "run_000871", "run_001031",
+                                 "run_000935", "run_001223", "run_001327", "run_001471")}   # 例子动画画的三十一条测试运行：每条运行各自的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 FIGURE_KINDS = {".png", ".json", ".mp4"}
