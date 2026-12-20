@@ -39,7 +39,8 @@
                              tone_leak_probability 的机会改从全部音调里取（现在取 0，不用，留着以后好调）。不乘 u：不加扰动的段里
                              音调照样每步抽
 旋钮（command）：planner/pairs.pair_commands 出声阱的旋钮，加上扰动以后再按竖通道里声压的上限调一次（helmet.within_cap）。
-动作表里的几步也可以事后换成一段指定的干净声阱（clean_hold；generate.py 的读档分叉用它在同一个状态下换动作，2026-12-19 起）。
+动作表里的几步也可以事后换成一段指定的干净声阱（clean_hold；generate.py 的读档分叉用它在同一个状态下换动作，2026-12-19 起；
+2026-12-20 起可以另给强弱，“改动清单（第三轮）”改动 2）。
 
 样本的标记（只存不喂给模型；generate.py 的 collect、retake 把它们按步写进样本文件）：TAGS 里的各项，另有 target_slot
 （samples.aimed_at：这一步对准的团是交给模型的第几个团）。
@@ -163,20 +164,22 @@ def draw_plan(seed, cfg, plates):
         target_particles=None, target_kept=np.zeros(steps, int), substep_halvings=np.zeros(steps, int))
 
 
-def clean_hold(plan, first, steps, tone_Hz, trap_kind, trap_fan, trap_pair, aim_offset_um, aim_direction_rad):
+def clean_hold(plan, first, steps, tone_Hz, trap_kind, trap_fan, trap_pair, aim_offset_um, aim_direction_rad, level=1.0):
     """把动作表 plan 里第 first 步起的 steps 步原地换成一段干净的设计步（读档分叉换动作用，generate.py 的 fork）：
-    同一种声阱保持 steps 步，高音调的那一类，音调固定 tone_Hz，强弱 1，不加扰动（先后不加随机量、不多开喇叭）；
+    同一种声阱保持 steps 步，高音调的那一类，音调固定 tone_Hz，强弱 level（不写 = 1；声力按强弱的平方算），不加扰动
+    （先后不加随机量、不多开喇叭）；
     对准这一段开头画面里面积最大的团（不沿用上一段的团，target_pick = 0），每一步的对准点离团此刻的中心 aim_offset_um 微米、
     方向 aim_direction_rad（0 = 横跨通道的正方向，π/2 = 沿竖通道的正方向；同 command）。
     trap_kind：KINDS 里的序号（这里线形用哪一对由 trap_pair 直接给，不分 line、cross）；trap_fan：0 只开这一对，1 三对合成；
-    trap_pair：声阱用的那一对喇叭（点形是头一对）。"""
+    trap_pair：声阱用的那一对喇叭（点形是头一对）。线形声阱要按通道的方向定时（零线横跨通道或者顺着通道），用哪一对由
+    planner/pairs.py 的 channel_pairs 给。"""
     rows = slice(first, first + steps)
     plan["step_class"][rows], plan["trap_kind"][rows], plan["trap_fan"][rows], plan["trap_pair"][rows] = DESIGNED, trap_kind, trap_fan, trap_pair
     plan["hold_step"][rows], plan["hold_length"][rows], plan["high_tone_hold"][rows] = np.arange(steps), steps, 1
     plan["keep_target"][rows], plan["target_pick"][first] = False, 0.0
     plan["perturbation"][rows], plan["timing_noise_deg"][rows], plan["timing_noise_rad"][rows], plan["extra_plates"][rows] = 0.0, 0.0, 0.0, 0
     plan["aim_offset_um"][rows], plan["aim_direction_rad"][rows] = aim_offset_um, aim_direction_rad
-    plan["trap_level"][rows], plan["trap_tone_Hz"][rows] = 1.0, tone_Hz
+    plan["trap_level"][rows], plan["trap_tone_Hz"][rows] = level, tone_Hz
 
 
 def pick_target(picture, positions_m, view_centre_y_m, cfg, pick):

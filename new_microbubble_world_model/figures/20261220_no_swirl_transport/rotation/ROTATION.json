@@ -1,0 +1,984 @@
+{
+ "what": "每一步里团转了多少（planner/rotation.py 写的；README 第 50 节）",
+ "config": {
+  "purpose": "量每一步里团转了多少用到的全部数（“改动清单（第三轮）：找一种不带漩涡的办法搬动大团”改动 1，README 第 50 节；planner/rotation.py）。不算仿真，只读已经存下的粒子位置。",
+  "local_field_from": "configs/model_field_no_plates.json",
+  "local_field_from_use": "声场的漩涡数（model/field.py 的 swirl）用哪一份声场公式层的设置：这个模型配置的 features.local_field（16 片圆片、声速、单片的声压，和造样本的公式相同）。",
+  "flung_um": 100.0,
+  "flung_use": "任何一步里团心挪动超过这么多微米，这个分叉记为“被甩”（清单改动 2 定的界线）。",
+  "diameter_edges_um": [
+   40.0,
+   60.0,
+   80.0
+  ],
+  "diameter_edges_use": "上一轮分叉检验的起点按直径分组的界线（同 configs/fork_test.json 的 test.diameter_edges_um）：40 以下、40–60、60–80、80 以上（那一批最大 127 微米）。大团靶子按档（130、160 微米）和几个泡一个粒子另列。",
+  "batches": [
+   {
+    "name": "fork_test",
+    "kind": "forks",
+    "data_dir": "data/20261219_fork_test",
+    "states_json": "data/20261219_fork_test/FORK_STATES.json",
+    "diameters_npz": "figures/20261219_large_targets/fork_test_new_events/FORK_TEST.npz"
+   },
+   {
+    "name": "large_targets_16_per_particle_and_160",
+    "kind": "forks",
+    "data_dir": "data/20261219_large_targets",
+    "states_json": "data/20261219_large_targets/FORK_STATES.json"
+   },
+   {
+    "name": "large_targets_64_per_particle",
+    "kind": "forks",
+    "data_dir": "data/20261219_large_targets_coarse_check",
+    "states_json": "data/20261219_large_targets_coarse_check/FORK_STATES.json"
+   },
+   {
+    "name": "closed_loop",
+    "kind": "loop",
+    "data_dir": "data/20261219_closed_loop"
+   },
+   {
+    "name": "target_starts",
+    "kind": "starts",
+    "data_dir": "data/20261219_large_targets",
+    "targets_json": "configs/large_targets.json"
+   },
+   {
+    "name": "target_starts_64_per_particle",
+    "kind": "starts",
+    "data_dir": "data/20261219_large_targets_coarse_check",
+    "targets_json": "configs/large_targets.json"
+   }
+  ],
+  "batches_use": "读哪几批（有粒子位置的都算）。kind = forks：DATA_DIR/runs/ 里每个算完至少一步的分叉，只算分叉以后的步；states_json 是这一批的起点和候选的清单，“原样”的分叉（候选是 null，动作表没换）不算。起点的大小：有 diameters_npz 的取里面按种子记的直径（fork_test.py 写的 start_diameter_um），按 diameter_edges_um 分组；没有的（大团靶子）取 states_json 里它是哪一档。kind = loop：DATA_DIR/tasks/<任务>/run，闭环走的每一步。kind = starts：DATA_DIR/prefix/ 里大团靶子的起点自己压实的那几步（只用来核对，不进表）；哪一档取 targets_json。",
+  "checks": [
+   {
+    "what": "60 µm cluster (seed 695), three-pair point trap, 6 steps",
+    "batch": "fork_test",
+    "run": "run_80000695",
+    "steps": [
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "plan_says": "about 60° per step, 359° in 6 steps; centre moved 21 µm in 6 steps"
+   },
+   {
+    "what": "130 µm cluster 130023 (64 per particle), first press step, three-pair line trap",
+    "batch": "target_starts_64_per_particle",
+    "run": "run_130023",
+    "steps": [
+     1
+    ],
+    "plan_says": "0.1°, centre moved 2 µm"
+   },
+   {
+    "what": "130 µm cluster 130023 (64 per particle), second press step, the perpendicular three-pair line trap",
+    "batch": "target_starts_64_per_particle",
+    "run": "run_130023",
+    "steps": [
+     2
+    ],
+    "plan_says": "1.2°, centre moved 9 µm"
+   },
+   {
+    "what": "130 µm cluster 130023 (64 per particle), three-pair point trap, first step",
+    "batch": "large_targets_64_per_particle",
+    "run": "run_80130023",
+    "steps": [
+     3
+    ],
+    "plan_says": "14° in the first 0.02 s, then scattered; centre moved 460 µm"
+   },
+   {
+    "what": "130 µm cluster 130039 (64 per particle), five three-pair line steps in a row",
+    "batch": "target_starts_64_per_particle",
+    "run": "run_130039",
+    "steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "plan_says": "at most 1.4° per step; centre moved 2-11 µm per step"
+   }
+  ],
+  "checks_use": "清单“依据”一节里用户自己量的几个数，这里照同样的算法重算一遍并排列出来（ROTATION.json 的 checks）。"
+ },
+ "steps": 8923,
+ "classes": [
+  "line, one pair",
+  "line, three pairs",
+  "point, two pairs",
+  "point, three pairs",
+  "point, three pairs, aimed off-centre"
+ ],
+ "groups": [
+  "< 40 µm",
+  "40–60 µm",
+  "60–80 µm",
+  "≥ 80 µm",
+  "130 µm tier, 16 per particle",
+  "130 µm tier, 64 per particle",
+  "160 µm tier, 64 per particle"
+ ],
+ "table": {
+  "line, one pair": {
+   "< 40 µm": {
+    "steps": 336,
+    "forks": 56,
+    "starts": 14,
+    "turn_abs_median_deg": 2.1113042562919264,
+    "first_turn_abs_median_deg": 0.5116517421988912,
+    "same_direction_share": 0.5744047619047619,
+    "move_median_um": 0.3359772359227522,
+    "flung_forks": 0
+   },
+   "40–60 µm": {
+    "steps": 648,
+    "forks": 108,
+    "starts": 27,
+    "turn_abs_median_deg": 1.2773698904462396,
+    "first_turn_abs_median_deg": 0.2813474120740426,
+    "same_direction_share": 0.5879629629629629,
+    "move_median_um": 0.5365515686649257,
+    "flung_forks": 0
+   },
+   "60–80 µm": {
+    "steps": 672,
+    "forks": 112,
+    "starts": 28,
+    "turn_abs_median_deg": 0.6378091727961128,
+    "first_turn_abs_median_deg": 0.13639393570559583,
+    "same_direction_share": 0.5505952380952381,
+    "move_median_um": 0.36933499801346803,
+    "flung_forks": 0
+   },
+   "≥ 80 µm": {
+    "steps": 624,
+    "forks": 104,
+    "starts": 26,
+    "turn_abs_median_deg": 0.7533832727607058,
+    "first_turn_abs_median_deg": 0.16932167050099634,
+    "same_direction_share": 0.5544871794871795,
+    "move_median_um": 0.5169413009880219,
+    "flung_forks": 0
+   },
+   "130 µm tier, 16 per particle": {
+    "steps": 96,
+    "forks": 16,
+    "starts": 4,
+    "turn_abs_median_deg": 0.40897645642088654,
+    "first_turn_abs_median_deg": 0.08284173719657184,
+    "same_direction_share": 0.53125,
+    "move_median_um": 0.15069984202441433,
+    "flung_forks": 0
+   },
+   "130 µm tier, 64 per particle": {
+    "steps": 110,
+    "forks": 18,
+    "starts": 4,
+    "turn_abs_median_deg": 0.1540857371618883,
+    "first_turn_abs_median_deg": 0.030766202751100577,
+    "same_direction_share": 0.6,
+    "move_median_um": 0.18847238649228523,
+    "flung_forks": 0
+   },
+   "160 µm tier, 64 per particle": {
+    "steps": 80,
+    "forks": 13,
+    "starts": 3,
+    "turn_abs_median_deg": 0.8120268798290394,
+    "first_turn_abs_median_deg": 0.15231895457848255,
+    "same_direction_share": 0.55,
+    "move_median_um": 6.596748317206627,
+    "flung_forks": 0
+   }
+  },
+  "line, three pairs": {
+   "< 40 µm": {
+    "steps": 336,
+    "forks": 56,
+    "starts": 14,
+    "turn_abs_median_deg": 1.3734466431466326,
+    "first_turn_abs_median_deg": 0.4111025000407783,
+    "same_direction_share": 0.6220238095238095,
+    "move_median_um": 0.4058416467258662,
+    "flung_forks": 0
+   },
+   "40–60 µm": {
+    "steps": 648,
+    "forks": 108,
+    "starts": 27,
+    "turn_abs_median_deg": 1.2740347201673066,
+    "first_turn_abs_median_deg": 0.3276336878549222,
+    "same_direction_share": 0.5694444444444444,
+    "move_median_um": 0.5894116263368505,
+    "flung_forks": 0
+   },
+   "60–80 µm": {
+    "steps": 672,
+    "forks": 112,
+    "starts": 28,
+    "turn_abs_median_deg": 0.7328890897909323,
+    "first_turn_abs_median_deg": 0.17246258791375213,
+    "same_direction_share": 0.5758928571428571,
+    "move_median_um": 0.649606790131947,
+    "flung_forks": 0
+   },
+   "≥ 80 µm": {
+    "steps": 624,
+    "forks": 104,
+    "starts": 26,
+    "turn_abs_median_deg": 0.6132895535653197,
+    "first_turn_abs_median_deg": 0.15903588107885933,
+    "same_direction_share": 0.5705128205128205,
+    "move_median_um": 0.9668589292424294,
+    "flung_forks": 0
+   },
+   "130 µm tier, 16 per particle": {
+    "steps": 96,
+    "forks": 16,
+    "starts": 4,
+    "turn_abs_median_deg": 0.23555260924997112,
+    "first_turn_abs_median_deg": 0.05379988484963377,
+    "same_direction_share": 0.6145833333333334,
+    "move_median_um": 1.8377769502576153,
+    "flung_forks": 0
+   },
+   "130 µm tier, 64 per particle": {
+    "steps": 146,
+    "forks": 26,
+    "starts": 4,
+    "turn_abs_median_deg": 0.41300801379832075,
+    "first_turn_abs_median_deg": 0.09510254105092845,
+    "same_direction_share": 0.684931506849315,
+    "move_median_um": 2.1852548134372665,
+    "flung_forks": 0
+   },
+   "160 µm tier, 64 per particle": {
+    "steps": 85,
+    "forks": 20,
+    "starts": 3,
+    "turn_abs_median_deg": 1.9279939232042893,
+    "first_turn_abs_median_deg": 0.35257328085801243,
+    "same_direction_share": 0.5764705882352941,
+    "move_median_um": 21.158226999731976,
+    "flung_forks": 10
+   }
+  },
+  "point, two pairs": {
+   "< 40 µm": {
+    "steps": 84,
+    "forks": 14,
+    "starts": 14,
+    "turn_abs_median_deg": 35.8074822370897,
+    "first_turn_abs_median_deg": 7.362824681396246,
+    "same_direction_share": 0.9880952380952381,
+    "move_median_um": 1.37077387562639,
+    "flung_forks": 0
+   },
+   "40–60 µm": {
+    "steps": 162,
+    "forks": 27,
+    "starts": 27,
+    "turn_abs_median_deg": 14.001792883421839,
+    "first_turn_abs_median_deg": 2.7650368797146516,
+    "same_direction_share": 1.0,
+    "move_median_um": 1.2097283420765765,
+    "flung_forks": 0
+   },
+   "60–80 µm": {
+    "steps": 168,
+    "forks": 28,
+    "starts": 28,
+    "turn_abs_median_deg": 6.005143009405366,
+    "first_turn_abs_median_deg": 1.194942408532262,
+    "same_direction_share": 1.0,
+    "move_median_um": 0.9038476756882436,
+    "flung_forks": 0
+   },
+   "≥ 80 µm": {
+    "steps": 156,
+    "forks": 26,
+    "starts": 26,
+    "turn_abs_median_deg": 3.4398678979677824,
+    "first_turn_abs_median_deg": 0.6929930558543509,
+    "same_direction_share": 0.9935897435897436,
+    "move_median_um": 1.2597862843427787,
+    "flung_forks": 0
+   },
+   "130 µm tier, 16 per particle": {
+    "steps": 24,
+    "forks": 4,
+    "starts": 4,
+    "turn_abs_median_deg": 3.873848506048057,
+    "first_turn_abs_median_deg": 0.6996439622220423,
+    "same_direction_share": 1.0,
+    "move_median_um": 0.32135913670385696,
+    "flung_forks": 0
+   },
+   "130 µm tier, 64 per particle": {
+    "steps": 24,
+    "forks": 4,
+    "starts": 4,
+    "turn_abs_median_deg": 9.95948731940701,
+    "first_turn_abs_median_deg": 1.2840000611007754,
+    "same_direction_share": 1.0,
+    "move_median_um": 1.77306271127885,
+    "flung_forks": 2
+   },
+   "160 µm tier, 64 per particle": {
+    "steps": 18,
+    "forks": 3,
+    "starts": 3,
+    "turn_abs_median_deg": 11.698134620512807,
+    "first_turn_abs_median_deg": 4.318533696625847,
+    "same_direction_share": 0.7222222222222222,
+    "move_median_um": 101.53691874399348,
+    "flung_forks": 3
+   }
+  },
+  "point, three pairs": {
+   "< 40 µm": {
+    "steps": 84,
+    "forks": 14,
+    "starts": 14,
+    "turn_abs_median_deg": 124.81820120868758,
+    "first_turn_abs_median_deg": 23.320821149745132,
+    "same_direction_share": 0.9880952380952381,
+    "move_median_um": 0.7320795605072941,
+    "flung_forks": 0
+   },
+   "40–60 µm": {
+    "steps": 162,
+    "forks": 27,
+    "starts": 27,
+    "turn_abs_median_deg": 58.848599355992945,
+    "first_turn_abs_median_deg": 11.571008739914818,
+    "same_direction_share": 1.0,
+    "move_median_um": 1.3305536361890686,
+    "flung_forks": 0
+   },
+   "60–80 µm": {
+    "steps": 168,
+    "forks": 28,
+    "starts": 28,
+    "turn_abs_median_deg": 22.927063212397087,
+    "first_turn_abs_median_deg": 4.537370618140115,
+    "same_direction_share": 1.0,
+    "move_median_um": 1.0281117473331363,
+    "flung_forks": 0
+   },
+   "≥ 80 µm": {
+    "steps": 156,
+    "forks": 26,
+    "starts": 26,
+    "turn_abs_median_deg": 14.5646075518185,
+    "first_turn_abs_median_deg": 2.9333407514809844,
+    "same_direction_share": 0.9807692307692307,
+    "move_median_um": 1.5037744046035209,
+    "flung_forks": 1
+   },
+   "130 µm tier, 64 per particle": {
+    "steps": 26,
+    "forks": 6,
+    "starts": 4,
+    "turn_abs_median_deg": 18.291236766799017,
+    "first_turn_abs_median_deg": 9.264869234358834,
+    "same_direction_share": 0.8076923076923077,
+    "move_median_um": 316.895038454183,
+    "flung_forks": 6
+   },
+   "160 µm tier, 64 per particle": {
+    "steps": 19,
+    "forks": 4,
+    "starts": 3,
+    "turn_abs_median_deg": 11.460829528515257,
+    "first_turn_abs_median_deg": 15.00832617513068,
+    "same_direction_share": 0.631578947368421,
+    "move_median_um": 292.41160299307467,
+    "flung_forks": 4
+   }
+  },
+  "point, three pairs, aimed off-centre": {
+   "< 40 µm": {
+    "steps": 336,
+    "forks": 56,
+    "starts": 14,
+    "turn_abs_median_deg": 121.87784487787025,
+    "first_turn_abs_median_deg": 26.106093454951917,
+    "same_direction_share": 0.9434523809523809,
+    "move_median_um": 40.03536405344954,
+    "flung_forks": 0
+   },
+   "40–60 µm": {
+    "steps": 648,
+    "forks": 108,
+    "starts": 27,
+    "turn_abs_median_deg": 54.81667336208156,
+    "first_turn_abs_median_deg": 10.335742205887218,
+    "same_direction_share": 0.9783950617283951,
+    "move_median_um": 38.91567067797489,
+    "flung_forks": 0
+   },
+   "60–80 µm": {
+    "steps": 672,
+    "forks": 112,
+    "starts": 28,
+    "turn_abs_median_deg": 17.589920698232724,
+    "first_turn_abs_median_deg": 2.1683868108703988,
+    "same_direction_share": 0.9479166666666666,
+    "move_median_um": 34.80479779484256,
+    "flung_forks": 0
+   },
+   "≥ 80 µm": {
+    "steps": 624,
+    "forks": 104,
+    "starts": 26,
+    "turn_abs_median_deg": 10.367588137338135,
+    "first_turn_abs_median_deg": 4.264313626274472,
+    "same_direction_share": 0.8477564102564102,
+    "move_median_um": 33.483518148999245,
+    "flung_forks": 10
+   },
+   "130 µm tier, 64 per particle": {
+    "steps": 108,
+    "forks": 28,
+    "starts": 4,
+    "turn_abs_median_deg": 13.621097528339602,
+    "first_turn_abs_median_deg": 9.413987678185833,
+    "same_direction_share": 0.5740740740740741,
+    "move_median_um": 230.9774227295676,
+    "flung_forks": 27
+   },
+   "160 µm tier, 64 per particle": {
+    "steps": 60,
+    "forks": 15,
+    "starts": 3,
+    "turn_abs_median_deg": 14.745243860980622,
+    "first_turn_abs_median_deg": 10.585346934829904,
+    "same_direction_share": 0.8,
+    "move_median_um": 257.73607379474174,
+    "flung_forks": 15
+   }
+  }
+ },
+ "direction": {
+  "line, one pair": {
+   "steps": 2566,
+   "swirl_abs_median": 0.00032048813573644895
+  },
+  "line, three pairs": {
+   "steps": 2607,
+   "swirl_abs_median": 0.0002701394487158733
+  },
+  "point, two pairs": {
+   "steps": 636,
+   "swirl_abs_median": 0.9986977787648218,
+   "first_turn_in_swirl_sense_median_deg": -1.4197472448051136,
+   "in_swirl_sense_share": 0.10849056603773585,
+   "bubbles_median": 1861.0,
+   "forks": 106,
+   "opening_step_in_swirl_sense_median_deg": -1.2710058357671952,
+   "opening_step_in_swirl_sense_share": 0.12264150943396226,
+   "by_group": {
+    "< 40 µm": {
+     "steps": 84,
+     "first_turn_in_swirl_sense_median_deg": -7.2734357449571,
+     "in_swirl_sense_share": 0.023809523809523808,
+     "bubbles_median": 156.0,
+     "forks": 14,
+     "opening_step_in_swirl_sense_median_deg": -8.019693435356114,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "40–60 µm": {
+     "steps": 162,
+     "first_turn_in_swirl_sense_median_deg": -2.7650368797146516,
+     "in_swirl_sense_share": 0.0,
+     "bubbles_median": 805.0,
+     "forks": 27,
+     "opening_step_in_swirl_sense_median_deg": -2.4864057736241856,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "60–80 µm": {
+     "steps": 168,
+     "first_turn_in_swirl_sense_median_deg": -1.194942408532262,
+     "in_swirl_sense_share": 0.0,
+     "bubbles_median": 2153.0,
+     "forks": 28,
+     "opening_step_in_swirl_sense_median_deg": -1.2342106026520117,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "≥ 80 µm": {
+     "steps": 156,
+     "first_turn_in_swirl_sense_median_deg": -0.6840279908819571,
+     "in_swirl_sense_share": 0.057692307692307696,
+     "bubbles_median": 3611.0,
+     "forks": 26,
+     "opening_step_in_swirl_sense_median_deg": -0.6881363200901328,
+     "opening_step_in_swirl_sense_share": 0.07692307692307693
+    },
+    "130 µm tier, 16 per particle": {
+     "steps": 24,
+     "first_turn_in_swirl_sense_median_deg": 0.6996439622220423,
+     "in_swirl_sense_share": 1.0,
+     "bubbles_median": 18500.0,
+     "forks": 4,
+     "opening_step_in_swirl_sense_median_deg": 0.29831588498539907,
+     "opening_step_in_swirl_sense_share": 1.0
+    },
+    "130 µm tier, 64 per particle": {
+     "steps": 24,
+     "first_turn_in_swirl_sense_median_deg": 1.2840000611007754,
+     "in_swirl_sense_share": 1.0,
+     "bubbles_median": 18500.0,
+     "forks": 4,
+     "opening_step_in_swirl_sense_median_deg": 0.17430663550337497,
+     "opening_step_in_swirl_sense_share": 1.0
+    },
+    "160 µm tier, 64 per particle": {
+     "steps": 18,
+     "first_turn_in_swirl_sense_median_deg": 2.988059851276269,
+     "in_swirl_sense_share": 0.5555555555555556,
+     "bubbles_median": 38685.0,
+     "forks": 3,
+     "opening_step_in_swirl_sense_median_deg": 15.77037539361463,
+     "opening_step_in_swirl_sense_share": 1.0
+    }
+   }
+  },
+  "point, three pairs": {
+   "steps": 615,
+   "swirl_abs_median": 0.9985486690259201,
+   "first_turn_in_swirl_sense_median_deg": -6.803620581525723,
+   "in_swirl_sense_share": 0.06016260162601626,
+   "bubbles_median": 1779.0,
+   "forks": 105,
+   "opening_step_in_swirl_sense_median_deg": -5.3625089656459854,
+   "opening_step_in_swirl_sense_share": 0.11428571428571428,
+   "by_group": {
+    "< 40 µm": {
+     "steps": 84,
+     "first_turn_in_swirl_sense_median_deg": -22.912190328958246,
+     "in_swirl_sense_share": 0.047619047619047616,
+     "bubbles_median": 156.0,
+     "forks": 14,
+     "opening_step_in_swirl_sense_median_deg": -29.197636397866255,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "40–60 µm": {
+     "steps": 162,
+     "first_turn_in_swirl_sense_median_deg": -11.571008739914818,
+     "in_swirl_sense_share": 0.0,
+     "bubbles_median": 805.0,
+     "forks": 27,
+     "opening_step_in_swirl_sense_median_deg": -10.416886177809056,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "60–80 µm": {
+     "steps": 168,
+     "first_turn_in_swirl_sense_median_deg": -4.537370618140115,
+     "in_swirl_sense_share": 0.0,
+     "bubbles_median": 2153.0,
+     "forks": 28,
+     "opening_step_in_swirl_sense_median_deg": -4.988488844317136,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "≥ 80 µm": {
+     "steps": 156,
+     "first_turn_in_swirl_sense_median_deg": -2.8101845039797553,
+     "in_swirl_sense_share": 0.038461538461538464,
+     "bubbles_median": 3611.0,
+     "forks": 26,
+     "opening_step_in_swirl_sense_median_deg": -1.9537961770388406,
+     "opening_step_in_swirl_sense_share": 0.07692307692307693
+    },
+    "130 µm tier, 64 per particle": {
+     "steps": 26,
+     "first_turn_in_swirl_sense_median_deg": 5.726888434578856,
+     "in_swirl_sense_share": 0.6538461538461539,
+     "bubbles_median": 18500.0,
+     "forks": 6,
+     "opening_step_in_swirl_sense_median_deg": 11.745474443188526,
+     "opening_step_in_swirl_sense_share": 1.0
+    },
+    "160 µm tier, 64 per particle": {
+     "steps": 19,
+     "first_turn_in_swirl_sense_median_deg": 0.41659150156184666,
+     "in_swirl_sense_share": 0.5263157894736842,
+     "bubbles_median": 38685.0,
+     "forks": 4,
+     "opening_step_in_swirl_sense_median_deg": 99.93960273988961,
+     "opening_step_in_swirl_sense_share": 1.0
+    }
+   }
+  },
+  "point, three pairs, aimed off-centre": {
+   "steps": 2448,
+   "swirl_abs_median": 0.9971106472732028,
+   "first_turn_in_swirl_sense_median_deg": -2.8985377397141168,
+   "in_swirl_sense_share": 0.309640522875817,
+   "bubbles_median": 1736.0,
+   "forks": 423,
+   "opening_step_in_swirl_sense_median_deg": -2.9931737602509063,
+   "opening_step_in_swirl_sense_share": 0.34988179669030733,
+   "by_group": {
+    "< 40 µm": {
+     "steps": 336,
+     "first_turn_in_swirl_sense_median_deg": -24.139319533178377,
+     "in_swirl_sense_share": 0.07738095238095238,
+     "bubbles_median": 156.0,
+     "forks": 56,
+     "opening_step_in_swirl_sense_median_deg": -26.90275329850294,
+     "opening_step_in_swirl_sense_share": 0.0
+    },
+    "40–60 µm": {
+     "steps": 648,
+     "first_turn_in_swirl_sense_median_deg": -10.335742205887218,
+     "in_swirl_sense_share": 0.029320987654320986,
+     "bubbles_median": 805.0,
+     "forks": 108,
+     "opening_step_in_swirl_sense_median_deg": -9.915899830209025,
+     "opening_step_in_swirl_sense_share": 0.027777777777777776
+    },
+    "60–80 µm": {
+     "steps": 672,
+     "first_turn_in_swirl_sense_median_deg": -1.7846044278176554,
+     "in_swirl_sense_share": 0.18898809523809523,
+     "bubbles_median": 2153.0,
+     "forks": 112,
+     "opening_step_in_swirl_sense_median_deg": -1.8543528259864712,
+     "opening_step_in_swirl_sense_share": 0.25892857142857145
+    },
+    "≥ 80 µm": {
+     "steps": 624,
+     "first_turn_in_swirl_sense_median_deg": 3.5952471634310963,
+     "in_swirl_sense_share": 0.780448717948718,
+     "bubbles_median": 3611.0,
+     "forks": 104,
+     "opening_step_in_swirl_sense_median_deg": 4.6801070389359065,
+     "opening_step_in_swirl_sense_share": 0.8173076923076923
+    },
+    "130 µm tier, 64 per particle": {
+     "steps": 108,
+     "first_turn_in_swirl_sense_median_deg": -0.15053400992331795,
+     "in_swirl_sense_share": 0.48148148148148145,
+     "bubbles_median": 18500.0,
+     "forks": 28,
+     "opening_step_in_swirl_sense_median_deg": 28.72173077226286,
+     "opening_step_in_swirl_sense_share": 0.5714285714285714
+    },
+    "160 µm tier, 64 per particle": {
+     "steps": 60,
+     "first_turn_in_swirl_sense_median_deg": 8.83341749317292,
+     "in_swirl_sense_share": 0.7833333333333333,
+     "bubbles_median": 37557.5,
+     "forks": 15,
+     "opening_step_in_swirl_sense_median_deg": 67.83037660292204,
+     "opening_step_in_swirl_sense_share": 1.0
+    }
+   }
+  },
+  "by_trap_pair": {
+   "0": {
+    "steps": 484,
+    "swirl_mean": 0.992747053716865
+   },
+   "1": {
+    "steps": 414,
+    "swirl_mean": 0.9905672472831467
+   },
+   "2": {
+    "steps": 648,
+    "swirl_mean": 0.9934246104504231
+   },
+   "3": {
+    "steps": 373,
+    "swirl_mean": 0.9936046346674114
+   },
+   "4": {
+    "steps": 693,
+    "swirl_mean": -0.9857750473469842
+   },
+   "5": {
+    "steps": 396,
+    "swirl_mean": -0.9909357189479705
+   },
+   "6": {
+    "steps": 216,
+    "swirl_mean": -0.9970314058098961
+   },
+   "7": {
+    "steps": 475,
+    "swirl_mean": -0.9918175952873518
+   }
+  }
+ },
+ "flung_by_bubbles": {
+  "point, two pairs": {
+   "forks": 106,
+   "flung": 5,
+   "fewest_bubbles_flung": 18500,
+   "most_bubbles_not_flung": 18500,
+   "fewest_bubbles_turning_in_swirl_sense": 2088,
+   "most_bubbles_turning_against": 5849
+  },
+  "point, three pairs": {
+   "forks": 105,
+   "flung": 11,
+   "fewest_bubbles_flung": 7974,
+   "most_bubbles_not_flung": 5849,
+   "fewest_bubbles_turning_in_swirl_sense": 5171,
+   "most_bubbles_turning_against": 5849
+  }
+ },
+ "checks": [
+  {
+   "what": "60 µm cluster (seed 695), three-pair point trap, 6 steps",
+   "batch": "fork_test",
+   "run": "run_80000695",
+   "steps": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "plan_says": "about 60° per step, 359° in 6 steps; centre moved 21 µm in 6 steps",
+   "measured": {
+    "steps": [
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "turn_deg": [
+     59.8945040752488,
+     57.911123390732094,
+     58.12484321562518,
+     60.55313743507543,
+     57.66271140247795,
+     62.37667638687839
+    ],
+    "turn_sum_deg": 356.5229959060378,
+    "first_turn_deg": [
+     12.601527090305531,
+     10.988763617940874,
+     12.16869099589328,
+     11.90783337201719,
+     11.56632487023788,
+     12.274014964065994
+    ],
+    "moved_um": [
+     4.33510532966388,
+     4.673889207175914,
+     2.9125370228041634,
+     2.3036167567123615,
+     3.974680303088239,
+     3.4439559497612575
+    ],
+    "moved_over_these_steps_um": 21.073021235529705,
+    "spread_ratio": [
+     0.997865930761039,
+     1.0069228887075692,
+     1.0002740340471143,
+     1.0029110926875804,
+     0.9895336718220535,
+     0.9996179505385134
+    ],
+    "bubbles": [
+     1846,
+     1846,
+     1846,
+     1846,
+     1846,
+     1846
+    ],
+    "swirl": [
+     -0.9998693104435116,
+     -0.9998772378895409,
+     -0.9998848406647635,
+     -0.9998885366568109,
+     -0.9998919916990103,
+     -0.9998975833288293
+    ]
+   }
+  },
+  {
+   "what": "130 µm cluster 130023 (64 per particle), first press step, three-pair line trap",
+   "batch": "target_starts_64_per_particle",
+   "run": "run_130023",
+   "steps": [
+    1
+   ],
+   "plan_says": "0.1°, centre moved 2 µm",
+   "measured": {
+    "steps": [
+     1
+    ],
+    "turn_deg": [
+     -0.09890981745086047
+    ],
+    "turn_sum_deg": -0.09890981745086047,
+    "first_turn_deg": [
+     0.09671952368098448
+    ],
+    "moved_um": [
+     2.3126274796099997
+    ],
+    "moved_over_these_steps_um": 2.3126274796099997,
+    "spread_ratio": [
+     0.8361119643081368
+    ],
+    "bubbles": [
+     18500
+    ],
+    "swirl": [
+     -5.36311715562193e-13
+    ]
+   }
+  },
+  {
+   "what": "130 µm cluster 130023 (64 per particle), second press step, the perpendicular three-pair line trap",
+   "batch": "target_starts_64_per_particle",
+   "run": "run_130023",
+   "steps": [
+    2
+   ],
+   "plan_says": "1.2°, centre moved 9 µm",
+   "measured": {
+    "steps": [
+     2
+    ],
+    "turn_deg": [
+     -1.2308874447428673
+    ],
+    "turn_sum_deg": -1.2308874447428673,
+    "first_turn_deg": [
+     -0.750162327840342
+    ],
+    "moved_um": [
+     9.330129472821385
+    ],
+    "moved_over_these_steps_um": 9.330129472821385,
+    "spread_ratio": [
+     0.9613744306725375
+    ],
+    "bubbles": [
+     18500
+    ],
+    "swirl": [
+     7.519931964504717e-09
+    ]
+   }
+  },
+  {
+   "what": "130 µm cluster 130023 (64 per particle), three-pair point trap, first step",
+   "batch": "large_targets_64_per_particle",
+   "run": "run_80130023",
+   "steps": [
+    3
+   ],
+   "plan_says": "14° in the first 0.02 s, then scattered; centre moved 460 µm",
+   "measured": {
+    "steps": [
+     3
+    ],
+    "turn_deg": [
+     -68.57386146565516
+    ],
+    "turn_sum_deg": -68.57386146565516,
+    "first_turn_deg": [
+     14.226079652018218
+    ],
+    "moved_um": [
+     460.4475673138082
+    ],
+    "moved_over_these_steps_um": 460.4475673138082,
+    "spread_ratio": [
+     9.72487420540117
+    ],
+    "bubbles": [
+     18500
+    ],
+    "swirl": [
+     0.999999999733443
+    ]
+   }
+  },
+  {
+   "what": "130 µm cluster 130039 (64 per particle), five three-pair line steps in a row",
+   "batch": "target_starts_64_per_particle",
+   "run": "run_130039",
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "plan_says": "at most 1.4° per step; centre moved 2-11 µm per step",
+   "measured": {
+    "steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "turn_deg": [
+     0.3541785665368706,
+     -1.4433242113731353,
+     -1.1171695064943052,
+     -0.3014999719719558,
+     -0.48433053530385306
+    ],
+    "turn_sum_deg": -2.992145658606379,
+    "first_turn_deg": [
+     -0.13359943221758033,
+     0.1118321134079261,
+     -0.3317966168283975,
+     -0.07460119282418251,
+     -0.10925496411874598
+    ],
+    "moved_um": [
+     10.656747876488046,
+     7.8849616296589975,
+     2.487611735287797,
+     2.4944827235647193,
+     1.756376745014514
+    ],
+    "moved_over_these_steps_um": 18.918761033795665,
+    "spread_ratio": [
+     0.8397852404184835,
+     0.9519574745957031,
+     1.017345506919156,
+     1.0161718018174197,
+     1.0216822174989741
+    ],
+    "bubbles": [
+     18500,
+     18500,
+     18500,
+     18500,
+     18500
+    ],
+    "swirl": [
+     -1.437801706981012e-11,
+     1.4022013579910018e-07,
+     3.767772492262588e-07,
+     4.147145286817428e-07,
+     4.312610880913719e-07
+    ]
+   }
+  }
+ ]
+}

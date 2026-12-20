@@ -1,0 +1,37 @@
+{
+ "name": "move_130031_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130031,
+ "tier_um": 130.0,
+ "long": false,
+ "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130031",
+ "fork_step": 3,
+ "tone_Hz": 2500000.0,
+ "aim_offset_um": 40.0,
+ "start": {
+  "ratio_ln": 0.3650302916879485,
+  "along_um": -4.28416949372373,
+  "across_um": -3.5492010772729383,
+  "diameter_um": 126.50415394400208
+ },
+ "goal": {
+  "ratio_ln": 0.3650302916879485,
+  "along_um": 145.71583050627626,
+  "across_um": -3.5492010772729383,
+  "steps": 12
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "move_by_measurement_um": null,
+  "use": "\u642c\u8fd0\u7684\u52a8\u4f5c = \u6539\u52a8 2 \u7684\u5206\u53c9\u91cc\u80dc\u51fa\u7684 B40\uff08figures/20261220_no_swirl_transport/transport_forks/TRANSPORT.json \u7684 winner\uff09\uff1a\u5148\u5f00\u4e00\u6b65\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u642c\u8fd0\u65b9\u5411\u3001\u653e\u5728\u56e2\u5fc3\u524d\u65b9 ahead_um\uff1b\u518d\u5f00\u4e00\u6b65\u5782\u76f4\u7684\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u8fc7\u56e2\u5fc3\u3002\u4e00\u4e2a\u52a8\u4f5c\u4e24\u6b65\uff0c\u63a7\u5236\u5668\u6311\u4e86\u5b83\u5c31\u8fde\u7740\u8d70\u4e24\u6b65\u518d\u91cd\u65b0\u6311\u3002\u5206\u53c9\u53ea\u8bd5\u4e86\u6cbf\u901a\u9053\u7684\u6b63\u65b9\u5411\uff0c\u53e6\u5916\u4e09\u4e2a\u65b9\u5411\u7167\u5bf9\u79f0\u7528\u3002\u7528\u54ea\u4e00\u5bf9\u5587\u53ed\uff1aplanner/pairs.py \u7684 channel_pairs \u7ed9\u7684\u4e24\u5bf9\uff0c\u6309\u8fd9\u6761\u4efb\u52a1\u91cc\u5df2\u7ecf\u505a\u8fc7\u51e0\u6b21\u642c\u8fd0\u7684\u52a8\u4f5c\u8f6e\u6d41\u7528\u3002move_by_measurement_um \u4e0d\u7ed9\uff1aB40 \u7684\u7b2c 1 \u6b65\uff0c\u6a21\u578b\u8bf4\u7684\u4f4d\u79fb\u548c\u771f\u5b9e\u7684\u6bd4\uff0c4 \u4e2a\u8d77\u70b9\u4e0a\u5939\u89d2\u4f59\u5f26\u7684\u4e2d\u4f4d\u6570 0.95\uff08\u6e05\u5355\u7684\u754c\u7ebf 0.8\uff09\u3001\u957f\u5ea6\u4e4b\u6bd4\u7684\u4e2d\u4f4d\u6570 1.05\uff08\u754c\u7ebf 0.5\u20132\uff09\uff0c\u6240\u4ee5\u4f4d\u79fb\u7167\u5e38\u95ee\u6a21\u578b\uff1b\u6a21\u578b\u53ea\u5bf9\u4e24\u6b65\u91cc\u7684\u5934\u4e00\u6b65\u6253\u5206\u3002"
+ }
+}

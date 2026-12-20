@@ -8,6 +8,10 @@
         tier_um（哪一档）、diameter_um（分叉那一刻相机看到的等效直径）、bubbles、particles、wall_strength；long = 是不是照长的起点
         造的（压实以后又用线形三对顺着长轴压过），量到的 ln(长 ÷ 宽) 在 ratio_ln；row 是 −1（不是从样本文件里取的）。check 里列出直径出了这一档的允许范围的、
         照长的造却不够长的起点（清单的规则：换一个编号）。
+    python -m worldmodel.planner.fork_states moves MOVES_JSON START_SET OUT_JSON [CODE ...]
+        不带漩涡的搬运声阱的清单（“改动清单（第三轮）”改动 2；仿真器的环境）：MOVES_JSON = configs/transport_forks.json，START_SET = 它的
+        starts 里用哪一套起点（coarse、fine）；CODE：只列这几种做法（不写 = 全部）。起点的各项同 targets；candidates 里每种做法一项
+        （move_steps），candidate_numbers、prefix_dir 两项交给 generate forks（候选号接在已有的后面；起点的存档在上一轮的文件夹里）。
 CONFIG_JSON = configs/fork_test.json（规则和数都在它的 states、hold 两节，每个数的来历也写在那里）。
 OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 fork）和 planner/fork_test.py：
     hold        steps（每个候选保持几步）、tone_Hz（音调）
@@ -134,8 +138,69 @@ def targets(targets_json, data_dir, out_json, role="target"):
     print(json.dumps(check, ensure_ascii=False))
 
 
+def move_steps(protocol, axes, zero_pair, steps):
+    """一种搬运的做法（configs/transport_forks.json 的 protocols 里的一项）在一个起点上的候选。whole_hold 的做法：交给 designed.clean_hold 的
+    几个数（整段一种声阱；点形的头一对用 zero_pair，同 candidates）。cycle 的做法：“逐步的一串”，steps 项，每项是一步的那几个数；
+    横沟第 1、3、5 次开用 pairs.channel_pairs 给的头一对、第 2、4、6 次用另一对，纵沟用和它前一步的横沟垂直的那一对。
+    对准点都朝搬运方向（沿竖通道的正方向）偏。"""
+    line, point = designed.KINDS.index("line"), designed.KINDS.index("point")
+    ahead = np.pi / 2                                             # 沿竖通道的正方向（designed.command 的 aim_direction_rad）
+    if "whole_hold" in protocol:
+        one = protocol["whole_hold"]
+        return dict(trap_kind=point, trap_fan=int(one["pairs"] == 3), trap_pair=zero_pair, aim_offset_um=one["ahead_um"], aim_direction_rad=ahead,
+                    level=one["level"])
+    across, half = pairs.channel_pairs(axes, True), len(axes)
+    made, opened = [], 0                                          # opened：横沟已经开过几次
+    for k in range(steps):
+        one = protocol["cycle"][k % len(protocol["cycle"])]
+        if one["trap"] == "line_across_channel":
+            pair = across[opened % len(across)]
+            opened += 1
+        else:
+            pair = (across[(opened - 1) % len(across)] + half // 2) % half
+        made.append(dict(trap_kind=line, trap_fan=int(one["pairs"] == 3), trap_pair=pair, aim_offset_um=one["ahead_um"], aim_direction_rad=ahead))
+    return made
+
+
+def moves(moves_json, start_set, out_json, *codes):
+    """不带漩涡的搬运声阱的起点和候选的清单（见本文件开头）。"""
+    cfg = json.loads(Path(moves_json).read_text())
+    listed = json.loads((HERE / cfg["targets_json"]).read_text())
+    chosen, hold = cfg["starts"][start_set], cfg["hold"]
+    protocols = [one for one in cfg["protocols"] if not codes or one["code"] in codes]
+    states, axes = [], None
+    for one in listed["targets"]:
+        folder = Path(chosen["data_dir"]) / "prefix" / f"run_{one['seed']:06d}"
+        if one["role"] != chosen["role"] or one["diameter_um"] != cfg["tier_um"] or not (folder / "PREFIX.json").is_file():
+            continue
+        note = json.loads((folder / "PREFIX.json").read_text())
+        if axes is None:
+            axes = pairs.pair_axes(helmet.load_discs(HERE / json.loads((folder / "RUN.json").read_text())["config"]["helmet"]["file"]))[1]
+        seen, angle = note["state"], np.radians(note["state"]["angle_deg"])
+        zero_pair = int(np.abs(axes @ np.array([np.sin(angle), np.cos(angle)])).argmin())
+        states.append(dict(
+            state=len(states), seed=one["seed"], step=note["step"], run_folder=str(folder), row=-1, long=one["long"],
+            fallback=False, ratio_ln=seen["ratio_ln"], angle_deg=seen["angle_deg"], area_um2=seen["area_um2"], zero_pair=zero_pair,
+            tier_um=one["diameter_um"], diameter_um=seen["diameter_um"], bubbles=note["bubbles"], particles=note["particles"],
+            wall_strength=note["wall_strength"], along_um=seen["along_um"], across_um=seen["across_um"],
+            candidates=[move_steps(protocol, axes, zero_pair, hold["steps"]) for protocol in protocols]))
+    check = dict(states=len(states), start_set=start_set, seeds=[one["seed"] for one in states], protocols=[one["code"] for one in protocols],
+                 forks=len(states) * len(protocols), pairs_for_the_trough_across_the_channel=pairs.channel_pairs(axes, True),
+                 pairs_for_the_trough_along_the_channel=pairs.channel_pairs(axes, False))
+    made = dict(what="不带漩涡的搬运声阱的起点和候选（planner/fork_states.py 的 moves 写的；README 第 50 节）", config=cfg,
+                hold=dict(steps=hold["steps"], tone_Hz=hold["tone_Hz"]), candidate_numbers=[one["number"] for one in protocols],
+                prefix_dir=str(Path(chosen["data_dir"]) / "prefix"),
+                candidates=[dict(code=one["code"], number=one["number"], commanded_um=one["commanded_um"]) for one in protocols],
+                pair_axes=axes.tolist(), check=check, states=states)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(check, ensure_ascii=False))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "targets":
         targets(*sys.argv[2:6])
+    elif sys.argv[1] == "moves":
+        moves(*sys.argv[2:])
     else:
         main(sys.argv[1], sys.argv[2])

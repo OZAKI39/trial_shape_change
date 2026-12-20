@@ -2,7 +2,7 @@
 汇报用，图上的字是英文（泡泡团写 cluster，音调写 Frequency）。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境；不需要 PyTorch）：
-    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | forks TEST_DIR [起点:候选 ...] | SEED ...]
+    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | forks TEST_DIR [起点:候选 ...] | fork_steps 分叉的编号 ... | SEED ...]
 MODEL_DIR 里要有 worldmodel.model.check 写的 PREDICTIONS.npz（"主要的团 + 近邻"的模型）；SEED 要是测试运行。
 每条运行写 OUT_DIR/test_case_run_XXXXXX.mp4 和最后一刻的 .png、.pdf，另写 OUT_DIR/TEST_CASES.json
 （挑的是哪几条、按什么规则、每条运行每一步的数）。只给一部分 SEED 重做时，TEST_CASES.json 里别的运行的记录留着不动。
@@ -59,6 +59,11 @@ HOLD_PATHS_SCOPE.npz（每一步以后的连推）。只看三个种子都算进
            “变圆”FORK_EACH[1] 段
     搬运   模型挑中、撑到最后一步的候选里，第 1 步真实位移朝目标方向走的距离最接近中位数的一段（典型的）、最少的一段
     一条原来的运行（一个起点）只出一段。动画叫 fork_case_run_<原来的种子>_steps_AA-BB_candidate_CC.mp4，挑法和每段的数记在 TEST_CASES.json 的 selection 里。
+
+写 fork_steps 时（2026-12-20 起，“改动清单（第三轮）”的例子动画）后面跟几个分叉的编号：每个分叉只放分叉以后的那几步，跟着每一步声阱
+对准的团（各步样本里 clump = 0 的那一条）；没有按档次的那一行 e（这些分叉的动作不是同一种声阱保持一段，没有整段的档次预测）。
+为了一眼看出团转没转，跟着的团的粒子按放的第一步开始时在团心的前面还是后面（沿竖通道的正方向为前）涂成深、浅两种颜色
+（HALF_AHEAD、HALF_BEHIND），以后一直不变；这时别的粒子都画成灰色。动画叫 fork_case_run_<原来的种子>_steps_AA-BB_candidate_CC.mp4。
 
 版面（上面一行 a、b，下面一行 c、d，两行之间留一条空白）：
     a  整幅相机画面的范围。底色 = 这一步的声压幅值（粒子起始那一层高度上，只画通道里面；和生成器用的是同一个算法），
@@ -146,6 +151,7 @@ DIRECTION_WORDS = "Move direction: cosine (mean over steps)"        # fig_case_s
 SHAPE_WORDS = "Shape change: rank correlation\n(over steps)"       # fig_case_selection 的纵轴
 SUMMARY_WORDS = "Median and interquartile range"                  # fig_case_selection 里中位数十字的图例
 ROW_GAP_IN, ROW_PANEL_HEIGHT_IN = 0.22, 1.40   # fig_case_selection_methods 里相邻两个面板之间空多少、一个面板多高（英寸）
+HALF_AHEAD, HALF_BEHIND = "#1D4E89", "#F0E442"   # fork_steps 的动画里跟着的团的两半：前一半深蓝，后一半黄
 WALL = "#6A3D9A"                 # 通道侧壁的线：紫色，和外框、图上别的东西都不同色
 PRESSURE_TOP_KPA = 30.0          # 声压底色的上端：生成器里竖通道最大声压的上限
 FIELD_GRID = (321, 181)          # 声压底色算在多少个点上（沿 × 横）
@@ -709,7 +715,9 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     下面多一行 e（level_row）；不给就放整条运行。"""
     steps, per, knobs, times = run.steps, run.frames_per_step, run.knobs, run.times_s
     first, last = (hold["steps"][0], hold["steps"][-1]) if hold else (0, steps - 1)   # 放第几步到第几步
-    lift = HOLD_ROW_IN if hold else 0.0                                                 # 下面多出来的一行有多高：上面的都往上挪这么多
+    levels = hold is not None and "probabilities" in hold                             # 有整段的档次预测：下面多一行 e
+    two_tone = hold is not None and hold.get("halves", False)                         # 跟着的团的两半涂成两种颜色（fork_steps）
+    lift = HOLD_ROW_IN if levels else 0.0                                               # 下面多出来的一行有多高：上面的都往上挪这么多
     height = HEIGHT_IN + lift
     beats = per * BETWEEN                                     # 一步放几拍
     left, right, bottom, top = run.extent_um()
@@ -732,9 +740,16 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     here = np.isfinite(positions[:, :, 0])
     radii_um = run.radii_m * 1e6
     paint, outline_then = [], []
+    if two_tone:                                              # 放的第一步开始时：跟着的团里每个粒子在团心的前面还是后面
+        opening = positions[first * per]
+        ahead = opening[:, 1] >= np.nanmean(opening[run.owners_at(first * per) == data["before_id"][track[first], 0], 1])
     for step, row in enumerate(track):
         owner = run.owners_at(step * per)
         main, near = (data["before_id"][row, 0], data["before_id"][row, 1:][data["before_mask"][row, 1:]]) if row >= 0 else (-1, [])
+        if two_tone:
+            paint.append(np.where(owner == main, np.where(ahead, HALF_AHEAD, HALF_BEHIND), GREY))
+            outline_then.append(next(((a, b) for ident, a, b in run.outlines(step * per) if ident == main), ([], [])))
+            continue
         paint.append(np.where(owner == main, MAIN, np.where(np.isin(owner, near), NEIGHBOUR, GREY)))
         outline_then.append(next(((a, b) for ident, a, b in run.outlines(step * per) if ident == main), ([], [])))
 
@@ -778,7 +793,7 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     over.set_xlim(0, WIDTH_IN)
     over.set_ylim(0, height)
     over.axis("off")
-    hold_row = level_row(place, over, hold, times, per, curves, legend_right) if hold else None
+    hold_row = level_row(place, over, hold, times, per, curves, legend_right) if levels else None
     for name, x, y in (("a", 0.08, high + 0.04), ("b", zoom_left, high + 0.04), ("c", 0.08, type_level - 0.055), ("d", 1.50, type_level - 0.055)):
         over.text(x, y, name, fontsize=8, fontweight="bold", ha="left", va="bottom")
 
@@ -811,8 +826,9 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     upper, lower = (top - wall) / 2, (bottom + wall) / 2
     row = dict(bbox_transform=ax_view.transData, frameon=False, borderpad=0.0, borderaxespad=0.0, handletextpad=0.4, columnspacing=1.1, fontsize=TEXT_PT)
     dot = lambda colour, label: Line2D([], [], ls="none", marker="o", ms=3.6, mfc=colour, mec="none", label=label)
-    ax_view.add_artist(ax_view.legend(handles=[dot(MAIN, "Main cluster"), dot(NEIGHBOUR, "Neighbours"), dot(GREY, "Others"),
-                                               Line2D([], [], color=WALL, lw=1.0, label="Channel wall")], loc="center left",
+    groups = ([dot(HALF_AHEAD, "Cluster front half"), dot(HALF_BEHIND, "rear half")] if two_tone else
+              [dot(MAIN, "Main cluster"), dot(NEIGHBOUR, "Neighbours")])
+    ax_view.add_artist(ax_view.legend(handles=groups + [dot(GREY, "Others"), Line2D([], [], color=WALL, lw=1.0, label="Channel wall")], loc="center left",
                                       bbox_to_anchor=(left + 30, upper), ncol=4, handlelength=0.8, **row))
     ax_view.legend(handles=[Line2D([], [], color=INK, lw=0.6, label="Outline now"), Line2D([], [], color=GREY, lw=0.6, ls=(0, (3, 2)), label="Outline at step start"),
                             Patch(facecolor=(*to_rgb(PREDICTION), PREDICTION_FILL), edgecolor=PREDICTION, lw=1.3, label="Predicted for step end"),
@@ -1018,7 +1034,7 @@ def main(site_json, data_dir, model_dir, out_dir, *chosen):
     data, pred = dict(np.load(data_dir / "dataset_main_clump.npz")), dict(np.load(Path(model_dir) / "PREDICTIONS.npz"))
     out_dir.mkdir(parents=True, exist_ok=True)
     record_path = out_dir / "TEST_CASES.json"
-    by_seed = bool(chosen) and chosen not in (("reliability",), ("levels",)) and chosen[0] != "forks"
+    by_seed = bool(chosen) and chosen not in (("reliability",), ("levels",)) and chosen[0] not in ("forks", "fork_steps")
     earlier = json.loads(record_path.read_text()) if by_seed and record_path.exists() else {}   # 只重做几条时，别的运行的记录和当初挑的记录留着
     selection, holds = earlier.get("selection"), None
     if by_seed:
@@ -1035,6 +1051,18 @@ def main(site_json, data_dir, model_dir, out_dir, *chosen):
                        how="fork given on the command line (start state:candidate)") for want in wanted for one in holds
                   if (one["state"], one["candidate"]) == want]
         selection = dict(level_edges=list(holds[0]["edges"]), sampled_percentiles=list(FAN[0][:2]), given=[list(want) for want in wanted])
+    elif chosen[:1] == ("fork_steps",):                             # 指定的几个分叉，只放分叉以后的几步，团的两半涂成两种颜色
+        holds = []
+        for ident in (int(word) for word in chosen[1:]):
+            record = json.loads((data_dir / "runs" / f"run_{ident:06d}" / "RUN.json").read_text())
+            steps = list(range(record["fork"]["step"], record["steps_done"]))
+            rows = [next(iter(np.flatnonzero((data["seed"] == ident) & (data["step"] == step) & (data["clump"] == 0))), -1) for step in steps]
+            holds.append(dict(hold=len(holds), run=ident, steps=steps, rows=np.array(rows), halves=True, origin=record["fork"]["seed"],
+                              candidate=record["fork"]["candidate"],
+                              movie=f"fork_case_run_{record['fork']['seed']:06d}_steps_{steps[0] + 1:02d}-{steps[-1] + 1:02d}_candidate_{record['fork']['candidate']:02d}.mp4"))
+        picked = [dict(seed=one["run"], hold=one["hold"], origin=one["origin"], candidate=one["candidate"], kind="given",
+                       how="fork given on the command line; only the steps after the fork are shown") for one in holds]
+        selection = dict(given=[one["run"] for one in holds])
     elif chosen[:1] == ("forks",):
         holds = fork_holds(data, model_dir, chosen[1])
         picked, table = pick_by_forks(holds, chosen[1])

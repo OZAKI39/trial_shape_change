@@ -89,7 +89,10 @@ wall_strength 按步写进样本文件；标记和总音量只存不喂给模型
 不同的动作各有什么结果。仿真器里一条运行的状态只有粒子的位置，存档里另有相机噪声的随机数状态，所以不用新写仿真的代码：把存档里
 后面几步的动作表换掉，照常接着算。清单 STATES_JSON 由 planner/fork_states.py 写：hold（steps = 保持几步，tone_Hz = 音调）、
 states（每个起点：run_folder = 原来那条运行的文件夹，step = 第几步分叉，candidates = 各个候选，每个是交给 designed.clean_hold 的
-几个数；null = “原样”，动作表不改，核对用）。
+几个数；null = “原样”，动作表不改，核对用；2026-12-20 起也可以是“逐步的一串”：一列 hold.steps 个这样的几个数，每一步一段
+clean_hold，每一步开始前重新对准那一刻画面里最大的团，和闭环里一步一段的走法相同，用来写两种声阱轮流开）。清单里另可以有
+candidate_numbers：candidates 里的各项依次是第几号候选（不写 = 从 0 数起）；新加的候选接在已有的编号后面时用它，分叉的编号照
+候选号算。prefix_dir：起点的存档在哪个文件夹里（不写 = OUT_DIR/prefix）；起点是别的批里已经造好的大团靶子时用它。
     prefix   运行算完以后存档就删了，所以先照原来那条运行 RUN.json 里记的种子和整份配置把它重算到第 STEP 步开始之前（起始状态、
              旋钮、动作表按种子重新生成，同 one_run），留下存档。写在 OUT_DIR/prefix/run_<种子六位>/：start.npz、resume.pkl、
              resume_frames/、parts/，算完写 PREFIX.json（不写 RUN.json，collect 不会把它当成一条运行）。第 0 步分叉的起点不用 prefix。
@@ -640,6 +643,16 @@ def branch(source, folder):
         return pickle.load(handle)
 
 
+def candidate_numbers(listed, one):
+    """清单 listed 里起点 one 的各个候选依次是第几号（见本文件开头的 candidate_numbers）。"""
+    return list(listed.get("candidate_numbers", range(len(one["candidates"]))))
+
+
+def prefix_folder(listed, out_dir, seed):
+    """种子 seed 的起点的存档所在的文件夹（见本文件开头的 prefix_dir）。"""
+    return Path(listed.get("prefix_dir", Path(out_dir) / "prefix")) / f"run_{seed:06d}"
+
+
 def fork(site_json, states_json, out_dir, state, candidate):
     """读档分叉（见本文件开头）：清单 states_json 里第 state 个起点、第 candidate 个候选，从分叉那一步起换成候选的动作（“原样”的
     候选不换）走 hold.steps 步，照 finish_run 收尾，写在 out_dir/runs/run_<分叉的编号>/。被打断后再启动时从自己的存档接着算。
@@ -649,15 +662,18 @@ def fork(site_json, states_json, out_dir, state, candidate):
     begin = time.perf_counter()
     site, listed = json.loads(Path(site_json).read_text()), json.loads(Path(states_json).read_text())
     one, hold = listed["states"][state], listed["hold"]
-    change, step = one["candidates"][candidate], one["step"]
+    change, step = one["candidates"][candidate_numbers(listed, one).index(candidate)], one["step"]
     record = json.loads((Path(one["run_folder"]) / "RUN.json").read_text())
     cfg, seed = record["config"], record["seed"]
     ident = seed + FORK_STRIDE * (candidate + 1)
-    folder, source = Path(out_dir) / "runs" / f"run_{ident:06d}", Path(out_dir) / "prefix" / f"run_{seed:06d}"
+    folder, source = Path(out_dir) / "runs" / f"run_{ident:06d}", prefix_folder(listed, out_dir, seed)
 
     def switch(plan):
-        """动作表第 step 步起的 hold.steps 步换成这个候选；“原样”的候选不动。"""
-        if change is not None:
+        """动作表第 step 步起的 hold.steps 步换成这个候选；“原样”的候选不动；“逐步的一串”每一步各换成一段。"""
+        if isinstance(change, list):
+            for k, one_step in enumerate(change):
+                designed.clean_hold(plan, step + k, 1, tone_Hz=hold["tone_Hz"], **one_step)
+        elif change is not None:
             designed.clean_hold(plan, step, hold["steps"], tone_Hz=hold["tone_Hz"], **change)
 
     if step:                                                      # 从 prefix 的存档出发
@@ -698,7 +714,7 @@ def forks(site_json, states_json, out_dir, workers):
 
     def prefixed(seed):
         """这条运行的 prefix 算到分叉那一步了没有（被看护停下的、提前结束的不算，它的分叉不算）。"""
-        note = out_dir / "prefix" / f"run_{seed:06d}" / "PREFIX.json"
+        note = prefix_folder(listed, out_dir, seed) / "PREFIX.json"
         return note.is_file() and json.loads(note.read_text())["ended"] == "all_steps"
 
     def run_all(jobs, what, say):
@@ -716,7 +732,7 @@ def forks(site_json, states_json, out_dir, workers):
         if one["step"] and not prefixed(seed):
             print(f"state {state} (run {seed}): no prefix, its forks are left out", flush=True)
             continue
-        for candidate in range(len(one["candidates"])):
+        for candidate in candidate_numbers(listed, one):
             name = f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
             folder = out_dir / "runs" / name
             if (folder / "RUN.json").is_file():

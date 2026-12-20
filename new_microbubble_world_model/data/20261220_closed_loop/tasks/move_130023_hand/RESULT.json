@@ -1,0 +1,106 @@
+{
+ "name": "move_130023_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130023,
+ "tier_um": 130.0,
+ "long": false,
+ "success": true,
+ "ended": "reached",
+ "steps": 6,
+ "state": {
+  "ratio_ln": 0.2850193381309509,
+  "along_um": 143.0392303466797,
+  "across_um": -12.514208793640137,
+  "area_um2": 13102.13671875
+ },
+ "goal": {
+  "ratio_ln": 0.36656789026328224,
+  "along_um": 154.0584892798232,
+  "across_um": -10.294422735769068,
+  "steps": 12
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 0.7439863339744444,
+ "history": [
+  {
+   "step": 3,
+   "state": {
+    "ratio_ln": 0.36656785011291504,
+    "along_um": 4.0584893226623535,
+    "across_um": -10.29442310333252,
+    "area_um2": 13920.0732421875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "seen": {
+    "shape_ln": -0.07208627462387085,
+    "move_um": [
+     39.76654815673828,
+     -12.638007164001465
+    ],
+    "area_ratio": 0.944722592830658
+   }
+  },
+  {
+   "step": 5,
+   "state": {
+    "ratio_ln": 0.2944815754890442,
+    "along_um": 43.82503890991211,
+    "across_um": -22.932430267333984,
+    "area_um2": 13150.607421875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "seen": {
+    "shape_ln": 0.009936869144439697,
+    "move_um": [
+     52.14607620239258,
+     4.673234939575195
+    ],
+    "area_ratio": 1.0133609771728516
+   }
+  },
+  {
+   "step": 7,
+   "state": {
+    "ratio_ln": 0.3044184446334839,
+    "along_um": 95.97111511230469,
+    "across_um": -18.25919532775879,
+    "area_um2": 13326.3125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "seen": {
+    "shape_ln": -0.01939910650253296,
+    "move_um": [
+     47.068115234375,
+     5.744986534118652
+    ],
+    "area_ratio": 0.9831779599189758
+   }
+  }
+ ]
+}

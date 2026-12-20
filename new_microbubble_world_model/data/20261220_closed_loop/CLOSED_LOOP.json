@@ -1,0 +1,1132 @@
+{
+ "config": {
+  "purpose": "\u5927\u56e2\u4e0a\u6362\u4e86\u5019\u9009\u548c\u624b\u5de5\u89c4\u5219\u4ee5\u540e\u7684\u6700\u5c0f\u95ed\u73af\u7528\u5230\u7684\u5168\u90e8\u6570\uff08\u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u4e09\u8f6e\uff09\uff1a\u627e\u4e00\u79cd\u4e0d\u5e26\u6f29\u6da1\u7684\u529e\u6cd5\u642c\u52a8\u5927\u56e2\u201d\u6539\u52a8 3\uff0cREADME \u7b2c 50 \u8282\uff1bplanner/closed_loop.py\uff09\u3002\u4e0a\u4e00\u8f6e\uff08configs/closed_loop.json\uff0c\u90a3\u4e00\u4efd\u4e0d\u52a8\uff09\u642c\u8fd0 7 \u6761\u5168\u8d25\uff0c\u4e09\u79cd\u63a7\u5236\u5668\u7b2c\u4e00\u6b65\u6311\u7684\u90fd\u662f\u5bf9\u51c6\u70b9\u504f\u5f00\u7684\u70b9\u5f62\u4e09\u5bf9\uff0c\u56e2\u88ab\u7529\u51fa\u51e0\u767e\u5fae\u7c73\uff1b\u624b\u5de5\u89c4\u5219\u53d8\u5706\u7528\u70b9\u5f62\u4e09\u5bf9\uff0c3 \u6761\u5168\u8d25\u3002\u6a21\u578b\u6ca1\u89c1\u8fc7\u88ab\u7529\u7684\u5927\u56e2\uff0c\u4e0d\u77e5\u9053\u5927\u56e2\u4e0a\u70b9\u5f62\u58f0\u9631\u4e0d\u80fd\u7528\u3002\u5728\u6a21\u578b\u5b66\u4f1a\u8fd9\u4e00\u70b9\u4e4b\u524d\uff0c\u8fd9\u91cc\u5148\u628a\u4f1a\u7529\u56e2\u7684\u5019\u9009\u4ece\u6e05\u5355\u91cc\u62ff\u6389\uff0c\u6362\u4e0a\u6539\u52a8 2 \u7684\u5206\u53c9\u91cc\u80dc\u51fa\u7684\u642c\u8fd0\u505a\u6cd5\u3002",
+  "model_dirs": [
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+  ],
+  "model_dirs_use": "\u63a7\u5236\u5668\u7528\u7684\u6a21\u578b\u7684\u4e09\u4e2a\u79cd\u5b50\uff1a\u548c\u4e0a\u4e00\u8f6e\u76f8\u540c\uff08\u9ed8\u8ba4\u6a21\u578b\uff09\uff0c\u8fd9\u4e00\u8f6e\u4e0d\u91cd\u8bad\u3002",
+  "tiers_um": [
+   130.0
+  ],
+  "tiers_um_use": "\u8d77\u70b9\u53ea\u7528 130 \u5fae\u7c73\u4e00\u6863 64 \u4e2a\u6ce1\u4e00\u4e2a\u7c92\u5b50\u7684 4 \u4e2a\uff08data/20261219_large_targets_coarse_check\uff09\u3002160 \u5fae\u7c73\u4e00\u6863\u8fd9\u4e00\u8f6e\u4e0d\u505a\u3002",
+  "candidates": {
+   "allowed": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    23,
+    24,
+    25,
+    26
+   ],
+   "line": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    23,
+    24,
+    25,
+    26
+   ],
+   "point": [
+    4,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "move": [
+    23,
+    24,
+    25,
+    26
+   ],
+   "use": "\u5927\u56e2\u7528\u7684\u5019\u9009\u6e05\u5355\u3002\u5019\u9009\u53f7 0\u201313 \u7684\u542b\u4e49\u4e0d\u53d8\uff08configs/fork_test.json \u7684 hold\uff09\u3002allowed = \u63a7\u5236\u5668\u80fd\u6311\u7684\uff1a\u7ebf\u5f62\u7684 8 \u79cd\uff080\u20133 \u4e00\u5bf9\u30015\u20138 \u4e09\u5bf9\uff09\u3001\u201c\u5168\u5173\u201d\uff0c\u548c transport \u7684\u56db\u4e2a\u642c\u8fd0\u5019\u9009\uff1b\u70b9\u5f62\u7684 6 \u79cd\uff084\u30019\u300110\u201313\uff09\u4e0d\u5728\u91cc\u9762\u3002line\u3001point\uff1a\u5e45\u5ea6\u7cfb\u6570\u91cc\u5404\u7b97\u54ea\u51e0\u4e2a\u5019\u9009\uff08\u642c\u8fd0\u5019\u9009\u662f\u7ebf\u5f62\u58f0\u9631\uff09\u3002move\uff1a\u642c\u8fd0\u7684\u56db\u4e2a\u5019\u9009\uff0c\u4f9d\u6b21\u662f\u6a2a\u8de8\u901a\u9053\u7684\u6b63\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u6b63\u65b9\u5411\u3001\u6a2a\u8de8\u7684\u53cd\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u53cd\u65b9\u5411\u300214 \u662f\u5206\u53c9\u68c0\u9a8c\u91cc\u7684\u201c\u539f\u6837\u201d\uff0c15\u201322 \u662f\u6539\u52a8 2 \u5206\u53c9\u7684 8 \u79cd\u505a\u6cd5\uff0c\u6240\u4ee5\u642c\u8fd0\u5019\u9009\u4ece 23 \u8d77\u3002"
+  },
+  "transport": {
+   "numbers": [
+    23,
+    24,
+    25,
+    26
+   ],
+   "ahead_um": 40.0,
+   "pairs": 3,
+   "then_cross_trough": true,
+   "move_by_measurement_um": null,
+   "use": "\u642c\u8fd0\u7684\u52a8\u4f5c = \u6539\u52a8 2 \u7684\u5206\u53c9\u91cc\u80dc\u51fa\u7684 B40\uff08figures/20261220_no_swirl_transport/transport_forks/TRANSPORT.json \u7684 winner\uff09\uff1a\u5148\u5f00\u4e00\u6b65\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u642c\u8fd0\u65b9\u5411\u3001\u653e\u5728\u56e2\u5fc3\u524d\u65b9 ahead_um\uff1b\u518d\u5f00\u4e00\u6b65\u5782\u76f4\u7684\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u8fc7\u56e2\u5fc3\u3002\u4e00\u4e2a\u52a8\u4f5c\u4e24\u6b65\uff0c\u63a7\u5236\u5668\u6311\u4e86\u5b83\u5c31\u8fde\u7740\u8d70\u4e24\u6b65\u518d\u91cd\u65b0\u6311\u3002\u5206\u53c9\u53ea\u8bd5\u4e86\u6cbf\u901a\u9053\u7684\u6b63\u65b9\u5411\uff0c\u53e6\u5916\u4e09\u4e2a\u65b9\u5411\u7167\u5bf9\u79f0\u7528\u3002\u7528\u54ea\u4e00\u5bf9\u5587\u53ed\uff1aplanner/pairs.py \u7684 channel_pairs \u7ed9\u7684\u4e24\u5bf9\uff0c\u6309\u8fd9\u6761\u4efb\u52a1\u91cc\u5df2\u7ecf\u505a\u8fc7\u51e0\u6b21\u642c\u8fd0\u7684\u52a8\u4f5c\u8f6e\u6d41\u7528\u3002move_by_measurement_um \u4e0d\u7ed9\uff1aB40 \u7684\u7b2c 1 \u6b65\uff0c\u6a21\u578b\u8bf4\u7684\u4f4d\u79fb\u548c\u771f\u5b9e\u7684\u6bd4\uff0c4 \u4e2a\u8d77\u70b9\u4e0a\u5939\u89d2\u4f59\u5f26\u7684\u4e2d\u4f4d\u6570 0.95\uff08\u6e05\u5355\u7684\u754c\u7ebf 0.8\uff09\u3001\u957f\u5ea6\u4e4b\u6bd4\u7684\u4e2d\u4f4d\u6570 1.05\uff08\u754c\u7ebf 0.5\u20132\uff09\uff0c\u6240\u4ee5\u4f4d\u79fb\u7167\u5e38\u95ee\u6a21\u578b\uff1b\u6a21\u578b\u53ea\u5bf9\u4e24\u6b65\u91cc\u7684\u5934\u4e00\u6b65\u6253\u5206\u3002"
+  },
+  "flung_um": 100.0,
+  "flung_use": "\u4efb\u4f55\u4e00\u6b65\u91cc\u76f8\u673a\u770b\u5230\u7684\u56e2\u5fc3\u632a\u52a8\u8d85\u8fc7\u5b83\uff08\u5fae\u7c73\uff09\uff0c\u8fd9\u6761\u4efb\u52a1\u7ed3\u675f\uff0c\u8bb0\u4e3a\u88ab\u7529\uff08\u548c\u6539\u52a8 2 \u7684\u754c\u7ebf\u76f8\u540c\uff09\u3002",
+  "cost": {
+   "position_um": 40.0,
+   "ratio_ln": 0.1,
+   "use": "\u4ee3\u4ef7 = (\u4f4d\u7f6e\u5dee \u00f7 position_um)\u00b2 + (ln(\u957f \u00f7 \u5bbd) \u4e4b\u5dee \u00f7 ratio_ln)\u00b2\u3002\u4e24\u4e2a\u9664\u6570\u5206\u522b\u662f\u642c\u8fd0\u4e00\u6b65\u7684\u8ddd\u79bb\u548c\u4e00\u6863\u7684\u754c\u7ebf\uff0c\u662f\u5b9a\u7684\u8d77\u70b9\uff0c\u6ca1\u6709\u8c03\u8fc7\u3002"
+  },
+  "gain": {
+   "start": 1.0,
+   "mix": 0.5,
+   "min": 0.3,
+   "max": 3.0,
+   "shape_min_ln": 0.03,
+   "move_min_um": 5.0,
+   "use": "\u5e45\u5ea6\u7cfb\u6570\uff1a\u7ebf\u5f62\u58f0\u9631\u7684\u5f62\u72b6\u53d8\u5316\u3001\u70b9\u5f62\u58f0\u9631\u7684\u5f62\u72b6\u53d8\u5316\u3001\u4f4d\u79fb\u5404\u4e00\u4e2a\uff0c\u6bcf\u6761\u4efb\u52a1\u5f00\u59cb\u65f6\u662f start\u3002\u6bcf\u8d70\u5b8c\u4e00\u6b65\uff0c\u6a21\u578b\u8bf4\u7684\u53d8\u5316\u591f\u5927\u65f6\uff08\u5f62\u72b6 shape_min_ln \u4ee5\u4e0a\uff0c\u4f4d\u79fb move_min_um \u4ee5\u4e0a\uff09\u66f4\u65b0\u4e3a (1 \u2212 mix) \u00d7 \u539f\u6765\u7684 + mix \u00d7\uff08\u770b\u5230\u7684 \u00f7 \u6a21\u578b\u8bf4\u7684\uff09\uff0c\u9650\u5236\u5728 min \u5230 max \u4e4b\u95f4\u3002\u90fd\u662f\u6e05\u5355\u5b9a\u7684\u8d77\u70b9\uff0c\u6ca1\u6709\u8c03\u8fc7\u3002"
+  },
+  "tasks": {
+   "shape": {
+    "round_change_ln": 0.4,
+    "long_change_ln": -0.3,
+    "tolerance_ln": 0.1,
+    "steps": 10
+   },
+   "move": {
+    "along_um": 150.0,
+    "tolerance_um": 20.0,
+    "shape_tolerance_ln": 0.15,
+    "steps": 12
+   },
+   "use": "shape\uff1a\u53d8\u5230\u6307\u5b9a\u7684\u5f62\u72b6\u3002\u5706\u7684\u8d77\u70b9\u76ee\u6807\u662f ln(\u957f \u00f7 \u5bbd) \u6bd4\u8d77\u70b9\u5927 round_change_ln\uff0c\u957f\u7684\u8d77\u70b9\u662f\u6bd4\u8d77\u70b9\u52a0 long_change_ln\uff08\u8d1f\u7684 = \u53d8\u5706\uff09\uff1b\u4f4d\u7f6e\u4e0d\u8981\u6c42\uff1bsteps \u6b65\u4ee5\u5185\u8fdb\u5230\u76ee\u6807 \u00b1 tolerance_ln \u7b97\u6210\u529f\u3002move\uff1a\u6cbf\u7ad6\u901a\u9053\u642c along_um\uff0c\u5230\u4e86\u4ee5\u540e\u957f\u5bbd\u6bd4\u548c\u8d77\u70b9\u76f8\u5dee\u4e0d\u8d85\u8fc7 shape_tolerance_ln\uff1bsteps \u6b65\u4ee5\u5185\u4f4d\u7f6e\u8fdb\u5230 \u00b1 tolerance_um \u5e76\u4e14\u5f62\u72b6\u5408\u683c\u7b97\u6210\u529f\u3002\u4efb\u4f55\u4e00\u6b65\u51fa\u4e8b\uff08\u65b0\u5b9a\u4e49\uff09\u6216\u8005\u56e2\u51fa\u4e86\u753b\u9762\uff0c\u8fd9\u6761\u4efb\u52a1\u5c31\u7ed3\u675f\uff0c\u7b97\u4e0d\u6210\u529f\u3002"
+  },
+  "hand": {
+   "strong_gap_ln": 0.25,
+   "longer": [
+    5,
+    0
+   ],
+   "rounder": [
+    7,
+    2
+   ],
+   "use": "\u624b\u5de5\u89c4\u5219\uff08\u6e05\u5355\u8fd9\u4e00\u8f6e\u6539\u7684\uff09\u3002\u53d8\u5706\uff1a\u5dee\u5f97\u591a\uff08strong_gap_ln \u4ee5\u4e0a\uff09\u7528\u5019\u9009 7\uff08\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u957f\u8f74\uff09\uff0c\u5dee\u5f97\u5c11\u7528\u5019\u9009 2\uff08\u7ebf\u5f62\u4e00\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u957f\u8f74\uff09\uff1b\u4e0a\u4e00\u8f6e\u7528\u7684\u662f\u70b9\u5f62\u4e09\u5bf9\u548c\u70b9\u5f62\u4e24\u5bf9\u3002\u53d8\u957f\u7167\u65e7\uff1a\u5019\u9009 5 \u548c\u5019\u9009 0\u3002\u8fc7\u5934\u4e86\u5c31\u7528\u53cd\u65b9\u5411\u5f31\u7684\u90a3\u4e00\u79cd\u3002\u642c\u8fd0\uff1a\u6ca1\u5230\u4f4d\u65f6\u7528\u671d\u76ee\u6807\u7684\u90a3\u4e2a\u642c\u8fd0\u5019\u9009\uff0c\u5230\u4f4d\u4ee5\u540e\u7167\u5f62\u72b6\u7684\u89c4\u5219\u4fee\u5f62\u72b6\u3002"
+  },
+  "unseen_max": 0.1,
+  "controllers": [
+   "hand",
+   "model",
+   "model_gain"
+  ],
+  "controllers_use": "hand \u624b\u5de5\u89c4\u5219\uff1bmodel \u6a21\u578b\u6311\u3001\u4e0d\u5e26\u5e45\u5ea6\u7cfb\u6570\uff1bmodel_gain \u6a21\u578b\u6311\u3001\u5e26\u5e45\u5ea6\u7cfb\u6570\u3002\u6a21\u578b\u5bf9\u6bcf\u4e2a\u5019\u9009\u53ea\u5f80\u524d\u63a8\u4e00\u6b65\u3002",
+  "criteria": {
+   "move_successes_min": 2,
+   "thrown_max": 2,
+   "use": "\u8fd9\u4e00\u8f6e\u7684\u4e24\u6761\u5224\u636e\uff08\u6e05\u5355\u5728\u8dd1\u4e4b\u524d\u5b9a\u7684\uff09\u3002\u642c\u8fd0\u80fd\u505a\u6210\uff1a\u4e09\u79cd\u63a7\u5236\u5668\u91cc\u6700\u597d\u7684\u4e00\u79cd\uff0c4 \u6761\u642c\u8fd0\u4efb\u52a1\u6210\u529f\u4e0d\u5c11\u4e8e move_successes_min \u6761\u3002\u4e0d\u518d\u7529\u56e2\uff1a\u4e09\u79cd\u63a7\u5236\u5668\u7684 12 \u6761\u642c\u8fd0\u4efb\u52a1\u91cc\uff0c\u56e0\u4e3a\u51fa\u4e8b\u6216\u88ab\u7529\u800c\u7ed3\u675f\u7684\u4e0d\u8d85\u8fc7 thrown_max \u6761\uff08\u8fd9\u91cc\u628a\u201c\u56e2\u88ab\u7529\u5230\u6709\u58c1\u90a3\u4e00\u6bb5\u7684\u5c3d\u5934\u3001\u4eff\u771f\u7ed3\u675f\u201d\u7684\u4e5f\u7b97\u5728\u91cc\u9762\uff1b\u4e0a\u4e00\u8f6e 21 \u6761\u91cc\u51fa\u4e8b\u7684 18 \u6761\u3001\u4eff\u771f\u7ed3\u675f\u7684 3 \u6761\uff09\u30024 \u4e2a\u8d77\u70b9\u5206\u4e0d\u51fa\u6a21\u578b\u548c\u624b\u5de5\u89c4\u5219\u7684\u9ad8\u4e0b\uff0c\u53ea\u770b\u80fd\u4e0d\u80fd\u8dd1\u901a\u3002"
+  },
+  "bootstraps": 2000
+ },
+ "tasks": 24,
+ "finished": 24,
+ "by_controller": {
+  "hand": {
+   "shape": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     1,
+     1
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 14,
+     "5": 6,
+     "7": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.12505904801016451,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 1,
+    "steps_of_successes": [
+     6
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 1,
+     "23": 2,
+     "24": 14,
+     "25": 3,
+     "26": 1,
+     "5": 1
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 3,
+    "end_ratio_error_ln_median": 0.19275417963924277,
+    "end_position_error_um_median": 21.047124188845526,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model": {
+   "shape": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     1,
+     1
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "5": 20,
+     "7": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.10514114267950656,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     6,
+     12
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "24": 13,
+     "25": 2,
+     "5": 12
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.1061849225586878,
+    "end_position_error_um_median": 15.025308210300146,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model_gain": {
+   "shape": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     1,
+     1
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "5": 20,
+     "7": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.10514114267950656,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      0.6740061169355651,
+      0.3,
+      1.6711840263062718,
+      1.0855169776355182
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     6,
+     11
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 1,
+     "24": 12,
+     "25": 2,
+     "5": 11,
+     "8": 1
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.11014806519212592,
+    "end_position_error_um_median": 25.962129020510133,
+    "gains_at_the_end": {
+     "line": [
+      0.5419923379066185,
+      0.6802562622772423,
+      1.1925109562257932,
+      1.634170435030251
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      0.9797459067236394,
+      0.5857289038068195,
+      0.9299129227460461,
+      0.9924014535024637
+     ]
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "name": "shape_130023_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6040357351303101,
+    "along_um": 6.521556377410889,
+    "across_um": -23.261903762817383,
+    "area_um2": 19851.630859375
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.6416701452168523
+  },
+  {
+   "name": "shape_130023_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6299383044242859,
+    "along_um": 11.479777336120605,
+    "across_um": -33.289695739746094,
+    "area_um2": 14447.1884765625
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.8667643726535663
+  },
+  {
+   "name": "shape_130023_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6299383044242859,
+    "along_um": 11.479777336120605,
+    "across_um": -33.289695739746094,
+    "area_um2": 14447.1884765625
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 0.6740061169355651,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.8667643726535663
+  },
+  {
+   "name": "move_130023_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 6,
+   "state": {
+    "ratio_ln": 0.2850193381309509,
+    "along_um": 143.0392303466797,
+    "across_um": -12.514208793640137,
+    "area_um2": 13102.13671875
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.7439863339744444
+  },
+  {
+   "name": "move_130023_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 6,
+   "state": {
+    "ratio_ln": 0.2850193381309509,
+    "along_um": 143.0392303466797,
+    "across_um": -12.514208793640137,
+    "area_um2": 13102.13671875
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.7439863339744444
+  },
+  {
+   "name": "move_130023_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 6,
+   "state": {
+    "ratio_ln": 0.2850193381309509,
+    "along_um": 143.0392303466797,
+    "across_um": -12.514208793640137,
+    "area_um2": 13102.13671875
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 0.5419923379066185,
+    "point": 1.0,
+    "move": 0.9797459067236394
+   },
+   "cost": 0.7439863339744444
+  },
+  {
+   "name": "shape_130031_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6081852316856384,
+    "along_um": -5.627912521362305,
+    "across_um": -1.974859595298767,
+    "area_um2": 18697.431640625
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.4600372847128265
+  },
+  {
+   "name": "shape_130031_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6480210423469543,
+    "along_um": -7.062898635864258,
+    "across_um": -7.3281474113464355,
+    "area_um2": 13020.3427734375
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.3691164431342955
+  },
+  {
+   "name": "shape_130031_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6480210423469543,
+    "along_um": -7.062898635864258,
+    "across_um": -7.3281474113464355,
+    "area_um2": 13020.3427734375
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 0.3,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.3691164431342955
+  },
+  {
+   "name": "move_130031_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.3548274040222168,
+    "along_um": 124.44996643066406,
+    "across_um": 39.62691879272461,
+    "area_um2": 12011.5546875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.4581688303662106
+  },
+  {
+   "name": "move_130031_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.3548274040222168,
+    "along_um": 124.44996643066406,
+    "across_um": 39.62691879272461,
+    "area_um2": 12011.5546875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.4581688303662106
+  },
+  {
+   "name": "move_130031_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.3548274040222168,
+    "along_um": 124.44996643066406,
+    "across_um": 39.62691879272461,
+    "area_um2": 12011.5546875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 0.6802562622772423,
+    "point": 1.0,
+    "move": 0.5857289038068195
+   },
+   "cost": 1.4581688303662106
+  },
+  {
+   "name": "shape_130039_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.14387260377407074,
+    "along_um": -19.45413589477539,
+    "across_um": -7.55525541305542,
+    "area_um2": 14444.1591796875
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.869985924801865
+  },
+  {
+   "name": "shape_130039_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.14387260377407074,
+    "along_um": -19.45413589477539,
+    "across_um": -7.55525541305542,
+    "area_um2": 14444.1591796875
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.869985924801865
+  },
+  {
+   "name": "shape_130039_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.14387260377407074,
+    "along_um": -19.45413589477539,
+    "across_um": -7.55525541305542,
+    "area_um2": 14444.1591796875
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.6711840263062718,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.869985924801865
+  },
+  {
+   "name": "move_130039_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.2066662758588791,
+    "along_um": 147.55613708496094,
+    "across_um": -22.440465927124023,
+    "area_um2": 14707.716796875
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 11.349102940637755
+  },
+  {
+   "name": "move_130039_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.37177518010139465,
+    "along_um": 113.35299682617188,
+    "across_um": -6.860104084014893,
+    "area_um2": 13910.9853515625
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.9211110045592568
+  },
+  {
+   "name": "move_130039_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.3925916850566864,
+    "along_um": 90.88561248779297,
+    "across_um": 7.690819263458252,
+    "area_um2": 14644.099609375
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.1925109562257932,
+    "point": 1.0,
+    "move": 0.9299129227460461
+   },
+   "cost": 3.1240586317826855
+  },
+  {
+   "name": "shape_130047_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.2942534387111664,
+    "along_um": 7.465025901794434,
+    "across_um": 42.607398986816406,
+    "area_um2": 12417.4931640625
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.2097807713714949
+  },
+  {
+   "name": "shape_130047_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.2942534387111664,
+    "along_um": 7.465025901794434,
+    "across_um": 42.607398986816406,
+    "area_um2": 12417.4931640625
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.2097807713714949
+  },
+  {
+   "name": "shape_130047_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.2942534387111664,
+    "along_um": 7.465025901794434,
+    "across_um": 42.607398986816406,
+    "area_um2": 12417.4931640625
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0855169776355182,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.2097807713714949
+  },
+  {
+   "name": "move_130047_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.2444918006658554,
+    "along_um": 154.62570190429688,
+    "across_um": 51.94427490234375,
+    "area_um2": 12287.2294921875
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 9.398011106999057
+  },
+  {
+   "name": "move_130047_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.41763031482696533,
+    "along_um": 136.9932861328125,
+    "across_um": 41.57821273803711,
+    "area_um2": 12790.109375
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.8135377764118639
+  },
+  {
+   "name": "move_130047_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 11,
+   "state": {
+    "ratio_ln": 0.4097040295600891,
+    "along_um": 149.87109375,
+    "across_um": 28.52412986755371,
+    "area_um2": 12396.2880859375
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.634170435030251,
+    "point": 1.0,
+    "move": 0.9924014535024637
+   },
+   "cost": 1.9710319759677157
+  }
+ ],
+ "compared": {
+  "success.hand": {
+   "value": 0.375,
+   "low": 0.125,
+   "high": 0.5
+  },
+  "success.model": {
+   "value": 0.5,
+   "low": 0.125,
+   "high": 0.875
+  },
+  "success.model_gain": {
+   "value": 0.5,
+   "low": 0.125,
+   "high": 0.875
+  },
+  "cost.hand": {
+   "value": 3.6413429172600633,
+   "low": 1.8259656485675835,
+   "high": 5.456720185952543
+  },
+  "cost.model": {
+   "value": 1.4065564321591246,
+   "low": 1.1121551146063229,
+   "high": 1.7480051868389217
+  },
+  "cost.model_gain": {
+   "value": 1.4516116605065348,
+   "low": 1.1712154394397674,
+   "high": 1.8241105470477077
+  },
+  "success.model_gain_minus_hand": {
+   "value": 0.125,
+   "low": 0.0,
+   "high": 0.375
+  },
+  "cost.model_gain_minus_model": {
+   "value": 0.04505522834741016,
+   "low": 0.0,
+   "high": 0.0901104566948201
+  },
+  "success.model_minus_hand": {
+   "value": 0.125,
+   "low": 0.0,
+   "high": 0.375
+  }
+ },
+ "cost_when_the_cluster_is_gone": 11.349102940637755,
+ "criteria": {
+  "able": {
+   "model_gain_minus_hand": {
+    "value": 0.125,
+    "low": 0.0,
+    "high": 0.375
+   },
+   "passed": true
+  },
+  "gain": {
+   "model_gain_minus_model": {
+    "value": 0.04505522834741016,
+    "low": 0.0,
+    "high": 0.0901104566948201
+   },
+   "passed": true
+  },
+  "move_done": {
+   "best_controller_successes": 2,
+   "needed": 2,
+   "passed": true
+  },
+  "not_thrown": {
+   "move_tasks": 12,
+   "ended_by_event_or_thrown": 0,
+   "allowed": 2,
+   "passed": true
+  }
+ }
+}

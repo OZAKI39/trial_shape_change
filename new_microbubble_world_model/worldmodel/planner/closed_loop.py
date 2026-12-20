@@ -44,6 +44,22 @@ SITE_JSON 里另要有 python（simulator、torch 两个解释器的路径）：
     able     带幅度系数的模型成功的条数不少于手工规则：成功率之差（model_gain − hand）的范围不整个在 0 以下
     gain     幅度系数有用：结束时离目标的代价，带系数 − 不带系数，范围不整个在 0 以上（结束时团已经没了的任务，代价按全部任务里
              最大的那个算）
+
+大团上换候选（2026-12-20，“改动清单（第三轮）：找一种不带漩涡的办法搬动大团”改动 3；README 第 50 节；配置另写一份
+configs/closed_loop_no_swirl.json，原来的那一份不动，上一轮的结果照原来的配置还能重算）。配置里多这几项时才起作用：
+    candidates.allowed   控制器只在这几个候选号里挑（大团上点形的 6 种会甩团，不放进来）；不写 = 全部候选
+    transport            用线形声阱搬运的动作，四个方向各一个候选（numbers：候选号，依次是横跨的正方向、沿竖通道的正方向、横跨的反方向、
+                         沿竖通道的反方向，接在已有的编号后面）：把线形声阱的零线放在团心朝那个方向 ahead_um 远的地方，零线垂直于搬运
+                         方向（沿通道搬用横跨通道的零线，横着搬用顺着通道的零线；用哪一对喇叭看 planner/pairs.py 的 channel_pairs，
+                         最接近的两对按这条任务里已经做过几次搬运的动作轮流用）。pairs：三对合成还是只开一对。then_cross_trough 为真时
+                         一个动作是两步：先这一步，再开垂直的那条线形声阱（零线过团心），控制器挑了它就连着走两步再重新挑；模型只对
+                         头一步打分。move_by_measurement_um：给了数，这种动作的位移不问模型，按这个数（分叉里量到的每步净位移）朝搬运
+                         方向算，形状仍然问模型；不给 = 位移也问模型。
+    flung_um             任何一步里相机看到的团心挪动超过它，这条任务结束，不成功（ended = flung）
+    criteria             这一轮的两条判据（collect）：move_successes_min = 三种控制器里最好的一种，搬运任务成功不少于几条；
+                         thrown_max = 全部搬运任务里因为出事、被甩、或者团被甩到有壁那一段的尽头仿真结束而结束的不超过几条
+OFFER.json 另有 numbers（各个候选的候选号）和 follow（各个候选头一步以后还要接着走的几步，没有就是空的）；选择里也带着 follow。
+HISTORY.json 的每一项另有 steps（这个动作一共几步）；任务的步数上限按走过的步数算。
 """
 
 import copy
@@ -86,9 +102,17 @@ def tasks(config_json, states_json, out_dir):
                     task = dict(name=name, kind=kind, controller=controller, seed=one["seed"], tier_um=one["tier_um"], long=one["long"],
                                 run_folder=one["run_folder"], fork_step=one["step"], tone_Hz=listed["hold"]["tone_Hz"],
                                 aim_offset_um=listed["config"]["hold"]["aim_offset_um"], start=start, goal=goal)
+                    if "transport" in cfg:
+                        task["transport"] = cfg["transport"]
                     (folder / "TASK.json").write_text(json.dumps(task, indent=1) + "\n")
     (out_dir / "TASKS.json").write_text(json.dumps(names, indent=1) + "\n")
     print(len(names), "tasks")
+
+
+def choices_of(task_dir):
+    """这条任务已经写下的各个选择（steps/choice_XX.json 的内容，按步号排），和它们一共是几步（一个选择 = 它的头一步 + follow 里的几步）。"""
+    chosen = [json.loads(path.read_text()) for path in sorted((Path(task_dir) / "steps").glob("choice_*.json"))]
+    return chosen, sum(1 + len(one.get("follow") or []) for one in chosen)
 
 
 def simulate(site_json, task_dir):
@@ -102,8 +126,8 @@ def simulate(site_json, task_dir):
     source, folder = Path(task["run_folder"]), task_dir / "run"
     record = json.loads((source / "RUN.json").read_text())
     cfg, seed = record["config"], record["seed"]
-    choices = sorted((task_dir / "steps").glob("choice_*.json"))
-    step = task["fork_step"] + len(choices)                       # 下一步的步号；有选择时先把第 step − 1 步走完
+    choices, taken = choices_of(task_dir)
+    step = task["fork_step"] + taken                              # 下一步的步号；有选择时先把最后一个选择的那几步走完
     cavity, discs = generate.apparatus(site, cfg)
     stem = chip.walled_stem(cavity)
     start = dict(np.load(source / "start.npz"))
@@ -115,13 +139,15 @@ def simulate(site_json, task_dir):
                 saved = pickle.load(handle)
         else:                                                     # 第一步：从起点的存档分出来
             saved = generate.branch(source, folder)
-        choice = json.loads(choices[-1].read_text())
+        choice = choices[-1]
         if choice["candidate"] is None:                           # 全关的一步
             designed.unaimed(saved["plan"], step - 1)
             for name in SILENT:
                 saved["knobs"][name][step - 1] = 0
-        else:
-            designed.clean_hold(saved["plan"], step - 1, 1, tone_Hz=task["tone_Hz"], **choice["trap"])
+        else:                                                     # 一步一段；带 follow 的动作连着走几步
+            traps = [choice["trap"], *(choice.get("follow") or [])]
+            for k, trap in enumerate(traps):
+                designed.clean_hold(saved["plan"], step - len(traps) + k, 1, tone_Hz=task["tone_Hz"], **trap)
         generate.write_whole(folder / generate.CHECKPOINT, lambda handle: pickle.dump(saved, handle))
         made = generate.finish_run(site, cfg, cavity, discs, folder, seed, record["view_centre_y_m"], start, record["start"], saved["knobs"], begin,
                                    saved["plan"], until=step, keep=True)
@@ -157,6 +183,19 @@ def simulate(site_json, task_dir):
             return sounds[tone_Hz]
 
         offers = fork_states.candidates(zero_pair, len(axes), task["aim_offset_um"])
+        numbers, follow = list(range(len(offers))), [[] for _ in offers]
+        move = task.get("transport")
+        if move:                                                  # 用线形声阱搬运的四个候选（见本文件开头）
+            line, half = designed.KINDS.index("line"), len(axes)
+            turn = sum(one["candidate"] in move["numbers"] for one in choices)        # 已经做过几次搬运的动作
+            for k, number in enumerate(move["numbers"]):
+                tied = pairs.channel_pairs(axes, bool(AIMS[k, 0]))                   # 沿通道搬：零线横跨通道
+                pair = tied[turn % len(tied)]
+                offers.append(dict(trap_kind=line, trap_fan=int(move["pairs"] == 3), trap_pair=pair, aim_offset_um=move["ahead_um"],
+                                   aim_direction_rad=k * np.pi / 2))
+                numbers.append(number)
+                follow.append([dict(trap_kind=line, trap_fan=int(move["pairs"] == 3), trap_pair=(pair + half // 2) % half, aim_offset_um=0.0,
+                                    aim_direction_rad=0.0)] if move["then_cross_trough"] else [])
         knobs = []
         for trap in offers:
             table = copy.deepcopy(saved["plan"])
@@ -165,7 +204,7 @@ def simulate(site_json, task_dir):
         made = dict(strength=np.array([one["strength"] for one in knobs]), timing_rad=np.array([one["timing_rad"] for one in knobs]),
                     tone_Hz=np.array([one["tone_Hz"] for one in knobs]), duration_s=np.full(len(knobs), cfg["knobs"]["step_s"]))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
-                     zero_pair=zero_pair)
+                     zero_pair=zero_pair, numbers=numbers, follow=follow)
     np.savez_compressed(task_dir / "OFFER.npz", **made)
     (task_dir / "OFFER.json").write_text(json.dumps(offer, indent=1) + "\n")
 
@@ -273,7 +312,14 @@ def control(config_json, task_dir):
         history.pop()
     if offer.get("run_ended"):                                    # 上一步没算完仿真的运行就结束了（团被甩到有壁那一段的尽头、粒子离了场等）
         result = dict(name=task["name"], kind=task["kind"], controller=task["controller"], seed=task["seed"], tier_um=task["tier_um"], long=task["long"],
-                      success=False, ended="simulation ended: " + offer["run_ended"], steps=len(history), state=None, goal=goal,
+                      success=False, ended="simulation ended: " + offer["run_ended"], steps=sum(one.get("steps", 1) for one in history), state=None, goal=goal,
+                      gains=gains_after(history, cfg["gain"], task["controller"] == "model_gain"), cost=None, history=history)
+        (task_dir / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
+        return
+    walked = sum(one.get("steps", 1) for one in history)          # 已经走了几步
+    if not ((rows["step"] == step - 1) & (rows["clump"] == 0)).any():   # 连着几步的动作：头一步以后画面里就没有团了，后面的步没有对准的团
+        result = dict(name=task["name"], kind=task["kind"], controller=task["controller"], seed=task["seed"], tier_um=task["tier_um"], long=task["long"],
+                      success=False, ended="event: no cluster in view during the action", steps=walked, state=None, goal=goal,
                       gains=gains_after(history, cfg["gain"], task["controller"] == "model_gain"), cost=None, history=history)
         (task_dir / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
         return
@@ -281,18 +327,24 @@ def control(config_json, task_dir):
     if not history:                                               # 还没走过一步：取此刻画面里最大的团（下一步的声阱对着的就是它；
         mine = np.flatnonzero(rows["step"] == step - 1)           # 画面里有碎块时，它不一定是上一步开始时最大的那个团变来的）
         last = int(mine[np.where(rows["after_mask"][mine, 0], rows["after"][mine, 0, 2], 0.0).argmax()])
-    flags = {name: bool(values[last]) for name, values in step_flags(rows, cfg["unseen_max"]).items()}
+    every = step_flags(rows, cfg["unseen_max"])
+    flags = {name: bool(values[last]) for name, values in every.items()}
     now = rows["after"][last, 0]
     ended = None
-    if history:                                                   # 上一步的结果
-        event = [name for name in ("split", "bubbles", "scattered") if flags[name]]
+    if history:                                                   # 上一个动作的结果（一个动作可以是连着的几步）
+        acted = [int(np.flatnonzero((rows["step"] == step - 1 - back) & (rows["clump"] == 0))[0]) for back in range(history[-1].get("steps", 1))][::-1]
+        event = [name for name in ("split", "bubbles", "scattered") if any(every[name][row] for row in acted)]
+        jump = max((float(np.hypot(*(rows["after"][row, 0, :2] - rows["before"][row, 0, :2]))) for row in acted if every["still_there"][row]), default=0.0)
         if event:
             ended = "event: " + ", ".join(event)
-        elif flags["out"]:
+        elif "flung_um" in cfg and jump > cfg["flung_um"]:
+            ended = "flung"
+        elif any(every["out"][row] for row in acted):
             ended = "out of view"
         if flags["still_there"]:
-            history[-1]["seen"] = dict(shape_ln=ratio_of(now) - ratio_of(rows["before"][last, 0]),
-                                       move_um=(now[:2] - rows["before"][last, 0, :2]).tolist(), area_ratio=float(now[2] / rows["before"][last, 0, 2]))
+            before = rows["before"][acted[0], 0]
+            history[-1]["seen"] = dict(shape_ln=ratio_of(now) - ratio_of(before), move_um=(now[:2] - before[:2]).tolist(),
+                                       area_ratio=float(now[2] / before[2]))
     state = dict(ratio_ln=ratio_of(now), along_um=float(now[0]), across_um=float(now[1]), area_um2=float(now[2])) if flags["still_there"] else None
     place = None if state is None else (state["along_um"], state["across_um"])
     gains = gains_after(history, cfg["gain"], task["controller"] == "model_gain")
@@ -306,36 +358,45 @@ def control(config_json, task_dir):
             reached = apart["position_um"] <= kinds["tolerance_um"] and abs(apart["ratio_ln"]) <= kinds["shape_tolerance_ln"]
         if reached:
             ended = "reached"
-        elif len(history) >= goal["steps"]:
+        elif walked >= goal["steps"]:
             ended = "steps used up"
         elif not offer["offers"]:
             ended = "no cluster to aim at"
     if ended is not None:
         result = dict(name=task["name"], kind=task["kind"], controller=task["controller"], seed=task["seed"], tier_um=task["tier_um"], long=task["long"],
-                      success=reached, ended=ended, steps=len(history), state=state, goal=goal, gains=gains,
+                      success=reached, ended=ended, steps=walked, state=state, goal=goal, gains=gains,
                       cost=None if state is None else cost_of(state["ratio_ln"], place, goal, cfg["cost"]), history=history)
         (task_dir / "HISTORY.json").write_text(json.dumps(history, indent=1) + "\n")
         (task_dir / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
         return
     family = lambda candidate: "line" if candidate in cfg["candidates"]["line"] else "point"
+    numbers = offer.get("numbers") or list(range(len(offer["offers"])))          # 各个候选的候选号；pick 是它在这一列里的位置
+    follow = offer.get("follow") or [[] for _ in numbers]
+    permitted = cfg["candidates"].get("allowed")
     entry = dict(step=step, state=state, gains=gains)
     if task["controller"] == "hand":
-        candidate = by_hand(cfg, task, state["ratio_ln"], place)
+        pick = numbers.index(by_hand(cfg, task, state["ratio_ln"], place))
     else:
         shape, move, good = predicted(cfg, rows, last, made, now)
-        scaled = [gains[family(c)] * shape[c] for c in range(len(shape))]
+        measured = cfg.get("transport", {}).get("move_by_measurement_um")
+        if measured is not None:                                  # 搬运的动作：位移按分叉里量到的算，不问模型
+            for k, number in enumerate(cfg["transport"]["numbers"]):
+                move[numbers.index(number)] = measured * AIMS[k]
+        good &= np.array([permitted is None or number in permitted for number in numbers])
+        scaled = [gains[family(numbers[c])] * shape[c] for c in range(len(shape))]
         costs = [cost_of(state["ratio_ln"] + scaled[c], (place[0] + gains["move"] * move[c, 0], place[1] + gains["move"] * move[c, 1]), goal, cfg["cost"])
                  if good[c] else None for c in range(len(shape))]
         stay = cost_of(state["ratio_ln"], place, goal, cfg["cost"])
         best = min((c for c in range(len(shape)) if good[c]), key=lambda c: costs[c], default=None)
-        candidate = best if best is not None and costs[best] < stay else None
-        entry.update(model_shape_ln=shape.tolist(), model_move_um=move.tolist(), answered=good.tolist(), costs=costs, cost_of_staying=stay)
-        if candidate is not None:
-            entry["said"] = dict(shape_ln=float(shape[candidate]), move_um=move[candidate].tolist())
-    entry.update(candidate=candidate, trap_family=None if candidate is None else family(candidate))
+        pick = best if best is not None and costs[best] < stay else None
+        entry.update(numbers=numbers, model_shape_ln=shape.tolist(), model_move_um=move.tolist(), answered=good.tolist(), costs=costs, cost_of_staying=stay)
+        if pick is not None:
+            entry["said"] = dict(shape_ln=float(shape[pick]), move_um=move[pick].tolist())
+    candidate = None if pick is None else numbers[pick]
+    entry.update(candidate=candidate, trap_family=None if candidate is None else family(candidate), steps=1 if pick is None else 1 + len(follow[pick]))
     history.append(entry)
     (task_dir / "HISTORY.json").write_text(json.dumps(history, indent=1) + "\n")
-    choice = dict(step=step, candidate=candidate, trap=None if candidate is None else offer["offers"][candidate])
+    choice = dict(step=step, candidate=candidate, trap=None if pick is None else offer["offers"][pick], follow=[] if pick is None else follow[pick])
     (task_dir / "steps" / f"choice_{step:02d}.json").write_text(json.dumps(choice, indent=1) + "\n")
 
 
@@ -347,9 +408,9 @@ def run(site_json, config_json, task_dir):
     env = dict(os.environ, PYTHONFAULTHANDLER="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMBA_NUM_THREADS="1")
     with open(task_dir / "log.txt", "ab") as log:
         while not (task_dir / "RESULT.json").is_file():
-            chosen = len(list((task_dir / "steps").glob("choice_*.json")))
+            taken = choices_of(task_dir)[1]
             offered = json.loads((task_dir / "OFFER.json").read_text())["step"] if (task_dir / "OFFER.json").is_file() else -1
-            if offered < task["fork_step"] + chosen:              # 最新的选择还没走，或者还没有第一份候选
+            if offered < task["fork_step"] + taken:               # 最新的选择还没走，或者还没有第一份候选
                 words = [python["simulator"], "-B", "-m", "worldmodel.planner.closed_loop", "simulate", site_json, str(task_dir)]
             else:
                 words = [python["torch"], "-B", "-m", "worldmodel.planner.closed_loop", "control", config_json, str(task_dir)]
@@ -400,7 +461,11 @@ def collect(config_json, out_dir):
             done = [one for one in some if one["state"] is not None]
             by_kind[kind] = dict(
                 tasks=len(some), successes=sum(one["success"] for one in some), steps_of_successes=[one["steps"] for one in some if one["success"]],
-                events=sum(one["ended"].startswith("event") for one in some), out_of_view=sum(one["ended"] == "out of view" for one in some),
+                events=sum(one["ended"].startswith("event") for one in some), flung=sum(one["ended"] == "flung" for one in some),
+                out_of_view=sum(one["ended"] == "out of view" for one in some),
+                picked={str(number): count for number, count in sorted(
+                    {number: sum(step["candidate"] == number for one in some for step in one["history"])
+                     for number in {step["candidate"] for one in some for step in one["history"]}}.items(), key=lambda item: str(item[0]))},
                 simulation_ended=sum(one["ended"].startswith("simulation ended") for one in some),
                 steps_used_up=sum(one["ended"] == "steps used up" for one in some),
                 end_ratio_error_ln_median=float(np.median([abs(one["state"]["ratio_ln"] - one["goal"]["ratio_ln"]) for one in done])) if done else None,
@@ -425,6 +490,14 @@ def collect(config_json, out_dir):
         record.update(compared=made, cost_when_the_cluster_is_gone=worst, criteria=dict(
             able=dict(model_gain_minus_hand=made["success.model_gain_minus_hand"], passed=bool(made["success.model_gain_minus_hand"]["high"] >= 0)),
             gain=dict(model_gain_minus_model=made["cost.model_gain_minus_model"], passed=bool(made["cost.model_gain_minus_model"]["low"] <= 0))))
+    if "criteria" in cfg:                                         # 第三轮的两条判据（见本文件开头）
+        moves = [one for one in results if one["kind"] == "move"]
+        most = max(by_controller[controller]["move"]["successes"] for controller in cfg["controllers"])
+        thrown = sum(one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung" for one in moves)
+        record.setdefault("criteria", {}).update(
+            move_done=dict(best_controller_successes=most, needed=cfg["criteria"]["move_successes_min"], passed=bool(most >= cfg["criteria"]["move_successes_min"])),
+            not_thrown=dict(move_tasks=len(moves), ended_by_event_or_thrown=thrown, allowed=cfg["criteria"]["thrown_max"],
+                            passed=bool(thrown <= cfg["criteria"]["thrown_max"])))
     (out_dir / "CLOSED_LOOP.json").write_text(json.dumps(record, indent=1) + "\n")
     print(json.dumps({key: value for key, value in record.items() if key not in ("config", "results")}, indent=1))
 

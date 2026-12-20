@@ -61,6 +61,15 @@ def pair_axes(discs):
     return [(k, k + half) for k in range(half)], flat / np.linalg.norm(flat, axis=1, keepdims=True)
 
 
+def channel_pairs(axes, zero_line_across):
+    """线形声阱按通道的方向定时用哪一对（“改动清单（第三轮）”改动 2）。axes：pair_axes 给的各对连线的方向（横、沿）。
+    zero_line_across 为真 = 声压为零的那条线横跨通道（团被沿着通道拉向零线）：连线最顺着竖通道的那一对；否则零线顺着通道
+    （团被横着收到零线上）：连线最横着的那一对。16 片的圆环上没有正对着通道的一对，最接近的总是两对，连线各偏 11.25°、一左一右：
+    两对都交回（序号小的在前），调用的一方轮流用，平均下来零线正好横跨（或者顺着）通道。"""
+    lined_up = np.abs(axes[:, 1 if zero_line_across else 0])
+    return [int(k) for k in np.flatnonzero(lined_up > lined_up.max() - 1e-9)]
+
+
 def pick_starts(data_dir, stem, settings, used=()):
     """按规则挑起点（configs/pair_test.json 的 starts）。返回 (dataset_main_clump.npz 的行号, 每个起点的档, 每档有多少合格的)。
     used：这些运行（seed）不取（别的测试用过的）。long_axis_um 里没写的档不挑。

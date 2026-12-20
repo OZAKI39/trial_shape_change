@@ -29,6 +29,10 @@ h 是 3 微米。2.5 MHz 下声阱的零点到最近的波峰约 150 微米，�
 √(面积 ÷ π)；不小于配置的 h_um），曲率还是四周 4 个点的斜率之差 ÷ 2h（量到的是团的两边实际受到的收紧），|p|² 和斜率取 5 个点的平均
 （h = 0.8 倍半径时，5 个点的平均和整个圆面上的平均到二阶相等）。8 个数的折算办法不变。团很小（h 落在下限 3 微米上）时曲率和原来的
 算法相同，|p|² 和斜率只差“5 个点平均”和“中心一点”的那一点（步长 3 微米时相对差在千分之一上下）。大模型照旧用在中心量的那一份。
+
+漩涡数（swirl；2026-12-20 起，“改动清单（第三轮）：找一种不带漩涡的办法搬动大团”改动 1）：点形声阱是两条垂直的线形声阱错开四分之一拍
+合成的，声压的节拍绕着零点依次推进，团会跟着转。swirl 给出一个位置上这股“绕着转”有多强、朝哪边（−1 到 1）。它不交给网络，
+planner/rotation.py 拿它和从粒子位置量到的转角对照。
 """
 
 import json
@@ -116,6 +120,42 @@ class LocalField(nn.Module):
         radius_m = (ln_area_um2.double().exp() / math.pi).sqrt() * 1e-6
         return (radius_factor * radius_m).clamp_min(self.h_m)
 
+    def coefficient(self, kHz, drive):
+        """每片的系数（位置 × 片，复数）：drive × single_disc_pressure_at_aim_Pa ÷（这一片单独开时对准点的声压幅值），有修正文件时
+        再乘修正量。kHz（位置）：各个位置那一步的频率（整千赫）；drive（位置 × 片，复数）：“强弱 × e^(i × 先后)”。"""
+        coefficient = drive.to(torch.complex128) * self.single
+        for tone in kHz.unique().tolist():                               # 每片按“单独开时对准点的声压”折算，再乘修正量
+            rows = kHz == tone
+            coefficient[rows] = coefficient[rows] / self.aim_pressure(tone)
+            if tone in self.correction:
+                coefficient[rows] = coefficient[rows] * self.correction[tone]
+        return coefficient
+
+    @torch.no_grad()
+    def swirl(self, frequency_Hz, drive, place_um):
+        """几个位置各自的“漩涡数”（位置，双精度，−1 到 1）；参数同 raw。声压在通道平面里的斜率是两个复数（横 a、沿 b），
+        漩涡数 = 2 Im(a* b) ÷ (|a|² + |b|²)。声压为零的地方附近 p ≈ a × 横 + b × 沿：单独一条线形声阱的 a、b 是同一个节拍，
+        漩涡数 0；两条垂直的线形声阱错开四分之一拍合成的点形声阱 b = ±i a，漩涡数 ±1，声压的节拍绕着这一点依次推进
+        （+1 = 相位从横的正方向转向沿的正方向时增加）。斜率全是 0 的位置（16 片全关）记 0。位置多于 CHUNK 个时分几次算。"""
+        if len(place_um) > CHUNK:
+            return torch.cat([self.swirl(frequency_Hz[k:k + CHUNK], drive[k:k + CHUNK], place_um[k:k + CHUNK])
+                              for k in range(0, len(place_um), CHUNK)])
+        kHz = torch.round(frequency_Hz / 1e3).long()
+        frequency = kHz.double() * 1e3
+        k = 2 * math.pi * frequency / self.sound_speed
+        coefficient = self.coefficient(kHz, drive)
+        spots = place_um.double() * 1e-6
+        points = torch.stack([spots[:, 1], spots[:, 0], torch.zeros_like(spots[:, 0])], dim=-1)
+        gradient = torch.zeros(len(place_um), 3, dtype=torch.complex128)
+        orders = torch.tensor([quadrature_order(f) for f in frequency.tolist()])
+        for order in orders.unique().tolist():
+            rows = torch.nonzero(orders == order)[:, 0]
+            each_slope = self.unit(points[rows], k[rows], order)[1]
+            gradient[rows] = (coefficient[rows][..., None] * each_slope.transpose(0, 1)).sum(1)
+        across, along = gradient[:, 0], gradient[:, 1]
+        size = across.abs() ** 2 + along.abs() ** 2
+        return torch.where(size > 0, 2 * (across.conj() * along).imag / size.clamp_min(1e-300), torch.zeros_like(size))
+
     @torch.no_grad()
     def raw(self, frequency_Hz, drive, place_um, h_m=None, spread=False):
         """几个位置各自的 6 个原始量（位置 × 6，双精度，顺序同 RAW；单位 Pa²、Pa²/m、Pa²/m²）。
@@ -131,12 +171,7 @@ class LocalField(nn.Module):
         kHz = torch.round(frequency_Hz / 1e3).long()
         frequency = kHz.double() * 1e3                                   # 音调表都是 1 kHz 的整倍数
         k = 2 * math.pi * frequency / self.sound_speed
-        coefficient = drive.to(torch.complex128) * self.single
-        for tone in kHz.unique().tolist():                               # 每片按“单独开时对准点的声压”折算，再乘修正量
-            rows = kHz == tone
-            coefficient[rows] = coefficient[rows] / self.aim_pressure(tone)
-            if tone in self.correction:
-                coefficient[rows] = coefficient[rows] * self.correction[tone]
+        coefficient = self.coefficient(kHz, drive)
         # 每个位置 5 个点：本身，沿 ±h，横 ±h
         offset = torch.tensor([[0.0, 0.0], [1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]], dtype=torch.float64)
         spots = place_um.double()[:, None] * 1e-6 + offset * h[:, None, None]    # 位置 × 5 × 2（沿、横，米）

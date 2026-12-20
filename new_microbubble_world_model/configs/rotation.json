@@ -1,0 +1,56 @@
+{
+ "purpose": "量每一步里团转了多少用到的全部数（“改动清单（第三轮）：找一种不带漩涡的办法搬动大团”改动 1，README 第 50 节；planner/rotation.py）。不算仿真，只读已经存下的粒子位置。",
+ "local_field_from": "configs/model_field_no_plates.json",
+ "local_field_from_use": "声场的漩涡数（model/field.py 的 swirl）用哪一份声场公式层的设置：这个模型配置的 features.local_field（16 片圆片、声速、单片的声压，和造样本的公式相同）。",
+ "flung_um": 100.0,
+ "flung_use": "任何一步里团心挪动超过这么多微米，这个分叉记为“被甩”（清单改动 2 定的界线）。",
+ "diameter_edges_um": [40.0, 60.0, 80.0],
+ "diameter_edges_use": "上一轮分叉检验的起点按直径分组的界线（同 configs/fork_test.json 的 test.diameter_edges_um）：40 以下、40–60、60–80、80 以上（那一批最大 127 微米）。大团靶子按档（130、160 微米）和几个泡一个粒子另列。",
+ "batches": [
+  {
+   "name": "fork_test",
+   "kind": "forks",
+   "data_dir": "data/20261219_fork_test",
+   "states_json": "data/20261219_fork_test/FORK_STATES.json",
+   "diameters_npz": "figures/20261219_large_targets/fork_test_new_events/FORK_TEST.npz"
+  },
+  {
+   "name": "large_targets_16_per_particle_and_160",
+   "kind": "forks",
+   "data_dir": "data/20261219_large_targets",
+   "states_json": "data/20261219_large_targets/FORK_STATES.json"
+  },
+  {
+   "name": "large_targets_64_per_particle",
+   "kind": "forks",
+   "data_dir": "data/20261219_large_targets_coarse_check",
+   "states_json": "data/20261219_large_targets_coarse_check/FORK_STATES.json"
+  },
+  {
+   "name": "closed_loop",
+   "kind": "loop",
+   "data_dir": "data/20261219_closed_loop"
+  },
+  {
+   "name": "target_starts",
+   "kind": "starts",
+   "data_dir": "data/20261219_large_targets",
+   "targets_json": "configs/large_targets.json"
+  },
+  {
+   "name": "target_starts_64_per_particle",
+   "kind": "starts",
+   "data_dir": "data/20261219_large_targets_coarse_check",
+   "targets_json": "configs/large_targets.json"
+  }
+ ],
+ "batches_use": "读哪几批（有粒子位置的都算）。kind = forks：DATA_DIR/runs/ 里每个算完至少一步的分叉，只算分叉以后的步；states_json 是这一批的起点和候选的清单，“原样”的分叉（候选是 null，动作表没换）不算。起点的大小：有 diameters_npz 的取里面按种子记的直径（fork_test.py 写的 start_diameter_um），按 diameter_edges_um 分组；没有的（大团靶子）取 states_json 里它是哪一档。kind = loop：DATA_DIR/tasks/<任务>/run，闭环走的每一步。kind = starts：DATA_DIR/prefix/ 里大团靶子的起点自己压实的那几步（只用来核对，不进表）；哪一档取 targets_json。",
+ "checks": [
+  {"what": "60 µm cluster (seed 695), three-pair point trap, 6 steps", "batch": "fork_test", "run": "run_80000695", "steps": [22, 23, 24, 25, 26, 27], "plan_says": "about 60° per step, 359° in 6 steps; centre moved 21 µm in 6 steps"},
+  {"what": "130 µm cluster 130023 (64 per particle), first press step, three-pair line trap", "batch": "target_starts_64_per_particle", "run": "run_130023", "steps": [1], "plan_says": "0.1°, centre moved 2 µm"},
+  {"what": "130 µm cluster 130023 (64 per particle), second press step, the perpendicular three-pair line trap", "batch": "target_starts_64_per_particle", "run": "run_130023", "steps": [2], "plan_says": "1.2°, centre moved 9 µm"},
+  {"what": "130 µm cluster 130023 (64 per particle), three-pair point trap, first step", "batch": "large_targets_64_per_particle", "run": "run_80130023", "steps": [3], "plan_says": "14° in the first 0.02 s, then scattered; centre moved 460 µm"},
+  {"what": "130 µm cluster 130039 (64 per particle), five three-pair line steps in a row", "batch": "target_starts_64_per_particle", "run": "run_130039", "steps": [1, 2, 3, 4, 5], "plan_says": "at most 1.4° per step; centre moved 2-11 µm per step"}
+ ],
+ "checks_use": "清单“依据”一节里用户自己量的几个数，这里照同样的算法重算一遍并排列出来（ROTATION.json 的 checks）。"
+}
