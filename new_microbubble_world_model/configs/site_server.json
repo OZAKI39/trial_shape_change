@@ -6,5 +6,9 @@
  "daqp_dir": "/workspace/third_party/daqp",
  "qpalm_dir": "/workspace/third_party/qpalm-install",
  "apecss_dir": "/workspace/third_party/apecss",
- "apecss_threads": 12
+ "apecss_threads": 12,
+ "python": {
+  "simulator": "/workspace/envs/microbubble/bin/python",
+  "torch": "/workspace/envs/worldmodel_torch/bin/python"
+ }
 }

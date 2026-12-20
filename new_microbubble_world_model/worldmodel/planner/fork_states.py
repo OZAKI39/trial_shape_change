@@ -2,6 +2,12 @@
 
 用法（在本工程根目录，用带 PyTorch 的环境；PYTHONPATH 里另要有仿真器工程根目录和跟踪程序所在目录，同画图的程序）：
     python -m worldmodel.planner.fork_states CONFIG_JSON OUT_JSON
+    python -m worldmodel.planner.fork_states targets TARGETS_JSON DATA_DIR OUT_JSON [ROLE]
+        大团靶子的清单（“改动清单（第二轮）”改动 2；这一条在仿真器的环境里跑）：TARGETS_JSON = configs/large_targets.json，DATA_DIR = 造好了起点的那一批
+        （generate target 写的 DATA_DIR/prefix/run_<编号>/PREFIX.json）。只列 role = ROLE（不写就是 target）、已经造好的靶子。格式同下，每个起点另有
+        tier_um（哪一档）、diameter_um（分叉那一刻相机看到的等效直径）、bubbles、particles、wall_strength；long = 是不是照长的起点
+        造的（压实以后又用线形三对顺着长轴压过），量到的 ln(长 ÷ 宽) 在 ratio_ln；row 是 −1（不是从样本文件里取的）。check 里列出直径出了这一档的允许范围的、
+        照长的造却不够长的起点（清单的规则：换一个编号）。
 CONFIG_JSON = configs/fork_test.json（规则和数都在它的 states、hold 两节，每个数的来历也写在那里）。
 OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 fork）和 planner/fork_test.py：
     hold        steps（每个候选保持几步）、tone_Hz（音调）
@@ -26,7 +32,6 @@ import numpy as np
 
 from ..datagen import designed, helmet
 from ..datagen.samples import EXTRAS
-from ..model.data import largest_fraction
 from . import pairs
 
 HERE = Path(__file__).resolve().parents[2]
@@ -55,6 +60,8 @@ def described():
 
 
 def main(config_json, out_json):
+    from ..model.data import largest_fraction      # 要带 PyTorch 的环境；targets 用不着它，在仿真器的环境里也能跑
+
     cfg = json.loads(Path(config_json).read_text())
     s, hold = cfg["states"], cfg["hold"]
     data_dir = Path(s["data_dir"])
@@ -95,5 +102,40 @@ def main(config_json, out_json):
     print(json.dumps(check, ensure_ascii=False))
 
 
+def targets(targets_json, data_dir, out_json, role="target"):
+    """大团靶子的起点和候选的清单（见本文件开头）。role：列清单里哪一类靶子。"""
+    listed = json.loads(Path(targets_json).read_text())
+    hold, tiers = listed["hold"], listed["tiers"]
+    states, axes = [], None
+    for one in listed["targets"]:
+        folder = Path(data_dir) / "prefix" / f"run_{one['seed']:06d}"
+        if one["role"] != role or not (folder / "PREFIX.json").is_file():
+            continue
+        note = json.loads((folder / "PREFIX.json").read_text())
+        if axes is None:
+            axes = pairs.pair_axes(helmet.load_discs(HERE / json.loads((folder / "RUN.json").read_text())["config"]["helmet"]["file"]))[1]
+        seen, angle = note["state"], np.radians(note["state"]["angle_deg"])
+        zero_pair = int(np.abs(axes @ np.array([np.sin(angle), np.cos(angle)])).argmin())
+        states.append(dict(
+            state=len(states), seed=one["seed"], step=note["step"], run_folder=str(folder), row=-1, long=one["long"],
+            fallback=False, ratio_ln=seen["ratio_ln"], angle_deg=seen["angle_deg"], area_um2=seen["area_um2"], zero_pair=zero_pair,
+            tier_um=one["diameter_um"], diameter_um=seen["diameter_um"], bubbles=note["bubbles"], particles=note["particles"],
+            wall_strength=note["wall_strength"], candidates=candidates(zero_pair, len(axes), hold["aim_offset_um"])))
+    off_size = [one["seed"] for one in states if abs(one["diameter_um"] / one["tier_um"] - 1.0) > tiers["tolerance"]]
+    not_long = [one["seed"] for one in states if one["long"] and one["ratio_ln"] < tiers["long_ratio_ln"]]
+    check = dict(states=len(states), long=sum(one["long"] for one in states), round=sum(not one["long"] for one in states),
+                 by_tier={f"{tier:g}": [[one["seed"], round(one["diameter_um"], 1), round(one["ratio_ln"], 3), one["particles"]]
+                                        for one in states if one["tier_um"] == tier] for tier in tiers["diameter_um"]},
+                 outside_the_size_range=off_size, made_long_but_not_long=not_long, forks=sum(len(one["candidates"]) for one in states))
+    made = dict(what="大团靶子的起点和候选动作（planner/fork_states.py 的 targets 写的；README 第 49 节）", config=listed,
+                hold=dict(steps=hold["steps"], tone_Hz=hold["tone_Hz"]), candidates=described()[:-1], pair_axes=axes.tolist(), check=check, states=states)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(check, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "targets":
+        targets(*sys.argv[2:6])
+    else:
+        main(sys.argv[1], sys.argv[2])

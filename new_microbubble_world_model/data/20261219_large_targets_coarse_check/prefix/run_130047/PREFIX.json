@@ -1,0 +1,60 @@
+{
+ "seed": 130047,
+ "step": 6,
+ "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130047",
+ "ended": "all_steps",
+ "resumes": 3,
+ "target": {
+  "seed": 130047,
+  "diameter_um": 130.0,
+  "bubbles": 18500,
+  "long": true,
+  "role": "coarse_check",
+  "start": {
+   "bubbles_per_group": 64,
+   "group_cap_m": 1.2001e-05,
+   "group_scale_m": 1.2001e-05
+  }
+ },
+ "bubbles": 18500,
+ "particles": 289,
+ "wall_strength": 0.3525808394762607,
+ "start_seconds": 660.9992562929983,
+ "start_peak_memory_GB": 11.18606,
+ "step_seconds": [
+  42.660820154997054,
+  45.197396808012854,
+  55.45393149898155,
+  33.99077080399729,
+  41.55029604700394,
+  41.894080036028754
+ ],
+ "peak_memory_GB": 11.18606,
+ "trap_pairs": [
+  -1,
+  7,
+  3,
+  3,
+  3,
+  3
+ ],
+ "trap_kinds": [
+  -1,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "state": {
+  "area_um2": 12753.756330254106,
+  "diameter_um": 127.43071412966317,
+  "ratio_ln": 0.5484516078120096,
+  "angle_deg": 100.47701577080475,
+  "along_um": -1.0542317565305244,
+  "across_um": 37.047771045575,
+  "at_edge": 0.0
+ },
+ "steps_done": 6,
+ "seconds": 3197.49070234003
+}

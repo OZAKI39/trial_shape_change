@@ -1,0 +1,859 @@
+{
+ "config": {
+  "purpose": "分叉检验用到的全部数（“控制器的改动清单（第一轮）：先看模型会不会挑动作，再做最小的闭环”，README 第 48 节）：从测试运行里取真实出现过的状态当起点，每个起点让仿真器分别试几种声阱、各保持几步，模型对同样的几种各往后推，再看模型挑的那一种在仿真器里是不是真的好。起点和候选的清单由 planner/fork_states.py 写，仿真由 datagen/generate.py 的 forks 跑，比较由 planner/fork_test.py 做。",
+  "states": {
+   "data_dir": "data/20261218_check_runs_with_512",
+   "sample_file": "dataset_main_clump.npz",
+   "seed_first": 512,
+   "seed_modulus": 8,
+   "seed_remainder": 7,
+   "count": 96,
+   "largest_fraction_min": 0.5,
+   "long_ratio_ln": 0.2,
+   "unchanged_states": 24,
+   "use": "起点怎么取（规则先定，照着取）。运行：data_dir 里种子不小于 seed_first、除以 seed_modulus 余 seed_remainder 的那些（README 第 45 节那一批的测试运行，128 条；12-18 用现在的仿真器和生成器算的，重算能对上）。种子从小到大排好，用 numpy.random.default_rng(0).permutation 打乱一次，取前 count 条，一条运行出一个起点。一条运行里合格的步：这条样本的主要的团是画面里最大的团（clump = 0）；在范围里（没有分散：model/data.py 的 largest_fraction 不小于 largest_fraction_min；这条运行在样本文件里没有第 0 步、算不出这个数时也算在范围里，同 data.load 的做法）；团不贴着画面的边（before_extra 的 at_edge 是 0）；后面还有 hold.steps 步（步号 + hold.steps ≤ 这条运行在样本文件里最后一步的步号 + 1）。第 i 条（从 0 数）：i 是双数时只在长的团里取（ln(长 ÷ 宽) ≥ long_ratio_ln），单数时只在圆的团里取；那一类一步都没有时在全部合格的步里取。取哪一步用 numpy.random.default_rng([0, 种子]).choice(合格的行号)，行号按样本文件里的顺序。头 unchanged_states 个起点各多一个“原样”的候选（动作表不改，只是从存档接着走），用来核对分叉和原来那条运行走出同样的结果。"
+  },
+  "hold": {
+   "steps": 6,
+   "tone_Hz": 2500000.0,
+   "aim_offset_um": 40.0,
+   "use": "每个候选都是一段干净的声阱（datagen/designed.py 的 clean_hold）：保持 steps 步，音调固定 tone_Hz，强弱 1，不加扰动，对准分叉那一刻画面里最大的团，每一步照生成器的做法按团此刻的位置重新对准。候选号固定：0–3 线形、只开一对，声压为零的那条线和团的长轴夹 0°、45°、90°、135°；4 点形、一对加垂直的一对；5–8 线形、三对合成，同样四个方向；9 点形、三对合成；10–13 点形、三对合成，对准点离团的中心 aim_offset_um，方向依次是横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向（搬运用）。线形的方向：8 对喇叭的连线每 22.5° 一个（planner/pairs.py 的 pair_axes），线形声阱声压为零的那条线垂直于连线；零线和团的长轴（这条样本里主要的团的 angle_deg）夹角最小的那一对当 0°，往后每隔两对是 45°、90°、135°；点形用 0° 的那一对。这几个数都是定的起点，没有调过：训练用的样本里，干净的声阱每步长宽比变化的中位数三对是 0.061、一对是 0.031；2.0–2.75 MHz 分三段看每步变化的中位数是 0.037、0.038、0.035，看不出差别；对准点偏开 20–45 微米时团一步朝对准点走的中位数，三对的点形 20.9 微米、一对的点形 5.2 微米；压实的团要几步才压得动，整段检验里最短的段是 4 步。"
+  },
+  "test": {
+   "model_dirs": [
+    "models/20261219_766_train_runs/field_no_plates_shape_levels_seed0",
+    "models/20261219_766_train_runs/field_no_plates_shape_levels_seed1",
+    "models/20261219_766_train_runs/field_no_plates_shape_levels_seed2"
+   ],
+   "levels_json": "models/20261219_766_train_runs/CHECK_LEVELS_SCOPE.json",
+   "largest_fraction_min": 0.5,
+   "shape_candidates": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "move_candidates": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "hand_longer": 5,
+   "hand_rounder": 9,
+   "unseen_max": 0.1,
+   "diameter_edges_um": [
+    40.0,
+    60.0,
+    80.0
+   ],
+   "line_three_pair_candidates": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "pair_gap_ln": 0.1,
+   "bootstraps": 2000,
+   "use": "比较用的数。model_dirs：默认模型的三个种子（带档次头的组合模型）；levels_json：它的档次范围现在的阈值（range_threshold），不重定；largest_fraction_min：读样本时的范围，同第 44–47 节的整段检验。shape_candidates：变形的目标（变长、变圆）在这些候选里挑；move_candidates：搬运的目标在这些候选里挑，顺序就是四个目标方向。成功：撑到 hold.steps 步，并且真实的整段变化落在目标那一边的档里（变长 ≥ +0.10，变圆 ≤ −0.10，界线是 model/clumps.py 的 LEVEL_EDGES）。手工规则：变长用候选 hand_longer（顺着长轴的线形，三对），变圆用候选 hand_rounder（点形，三对），搬运用对准点偏向目标方向的那一个。出事（2026-12-19 起的定义，“改动清单（第二轮）”改动 1）：这一段里有一步主要的团分裂了（样本的 split）；或者丢了泡（团还在画面里，它的泡有 unseen_max 以上不在任何一个认出来的团里；或者整个团找不到了、又不是因为走出了画面）；或者散开了（它变成的几个团里最大的那个，面积占不到这几个团加起来的一半）。不算出事、单独记的：出画面（团完整地走到了画面的边上或外面，这一段到此为止，不算成功也不算出事）、压紧（面积变小而泡没有少，只报告面积之比）。之前“一步以后的面积不到这一步之前的七成”也算出事（area_kept_min = 0.7，README 第 48 节的数是照它算的），那是声阱把团压紧了，现在不算。unseen_max = 0.10 是定的起点，没有调过。diameter_edges_um：只报告的“按起点的直径分组”用的界线（直径 = 2√(面积 ÷ π)）；line_three_pair_candidates：那张表里“线形三对”一起算的几个候选。pair_gap_ln：排序的“成对比较”只看真实的整段变化相差这么多以上的两个候选。bootstraps：范围按起点整个有放回地重抽这么多次（随机数种子 0；一个起点来自一条运行），取中间 95 %。"
+  }
+ },
+ "states_json": "data/20261219_large_targets_both_tiers/FORK_STATES.json",
+ "data_dir": "data/20261219_large_targets_both_tiers",
+ "range_threshold": 0.8099173553719008,
+ "levels_json": "models/20261219_fork_trained/more_data/CHECK_LEVELS_SCOPE.json",
+ "level_edges": [
+  0.1,
+  0.4
+ ],
+ "states": 6,
+ "long_states": 2,
+ "only_larger_states": false,
+ "candidates": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "forks": 84,
+ "holds": 81,
+ "holds_padded": 20,
+ "survived": 59,
+ "out_of_view": 0,
+ "events": 36,
+ "model_dirs": [
+  "models/20261219_fork_trained/more_data/field_no_plates_shape_levels_seed0",
+  "models/20261219_fork_trained/more_data/field_no_plates_shape_levels_seed1",
+  "models/20261219_fork_trained/more_data/field_no_plates_shape_levels_seed2"
+ ],
+ "model_numbers_from": null,
+ "model_answered": 81,
+ "criteria": {
+  "2_shape": {
+   "longer": {
+    "value": 0.3333333333333333,
+    "low": 0.14999999999999997,
+    "high": 0.5166666666666666
+   },
+   "rounder": {
+    "value": 0.55,
+    "low": 0.5,
+    "high": 0.6
+   },
+   "passed": true
+  },
+  "3_move": {
+   "model_um": {
+    "value": 194.17731356620789,
+    "low": 8.033401409784952,
+    "high": 408.1735239565363
+   },
+   "passed": true
+  },
+  "4_safety": {
+   "model_minus_random": {
+    "value": -0.1,
+    "low": -0.22857142857142856,
+    "high": 0.11666666666666664
+   },
+   "passed": true
+  }
+ },
+ "goals": {
+  "longer": {
+   "states": 6,
+   "states_without_a_pick": 0,
+   "picked": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    6,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "model": {
+    "value": 0.6666666666666666,
+    "low": 0.3333333333333333,
+    "high": 1.0
+   },
+   "hand": {
+    "value": 0.6666666666666666,
+    "low": 0.3333333333333333,
+    "high": 1.0
+   },
+   "random": {
+    "value": 0.3333333333333333,
+    "low": 0.15,
+    "high": 0.5166666666666666
+   },
+   "best": {
+    "value": 0.6666666666666666,
+    "low": 0.3333333333333333,
+    "high": 1.0
+   },
+   "model_minus_random": {
+    "value": 0.3333333333333333,
+    "low": 0.14999999999999997,
+    "high": 0.5166666666666666
+   },
+   "model_minus_hand": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "best_minus_model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "rounder": {
+   "states": 2,
+   "states_without_a_pick": 0,
+   "picked": [
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "model": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "hand": {
+    "value": 0.5,
+    "low": 0.0,
+    "high": 1.0
+   },
+   "random": {
+    "value": 0.45,
+    "low": 0.4,
+    "high": 0.5
+   },
+   "best": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "model_minus_random": {
+    "value": 0.55,
+    "low": 0.5,
+    "high": 0.6
+   },
+   "model_minus_hand": {
+    "value": 0.5,
+    "low": 0.0,
+    "high": 1.0
+   },
+   "best_minus_model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  }
+ },
+ "move": {
+  "states": 6,
+  "directions": 4,
+  "picks_without_a_true_move": 0,
+  "picked_the_candidate_aimed_that_way": 0.875,
+  "model": {
+   "value": 194.17731356620789,
+   "low": 8.033401409784952,
+   "high": 408.1735239565363
+  },
+  "hand": {
+   "value": 276.283908026559,
+   "low": 58.037232637405396,
+   "high": 534.6678246815999
+  },
+  "random": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "best": {
+   "value": 440.7909183502197,
+   "low": 242.89901776313783,
+   "high": 603.2372595469157
+  },
+  "model_minus_random": {
+   "value": 194.17731356620789,
+   "low": 8.033401409784952,
+   "high": 408.1735239565363
+  },
+  "model_minus_hand": {
+   "value": -82.10659446035112,
+   "low": -310.6714638125896,
+   "high": 0.0
+  },
+  "best_minus_model": {
+   "value": 246.61360478401184,
+   "low": 102.39549128214514,
+   "high": 414.6379532814026
+  }
+ },
+ "safety": {
+  "picks": 8,
+  "picks_flagged": 1,
+  "model": {
+   "value": 0.125,
+   "low": 0.0,
+   "high": 0.42857142857142855
+  },
+  "random": {
+   "value": 0.225,
+   "low": 0.15,
+   "high": 0.3428571428571429
+  },
+  "model_minus_random": {
+   "value": -0.1,
+   "low": -0.22857142857142856,
+   "high": 0.11666666666666664
+  }
+ },
+ "safety_events": {
+  "picks": 8,
+  "picks_flagged": 1,
+  "model": {
+   "value": 0.125,
+   "low": 0.0,
+   "high": 0.42857142857142855
+  },
+  "random": {
+   "value": 0.225,
+   "low": 0.15,
+   "high": 0.3428571428571429
+  },
+  "model_minus_random": {
+   "value": -0.1,
+   "low": -0.22857142857142856,
+   "high": 0.11666666666666664
+  }
+ },
+ "reported": {
+  "per_candidate": [
+   {
+    "candidate": 0,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.0,
+    "failed": 0.0,
+    "events_by_kind": {
+     "split": 0.0,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.3663612008094788,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": 0.06314873695373535,
+     "round": 0.11956405639648438
+    },
+    "longer_success": 0.5,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": 0.08274515469868979,
+     "round": 0.11034115155537924
+    }
+   },
+   {
+    "candidate": 1,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.16666666666666666,
+    "failed": 0.16666666666666666,
+    "events_by_kind": {
+     "split": 0.16666666666666666,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.2756945490837097,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.14696121215820312,
+     "round": -0.02918243408203125
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 1.0,
+    "model_change_ln_median": {
+     "long": -0.0659042199452718,
+     "round": -0.012935876846313477
+    }
+   },
+   {
+    "candidate": 2,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.16666666666666666,
+    "failed": 0.16666666666666666,
+    "events_by_kind": {
+     "split": 0.16666666666666666,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.2562033534049988,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.4898700714111328,
+     "round": -0.1847381591796875
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 1.0,
+    "model_change_ln_median": {
+     "long": -0.3906834920247396,
+     "round": -0.21918670336405438
+    }
+   },
+   {
+    "candidate": 3,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.0,
+    "failed": 0.0,
+    "events_by_kind": {
+     "split": 0.0,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.2968473434448242,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.14034533500671387,
+     "round": -0.04512357711791992
+    },
+    "longer_success": 0.16666666666666666,
+    "rounder_success_long_states": 1.0,
+    "model_change_ln_median": {
+     "long": -0.07798727353413899,
+     "round": -0.03467965126037598
+    }
+   },
+   {
+    "candidate": 4,
+    "holds": 6,
+    "survived": 0.6666666666666666,
+    "event": 0.8333333333333334,
+    "failed": 0.8333333333333334,
+    "events_by_kind": {
+     "split": 0.8333333333333334,
+     "bubbles": 0.3333333333333333,
+     "scattered": 0.3333333333333333
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.1912441849708557,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.3312861919403076,
+     "round": -0.021880626678466797
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 1.0,
+    "model_change_ln_median": {
+     "long": -0.17918388048807782,
+     "round": -0.09623487790425618
+    }
+   },
+   {
+    "candidate": 5,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.16666666666666666,
+    "failed": 0.16666666666666666,
+    "events_by_kind": {
+     "split": 0.16666666666666666,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.0173629522323608,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": 0.048596858978271484,
+     "round": 0.30769824981689453
+    },
+    "longer_success": 0.6666666666666666,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": 0.24651384353637695,
+     "round": 0.28309178352355957
+    }
+   },
+   {
+    "candidate": 6,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.0,
+    "failed": 0.0,
+    "events_by_kind": {
+     "split": 0.0,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.0032661855220795,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": 0.04215264320373535,
+     "round": 0.2542428970336914
+    },
+    "longer_success": 0.6666666666666666,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": 0.19821055730183917,
+     "round": 0.21661003430684406
+    }
+   },
+   {
+    "candidate": 7,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.16666666666666666,
+    "failed": 0.16666666666666666,
+    "events_by_kind": {
+     "split": 0.16666666666666666,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.9966292083263397,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.004479646682739258,
+     "round": 0.18796491622924805
+    },
+    "longer_success": 0.6666666666666666,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": -0.16896843910217285,
+     "round": 0.0048440297444661455
+    }
+   },
+   {
+    "candidate": 8,
+    "holds": 6,
+    "survived": 1.0,
+    "event": 0.0,
+    "failed": 0.0,
+    "events_by_kind": {
+     "split": 0.0,
+     "bubbles": 0.0,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 1.010307490825653,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": 0.02051091194152832,
+     "round": 0.30017971992492676
+    },
+    "longer_success": 0.6666666666666666,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": 0.11516253153483073,
+     "round": 0.19301692644755047
+    }
+   },
+   {
+    "candidate": 9,
+    "holds": 6,
+    "survived": 0.16666666666666666,
+    "event": 1.0,
+    "failed": 1.0,
+    "events_by_kind": {
+     "split": 0.8333333333333334,
+     "bubbles": 0.8333333333333334,
+     "scattered": 0.0
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.4133017063140869,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.23601245880126953,
+     "round": null
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 0.5,
+    "model_change_ln_median": {
+     "long": -0.25787536303202313,
+     "round": -0.12095697720845541
+    }
+   },
+   {
+    "candidate": 10,
+    "holds": 5,
+    "survived": 0.16666666666666666,
+    "event": 0.8333333333333334,
+    "failed": 1.0,
+    "events_by_kind": {
+     "split": 0.6666666666666666,
+     "bubbles": 0.6666666666666666,
+     "scattered": 0.3333333333333333
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.6439363360404968,
+    "ended_early_without_an_event_in_view": 0.16666666666666666,
+    "change_ln_median": {
+     "long": -0.44994306564331055,
+     "round": null
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 0.5,
+    "model_change_ln_median": {
+     "long": -0.20611707369486493,
+     "round": -0.10802094141642253
+    },
+    "toward_aim_first_step_um": 82.29531860351562,
+    "toward_aim_all_steps_um": -421.4158935546875,
+    "toward_aim_first_step_share": 0.6666666666666666
+   },
+   {
+    "candidate": 11,
+    "holds": 5,
+    "survived": 0.16666666666666666,
+    "event": 0.8333333333333334,
+    "failed": 1.0,
+    "events_by_kind": {
+     "split": 0.8333333333333334,
+     "bubbles": 0.6666666666666666,
+     "scattered": 0.3333333333333333
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.3810664117336273,
+    "ended_early_without_an_event_in_view": 0.16666666666666666,
+    "change_ln_median": {
+     "long": null,
+     "round": -0.3112034797668457
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 0.0,
+    "model_change_ln_median": {
+     "long": -0.23278586069742838,
+     "round": -0.17436091105143228
+    },
+    "toward_aim_first_step_um": 214.8608856201172,
+    "toward_aim_all_steps_um": 222.0460662841797,
+    "toward_aim_first_step_share": 0.5
+   },
+   {
+    "candidate": 12,
+    "holds": 5,
+    "survived": 0.3333333333333333,
+    "event": 0.8333333333333334,
+    "failed": 1.0,
+    "events_by_kind": {
+     "split": 0.8333333333333334,
+     "bubbles": 0.6666666666666666,
+     "scattered": 0.3333333333333333
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.4891168922185898,
+    "ended_early_without_an_event_in_view": 0.16666666666666666,
+    "change_ln_median": {
+     "long": -0.39986658096313477,
+     "round": -0.24867725372314453
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 0.5,
+    "model_change_ln_median": {
+     "long": -0.18213915824890137,
+     "round": -0.17814811070760092
+    },
+    "toward_aim_first_step_um": 103.76345825195312,
+    "toward_aim_all_steps_um": 220.67332458496094,
+    "toward_aim_first_step_share": 0.5
+   },
+   {
+    "candidate": 13,
+    "holds": 6,
+    "survived": 0.3333333333333333,
+    "event": 1.0,
+    "failed": 1.0,
+    "events_by_kind": {
+     "split": 0.8333333333333334,
+     "bubbles": 0.8333333333333334,
+     "scattered": 0.16666666666666666
+    },
+    "out_of_view": 0.0,
+    "area_ratio_median": 0.7123064696788788,
+    "ended_early_without_an_event_in_view": 0.0,
+    "change_ln_median": {
+     "long": -0.2309863567352295,
+     "round": null
+    },
+    "longer_success": 0.0,
+    "rounder_success_long_states": 0.5,
+    "model_change_ln_median": {
+     "long": -0.2891879081726074,
+     "round": -0.10049398740132649
+    },
+    "toward_aim_first_step_um": 543.3577117919922,
+    "toward_aim_all_steps_um": -474.825439453125,
+    "toward_aim_first_step_share": 0.8333333333333334
+   }
+  ],
+  "unseen_fraction": {
+   "steps": 402,
+   "unseen_max": 0.1,
+   "share_above_zero": 0.11940298507462686,
+   "share_above_max": 0.07462686567164178,
+   "percentiles": {
+    "50": 0.0,
+    "90": 0.02668590694665968,
+    "99": 0.9633941656351089,
+    "100": 0.9915066957473755
+   },
+   "holds_with_a_step_above_max": 24
+  },
+  "by_start_diameter": [
+   {
+    "diameter_um": [
+     0.0,
+     40.0
+    ],
+    "states": 0,
+    "long_states": 0,
+    "diameter_range_um": null,
+    "hand_longer_true_change_ln_median": null,
+    "hand_rounder_true_change_ln_median_long_states": null,
+    "toward_aim_first_step_um_median": null,
+    "line_three_pair_model_minus_true_ln_mean": null,
+    "hand_rounder_model_minus_true_ln_mean_long_states": null,
+    "longer": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    },
+    "rounder": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    }
+   },
+   {
+    "diameter_um": [
+     40.0,
+     60.0
+    ],
+    "states": 0,
+    "long_states": 0,
+    "diameter_range_um": null,
+    "hand_longer_true_change_ln_median": null,
+    "hand_rounder_true_change_ln_median_long_states": null,
+    "toward_aim_first_step_um_median": null,
+    "line_three_pair_model_minus_true_ln_mean": null,
+    "hand_rounder_model_minus_true_ln_mean_long_states": null,
+    "longer": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    },
+    "rounder": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    }
+   },
+   {
+    "diameter_um": [
+     60.0,
+     80.0
+    ],
+    "states": 0,
+    "long_states": 0,
+    "diameter_range_um": null,
+    "hand_longer_true_change_ln_median": null,
+    "hand_rounder_true_change_ln_median_long_states": null,
+    "toward_aim_first_step_um_median": null,
+    "line_three_pair_model_minus_true_ln_mean": null,
+    "hand_rounder_model_minus_true_ln_mean_long_states": null,
+    "longer": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    },
+    "rounder": {
+     "states": 0,
+     "model_right": 0,
+     "hand_right": 0
+    }
+   },
+   {
+    "diameter_um": [
+     80.0,
+     null
+    ],
+    "states": 6,
+    "long_states": 2,
+    "diameter_range_um": [
+     126.504150390625,
+     175.43138122558594
+    ],
+    "hand_longer_true_change_ln_median": 0.2427215576171875,
+    "hand_rounder_true_change_ln_median_long_states": -0.23601245880126953,
+    "toward_aim_first_step_um_median": 214.8608856201172,
+    "line_three_pair_model_minus_true_ln_mean": -0.05270760589175754,
+    "hand_rounder_model_minus_true_ln_mean_long_states": -0.08210817972819012,
+    "longer": {
+     "states": 6,
+     "model_right": 4,
+     "hand_right": 4
+    },
+    "rounder": {
+     "states": 2,
+     "model_right": 2,
+     "hand_right": 1
+    }
+   }
+  ],
+  "ranking": {
+   "states": 6,
+   "rank_correlation_mean": 0.8925324675324676,
+   "pairs": 151,
+   "pairs_right": 0.9337748344370861
+  },
+  "optimism": {
+   "all_candidates": -0.018140190052536295,
+   "picked_longer": 0.02382283740573461,
+   "picked_rounder": 0.09918657938639322
+  },
+  "range_coverage": {
+   "all_holds": 0.8305084745762712,
+   "holds": 59,
+   "picked": 0.75,
+   "picked_holds": 8
+  },
+  "cautious": {
+   "longer": {
+    "states": 6,
+    "states_with_a_pick": 6,
+    "successes": 4,
+    "success_rate_of_picks": 0.6666666666666666
+   },
+   "rounder": {
+    "states": 2,
+    "states_with_a_pick": 2,
+    "successes": 2,
+    "success_rate_of_picks": 1.0
+   }
+  },
+  "move_prediction": {
+   "holds": 21,
+   "moved_um": 1.0,
+   "direction_cosine_mean": 0.34708368026993636,
+   "length_ratio_median": 0.06732669413513004
+  },
+  "risk": {
+   "holds": 81,
+   "with_an_event_first_step": 28,
+   "failed": 36,
+   "pieces": {
+    "event_first_step": 0.871967654986523,
+    "failed": 0.841358024691358
+   },
+   "gone": {
+    "event_first_step": 0.8982479784366577,
+    "failed": 0.7845679012345679
+   }
+  }
+ }
+}

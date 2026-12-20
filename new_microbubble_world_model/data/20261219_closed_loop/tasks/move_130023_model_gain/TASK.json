@@ -1,0 +1,24 @@
+{
+ "name": "move_130023_model_gain",
+ "kind": "move",
+ "controller": "model_gain",
+ "seed": 130023,
+ "tier_um": 130.0,
+ "long": false,
+ "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130023",
+ "fork_step": 3,
+ "tone_Hz": 2500000.0,
+ "aim_offset_um": 40.0,
+ "start": {
+  "ratio_ln": 0.36656789026328224,
+  "along_um": 4.05848927982319,
+  "across_um": -10.294422735769068,
+  "diameter_um": 133.12996777123618
+ },
+ "goal": {
+  "ratio_ln": 0.36656789026328224,
+  "along_um": 154.0584892798232,
+  "across_um": -10.294422735769068,
+  "steps": 12
+ }
+}

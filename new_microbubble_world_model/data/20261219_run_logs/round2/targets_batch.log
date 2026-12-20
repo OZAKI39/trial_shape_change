@@ -1,0 +1,17 @@
+BATCH_START data/20261219_large_targets target 2026-12-19T23:47:03Z
+{"states": 4, "long": 2, "round": 2, "by_tier": {"130": [[130023, 131.6, 0.2, 1156], [130031, 123.9, 0.236, 1156], [130039, 135.4, 0.438, 1156], [130047, 125.7, 0.502, 1156]], "160": [], "200": []}, "outside_the_size_range": [], "made_long_but_not_long": [], "forks": 56}
+FORKS exit 0 finished 56 errors 9 2026-12-20T01:12:10Z
+DATASET exit 0 2026-12-20T01:12:12Z
+BATCH_DONE data/20261219_large_targets 2026-12-20T01:12:12Z
+BATCH_START data/20261219_large_targets target 2026-12-20T01:13:37Z
+{"states": 6, "long": 2, "round": 4, "by_tier": {"130": [[130023, 131.6, 0.2, 1156], [130031, 123.9, 0.236, 1156], [130039, 135.4, 0.438, 1156], [130047, 125.7, 0.502, 1156]], "160": [[160023, 175.4, 0.251, 625], [160031, 148.7, 0.304, 625]], "200": []}, "outside_the_size_range": [], "made_long_but_not_long": [], "forks": 84}
+FORKS exit 0 finished 84 errors 9 2026-12-20T01:52:38Z
+DATASET exit 0 2026-12-20T01:52:40Z
+BATCH_DONE data/20261219_large_targets 2026-12-20T01:52:40Z
+BATCH_START data/20261219_large_targets target 2026-12-20T01:53:44Z
+{"states": 7, "long": 3, "round": 4, "by_tier": {"130": [[130023, 131.6, 0.2, 1156], [130031, 123.9, 0.236, 1156], [130039, 135.4, 0.438, 1156], [130047, 125.7, 0.502, 1156]], "160": [[160023, 175.4, 0.251, 625], [160031, 148.7, 0.304, 625], [160039, 115.7, 0.019, 625]], "200": []}, "outside_the_size_range": [160039], "made_long_but_not_long": [160039], "forks": 98}
+BATCH_START data/20261219_large_targets target 2026-12-20T02:01:33Z
+{"states": 7, "long": 3, "round": 4, "by_tier": {"130": [[130023, 131.6, 0.2, 1156], [130031, 123.9, 0.236, 1156], [130039, 135.4, 0.438, 1156], [130047, 125.7, 0.502, 1156]], "160": [[160023, 175.4, 0.251, 625], [160031, 148.7, 0.304, 625], [160047, 180.2, 0.502, 625]], "200": []}, "outside_the_size_range": [160047], "made_long_but_not_long": [], "forks": 98}
+FORKS exit 0 finished 98 errors 9 2026-12-20T02:24:04Z
+DATASET exit 0 2026-12-20T02:24:06Z
+BATCH_DONE data/20261219_large_targets 2026-12-20T02:24:06Z

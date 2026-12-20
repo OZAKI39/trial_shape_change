@@ -35,6 +35,11 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          分叉检验的那一批（data/20261219_fork_test，1368 个分叉，第 48 节）同样每个分叉只带这三个小文件，
                          例子动画画的七个分叉、fig_fork_case 画的两个起点的 28 个分叉、fig_fork_direction 画的一个分叉（FORK_SHOWN）
                          别的文件也带；prefix/ 里每条运行只带 PREFIX.json（存档只在算它的机器上）；
+                         大团靶子的两批（data/20261219_large_targets、data/20261219_large_targets_coarse_check：起点和 154 个分叉，
+                         第 49 节）和闭环的 42 条任务（data/20261219_closed_loop/tasks/<任务>/run）同样每条运行只带这三个小文件，
+                         例子动画画的四个分叉（SHOWN）和三条闭环任务（LOOP_SHOWN）别的文件也带；起点的存档只在算它的机器上；
+                         两档合起来的一份（data/20261219_large_targets_both_tiers）和闭环例子动画用的一小批
+                         （data/20261219_closed_loop/cases）的 runs/ 里是链接，不带，只带汇总成的数据集；
                          和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
                          的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
@@ -64,7 +69,8 @@ PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round
                 "20261214_round3_batch", "20261214_round3_clean_holds", "20261214_round3_checks",
                 "20261215_accel_checks")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行各自的文件也带
 PER_RUN_RECORDS = {"RUN.json", "knobs.npz", "samples.npz"}   # 每条运行各自的文件里小的三个：记录、旋钮、样本
-PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "20261218_train_runs", "20261219_fork_test")   # data/ 下这几个文件夹里，每条运行只带上面这三个
+PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "20261218_train_runs", "20261219_fork_test",
+                        "20261219_large_targets", "20261219_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
@@ -76,7 +82,10 @@ SHOWN = {"20261215_pretrain_512": ("run_000007", "run_000087", "run_000191", "ru
                                    "run_000015", "run_000055", "run_000119", "run_000135", "run_000151", "run_000343"),
          "20261218_check_runs": ("run_000751", "run_000783", "run_000847", "run_000871", "run_001031",
                                  "run_000935", "run_001223", "run_001327", "run_001471"),
-         "20261219_fork_test": FORK_SHOWN}   # 例子动画画的三十一条测试运行和分叉检验画到的分叉：每条运行各自的文件全带
+         "20261219_fork_test": FORK_SHOWN,
+         "20261219_large_targets_coarse_check": ("run_24130039", "run_80130023"),
+         "20261219_large_targets": ("run_48160031", "run_80160023")}   # 例子动画画的三十一条测试运行、分叉检验画到的分叉、大团靶子画的四个分叉：每条运行各自的文件全带
+LOOP_FOLDER, LOOP_SHOWN = "20261219_closed_loop", ("shape_130039_model_gain", "shape_130023_model_gain", "move_130047_model_gain")   # 闭环：例子动画画的三条任务，运行文件夹里的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 FIGURE_KINDS = {".png", ".json", ".mp4"}
@@ -106,6 +115,8 @@ def key_data(path):
     if name in PER_RUN_RECORDS and parts[0].startswith(PER_RUN_RECORDS_KEPT):
         return True
     if parts[1:3] in [("runs", run) for run in SHOWN.get(parts[0], ())]:
+        return True
+    if parts[0] == LOOP_FOLDER and parts[1:4] in [("tasks", task, "run") for task in LOOP_SHOWN]:
         return True
     return name not in PER_RUN or parts[0].startswith(PER_RUN_KEPT)
 

@@ -1,0 +1,24 @@
+{
+ "name": "move_160047_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 160047,
+ "tier_um": 160.0,
+ "long": true,
+ "run_folder": "data/20261219_large_targets/prefix/run_160047",
+ "fork_step": 6,
+ "tone_Hz": 2500000.0,
+ "aim_offset_um": 40.0,
+ "start": {
+  "ratio_ln": 0.5024277833537234,
+  "along_um": 18.933359488596555,
+  "across_um": -103.80766045951684,
+  "diameter_um": 180.16072844692673
+ },
+ "goal": {
+  "ratio_ln": 0.5024277833537234,
+  "along_um": 168.93335948859655,
+  "across_um": -103.80766045951684,
+  "steps": 12
+ }
+}

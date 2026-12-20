@@ -1,0 +1,42 @@
+{
+ "name": "move_160023_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 160023,
+ "tier_um": 160.0,
+ "long": false,
+ "success": false,
+ "ended": "simulation ended: stopped",
+ "steps": 1,
+ "state": null,
+ "goal": {
+  "ratio_ln": 0.25065540524592567,
+  "along_um": 204.3384981366359,
+  "across_um": -222.5451102968935,
+  "steps": 12
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": null,
+ "history": [
+  {
+   "step": 3,
+   "state": {
+    "ratio_ln": 0.2506554424762726,
+    "along_um": 54.338497161865234,
+    "across_um": -222.54510498046875,
+    "area_um2": 24171.548828125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 11,
+   "trap_family": "point"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "shape_130031_model_gain",
+ "kind": "shape",
+ "controller": "model_gain",
+ "seed": 130031,
+ "tier_um": 130.0,
+ "long": false,
+ "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130031",
+ "fork_step": 3,
+ "tone_Hz": 2500000.0,
+ "aim_offset_um": 40.0,
+ "start": {
+  "ratio_ln": 0.3650302916879485,
+  "along_um": -4.28416949372373,
+  "across_um": -3.5492010772729383,
+  "diameter_um": 126.50415394400208
+ },
+ "goal": {
+  "ratio_ln": 0.7650302916879486,
+  "steps": 10
+ }
+}

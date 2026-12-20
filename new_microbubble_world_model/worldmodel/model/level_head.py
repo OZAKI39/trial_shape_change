@@ -5,7 +5,7 @@ draw_aspect 抽样连推，check_levels 把三个种子的抽样合起来。
 用法（在本工程根目录，用带 PyTorch 的环境，见 README）：
     python -m worldmodel.model.level_head CONFIG_JSON DATA_DIR SHAPE_DIR OUT_DIR
 CONFIG_JSON = configs/level_head.json（换随机种子时用只改了 training.seed 的拷贝）。SHAPE_DIR = 种子 k 的组合模型的文件夹（README 第 43 节，
-从本工程根目录写起）；头接在它的小网络上，样本、范围、训练 / 验证的分法都和这个小网络的相同（范围取小网络存的配置）。
+从本工程根目录写起）；头接在它的小网络上，样本、范围、训练 / 验证的分法、声场的量法都和这个小网络的相同（取小网络存的配置）。
 OUT_DIR 必须是新文件夹，它就是带档次头的组合模型的文件夹：shape_net.pt、BASE.json 从 SHAPE_DIR 原样复制；level_head.pt（头的参数和配置：
 箱、软标签的宽度、五档的界线、随机数种子）；TRAINING.json（每一遍的训练和验证交叉熵、留下的是第几遍、样本数、训练样本一步 Δa 的
 第 1 和第 99 百分位、落在箱的范围里的占几成）。
@@ -72,8 +72,7 @@ def main(config_file, data_dir, shape_dir, out_dir):
     torch.manual_seed(t["seed"])
     started = time.time()
     combined, base, _ = load_model(shape_dir)          # 种子 k 的组合模型：只用它的小网络（冻住）和配的大模型存的配置
-    scope = torch.load(Path(shape_dir) / "shape_net.pt", weights_only=True)["config"]["data"]["scope"]
-    made = training_samples(data_dir, base, scope)
+    made = training_samples(data_dir, base, torch.load(Path(shape_dir) / "shape_net.pt", weights_only=True)["config"])
     rows = made["rows"]
     with torch.no_grad():
         hidden = combined.shape.features(made["inputs"])

@@ -31,6 +31,11 @@ features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）
 "已经分散" = 这一步开始时画面里最大的团，面积不到同一条运行第 0 步时的 scope.largest_fraction_min（largest_fraction）；
 这一步里各个团的样本都不用。它们从训练、验证、测试三份样本序号里去掉，指向它们的 next 记为 −1（连不上）；
 起点还没分散、一步以后散了的样本（"走散的那一步"）照常用。样本文件本身不改。不写 scope 时不筛，和以前一样。
+
+配置的 data 里有 fork_training 时（2026-12-19 起，“改动清单（第二轮）”改动 3；分叉数据进训练的开关）：读档分叉的样本（样本文件的
+fork_state 不是 −1；datagen/generate.py）按编号除以 8 的余数本来都归测试。fork_training = {seeds: 哪些起点（原来那条运行的种子）,
+candidates: 哪些候选} 里点到的分叉的样本改归训练（原来那条运行的种子 = 分叉的编号除以 generate.FORK_STRIDE 的余数）；没点到的
+分叉、别的运行都照原来的分法。不写这一项 = 不改，和以前一样。
 """
 
 import json
@@ -44,6 +49,7 @@ from .field import LocalField
 
 HERE = Path(__file__).resolve().parents[2]
 DISCS = 16
+FORK_STRIDE = 8_000_000       # 分叉的编号 = 原来的种子 + 它 ×（候选号 + 1），同 datagen/generate.py（那个文件的命令要仿真器的环境，这里不引入）
 KNOB_NUMBERS = 2 + 3 * DISCS  # 音调、时长，每片的强弱、强弱 × cos(先后)、强弱 × sin(先后)
 RANDOM, DESIGNED = 0, 1       # 一步的类别（样本文件的 step_class；捞回来的一步是 2），同 datagen/designed.py（那个文件要仿真器的环境，这里不引入）
 
@@ -252,8 +258,11 @@ def load(data_dir, cfg):
         x.update(before_shape_move=torch.as_tensor(move), before_has_shape_move=torch.as_tensor(has))
     d = cfg["data"]
     remainder = data["seed"] % d["seed_modulus"]
-    rows = dict(train=np.flatnonzero((remainder != d["validation_remainder"]) & (remainder != d["test_remainder"])),
-                validation=np.flatnonzero(remainder == d["validation_remainder"]), test=np.flatnonzero(remainder == d["test_remainder"]))
+    part = np.where(remainder == d["validation_remainder"], 1, np.where(remainder == d["test_remainder"], 2, 0))
+    if d.get("fork_training"):  # 点到的分叉的样本改归训练
+        part[(data["fork_state"] >= 0) & np.isin(data["seed"] % FORK_STRIDE, d["fork_training"]["seeds"])
+             & np.isin(data["fork_candidate"], d["fork_training"]["candidates"])] = 0
+    rows = dict(train=np.flatnonzero(part == 0), validation=np.flatnonzero(part == 1), test=np.flatnonzero(part == 2))
     if d.get("scope"):  # 从"已经分散"的状态开始的样本不用
         gone = largest_fraction(data) < d["scope"]["largest_fraction_min"]
         rows = {name: r[~gone[r]] for name, r in rows.items()}

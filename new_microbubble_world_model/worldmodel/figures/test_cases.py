@@ -2,7 +2,7 @@
 汇报用，图上的字是英文（泡泡团写 cluster，音调写 Frequency）。
 
 用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境；不需要 PyTorch）：
-    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | forks TEST_DIR | SEED ...]
+    python -m worldmodel.figures.test_cases SITE_JSON DATA_DIR MODEL_DIR OUT_DIR [reliability | levels | forks TEST_DIR [起点:候选 ...] | SEED ...]
 MODEL_DIR 里要有 worldmodel.model.check 写的 PREDICTIONS.npz（"主要的团 + 近邻"的模型）；SEED 要是测试运行。
 每条运行写 OUT_DIR/test_case_run_XXXXXX.mp4 和最后一刻的 .png、.pdf，另写 OUT_DIR/TEST_CASES.json
 （挑的是哪几条、按什么规则、每条运行每一步的数）。只给一部分 SEED 重做时，TEST_CASES.json 里别的运行的记录留着不动。
@@ -49,7 +49,8 @@ HOLD_PATHS_SCOPE.npz（每一步以后的连推）。只看三个种子都算进
     这一段声阱对着的团（各步样本里的主要的团），版面下面多一行 e（level_row）。另画 OUT_DIR/fig_level_holds（level_figure），
     全部保持段的数和挑法记在 TEST_CASES.json 的 selection 里。
 
-写 forks TEST_DIR 时（2026-12-19 起）画分叉检验的例子（fork_holds、pick_by_forks）。DATA_DIR = 分叉的那一批，MODEL_DIR 里的 PREDICTIONS.npz 是
+写 forks TEST_DIR 时（2026-12-19 起）画分叉检验的例子（fork_holds、pick_by_forks）；后面再写几个“起点:候选”（清单里第几个起点、候选号）
+时不照规则挑，只画指定的这几个分叉（第二轮的大团靶子每档画一个用）。DATA_DIR = 分叉的那一批，MODEL_DIR 里的 PREDICTIONS.npz 是
 模型在分叉的样本上的一步检验，TEST_DIR 里是 planner/fork_test.py score 写的 FORK_TEST.json、FORK_TEST.npz、FORK_PATHS.npz。一个例子 = 一个起点上
 模型挑中的那个候选的分叉，放它保持的那几步（第 AA 到 BB 步），版面同按档次挑的例子；真实的保持段中途断了的（团没了，或者不在面积
 最大的几个团里了），断了以后的步照样放，只是没有跟着的团。挑法：
@@ -723,7 +724,8 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     inside = (np.abs(across)[:, None] <= wall) & ((along >= stem["along_low"]) & (along <= stem["along_high"]))[None]
     height_m = float(np.nanmedian(run.positions_m[0, :, 2]))
     fields = [np.where(inside, pressure_map(discs, np.flatnonzero(knobs["amplitude_Pa_eq"][n] > 0), float(knobs["tone_Hz"][n]), knobs["amplitude_Pa_eq"][n],
-                                             knobs["timing_rad"][n], along, across, height_m) / 1e3, np.nan) for n in range(steps)]
+                                             knobs["timing_rad"][n], along, across, height_m) / 1e3 if (knobs["amplitude_Pa_eq"][n] > 0).any() else 0.0, np.nan)
+              for n in range(steps)]                               # 16 片全关的一步（大团靶子压实之前静置的那一步）声压是 0
 
     # 粒子：每张存下来的画面的位置（米；离了场的是空值），每一步的颜色
     positions = run.positions_m.astype(float)
@@ -1026,6 +1028,13 @@ def main(site_json, data_dir, model_dir, out_dir, *chosen):
         picked, table = pick_by_levels(holds)
         level_figure(table, picked, holds[0]["edges"], out_dir)
         selection = dict(level_edges=list(holds[0]["edges"]), sampled_percentiles=list(FAN[0][:2]), picked_of_each_kind=EACH, holds=table)
+    elif chosen[:1] == ("forks",) and len(chosen) > 2:              # 指定的几个分叉：起点:候选
+        holds = fork_holds(data, model_dir, chosen[1])
+        wanted = [tuple(int(number) for number in word.split(":")) for word in chosen[2:]]
+        picked = [dict(seed=one["run"], hold=one["hold"], origin=one["origin"], state=one["state"], candidate=one["candidate"], kind="given",
+                       how="fork given on the command line (start state:candidate)") for want in wanted for one in holds
+                  if (one["state"], one["candidate"]) == want]
+        selection = dict(level_edges=list(holds[0]["edges"]), sampled_percentiles=list(FAN[0][:2]), given=[list(want) for want in wanted])
     elif chosen[:1] == ("forks",):
         holds = fork_holds(data, model_dir, chosen[1])
         picked, table = pick_by_forks(holds, chosen[1])

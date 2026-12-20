@@ -1,0 +1,16 @@
+TRIAL_START trial_a 2026-12-19T23:10:29Z
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/fork_states.py", line 35, in <module>
+    from ..model.data import largest_fraction
+  File "/workspace/new_microbubble_world_model/worldmodel/model/data.py", line 45, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+ls: 无法访问 '/workspace/scratch/round2_20261219/trial_a/runs/*/RUN.json': 没有那个文件或目录
+FORKS exit 1 finished 0 errors 0 2026-12-19T23:10:30Z
+TRIAL_DONE 2026-12-19T23:10:30Z
+TRIAL_START trial_a 2026-12-19T23:11:15Z
+{"states": 1, "long": 1, "round": 0, "by_tier": {"130": [[130007, 129.8, 0.354, 625]], "160": [], "200": []}, "outside_the_size_range": [], "made_long_but_not_long": [], "forks": 14}
+FORKS exit 0 finished 14 errors 0 2026-12-19T23:23:06Z
+TRIAL_DONE 2026-12-19T23:23:07Z

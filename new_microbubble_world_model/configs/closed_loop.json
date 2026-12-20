@@ -1,0 +1,89 @@
+{
+ "purpose": "大团上的最小闭环用到的全部数（“改动清单（第二轮）：把模型和控制搬到 130 微米以上的大团”改动 4，README 第 49 节；planner/closed_loop.py）：每一步从相机看到的真实状态出发重新挑声阱，带实时修正的幅度系数；两个任务、三种控制器，起点是大团靶子留着存档的起点。",
+ "model_dirs": [
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+ ],
+ "model_dirs_use": "控制器用的模型的三个种子（带档次头的组合模型的文件夹，从本工程根目录写起）：改动 3 检验完以后用留下的那种设置、加上全部 96 个起点的分叉数据再训的那一个。",
+ "tiers_um": [
+  130.0,
+  160.0
+ ],
+ "candidates": {
+  "line": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8
+  ],
+  "point": [
+   4,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "move": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "use": "14 种声阱的候选号同分叉检验（configs/fork_test.json 的 hold），另加一种“全关”。line、point：幅度系数里线形、点形各算哪几个候选；move：搬运的四个候选，对准点依次偏向横跨的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向。"
+ },
+ "cost": {
+  "position_um": 40.0,
+  "ratio_ln": 0.1,
+  "use": "代价 = (位置差 ÷ position_um)² + (ln(长 ÷ 宽) 之差 ÷ ratio_ln)²。两个除数分别是搬运一步的距离和一档的界线，是定的起点，没有调过。"
+ },
+ "gain": {
+  "start": 1.0,
+  "mix": 0.5,
+  "min": 0.3,
+  "max": 3.0,
+  "shape_min_ln": 0.03,
+  "move_min_um": 5.0,
+  "use": "幅度系数：线形声阱的形状变化、点形声阱的形状变化、位移各一个，每条任务开始时是 start。每走完一步，模型说的变化够大时（形状 shape_min_ln 以上，位移 move_min_um 以上）更新为 (1 − mix) × 原来的 + mix ×（看到的 ÷ 模型说的），限制在 min 到 max 之间。都是清单定的起点，没有调过。"
+ },
+ "tasks": {
+  "shape": {
+   "round_change_ln": 0.4,
+   "long_change_ln": -0.3,
+   "tolerance_ln": 0.1,
+   "steps": 10
+  },
+  "move": {
+   "along_um": 150.0,
+   "tolerance_um": 20.0,
+   "shape_tolerance_ln": 0.15,
+   "steps": 12
+  },
+  "use": "shape：变到指定的形状。圆的起点目标是 ln(长 ÷ 宽) 比起点大 round_change_ln，长的起点是比起点加 long_change_ln（负的 = 变圆）；位置不要求；steps 步以内进到目标 ± tolerance_ln 算成功。move：沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln；steps 步以内位置进到 ± tolerance_um 并且形状合格算成功。任何一步出事（新定义）或者团出了画面，这条任务就结束，算不成功。"
+ },
+ "hand": {
+  "strong_gap_ln": 0.25,
+  "longer": [
+   5,
+   0
+  ],
+  "rounder": [
+   9,
+   4
+  ],
+  "use": "手工规则。形状离目标还差 strong_gap_ln 以上用三对的那一种（变长用候选 5，变圆用候选 9），不到用弱的（变长用一对的线形候选 0，变圆用两对的点形候选 4）；过头了就成了反方向的弱的那一种。搬运：没到位时用对准点偏向目标的那一个搬运候选，到位以后照形状的规则把形状修回起点的样子。"
+ },
+ "unseen_max": 0.1,
+ "controllers": [
+  "hand",
+  "model",
+  "model_gain"
+ ],
+ "controllers_use": "hand 手工规则；model 模型挑、不带幅度系数；model_gain 模型挑、带幅度系数。模型对每个候选只往前推一步。",
+ "bootstraps": 2000
+}

@@ -1,0 +1,55 @@
+{
+ "name": "move_160031_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 160031,
+ "tier_um": 160.0,
+ "long": false,
+ "success": false,
+ "ended": "event: split",
+ "steps": 1,
+ "state": {
+  "ratio_ln": 0.17447103559970856,
+  "along_um": 65.12393951416016,
+  "across_um": 442.46478271484375,
+  "area_um2": 19145.78125
+ },
+ "goal": {
+  "ratio_ln": 0.3040086234263304,
+  "along_um": -512.3012419642141,
+  "across_um": 386.89860016665165,
+  "steps": 12
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 211.99514919618926,
+ "history": [
+  {
+   "step": 3,
+   "state": {
+    "ratio_ln": 0.3040086328983307,
+    "along_um": -662.30126953125,
+    "across_um": 386.8985900878906,
+    "area_um2": 17364.49609375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 11,
+   "trap_family": "point",
+   "seen": {
+    "shape_ln": -0.12953759729862213,
+    "move_um": [
+     727.4252319335938,
+     55.566192626953125
+    ],
+    "area_ratio": 1.1025819778442383
+   }
+  }
+ ]
+}

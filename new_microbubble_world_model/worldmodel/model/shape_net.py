@@ -17,11 +17,16 @@ OUT_DIR 必须是新文件夹，它就是组合模型的文件夹：写出 shape
     扁的程度（两个朝向数的模）、腰、实心度、通道壁修正的强弱。配置里 inputs.held_steps 为真时（2026-12-18 起）另有第 16 个：
     声阱已经对着这个团开了几步（data.py 的 held_steps；随机步、捞回来的一步、对着别的团的设计步是 0），喂 min(它, HELD_MAX)。
     它是动作的一部分（控制器自己知道对着哪个团、开的哪种声阱、开了几步），连着往后推时每一步用这一步自己的。
+    配置里有 inputs.field_extent 时（2026-12-19 起，“改动清单（第二轮）”改动 3；{radius_factor: 0.8}）：声场的 8 个数和"松"的方向 n 改用
+    按这个团的实际范围量的那一份（field.py：步长 = radius_factor × 等效半径，|p|² 和斜率取 5 个点的平均），输入还是那 15 个；训练时、
+    组合模型里都现算（main_raw）。大模型照旧用在中心量的那一份。这个设置随配置存在 shape_net.pt 里，没有就是在中心量。
     每个数减去训练样本上的均值、再除以标准差。网络读哪几个输入存在 shape_net.pt 的 inputs 里；没存的（2026-12-17、18 训的）就是 15 个。
     输出 5 个数（OUTPUTS）= 这一步的变化：ln 长、ln 宽、两个朝向数的变化 Δq 沿声场"松"的方向 n 的分量（Δq·n）、垂直于它的分量
     （Δq₀n₁ − Δq₁n₀）、ln 面积。n 就是 LocalField.loose。网络答的是每个数除以训练样本上的标准差以后的值。
     两层，每层 network.width 个单元（GELU）。误差 = 绝对值误差（除以标准差以后 5 个数的平均）。
 训练样本：主要的团一步以后还在（after_mask 的第 0 个为真、lost 为假）的样本；范围之外的（data.scope，见 data.py）不用。
+    配置的 data 一节里除了说明以外的各项（scope；2026-12-19 起可以有 fork_training = 哪些分叉的样本进训练，见 data.py）都盖在大模型
+    存的配置的 data 上再读样本。
     真实的变化 = 主要的团变成的最大的那个团（after 的第 0 个）减去主要的团（before 的第 0 个），按 change 换成 5 个数。
     AdamW；学习率按余弦曲线从 learning_rate 降到 0（每一批更新一次）；留下验证误差最小的那一遍。
 
@@ -75,6 +80,15 @@ def seen(layer, raw, frequency_Hz, power, main, wall, held):
     return inputs, layer.loose(raw)
 
 
+def main_raw(layer, raw, frequency_Hz, drive, main, extent):
+    """小网络读的主要的团所在位置的 6 个原始量（批 × 6）。extent：配置的 inputs.field_extent，没有（None）时就是在中心量的 raw
+    （批 × 6，已经算好的）；有时按这个团的实际范围现算（LocalField.raw 的 h_m、spread）。frequency_Hz（批）、drive（批 × 片）：
+    这一步的频率和每片的“强弱 × e^(i × 先后)”；main：主要的团的 9 个数（批 × 9）。"""
+    if extent is None:
+        return raw
+    return layer.raw(frequency_Hz, drive, main[:, :2].detach(), layer.extent_step(main[:, 2].detach(), extent["radius_factor"]), spread=True)
+
+
 def change(main, after, n):
     """真实的一步变化（批 × 5，顺序同 OUTPUTS）：after − main（都是 9 个数），两个朝向数的变化拆成沿 n 和垂直于 n 的分量。"""
     delta, n = after - main, n.to(main.dtype)
@@ -96,9 +110,10 @@ class ShapeNet(nn.Module):
     """names 里的几个输入（INPUTS 里的名字，按 INPUTS 的顺序；默认 FIRST_INPUTS 的 15 个）→ 一步的 5 个变化。
     输入的均值、标准差和输出的标准差是训练样本上量的，存在模型里（不训练）。"""
 
-    def __init__(self, width, names=FIRST_INPUTS):
+    def __init__(self, width, names=FIRST_INPUTS, extent=None):
         super().__init__()
         self.names = tuple(names)
+        self.extent = extent                                        # 配置的 inputs.field_extent：声场按团的实际范围量（None = 在中心量）
         self.pick = [INPUTS.index(name) for name in self.names]     # seen 给的全部输入里取哪几列
         self.net = nn.Sequential(nn.Linear(len(self.names), width), nn.GELU(), nn.Linear(width, width), nn.GELU(), nn.Linear(width, len(OUTPUTS)))
         self.register_buffer("in_mean", torch.zeros(len(self.names)))
@@ -133,9 +148,9 @@ class WithShapeNet(nn.Module):
         inside, there = batch["before_inside"], batch["before_mask"]
         raw = self.base.field_raw(batch, inside, there)
         out = self.base(dict(batch, field=raw, field_place=inside[..., :2]))
-        frequency, _ = plate_drive(batch["knobs"], self.base.tone_scale_Hz)
-        inputs, n = seen(self.base.field, raw[:, 0], frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[:, 0], batch["wall"],
-                         batch["held_steps"])
+        frequency, drive = plate_drive(batch["knobs"], self.base.tone_scale_Hz)
+        inputs, n = seen(self.base.field, main_raw(self.base.field, raw[:, 0], frequency, drive, inside[:, 0], self.shape.extent), frequency,
+                         (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[:, 0], batch["wall"], batch["held_steps"])
         hidden = self.shape.features(inputs)
         step, extra = self.shape.net[-1](hidden) * self.shape.out_std, {}
         if self.levels is not None:
@@ -168,7 +183,7 @@ def load_model(model_dir):
     if combined:
         made = torch.load(model_dir / "shape_net.pt", weights_only=True)
         width = made["config"]["network"]["width"]
-        shape = ShapeNet(width, made.get("inputs", FIRST_INPUTS))
+        shape = ShapeNet(width, made.get("inputs", FIRST_INPUTS), made["config"].get("inputs", {}).get("field_extent"))
         shape.load_state_dict(made["state"])
         levels = None
         if (model_dir / "level_head.pt").exists():
@@ -182,17 +197,19 @@ def load_model(model_dir):
     return model, saved["config"], saved["tones_Hz"]
 
 
-def training_samples(data_dir, base, scope):
-    """小网络（和档次头，level_head.py）用的样本：主要的团一步以后还在（after_mask 的第 0 个为真、lost 为假）、在范围 scope 之内的样本。
-    base：配的大模型存的配置（声场公式层的设置、样本文件、分法）。返回 dict：inputs（样本 × 16，seen 给的全部输入，顺序同 INPUTS）、
+def training_samples(data_dir, base, cfg):
+    """小网络（和档次头，level_head.py）用的样本：主要的团一步以后还在（after_mask 的第 0 个为真、lost 为假）、在范围之内的样本。
+    base：配的大模型存的配置（声场公式层的设置、样本文件、分法）；cfg：小网络的配置（data 一节除了说明以外的各项盖在 base 的 data 上：
+    scope、fork_training；inputs.field_extent：声场按团的实际范围量）。返回 dict：inputs（样本 × 16，seen 给的全部输入，顺序同 INPUTS）、
     target（真实的一步变化，样本 × 5，顺序同 OUTPUTS）、rows（{"train" / "validation" / "test": 这些样本的序号}）、seed（每条样本是哪条运行的）。"""
-    loaded = data.load(data_dir, dict(base, data=dict(base["data"], scope=scope)))
+    loaded = data.load(data_dir, dict(base, data=dict(base["data"], **{name: value for name, value in cfg["data"].items() if name != "use"})))
     x, raw = loaded["x"], loaded["data"]
     kept = x["after_mask"][:, 0].numpy() & ~raw["lost"]          # 主要的团一步以后还在
     rows = {name: torch.as_tensor(r[kept[r]]) for name, r in loaded["rows"].items()}
-    frequency, _ = plate_drive(x["knobs"], base["features"]["tone_scale_Hz"])
-    inputs, n = seen(LocalField(base["features"]["local_field"]), x["field"][:, 0], frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
-                     x["before_inside"][:, 0], x["wall"], x["held_steps"])
+    frequency, drive = plate_drive(x["knobs"], base["features"]["tone_scale_Hz"])
+    layer = LocalField(base["features"]["local_field"])
+    here = main_raw(layer, x["field"][:, 0], frequency, drive, x["before_inside"][:, 0], cfg.get("inputs", {}).get("field_extent"))
+    inputs, n = seen(layer, here, frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), x["before_inside"][:, 0], x["wall"], x["held_steps"])
     return dict(inputs=inputs, target=change(x["before_inside"][:, 0], x["after_inside"][:, 0], n), rows=rows, seed=raw["seed"])
 
 
@@ -213,10 +230,11 @@ def main(config_file, data_dir, base_dir, out_dir, train_runs_fraction=1.0):
     torch.manual_seed(t["seed"])
     started = time.time()
     base = torch.load(Path(base_dir) / "model.pt", weights_only=True)["config"]
-    made = training_samples(data_dir, base, cfg["data"]["scope"])
+    made = training_samples(data_dir, base, cfg)
     rows, runs = fewer_runs(made["rows"], made["seed"], train_runs_fraction)
     inputs, target = made["inputs"], made["target"]
-    net = ShapeNet(cfg["network"]["width"], INPUTS if cfg.get("inputs", {}).get("held_steps") else FIRST_INPUTS)
+    net = ShapeNet(cfg["network"]["width"], INPUTS if cfg.get("inputs", {}).get("held_steps") else FIRST_INPUTS,
+                   cfg.get("inputs", {}).get("field_extent"))
     train_in, train_out = inputs[rows["train"]], target[rows["train"]]
     net.in_mean.copy_(train_in[:, net.pick].mean(0))
     net.in_std.copy_(train_in[:, net.pick].std(0))

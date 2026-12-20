@@ -15,6 +15,8 @@
                                                                                  清单里第 STATE 个起点换成第 CANDIDATE 个候选动作再走几步
     python -m worldmodel.datagen.generate forks   SITE_JSON STATES_JSON OUT_DIR WORKERS
                                                                                  成批跑清单里全部的 prefix 和 fork，同时跑 WORKERS 个
+    python -m worldmodel.datagen.generate target  SITE_JSON TARGETS_JSON OUT_DIR INDEX
+                                                                                 造清单里第 INDEX 个大团靶子的起点（见下“大团靶子”）
 
 SITE_JSON：这台机器上的路径和算力设置（configs/site_laptop.json、configs/site_server.json）。
 CHANGES_JSON：可以不给。给了就是一个只写"要改的数"的文件，形如 {"start": {"bubbles_per_group": 16}}，盖在
@@ -101,7 +103,27 @@ states（每个起点：run_folder = 原来那条运行的文件夹，step = 第
              那一步；算完以后自己的存档和 parts/ 删掉。
     forks    先算全部 prefix，再算全部分叉，都由 watch 看着；已经有 PREFIX.json、RUN.json 的跳过。prefix 的存档留着不删。
 collect、retake 对分叉只留第 STEP 步以后的样本（前面的步是原来那条运行的重复），seed 一列写分叉的编号，另有两列
-fork_state、fork_candidate。
+fork_state、fork_candidate（2026-12-19 的第二轮起，平常的运行也有这两列，都是 −1，这样分叉和平常的运行可以汇总在同一个文件里）。
+
+大团靶子（2026-12-19 起，“改动清单（第二轮）”改动 2；target）：实验要用的团在 130 微米以上，造样本的运行里几乎没有。不造整批数据，
+只造少数几个单独的大团，在它们上面把读档分叉的那几种声阱各试一遍。清单 TARGETS_JSON（configs/large_targets.json）：shape（aspect：
+团长得多扁）、settle（先压实的几步各几步）、hold（steps、tone_Hz，同分叉的清单）、targets（每个靶子：seed 运行的编号，bubbles 泡数，long 是不是长的起点，
+start 可以不写 = 盖在配置的 start 一节上的数，比如换成 64 个泡一个粒子）。一个起点怎么造：
+    长团、放   starts.clump 长一个团（shape.aspect 小于 1 时是压扁的方向竖着的扁团，同 planner/size.py），中心在对准点的正上方、
+               最高的泡贴着通道顶；画面中心也在那里，画面里只有它一个团。刚长出来时上下有多厚记在 RUN.json 的 start.thickness_um。分组照造样本的规则（starts.particles_of）。通道壁修正的强弱照造样本的规则按编号抽。
+    先压实     刚长出来的团是松的，实验里的团都是压实的。动作表照编号抽好以后，头几步原地换掉（designed.clean_hold）：
+               静置 settle.silent_steps 步（16 片全关）；再压 settle.press_steps 步，得到圆的起点；长的起点在这之后再用线形三对压
+               settle.line_steps 步，声压为零的那条线顺着那一刻团的长轴（相机画面里最大的团的朝向，算法同
+               planner/fork_states.py：连线和长轴最接近垂直的那一对喇叭）。压的那几步怎么压看 settle.press：
+               point = 点形三对（清单原来定的；用这条运行抽到的头一对喇叭）。探路时 1 万个泡的团在它的第 2 步里被一下甩出
+               约 530 微米，所以正式的起点不用它；
+               line_across = 线形三对，每一步开始前看那一刻团的长轴，声压为零的那条线垂直于长轴（连线和长轴最接近平行的那一对），
+               一步一步把长的方向压回去；线形三对不甩团，面积能压小两成多。
+    留下存档   只算到分叉那一步开始之前（步数 = 压实的几步 + 清单的 steps_after_fork，后面的几步留给分叉和闭环去换），写在
+               OUT_DIR/prefix/run_<编号六位>/：同一个文件夹既是一条算完的运行（RUN.json、samples.npz 等，同 finish_run），
+               又留着存档（resume.pkl、resume_frames/、parts/、start.npz），fork、forks 直接拿它当起点，不用 prefix 重算；
+               另写 PREFIX.json：造起点用的时间和内存最高占用、每一步的用时、分叉那一刻相机看到的这个团（面积、等效直径、
+               ln(长 ÷ 宽)、朝向、位置）。
 """
 
 import copy
@@ -396,14 +418,16 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     return times_s, np.array(positions_m[:whole]), summary, shown
 
 
-def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan=None, until=None, fork=None):
+def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, start_record, knobs, begin, plan=None, until=None, fork=None,
+               keep=False):
     """一条运行从“起始状态和旋钮都有了”往后的全过程：存起始状态和旋钮 → 仿真 → 相机画面 → 跟踪 → 样本 → RUN.json。
     one_run 用它；起始状态不是按造样本的规则抽的运行也用它（planner/size.py 的单个大团），写出来的文件夹和造样本的一样。
     folder：这条运行的文件夹（已经建好）；begin：这条运行开始的时刻（time.perf_counter()）。
     plan：这条运行的动作表（designed.draw_plan）；不写 = 全部照 knobs 一次算完。有动作表的运行每算完一步存档，被打断后
     再启动时从存档接着算（in_parts）；RUN.json 写完以后存档删掉。
     until、fork（读档分叉用，见本文件开头；要有动作表）：只算到第 until 步开始之前，交给跟踪程序的画面在最后多加
-    camera.FRAMES_TO_CONFIRM − 1 张停住的；fork 原样记进 RUN.json。返回 RUN.json 的内容。"""
+    camera.FRAMES_TO_CONFIRM − 1 张停住的；fork 原样记进 RUN.json。keep：算完以后存档留着不删（大团靶子的起点用，target）。
+    返回 RUN.json 的内容。"""
     from . import camera, designed, samples, simulate
 
     np.savez_compressed(folder / "start.npz", **start)
@@ -473,7 +497,7 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
     if fork is not None:
         record["fork"] = fork
     (folder / "RUN.json").write_text(json.dumps(record, indent=1, default=float) + "\n")
-    if plan is not None:  # 算完了，存档用不着了
+    if plan is not None and not keep:  # 算完了，存档用不着了
         (folder / CHECKPOINT).unlink()
         shutil.rmtree(folder / CHECKPOINT_FRAMES)
     return record
@@ -606,6 +630,16 @@ def prefix(site_json, run_folder, step, out_dir):
     return note
 
 
+def branch(source, folder):
+    """从 source（留着存档的文件夹：prefix、target 写的）分出一条新的运行 folder：resume_frames/ 里旧的画面用链接；返回读出来的存档
+    （调用的一方改完动作表以后自己写进 folder）。fork 和闭环（planner/closed_loop.py）都用它。"""
+    (folder / CHECKPOINT_FRAMES).mkdir(parents=True)
+    for old in sorted((source / CHECKPOINT_FRAMES).iterdir()):
+        (folder / CHECKPOINT_FRAMES / old.name).symlink_to(old.resolve())
+    with open(source / CHECKPOINT, "rb") as handle:
+        return pickle.load(handle)
+
+
 def fork(site_json, states_json, out_dir, state, candidate):
     """读档分叉（见本文件开头）：清单 states_json 里第 state 个起点、第 candidate 个候选，从分叉那一步起换成候选的动作（“原样”的
     候选不换）走 hold.steps 步，照 finish_run 收尾，写在 out_dir/runs/run_<分叉的编号>/。被打断后再启动时从自己的存档接着算。
@@ -628,11 +662,7 @@ def fork(site_json, states_json, out_dir, state, candidate):
 
     if step:                                                      # 从 prefix 的存档出发
         if not (folder / CHECKPOINT).is_file():                   # 第一次启动：存档复制一份、换掉动作表，旧的画面用链接
-            (folder / CHECKPOINT_FRAMES).mkdir(parents=True)
-            for old in sorted((source / CHECKPOINT_FRAMES).iterdir()):
-                (folder / CHECKPOINT_FRAMES / old.name).symlink_to(old.resolve())
-            with open(source / CHECKPOINT, "rb") as handle:
-                saved = pickle.load(handle)
+            saved = branch(source, folder)
             switch(saved["plan"])
             write_whole(folder / CHECKPOINT, lambda handle: pickle.dump(saved, handle))
         with open(folder / CHECKPOINT, "rb") as handle:
@@ -699,6 +729,105 @@ def forks(site_json, states_json, out_dir, workers):
     run_all(jobs, "forks", lambda name: outcome(out_dir / "runs" / name)[1])
 
 
+def target(site_json, targets_json, out_dir, index):
+    """造一个大团靶子的起点（见本文件开头“大团靶子”）：清单 targets_json 里第 index 个。写在 out_dir/prefix/run_<编号六位>/，
+    返回 PREFIX.json 的内容。被打断后再启动时，团重新长一遍（同一个编号长出同样的团），压实的几步从存档接着算。"""
+    import resource
+
+    import workflows.f10ag as f10ag
+
+    from ..planner import pairs
+    from . import camera, chip, designed, helmet, samples, starts
+
+    begin = time.perf_counter()
+    listed = json.loads(Path(targets_json).read_text())
+    one, settle, hold = listed["targets"][index], listed["settle"], listed["hold"]
+    site, cfg = load(site_json)
+    cfg["start"].update(one.get("start", {}))
+    seed = one["seed"]
+    pressed = settle["silent_steps"] + settle["press_steps"]          # 圆的起点在这一步分叉
+    fork_step = pressed + (settle["line_steps"] if one["long"] else 0)
+    cfg["knobs"]["steps_per_run"] = fork_step + listed["steps_after_fork"]
+    folder = Path(out_dir) / "prefix" / f"run_{seed:06d}"
+    folder.mkdir(parents=True, exist_ok=True)
+    root = Path(site["simulator_root"])
+    policy = f10ag.load_pretrain_policy(root)
+    cavity, discs = apparatus(site, cfg)
+    stem = chip.walled_stem(cavity)
+    s, state = cfg["start"], policy["random_state"]
+    rng = np.random.default_rng([seed, 20261219])
+    sigma_g, cluster_seed = float(rng.uniform(*state["radius"]["sigma_g_range"])), int(rng.integers(2**31))
+    x, r = starts.clump(one["bubbles"], cluster_seed, state["radius"], sigma_g, listed["shape"]["aspect"], s["radius_step_m"], upright=True)
+    x[:, 2] += stem["half_depth_m"] - s["ceiling_gap_m"] - (x[:, 2] + r).max()   # 挂在通道顶下面
+    record = dict(large_clumps=1, small_clumps=0, sigma_g=sigma_g, large_bubbles=[one["bubbles"]], small_bubbles=[], cluster_seed=cluster_seed,
+                  aspect=listed["shape"]["aspect"], thickness_um=float((x[:, 2] + r).max() - (x[:, 2] - r).min()) * 1e6)
+    start, record = starts.particles_of([(x, r)], record, seed, policy, cfg, stem, root, site["table_dir"])
+    knobs = helmet.draw_knobs(seed, cfg, discs, stem, site["field"], site["device"])
+    plan = designed.draw_plan(seed, cfg, len(discs))
+    cfg["simulation"]["wall_strength"] = float(np.random.default_rng([seed, 7]).uniform(*cfg["wall"]["strength_range"]))
+    made_s, made_GB = time.perf_counter() - begin, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6    # Linux 上 ru_maxrss 的单位是 kB
+
+    silent = np.arange(settle["silent_steps"])
+    for name in ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa"):      # 静置的几步：16 片全关
+        knobs[name][silent] = 0
+    for n in silent:
+        designed.unaimed(plan, n)
+    view_centre_y_m, sim = 0.0, cfg["simulation"]
+    frames_per_step = round(cfg["knobs"]["step_s"] / sim["fixed_step_s"]) // sim["save_every_steps"]
+    line, point = designed.KINDS.index("line"), designed.KINDS.index("point")
+    axes = pairs.pair_axes(discs)[1]
+
+    def seen_now(pictures, step):
+        """第 step 步开始那张画面里面积最大的团（相机跟踪的结果，设备上的单位）：{列名: 数}。pictures：到那一刻为止的画面，
+        后面带着 camera.FRAMES_TO_CONFIRM − 1 张停住的。"""
+        table = samples.device_units(camera.track(pictures, cfg["camera"]["background_grey"])[0], view_centre_y_m, cfg["camera"])
+        rows = np.flatnonzero(table["frame"] == step * frames_per_step)
+        main = rows[table["area_um2"][rows].argmax()]
+        return {name: float(values[main]) for name, values in table.items()}
+
+    def settle_to(step):
+        return in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, record["adhesion_force_N"], knobs, plan, begin,
+                        until=step, linger=camera.FRAMES_TO_CONFIRM - 1)
+
+    def hold_from(step, steps, kind, along):
+        """存档里的动作表从第 step 步起的 steps 步换成一段干净的三对声阱（先算到第 step 步）。kind = 点形时用这条运行抽到的头一对；
+        线形时看那一刻团的长轴：along 为真，声压为零的那条线顺着长轴，否则垂直于长轴。"""
+        _, _, _, pictures = settle_to(step)
+        with open(folder / CHECKPOINT, "rb") as handle:
+            saved = pickle.load(handle)
+        pair = saved["plan"]["base_pair"]
+        if kind == line:
+            angle = np.radians(seen_now(pictures, step)["angle_deg"])
+            lined_up = np.abs(axes @ np.array([np.sin(angle), np.cos(angle)]))        # 每一对的连线和长轴有多平行
+            pair = int(lined_up.argmin() if along else lined_up.argmax())
+        designed.clean_hold(saved["plan"], step, steps, hold["tone_Hz"], kind, 1, pair, 0.0, 0.0)
+        write_whole(folder / CHECKPOINT, lambda handle: pickle.dump(saved, handle))
+
+    done = 0                                                      # 存档里已经算完几步（被打断后再启动时不是 0）
+    if (folder / CHECKPOINT).is_file():
+        with open(folder / CHECKPOINT, "rb") as handle:
+            done = pickle.load(handle)["next_step"]
+    todo = ([(settle["silent_steps"], settle["press_steps"], point, False)] if settle["press"] == "point" else
+            [(n, 1, line, False) for n in range(settle["silent_steps"], pressed)])
+    for first, count, kind, along in todo + ([(pressed, settle["line_steps"], line, True)] if one["long"] else []):
+        if done <= first:                                         # 这一段还没开始算
+            hold_from(first, count, kind, along)
+    _, _, summary, pictures = settle_to(fork_step)
+    made = finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, record, knobs, begin, plan, until=fork_step, keep=True)
+    now = seen_now(pictures, fork_step)
+    step_s = [sum(part["call_s"] for part in summary["parts"] if part["step"] == n) for n in range(fork_step)]
+    note = dict(seed=seed, step=fork_step, run_folder=str(folder), ended=summary["ended"], resumes=summary["resumes"], target=one,
+                bubbles=record["bubbles"], particles=record["particles"], wall_strength=sim["wall_strength"],
+                start_seconds=made_s, start_peak_memory_GB=made_GB, step_seconds=step_s, peak_memory_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6,
+                trap_pairs=plan["trap_pair"][:fork_step].tolist(), trap_kinds=plan["trap_kind"][:fork_step].tolist(),
+                state=dict(area_um2=now["area_um2"], diameter_um=2.0 * float(np.sqrt(now["area_um2"] / np.pi)),
+                           ratio_ln=float(np.log(now["length_um"] / now["width_um"])), angle_deg=now["angle_deg"],
+                           along_um=now["along_um"], across_um=now["across_um"], at_edge=now["at_edge"]),
+                steps_done=made["steps_done"], seconds=summary["earlier_s"]["total"] + time.perf_counter() - begin)
+    (folder / "PREFIX.json").write_text(json.dumps(note, indent=1) + "\n")
+    return note
+
+
 def kept_from(record):
     """这条运行在样本文件里记的编号，和从第几步起的样本才留：(编号, 第几步)。平常的运行是 (种子, 0)；读档分叉是
     (分叉的编号, 分叉那一步)，前面的步是原来那条运行的重复，不留。"""
@@ -740,8 +869,8 @@ def collect(out_dir):
         row["loudness"] = knobs["loudness"][:steps]                                  # 每一步的总音量（只存不喂）
         if "designed" in record:  # 有设计步的运行：每一步的标记（只存不喂）
             row.update({name: knobs[name][:steps] for name in designed.TAGS}, designed_share=np.full(steps, knobs["designed_share"]))
-        if "fork" in record:
-            row.update(fork_state=np.full(steps, record["fork"]["state"]), fork_candidate=np.full(steps, record["fork"]["candidate"]))
+        fork = record.get("fork", dict(state=-1, candidate=-1))                      # 平常的运行这两列是 −1
+        row.update(fork_state=np.full(steps, fork["state"]), fork_candidate=np.full(steps, fork["candidate"]))
         for name, values in row.items():
             columns.setdefault(name, []).append(values[first:])
     dataset = {name: np.concatenate(values) for name, values in columns.items()}
@@ -818,10 +947,9 @@ def retake_run(job):
         row.update({name: knobs[name][step] for name in designed.TAGS}, designed_share=np.full(len(step), knobs["designed_share"]))
         aimed = [samples.aimed_at(owners[k], owners[k + 1], ids, knobs["target_particles"][k], bubbles) for k, ids in zip(step, row["before_id"])]
         row.update(target_slot=np.array([slot for slot, _ in aimed], np.int32), target_seen=np.array([seen for _, seen in aimed], np.float32))
-    if "fork" in record:  # 读档分叉：只留分叉那一步以后的样本
-        row.update(fork_state=np.full(len(step), record["fork"]["state"]), fork_candidate=np.full(len(step), record["fork"]["candidate"]))
-        row = {name: values[step >= first] for name, values in row.items()}
-    return row
+    fork = record.get("fork", dict(state=-1, candidate=-1))                          # 平常的运行这两列是 −1
+    row.update(fork_state=np.full(len(step), fork["state"]), fork_candidate=np.full(len(step), fork["candidate"]))
+    return {name: values[step >= first] for name, values in row.items()}       # 读档分叉只留分叉那一步以后的样本
 
 
 def retake(out_dir, workers):
@@ -869,3 +997,5 @@ if __name__ == "__main__":
         print(json.dumps({key: record[key] for key in ("fork", "steps_done", "events", "seconds")}, indent=1, default=float))
     elif command == "forks":
         forks(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]))
+    elif command == "target":
+        print(json.dumps(target(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])), indent=1))

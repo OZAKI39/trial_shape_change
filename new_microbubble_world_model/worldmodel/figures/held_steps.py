@@ -43,7 +43,7 @@ def main(out_dir, data_dir, old_dir, new_dir):
     nets = {name: [load_model(folder / f"{stem}{k}")[0].shape for k in SEEDS]
             for name, folder, stem in (("old", old_dir, OLD), ("new", new_dir, NEW))}
     base = load_model(old_dir / f"{OLD}0")[1]
-    made = training_samples(data_dir, base, dict(largest_fraction_min=0.5))
+    made = training_samples(data_dir, base, dict(data=dict(scope=dict(largest_fraction_min=0.5))))
     raw = np.load(Path(data_dir) / "dataset_main_clump.npz")
     rows = torch.cat([made["rows"]["validation"], made["rows"]["test"]]).numpy()
     rows = rows[(raw["step_class"][rows] == DESIGNED) & (raw["target_slot"][rows] == 0)]

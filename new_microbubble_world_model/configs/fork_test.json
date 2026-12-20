@@ -30,9 +30,11 @@
   "move_candidates": [10, 11, 12, 13],
   "hand_longer": 5,
   "hand_rounder": 9,
-  "area_kept_min": 0.7,
+  "unseen_max": 0.1,
+  "diameter_edges_um": [40.0, 60.0, 80.0],
+  "line_three_pair_candidates": [5, 6, 7, 8],
   "pair_gap_ln": 0.1,
   "bootstraps": 2000,
-  "use": "比较用的数。model_dirs：默认模型的三个种子（带档次头的组合模型）；levels_json：它的档次范围现在的阈值（range_threshold），不重定；largest_fraction_min：读样本时的范围，同第 44–47 节的整段检验。shape_candidates：变形的目标（变长、变圆）在这些候选里挑；move_candidates：搬运的目标在这些候选里挑，顺序就是四个目标方向。成功：撑到 hold.steps 步，并且真实的整段变化落在目标那一边的档里（变长 ≥ +0.10，变圆 ≤ −0.10，界线是 model/clumps.py 的 LEVEL_EDGES）。手工规则：变长用候选 hand_longer（顺着长轴的线形，三对），变圆用候选 hand_rounder（点形，三对），搬运用对准点偏向目标方向的那一个。出事：这一段里有一步主要的团分裂了、找不到了，或者一步以后的面积不到这一步之前的 area_kept_min。pair_gap_ln：排序的“成对比较”只看真实的整段变化相差这么多以上的两个候选。bootstraps：范围按起点整个有放回地重抽这么多次（随机数种子 0；一个起点来自一条运行），取中间 95 %。"
+  "use": "比较用的数。model_dirs：默认模型的三个种子（带档次头的组合模型）；levels_json：它的档次范围现在的阈值（range_threshold），不重定；largest_fraction_min：读样本时的范围，同第 44–47 节的整段检验。shape_candidates：变形的目标（变长、变圆）在这些候选里挑；move_candidates：搬运的目标在这些候选里挑，顺序就是四个目标方向。成功：撑到 hold.steps 步，并且真实的整段变化落在目标那一边的档里（变长 ≥ +0.10，变圆 ≤ −0.10，界线是 model/clumps.py 的 LEVEL_EDGES）。手工规则：变长用候选 hand_longer（顺着长轴的线形，三对），变圆用候选 hand_rounder（点形，三对），搬运用对准点偏向目标方向的那一个。出事（2026-12-19 起的定义，“改动清单（第二轮）”改动 1）：这一段里有一步主要的团分裂了（样本的 split）；或者丢了泡（团还在画面里，它的泡有 unseen_max 以上不在任何一个认出来的团里；或者整个团找不到了、又不是因为走出了画面）；或者散开了（它变成的几个团里最大的那个，面积占不到这几个团加起来的一半）。不算出事、单独记的：出画面（团完整地走到了画面的边上或外面，这一段到此为止，不算成功也不算出事）、压紧（面积变小而泡没有少，只报告面积之比）。之前“一步以后的面积不到这一步之前的七成”也算出事（area_kept_min = 0.7，README 第 48 节的数是照它算的），那是声阱把团压紧了，现在不算。unseen_max = 0.10 是定的起点，没有调过。diameter_edges_um：只报告的“按起点的直径分组”用的界线（直径 = 2√(面积 ÷ π)）；line_three_pair_candidates：那张表里“线形三对”一起算的几个候选。pair_gap_ln：排序的“成对比较”只看真实的整段变化相差这么多以上的两个候选。bootstraps：范围按起点整个有放回地重抽这么多次（随机数种子 0；一个起点来自一条运行），取中间 95 %。"
  }
 }

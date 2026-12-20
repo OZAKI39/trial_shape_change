@@ -1,0 +1,1582 @@
+{
+ "config": {
+  "purpose": "\u5927\u56e2\u4e0a\u7684\u6700\u5c0f\u95ed\u73af\u7528\u5230\u7684\u5168\u90e8\u6570\uff08\u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u4e8c\u8f6e\uff09\uff1a\u628a\u6a21\u578b\u548c\u63a7\u5236\u642c\u5230 130 \u5fae\u7c73\u4ee5\u4e0a\u7684\u5927\u56e2\u201d\u6539\u52a8 4\uff0cREADME \u7b2c 49 \u8282\uff1bplanner/closed_loop.py\uff09\uff1a\u6bcf\u4e00\u6b65\u4ece\u76f8\u673a\u770b\u5230\u7684\u771f\u5b9e\u72b6\u6001\u51fa\u53d1\u91cd\u65b0\u6311\u58f0\u9631\uff0c\u5e26\u5b9e\u65f6\u4fee\u6b63\u7684\u5e45\u5ea6\u7cfb\u6570\uff1b\u4e24\u4e2a\u4efb\u52a1\u3001\u4e09\u79cd\u63a7\u5236\u5668\uff0c\u8d77\u70b9\u662f\u5927\u56e2\u9776\u5b50\u7559\u7740\u5b58\u6863\u7684\u8d77\u70b9\u3002",
+  "model_dirs": [
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+   "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+  ],
+  "model_dirs_use": "\u63a7\u5236\u5668\u7528\u7684\u6a21\u578b\u7684\u4e09\u4e2a\u79cd\u5b50\uff08\u5e26\u6863\u6b21\u5934\u7684\u7ec4\u5408\u6a21\u578b\u7684\u6587\u4ef6\u5939\uff0c\u4ece\u672c\u5de5\u7a0b\u6839\u76ee\u5f55\u5199\u8d77\uff09\uff1a\u6539\u52a8 3 \u68c0\u9a8c\u5b8c\u4ee5\u540e\u7528\u7559\u4e0b\u7684\u90a3\u79cd\u8bbe\u7f6e\u3001\u52a0\u4e0a\u5168\u90e8 96 \u4e2a\u8d77\u70b9\u7684\u5206\u53c9\u6570\u636e\u518d\u8bad\u7684\u90a3\u4e00\u4e2a\u3002",
+  "tiers_um": [
+   130.0,
+   160.0
+  ],
+  "candidates": {
+   "line": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+   ],
+   "point": [
+    4,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "move": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "use": "14 \u79cd\u58f0\u9631\u7684\u5019\u9009\u53f7\u540c\u5206\u53c9\u68c0\u9a8c\uff08configs/fork_test.json \u7684 hold\uff09\uff0c\u53e6\u52a0\u4e00\u79cd\u201c\u5168\u5173\u201d\u3002line\u3001point\uff1a\u5e45\u5ea6\u7cfb\u6570\u91cc\u7ebf\u5f62\u3001\u70b9\u5f62\u5404\u7b97\u54ea\u51e0\u4e2a\u5019\u9009\uff1bmove\uff1a\u642c\u8fd0\u7684\u56db\u4e2a\u5019\u9009\uff0c\u5bf9\u51c6\u70b9\u4f9d\u6b21\u504f\u5411\u6a2a\u8de8\u7684\u6b63\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u6b63\u65b9\u5411\u3001\u6a2a\u8de8\u7684\u53cd\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u53cd\u65b9\u5411\u3002"
+  },
+  "cost": {
+   "position_um": 40.0,
+   "ratio_ln": 0.1,
+   "use": "\u4ee3\u4ef7 = (\u4f4d\u7f6e\u5dee \u00f7 position_um)\u00b2 + (ln(\u957f \u00f7 \u5bbd) \u4e4b\u5dee \u00f7 ratio_ln)\u00b2\u3002\u4e24\u4e2a\u9664\u6570\u5206\u522b\u662f\u642c\u8fd0\u4e00\u6b65\u7684\u8ddd\u79bb\u548c\u4e00\u6863\u7684\u754c\u7ebf\uff0c\u662f\u5b9a\u7684\u8d77\u70b9\uff0c\u6ca1\u6709\u8c03\u8fc7\u3002"
+  },
+  "gain": {
+   "start": 1.0,
+   "mix": 0.5,
+   "min": 0.3,
+   "max": 3.0,
+   "shape_min_ln": 0.03,
+   "move_min_um": 5.0,
+   "use": "\u5e45\u5ea6\u7cfb\u6570\uff1a\u7ebf\u5f62\u58f0\u9631\u7684\u5f62\u72b6\u53d8\u5316\u3001\u70b9\u5f62\u58f0\u9631\u7684\u5f62\u72b6\u53d8\u5316\u3001\u4f4d\u79fb\u5404\u4e00\u4e2a\uff0c\u6bcf\u6761\u4efb\u52a1\u5f00\u59cb\u65f6\u662f start\u3002\u6bcf\u8d70\u5b8c\u4e00\u6b65\uff0c\u6a21\u578b\u8bf4\u7684\u53d8\u5316\u591f\u5927\u65f6\uff08\u5f62\u72b6 shape_min_ln \u4ee5\u4e0a\uff0c\u4f4d\u79fb move_min_um \u4ee5\u4e0a\uff09\u66f4\u65b0\u4e3a (1 \u2212 mix) \u00d7 \u539f\u6765\u7684 + mix \u00d7\uff08\u770b\u5230\u7684 \u00f7 \u6a21\u578b\u8bf4\u7684\uff09\uff0c\u9650\u5236\u5728 min \u5230 max \u4e4b\u95f4\u3002\u90fd\u662f\u6e05\u5355\u5b9a\u7684\u8d77\u70b9\uff0c\u6ca1\u6709\u8c03\u8fc7\u3002"
+  },
+  "tasks": {
+   "shape": {
+    "round_change_ln": 0.4,
+    "long_change_ln": -0.3,
+    "tolerance_ln": 0.1,
+    "steps": 10
+   },
+   "move": {
+    "along_um": 150.0,
+    "tolerance_um": 20.0,
+    "shape_tolerance_ln": 0.15,
+    "steps": 12
+   },
+   "use": "shape\uff1a\u53d8\u5230\u6307\u5b9a\u7684\u5f62\u72b6\u3002\u5706\u7684\u8d77\u70b9\u76ee\u6807\u662f ln(\u957f \u00f7 \u5bbd) \u6bd4\u8d77\u70b9\u5927 round_change_ln\uff0c\u957f\u7684\u8d77\u70b9\u662f\u6bd4\u8d77\u70b9\u52a0 long_change_ln\uff08\u8d1f\u7684 = \u53d8\u5706\uff09\uff1b\u4f4d\u7f6e\u4e0d\u8981\u6c42\uff1bsteps \u6b65\u4ee5\u5185\u8fdb\u5230\u76ee\u6807 \u00b1 tolerance_ln \u7b97\u6210\u529f\u3002move\uff1a\u6cbf\u7ad6\u901a\u9053\u642c along_um\uff0c\u5230\u4e86\u4ee5\u540e\u957f\u5bbd\u6bd4\u548c\u8d77\u70b9\u76f8\u5dee\u4e0d\u8d85\u8fc7 shape_tolerance_ln\uff1bsteps \u6b65\u4ee5\u5185\u4f4d\u7f6e\u8fdb\u5230 \u00b1 tolerance_um \u5e76\u4e14\u5f62\u72b6\u5408\u683c\u7b97\u6210\u529f\u3002\u4efb\u4f55\u4e00\u6b65\u51fa\u4e8b\uff08\u65b0\u5b9a\u4e49\uff09\u6216\u8005\u56e2\u51fa\u4e86\u753b\u9762\uff0c\u8fd9\u6761\u4efb\u52a1\u5c31\u7ed3\u675f\uff0c\u7b97\u4e0d\u6210\u529f\u3002"
+  },
+  "hand": {
+   "strong_gap_ln": 0.25,
+   "longer": [
+    5,
+    0
+   ],
+   "rounder": [
+    9,
+    4
+   ],
+   "use": "\u624b\u5de5\u89c4\u5219\u3002\u5f62\u72b6\u79bb\u76ee\u6807\u8fd8\u5dee strong_gap_ln \u4ee5\u4e0a\u7528\u4e09\u5bf9\u7684\u90a3\u4e00\u79cd\uff08\u53d8\u957f\u7528\u5019\u9009 5\uff0c\u53d8\u5706\u7528\u5019\u9009 9\uff09\uff0c\u4e0d\u5230\u7528\u5f31\u7684\uff08\u53d8\u957f\u7528\u4e00\u5bf9\u7684\u7ebf\u5f62\u5019\u9009 0\uff0c\u53d8\u5706\u7528\u4e24\u5bf9\u7684\u70b9\u5f62\u5019\u9009 4\uff09\uff1b\u8fc7\u5934\u4e86\u5c31\u6210\u4e86\u53cd\u65b9\u5411\u7684\u5f31\u7684\u90a3\u4e00\u79cd\u3002\u642c\u8fd0\uff1a\u6ca1\u5230\u4f4d\u65f6\u7528\u5bf9\u51c6\u70b9\u504f\u5411\u76ee\u6807\u7684\u90a3\u4e00\u4e2a\u642c\u8fd0\u5019\u9009\uff0c\u5230\u4f4d\u4ee5\u540e\u7167\u5f62\u72b6\u7684\u89c4\u5219\u628a\u5f62\u72b6\u4fee\u56de\u8d77\u70b9\u7684\u6837\u5b50\u3002"
+  },
+  "unseen_max": 0.1,
+  "controllers": [
+   "hand",
+   "model",
+   "model_gain"
+  ],
+  "controllers_use": "hand \u624b\u5de5\u89c4\u5219\uff1bmodel \u6a21\u578b\u6311\u3001\u4e0d\u5e26\u5e45\u5ea6\u7cfb\u6570\uff1bmodel_gain \u6a21\u578b\u6311\u3001\u5e26\u5e45\u5ea6\u7cfb\u6570\u3002\u6a21\u578b\u5bf9\u6bcf\u4e2a\u5019\u9009\u53ea\u5f80\u524d\u63a8\u4e00\u6b65\u3002",
+  "bootstraps": 2000
+ },
+ "tasks": 42,
+ "finished": 42,
+ "by_controller": {
+  "hand": {
+   "shape": {
+    "tasks": 7,
+    "successes": 1,
+    "steps_of_successes": [
+     1
+    ],
+    "events": 3,
+    "out_of_view": 0,
+    "simulation_ended": 0,
+    "steps_used_up": 3,
+    "end_ratio_error_ln_median": 0.15684506000231013,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 7,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 6,
+    "out_of_view": 0,
+    "simulation_ended": 1,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.12603907408995893,
+    "end_position_error_um_median": 589.8730849328583,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model": {
+   "shape": {
+    "tasks": 7,
+    "successes": 4,
+    "steps_of_successes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "events": 1,
+    "out_of_view": 0,
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.0932730360180189,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 7,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 6,
+    "out_of_view": 0,
+    "simulation_ended": 1,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.12603907408995893,
+    "end_position_error_um_median": 589.8730849328583,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model_gain": {
+   "shape": {
+    "tasks": 7,
+    "successes": 4,
+    "steps_of_successes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "events": 1,
+    "out_of_view": 0,
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.0932730360180189,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      0.6740061169355651,
+      0.3,
+      1.6711840263062718,
+      1.0855169776355182,
+      1.2103785288700717,
+      3.0,
+      1.6134877443465723
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      3.0,
+      1.0,
+      0.3
+     ]
+    }
+   },
+   "move": {
+    "tasks": 7,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 6,
+    "out_of_view": 0,
+    "simulation_ended": 1,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.12603907408995893,
+    "end_position_error_um_median": 589.8730849328583,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      0.3,
+      1.0,
+      1.0,
+      1.5462684095593207,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      0.3,
+      3.0,
+      0.3,
+      3.0,
+      1.0,
+      3.0,
+      3.0
+     ]
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "name": "shape_130023_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6040357351303101,
+    "along_um": 6.521556377410889,
+    "across_um": -23.261903762817383,
+    "area_um2": 19851.630859375
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.6416701452168523
+  },
+  {
+   "name": "shape_130023_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6299383044242859,
+    "along_um": 11.479777336120605,
+    "across_um": -33.289695739746094,
+    "area_um2": 14447.1884765625
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.8667643726535663
+  },
+  {
+   "name": "shape_130023_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6299383044242859,
+    "along_um": 11.479777336120605,
+    "across_um": -33.289695739746094,
+    "area_um2": 14447.1884765625
+   },
+   "goal": {
+    "ratio_ln": 0.7665678902632822,
+    "steps": 10
+   },
+   "gains": {
+    "line": 0.6740061169355651,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.8667643726535663
+  },
+  {
+   "name": "move_130023_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.42620691657066345,
+    "along_um": -403.0571594238281,
+    "across_um": 69.44964599609375,
+    "area_um2": 8957.923828125
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 198.31628292614067
+  },
+  {
+   "name": "move_130023_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.42620691657066345,
+    "along_um": -403.0571594238281,
+    "across_um": 69.44964599609375,
+    "area_um2": 8957.923828125
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 198.31628292614067
+  },
+  {
+   "name": "move_130023_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130023,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.42620691657066345,
+    "along_um": -403.0571594238281,
+    "across_um": 69.44964599609375,
+    "area_um2": 8957.923828125
+   },
+   "goal": {
+    "ratio_ln": 0.36656789026328224,
+    "along_um": 154.0584892798232,
+    "across_um": -10.294422735769068,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 0.3,
+    "move": 0.3
+   },
+   "cost": 198.31628292614067
+  },
+  {
+   "name": "shape_130031_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6081852316856384,
+    "along_um": -5.627912521362305,
+    "across_um": -1.974859595298767,
+    "area_um2": 18697.431640625
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.4600372847128265
+  },
+  {
+   "name": "shape_130031_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6480210423469543,
+    "along_um": -7.062898635864258,
+    "across_um": -7.3281474113464355,
+    "area_um2": 13020.3427734375
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.3691164431342955
+  },
+  {
+   "name": "shape_130031_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.6480210423469543,
+    "along_um": -7.062898635864258,
+    "across_um": -7.3281474113464355,
+    "area_um2": 13020.3427734375
+   },
+   "goal": {
+    "ratio_ln": 0.7650302916879486,
+    "steps": 10
+   },
+   "gains": {
+    "line": 0.3,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.3691164431342955
+  },
+  {
+   "name": "move_130031_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.4875708520412445,
+    "along_um": 210.57672119140625,
+    "across_um": 414.3139343261719,
+    "area_um2": 11487.46875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 113.26195331171127
+  },
+  {
+   "name": "move_130031_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.4875708520412445,
+    "along_um": 210.57672119140625,
+    "across_um": 414.3139343261719,
+    "area_um2": 11487.46875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 113.26195331171127
+  },
+  {
+   "name": "move_130031_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130031,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.4875708520412445,
+    "along_um": 210.57672119140625,
+    "across_um": 414.3139343261719,
+    "area_um2": 11487.46875
+   },
+   "goal": {
+    "ratio_ln": 0.3650302916879485,
+    "along_um": 145.71583050627626,
+    "across_um": -3.5492010772729383,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 3.0
+   },
+   "cost": 113.26195331171127
+  },
+  {
+   "name": "shape_130039_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.24815693497657776,
+    "along_um": 580.9608764648438,
+    "across_um": -376.4994201660156,
+    "area_um2": 16098.208984375
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.012124862163993133
+  },
+  {
+   "name": "shape_130039_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.14387260377407074,
+    "along_um": -19.45413589477539,
+    "across_um": -7.55525541305542,
+    "area_um2": 14444.1591796875
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.869985924801865
+  },
+  {
+   "name": "shape_130039_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.14387260377407074,
+    "along_um": -19.45413589477539,
+    "across_um": -7.55525541305542,
+    "area_um2": 14444.1591796875
+   },
+   "goal": {
+    "ratio_ln": 0.23714563979208964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.6711840263062718,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.869985924801865
+  },
+  {
+   "name": "move_130039_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.31822657585144043,
+    "along_um": -586.1929321289062,
+    "across_um": 422.0654296875,
+    "area_um2": 23396.0234375
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 438.39976657859853
+  },
+  {
+   "name": "move_130039_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.31822657585144043,
+    "along_um": -586.1929321289062,
+    "across_um": 422.0654296875,
+    "area_um2": 23396.0234375
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 438.39976657859853
+  },
+  {
+   "name": "move_130039_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130039,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.31822657585144043,
+    "along_um": -586.1929321289062,
+    "across_um": 422.0654296875,
+    "area_um2": 23396.0234375
+   },
+   "goal": {
+    "ratio_ln": 0.5371456397920896,
+    "along_um": 130.16365450191353,
+    "across_um": -2.9107793728831775,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 0.3
+   },
+   "cost": 438.39976657859853
+  },
+  {
+   "name": "shape_130047_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.6538574695587158,
+    "along_um": -364.7345886230469,
+    "across_um": 294.6571044921875,
+    "area_um2": 12129.701171875
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 16.435391273858944
+  },
+  {
+   "name": "shape_130047_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.2942534387111664,
+    "along_um": 7.465025901794434,
+    "across_um": 42.607398986816406,
+    "area_um2": 12417.4931640625
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.2097807713714949
+  },
+  {
+   "name": "shape_130047_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.2942534387111664,
+    "along_um": 7.465025901794434,
+    "across_um": 42.607398986816406,
+    "area_um2": 12417.4931640625
+   },
+   "goal": {
+    "ratio_ln": 0.24845160781200964,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0855169776355182,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.2097807713714949
+  },
+  {
+   "name": "move_130047_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, bubbles, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.29792138934135437,
+    "along_um": 994.7400512695312,
+    "across_um": -438.4371337890625,
+    "area_um2": 899.7305297851562
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 594.6852039899294
+  },
+  {
+   "name": "move_130047_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, bubbles, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.29792138934135437,
+    "along_um": 994.7400512695312,
+    "across_um": -438.4371337890625,
+    "area_um2": 899.7305297851562
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 594.6852039899294
+  },
+  {
+   "name": "move_130047_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 130047,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, bubbles, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.29792138934135437,
+    "along_um": 994.7400512695312,
+    "across_um": -438.4371337890625,
+    "area_um2": 899.7305297851562
+   },
+   "goal": {
+    "ratio_ln": 0.5484516078120096,
+    "along_um": 148.94576824346947,
+    "across_um": 37.047771045575,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.5462684095593207,
+    "move": 3.0
+   },
+   "cost": 594.6852039899294
+  },
+  {
+   "name": "shape_160023_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.5315054059028625,
+    "along_um": 212.15354919433594,
+    "across_um": -356.89697265625,
+    "area_um2": 33880.76171875
+   },
+   "goal": {
+    "ratio_ln": 0.6506554052459257,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 1.4196722343451946
+  },
+  {
+   "name": "shape_160023_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 3,
+   "state": {
+    "ratio_ln": 0.4850449562072754,
+    "along_um": 144.24337768554688,
+    "across_um": -302.90203857421875,
+    "area_um2": 24159.431640625
+   },
+   "goal": {
+    "ratio_ln": 0.6506554052459257,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.7426820830783387
+  },
+  {
+   "name": "shape_160023_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 3,
+   "state": {
+    "ratio_ln": 0.4850449562072754,
+    "along_um": 144.24337768554688,
+    "across_um": -302.90203857421875,
+    "area_um2": 24159.431640625
+   },
+   "goal": {
+    "ratio_ln": 0.6506554052459257,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.2103785288700717,
+    "point": 1.0,
+    "move": 3.0
+   },
+   "cost": 2.7426820830783387
+  },
+  {
+   "name": "move_160023_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "simulation ended: stopped",
+   "steps": 1,
+   "state": null,
+   "goal": {
+    "ratio_ln": 0.25065540524592567,
+    "along_um": 204.3384981366359,
+    "across_um": -222.5451102968935,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": null
+  },
+  {
+   "name": "move_160023_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "simulation ended: stopped",
+   "steps": 1,
+   "state": null,
+   "goal": {
+    "ratio_ln": 0.25065540524592567,
+    "along_um": 204.3384981366359,
+    "across_um": -222.5451102968935,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": null
+  },
+  {
+   "name": "move_160023_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 160023,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "simulation ended: stopped",
+   "steps": 1,
+   "state": null,
+   "goal": {
+    "ratio_ln": 0.25065540524592567,
+    "along_um": 204.3384981366359,
+    "across_um": -222.5451102968935,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": null
+  },
+  {
+   "name": "shape_160031_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.6704652905464172,
+    "along_um": -665.3078002929688,
+    "across_um": 387.50970458984375,
+    "area_um2": 15846.76953125
+   },
+   "goal": {
+    "ratio_ln": 0.7040086234263304,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.11251551806926646
+  },
+  {
+   "name": "shape_160031_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.6704652905464172,
+    "along_um": -665.3078002929688,
+    "across_um": 387.50970458984375,
+    "area_um2": 15846.76953125
+   },
+   "goal": {
+    "ratio_ln": 0.7040086234263304,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.11251551806926646
+  },
+  {
+   "name": "shape_160031_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.6704652905464172,
+    "along_um": -665.3078002929688,
+    "across_um": 387.50970458984375,
+    "area_um2": 15846.76953125
+   },
+   "goal": {
+    "ratio_ln": 0.7040086234263304,
+    "steps": 10
+   },
+   "gains": {
+    "line": 3.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.11251551806926646
+  },
+  {
+   "name": "move_160031_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.17447103559970856,
+    "along_um": 65.12393951416016,
+    "across_um": 442.46478271484375,
+    "area_um2": 19145.78125
+   },
+   "goal": {
+    "ratio_ln": 0.3040086234263304,
+    "along_um": -512.3012419642141,
+    "across_um": 386.89860016665165,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 211.99514919618926
+  },
+  {
+   "name": "move_160031_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.17447103559970856,
+    "along_um": 65.12393951416016,
+    "across_um": 442.46478271484375,
+    "area_um2": 19145.78125
+   },
+   "goal": {
+    "ratio_ln": 0.3040086234263304,
+    "along_um": -512.3012419642141,
+    "across_um": 386.89860016665165,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 211.99514919618926
+  },
+  {
+   "name": "move_160031_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 160031,
+   "tier_um": 160.0,
+   "long": false,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.17447103559970856,
+    "along_um": 65.12393951416016,
+    "across_um": 442.46478271484375,
+    "area_um2": 19145.78125
+   },
+   "goal": {
+    "ratio_ln": 0.3040086234263304,
+    "along_um": -512.3012419642141,
+    "across_um": 386.89860016665165,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 3.0
+   },
+   "cost": 211.99514919618926
+  },
+  {
+   "name": "shape_160047_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.8360750675201416,
+    "along_um": 602.3019409179688,
+    "across_um": 442.96673583984375,
+    "area_um2": 51599.69921875
+   },
+   "goal": {
+    "ratio_ln": 0.2024277833537234,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 40.15088807314776
+  },
+  {
+   "name": "shape_160047_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.1820538341999054,
+    "along_um": 47.32253646850586,
+    "across_um": -257.7618713378906,
+    "area_um2": 25961.921875
+   },
+   "goal": {
+    "ratio_ln": 0.2024277833537234,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.041509780412236186
+  },
+  {
+   "name": "shape_160047_model_gain",
+   "kind": "shape",
+   "controller": "model_gain",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.1820538341999054,
+    "along_um": 47.32253646850586,
+    "across_um": -257.7618713378906,
+    "area_um2": 25961.921875
+   },
+   "goal": {
+    "ratio_ln": 0.2024277833537234,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.6134877443465723,
+    "point": 1.0,
+    "move": 0.3
+   },
+   "cost": 0.041509780412236186
+  },
+  {
+   "name": "move_160047_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.43183064460754395,
+    "along_um": 698.3142700195312,
+    "across_um": 177.8663330078125,
+    "area_um2": 16598.060546875
+   },
+   "goal": {
+    "ratio_ln": 0.5024277833537234,
+    "along_um": 168.93335948859655,
+    "across_um": -103.80766045951684,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 225.23863749391137
+  },
+  {
+   "name": "move_160047_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.43183064460754395,
+    "along_um": 698.3142700195312,
+    "across_um": 177.8663330078125,
+    "area_um2": 16598.060546875
+   },
+   "goal": {
+    "ratio_ln": 0.5024277833537234,
+    "along_um": 168.93335948859655,
+    "across_um": -103.80766045951684,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 225.23863749391137
+  },
+  {
+   "name": "move_160047_model_gain",
+   "kind": "move",
+   "controller": "model_gain",
+   "seed": 160047,
+   "tier_um": 160.0,
+   "long": true,
+   "success": false,
+   "ended": "event: split, scattered",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.43183064460754395,
+    "along_um": 698.3142700195312,
+    "across_um": 177.8663330078125,
+    "area_um2": 16598.060546875
+   },
+   "goal": {
+    "ratio_ln": 0.5024277833537234,
+    "along_um": 168.93335948859655,
+    "across_um": -103.80766045951684,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 3.0
+   },
+   "cost": 225.23863749391137
+  }
+ ],
+ "compared": {
+  "success.hand": {
+   "value": 0.07142857142857142,
+   "low": 0.0,
+   "high": 0.21428571428571427
+  },
+  "success.model": {
+   "value": 0.2857142857142857,
+   "low": 0.07142857142857142,
+   "high": 0.42857142857142855
+  },
+  "success.model_gain": {
+   "value": 0.2857142857142857,
+   "low": 0.07142857142857142,
+   "high": 0.42857142857142855
+  },
+  "cost.hand": {
+   "value": 174.27246406270893,
+   "low": 109.7304022587765,
+   "high": 247.28288957121563
+  },
+  "cost.model": {
+   "value": 170.27103945570934,
+   "low": 104.87449122181735,
+   "high": 243.21456578593114
+  },
+  "cost.model_gain": {
+   "value": 170.27103945570934,
+   "low": 104.87449122181735,
+   "high": 243.21456578593114
+  },
+  "success.model_gain_minus_hand": {
+   "value": 0.21428571428571427,
+   "low": 0.07142857142857142,
+   "high": 0.42857142857142855
+  },
+  "cost.model_gain_minus_model": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "success.model_minus_hand": {
+   "value": 0.21428571428571427,
+   "low": 0.07142857142857142,
+   "high": 0.42857142857142855
+  }
+ },
+ "cost_when_the_cluster_is_gone": 594.6852039899294,
+ "criteria": {
+  "able": {
+   "model_gain_minus_hand": {
+    "value": 0.21428571428571427,
+    "low": 0.07142857142857142,
+    "high": 0.42857142857142855
+   },
+   "passed": true
+  },
+  "gain": {
+   "model_gain_minus_model": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "passed": true
+  }
+ }
+}

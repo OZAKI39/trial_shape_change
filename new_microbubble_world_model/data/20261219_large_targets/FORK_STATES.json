@@ -1,0 +1,1193 @@
+{
+ "what": "大团靶子的起点和候选动作（planner/fork_states.py 的 targets 写的；README 第 49 节）",
+ "config": {
+  "purpose": "大团靶子用到的全部数（“改动清单（第二轮）：把模型和控制搬到 130 微米以上的大团”改动 2，README 第 49 节）：单独一个大团放在画面中间，先压实，再把分叉检验的 14 种声阱各试一遍。起点由 datagen/generate.py 的 target 造（一个靶子一条命令），起点和候选的清单由 planner/fork_states.py 的 targets 写，分叉由 generate forks 跑，比较由 planner/fork_test.py 做。",
+  "shape": {
+   "aspect": 0.5,
+   "use": "团长成什么样（starts.clump 的 aspect，压扁的方向竖着，同 planner/size.py 的扁团）：0.5 = 宽是厚的两倍、平躺着贴在通道顶下面的团。不用圆球：通道只有 150 微米高，12-13 的大小测试里 16000 个泡的圆球直径和厚度都是 122–125 微米，照此 160 微米以上的圆球比通道还厚，放不进去；同样泡数的扁团宽 145–155 微米、厚 74–81 微米。清单没有写团的形状，这是照通道的高度定的。"
+  },
+  "settle": {
+   "silent_steps": 1,
+   "press_steps": 2,
+   "press": "line_across",
+   "line_steps": 3,
+   "use": "先压实再分叉：静置 silent_steps 步（16 片全关），再压 press_steps 步，得到圆的起点；长的起点在这之后再用线形三对压 line_steps 步，声压为零的那条线顺着那一刻团的长轴。声阱的音调、强弱同 hold。press：压的那几步怎么压。清单原来定的是 point（点形三对）；探路时（编号 130007，1 万个泡，压实后 130 微米）它在第 2 步里把团一下甩出约 530 微米、甩到了通道的侧壁边上，在这个起点上试的 14 种声阱里，三对合成的点形（候选 9–13）每步甩 300–630 微米，线形的 8 种团都留在原地、三对的线形把面积压小两成多。所以改成 line_across：线形三对，每一步开始前看那一刻团的长轴，声压为零的那条线垂直于长轴，把长的方向压回去。这一处和清单不同，是探路以后照结果改的。press_steps：清单定的是 3 步；线形三对每压一步长轴就换到垂直的方向上去，探路时（编号 130015）三步以后的 ln(长 ÷ 宽) 是 0.34 → 0.17 → 0.25，面积 16525 → 11082 → 10285 → 9906 微米²，压实主要在头一步，所以取 2 步（两个垂直的方向各压一次，团比较圆）。"
+  },
+  "hold": {
+   "steps": 6,
+   "tone_Hz": 2500000.0,
+   "aim_offset_um": 40.0,
+   "use": "分叉的 14 种声阱，和 configs/fork_test.json 的 hold 完全一样（候选号、音调、强弱 1、不加扰动、搬运的对准点偏 40 微米）。"
+  },
+  "steps_after_fork": 12,
+  "steps_after_fork_use": "起点的运行在分叉那一步以后留几步的位置（动作表和旋钮表的长度 = 压实的几步 + 它）：分叉用其中的 hold.steps 步，闭环（configs/closed_loop.json）最多用 12 步。头一回探路的四个起点（130007、160007、130015、160015）造的时候只留了 hold.steps = 6 步。",
+  "tiers": {
+   "diameter_um": [
+    130.0,
+    160.0,
+    200.0
+   ],
+   "tolerance": 0.1,
+   "long_ratio_ln": 0.2,
+   "step_limit_s": 150.0,
+   "coarse_step_limit_s": 300.0,
+   "use": "大小三档：分叉那一刻相机看到的等效直径（2√(面积 ÷ π)），各允许 ± tolerance。每档 4 个起点，2 个圆的 2 个长的；长的起点 ln(长 ÷ 宽) 不到 long_ratio_ln 时换一个编号。编号 = 档 × 1000 + 7 + 8k，除以 8 余 7（归测试），和造样本的运行不重。探路以后照清单的规则定每一档怎么算：默认 16 个泡一个粒子；这一档每步超过 step_limit_s 秒、或者造起点超出机器的内存，就改用 coarse_start（64 个泡一个粒子）；64 个一组每步还超过 coarse_step_limit_s 秒、或者造起点超内存的档不做。"
+  },
+  "coarse_start": {
+   "bubbles_per_group": 64,
+   "group_cap_m": 1.2001e-05,
+   "group_scale_m": 1.2001e-05
+  },
+  "coarse_start_use": "64 个泡一个粒子时盖在配置的 start 一节上的三个数（同 configs/size_group_064.json；12-13 量过：2.75 MHz 下声力差 7 %，形变偏小约一成，低音调不可信）。",
+  "targets_use": "每个靶子：seed 运行的编号；diameter_um 它是哪一档；bubbles 泡数（探路先用 1 万、2 万个泡的扁团各造一个，量压实后的直径，按“直径 ∝ 泡数的几次方”定每一档的泡数）；long 是不是长的起点；role = probe 只是探路用的，probe_point 是头一回探路时照清单原来的做法（点形三对压实；配置里那时 settle.press 相当于 point）造的两个、留作记录（130007 被甩到了侧壁边上，160007 算到第 2 步太慢被停掉），probe_three_presses 是第二回探路（线形三对压 3 步）造的两个，rejected 是造出来不合格、没有进分叉的（160039：压实的头一步团被撕开，剩下最大的一块只有 115.7 微米、ln(长 ÷ 宽) 0.02，出了这一档的大小范围，也不够长），target 才进分叉；coarse_check 是和 130 微米那一档同样的编号、同样的泡、改成 64 个泡一个粒子的四个（造在另一个文件夹 data/20261219_large_targets_coarse_check，用来量粗分组偏多少）；start（可以不写）= 盖在配置的 start 一节上的数。清单只往后加，不改已经造过的那几行（target 命令按第几个取）。",
+  "targets": [
+   {
+    "seed": 130007,
+    "diameter_um": 130.0,
+    "bubbles": 10000,
+    "long": false,
+    "role": "probe_point"
+   },
+   {
+    "seed": 160007,
+    "diameter_um": 160.0,
+    "bubbles": 20000,
+    "long": false,
+    "role": "probe_point"
+   },
+   {
+    "seed": 130015,
+    "diameter_um": 130.0,
+    "bubbles": 12600,
+    "long": false,
+    "role": "probe_three_presses"
+   },
+   {
+    "seed": 160015,
+    "diameter_um": 160.0,
+    "bubbles": 23600,
+    "long": false,
+    "role": "probe_three_presses"
+   },
+   {
+    "seed": 130023,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": false,
+    "role": "target"
+   },
+   {
+    "seed": 130031,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": false,
+    "role": "target"
+   },
+   {
+    "seed": 130039,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": true,
+    "role": "target"
+   },
+   {
+    "seed": 130047,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": true,
+    "role": "target"
+   },
+   {
+    "seed": 130023,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": false,
+    "role": "coarse_check",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 130031,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": false,
+    "role": "coarse_check",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 130039,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": true,
+    "role": "coarse_check",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 130047,
+    "diameter_um": 130.0,
+    "bubbles": 18500,
+    "long": true,
+    "role": "coarse_check",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 160023,
+    "diameter_um": 160.0,
+    "bubbles": 40000,
+    "long": false,
+    "role": "target",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 160031,
+    "diameter_um": 160.0,
+    "bubbles": 40000,
+    "long": false,
+    "role": "target",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 160039,
+    "diameter_um": 160.0,
+    "bubbles": 40000,
+    "long": true,
+    "role": "rejected",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   },
+   {
+    "seed": 160047,
+    "diameter_um": 160.0,
+    "bubbles": 40000,
+    "long": true,
+    "role": "target",
+    "start": {
+     "bubbles_per_group": 64,
+     "group_cap_m": 1.2001e-05,
+     "group_scale_m": 1.2001e-05
+    }
+   }
+  ]
+ },
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0
+ },
+ "candidates": [
+  {
+   "trap": "line",
+   "pairs": 1,
+   "turn_deg": 0
+  },
+  {
+   "trap": "line",
+   "pairs": 1,
+   "turn_deg": 45
+  },
+  {
+   "trap": "line",
+   "pairs": 1,
+   "turn_deg": 90
+  },
+  {
+   "trap": "line",
+   "pairs": 1,
+   "turn_deg": 135
+  },
+  {
+   "trap": "point",
+   "pairs": 2
+  },
+  {
+   "trap": "line",
+   "pairs": 3,
+   "turn_deg": 0
+  },
+  {
+   "trap": "line",
+   "pairs": 3,
+   "turn_deg": 45
+  },
+  {
+   "trap": "line",
+   "pairs": 3,
+   "turn_deg": 90
+  },
+  {
+   "trap": "line",
+   "pairs": 3,
+   "turn_deg": 135
+  },
+  {
+   "trap": "point",
+   "pairs": 3
+  },
+  {
+   "trap": "point",
+   "pairs": 3,
+   "aim": "across +"
+  },
+  {
+   "trap": "point",
+   "pairs": 3,
+   "aim": "along +"
+  },
+  {
+   "trap": "point",
+   "pairs": 3,
+   "aim": "across -"
+  },
+  {
+   "trap": "point",
+   "pairs": 3,
+   "aim": "along -"
+  }
+ ],
+ "pair_axes": [
+  [
+   0.9807852804032304,
+   0.19509032201612872
+  ],
+  [
+   0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   0.19509032201612797,
+   0.9807852804032305
+  ],
+  [
+   -0.19509032201612872,
+   0.9807852804032304
+  ],
+  [
+   -0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   -0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   -0.9807852804032304,
+   0.19509032201612872
+  ]
+ ],
+ "check": {
+  "states": 7,
+  "long": 3,
+  "round": 4,
+  "by_tier": {
+   "130": [
+    [
+     130023,
+     131.6,
+     0.2,
+     1156
+    ],
+    [
+     130031,
+     123.9,
+     0.236,
+     1156
+    ],
+    [
+     130039,
+     135.4,
+     0.438,
+     1156
+    ],
+    [
+     130047,
+     125.7,
+     0.502,
+     1156
+    ]
+   ],
+   "160": [
+    [
+     160023,
+     175.4,
+     0.251,
+     625
+    ],
+    [
+     160031,
+     148.7,
+     0.304,
+     625
+    ],
+    [
+     160047,
+     180.2,
+     0.502,
+     625
+    ]
+   ],
+   "200": []
+  },
+  "outside_the_size_range": [
+   160047
+  ],
+  "made_long_but_not_long": [],
+  "forks": 98
+ },
+ "states": [
+  {
+   "state": 0,
+   "seed": 130023,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets/prefix/run_130023",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.19988405146928317,
+   "angle_deg": 101.24117505292219,
+   "area_um2": 13605.016550872017,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 131.61476011202785,
+   "bubbles": 18500,
+   "particles": 1156,
+   "wall_strength": 0.621782988787474,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 1,
+   "seed": 130031,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets/prefix/run_130031",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.2363128279973266,
+   "angle_deg": 170.6412300764689,
+   "area_um2": 12060.024691387553,
+   "zero_pair": 0,
+   "tier_um": 130.0,
+   "diameter_um": 123.91650554932991,
+   "bubbles": 18500,
+   "particles": 1156,
+   "wall_strength": 1.3023968358890843,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 2,
+   "seed": 130039,
+   "step": 6,
+   "run_folder": "data/20261219_large_targets/prefix/run_130039",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.43759912359296016,
+   "angle_deg": 168.92574996656958,
+   "area_um2": 14389.63006382589,
+   "zero_pair": 0,
+   "tier_um": 130.0,
+   "diameter_um": 135.35673618765003,
+   "bubbles": 18500,
+   "particles": 1156,
+   "wall_strength": 0.6505679967653856,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 3,
+   "seed": 130047,
+   "step": 6,
+   "run_folder": "data/20261219_large_targets/prefix/run_130047",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5022572875088107,
+   "angle_deg": 77.90854412112422,
+   "area_um2": 12408.405208722284,
+   "zero_pair": 4,
+   "tier_um": 130.0,
+   "diameter_um": 125.69356466757948,
+   "bubbles": 18500,
+   "particles": 1156,
+   "wall_strength": 0.3525808394762607,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 4,
+   "seed": 160023,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets/prefix/run_160023",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.25065540524592567,
+   "angle_deg": 148.89022768805663,
+   "area_um2": 24171.549111424585,
+   "zero_pair": 1,
+   "tier_um": 160.0,
+   "diameter_um": 175.4313888281509,
+   "bubbles": 40000,
+   "particles": 625,
+   "wall_strength": 0.1931027842427384,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 5,
+   "seed": 160031,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets/prefix/run_160031",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.3040086234263304,
+   "angle_deg": 73.82228407444121,
+   "area_um2": 17364.496742284213,
+   "zero_pair": 4,
+   "tier_um": 160.0,
+   "diameter_um": 148.69150589963493,
+   "bubbles": 40000,
+   "particles": 625,
+   "wall_strength": 0.733263757062045,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 6,
+   "seed": 160047,
+   "step": 6,
+   "run_folder": "data/20261219_large_targets/prefix/run_160047",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5024277833537234,
+   "angle_deg": 10.466243729520471,
+   "area_um2": 25492.36568149366,
+   "zero_pair": 7,
+   "tier_um": 160.0,
+   "diameter_um": 180.16072844692673,
+   "bubbles": 40000,
+   "particles": 625,
+   "wall_strength": 0.5764594273146287,
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 7,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  }
+ ]
+}
