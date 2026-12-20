@@ -5,6 +5,8 @@
 
 用法（在本工程根目录，用带 PyTorch 的环境；PYTHONPATH 同画图的程序）：
     python -m worldmodel.planner.transport score MOVES_JSON STATES_JSON DATA_DIR OUT_DIR [MODEL_DIR ...]
+    python -m worldmodel.planner.transport first_step OUT_JSON DATA_DIR NAME=MODEL_DIR,MODEL_DIR,…[@SHAPE_NET_CONFIG] [NAME=…]
+        几组模型在一批分叉的第 1 步上并排比（README 第 51 节）：见最后一段
 MOVES_JSON = configs/transport_forks.json（判据的数在它的 criteria）；STATES_JSON = planner/fork_states.py moves 写的清单；DATA_DIR = 分叉的
 那一批（generate forks 算的 runs/，和 collect、retake 写的 dataset_main_clump.npz）。写 OUT_DIR/TRANSPORT.json（每种做法的数、判据、
 胜出的做法）和 OUT_DIR/TRANSPORT.npz（每个起点 × 每种做法 × 每一步的数，画图用）。给了 MODEL_DIR（一个种子一个文件夹）时另算
@@ -24,6 +26,13 @@ MOVES_JSON = configs/transport_forks.json（判据的数在它的 criteria）；
     B0（指令是 0 的那一种）另算 holds_still。胜出的做法 winner：usable 的里面每步净位移最大的；和它相差不到 close_share 的取形状变化小的。
 model_first_step（给了模型才有）：每种做法在每个起点的第 1 步，模型（几个种子平均）答的位移和真实位移的夹角余弦、长度之比；每种做法各取
     中位数。清单定的规则：胜出的做法余弦的中位数不低于 0.8、长度之比的中位数在 0.5 到 2 之间，闭环里就照常用模型给它打分。
+
+first_step（2026-12-20，README 第 51 节）：DATA_DIR 里每个分叉的第 1 步（分叉那一步、clump = 0 的那条样本，一步以后团还在的），每组模型
+    （NAME；几个种子平均）答的位移和真实的位移比。@SHAPE_NET_CONFIG 给了时，这组模型训练时见过的分叉（配置的 data.fork_training 点到的
+    起点和候选）不拿来比；只在每一组都没见过的分叉上比，各组用的是同一批分叉。按声阱的类别（CLASSES）各报：forks 几个分叉，
+    true_um、said_um 真实的、模型说的位移长度的中位数，cosine 夹角余弦的中位数，length_ratio 长度之比（说的 ÷ 真实的）的中位数；
+    另把真实位移超过 FLUNG_UM 的分叉（被甩的）单列：flung_forks、flung_said_um（模型说的长度的中位数）、
+    flung_said_at_least_half（模型说的长度不少于 FLUNG_UM 的一半的占几成）。
 """
 
 import json
@@ -44,6 +53,9 @@ from .fork_test import step_flags
 HERE = Path(__file__).resolve().parents[2]
 EVENTS = ("split", "bubbles", "scattered")
 COSINE_MIN, LENGTH_RATIO = 0.8, (0.5, 2.0)                    # 清单定的：模型的位移照常用的条件
+FLUNG_UM = 100.0                                              # first_step：真实的第 1 步位移超过它算被甩
+CLASSES = (("line trap, centred", (0, 1, 2, 3, 5, 6, 7, 8)), ("point trap, two pairs", (4,)), ("point trap, three pairs", (9,)),
+           ("point trap, three pairs, aimed off-centre", (10, 11, 12, 13)), ("transport with line traps", (23, 24, 25, 26)))   # 候选号分的几类
 
 
 def ratio_of(numbers):
@@ -202,5 +214,48 @@ def score(moves_json, states_json, data_dir, out_dir, *model_dirs):
         print({code: (made["model_first_step"][code]["cosine_median"], made["model_first_step"][code]["length_ratio_median"]) for code in record})
 
 
+def first_step(out_json, data_dir, *named):
+    """几组模型在一批分叉的第 1 步上并排比（见本文件开头）。"""
+    raw = dict(np.load(Path(data_dir) / "dataset_main_clump.npz"))
+    forked = np.flatnonzero((raw["fork_state"] >= 0) & (raw["clump"] == 0))
+    opening = {}                                                  # 分叉的编号 → 它第 1 步的那条样本
+    for row in forked:
+        ident = int(raw["seed"][row])
+        if ident not in opening or raw["step"][row] < raw["step"][opening[ident]]:
+            opening[ident] = int(row)
+    rows = np.array(sorted(opening.values()))
+    rows = rows[step_flags(raw, 1.0)["still_there"][rows]]
+    origin, candidate = raw["seed"][rows] % FORK_STRIDE, raw["fork_candidate"][rows]
+    sets, unseen = {}, np.ones(len(rows), bool)
+    for word in named:
+        name, rest = word.split("=")
+        folders, _, config = rest.partition("@")
+        sets[name] = folders.split(",")
+        if config:
+            seen = json.loads(Path(config).read_text())["data"]["fork_training"]
+            unseen &= ~(np.isin(origin, seen["seeds"]) & np.isin(candidate, seen["candidates"]))
+    rows, origin, candidate = rows[unseen], origin[unseen], candidate[unseen]
+    true = raw["after"][rows, 0, :2] - raw["before"][rows, 0, :2]
+    true_um = np.hypot(*true.T)
+    median = lambda values: None if not len(values) else float(np.median(values))
+    made = dict(what="几组模型说的第 1 步位移和真实的比（planner/transport.py 的 first_step；README 第 51 节）", data_dir=str(data_dir), flung_um=FLUNG_UM,
+                forks=len(rows), start_states=len(np.unique(origin)), models={})
+    for name, folders in sets.items():
+        said, good = model_moves(folders, data_dir, rows)
+        said_um = np.hypot(*said.T)
+        table = {}
+        for label, numbers in CLASSES:
+            mine = np.isin(candidate, numbers) & good
+            thrown = mine & (true_um > FLUNG_UM)
+            table[label] = dict(forks=int(mine.sum()), true_um=median(true_um[mine]), said_um=median(said_um[mine]),
+                                cosine=median(((said * true).sum(1) / (said_um * true_um))[mine]), length_ratio=median((said_um / true_um)[mine]),
+                                flung_forks=int(thrown.sum()), flung_said_um=median(said_um[thrown]),
+                                flung_said_at_least_half=float((said_um[thrown] >= FLUNG_UM / 2).mean()) if thrown.any() else None)
+        made["models"][name] = dict(model_dirs=folders, classes=table)
+        print(name, {label: (one["forks"], one["cosine"], one["length_ratio"], one["flung_forks"], one["flung_said_um"]) for label, one in table.items()})
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+
+
 if __name__ == "__main__":
-    dict(score=score)[sys.argv[1]](*sys.argv[2:])
+    dict(score=score, first_step=first_step)[sys.argv[1]](*sys.argv[2:])

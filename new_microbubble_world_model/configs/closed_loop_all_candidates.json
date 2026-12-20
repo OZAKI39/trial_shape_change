@@ -1,0 +1,113 @@
+{
+ "purpose": "README 第 51 节的闭环检验用到的全部数（planner/closed_loop.py）：第 50 节是用清单把会甩团的点形声阱挡在外面的；这里把全部候选都放开（14 种声阱、搬运的四个候选、全关），起点换成 4 个训练里没见过的 130 微米大团（data/20261220_large_test_starts），看模型自己还挑不挑会甩团的点形声阱。控制器用的模型：现在的默认模型（models/20261219_fork_trained/all_forks）。两份配置（closed_loop_all_candidates.json、closed_loop_all_candidates_new_actions.json）只差用哪个模型。",
+ "model_dirs": [
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+ ],
+ "model_dirs_use": "控制器用的模型的三个种子：现在的默认模型（models/20261219_fork_trained/all_forks）。",
+ "tiers_um": [
+  130.0
+ ],
+ "tiers_um_use": "起点用新造的 4 个 130 微米大团（130055、130063 圆的，130071、130079 长的；64 个泡一个粒子），它们的分叉没有进过任何模型的训练。",
+ "candidates": {
+  "line": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   23,
+   24,
+   25,
+   26
+  ],
+  "point": [
+   4,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "move": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "use": "全部候选都能挑：0–13 是第 48 节的 14 种声阱（4、9、10–13 是点形的），23–26 是搬运的四个候选（configs/closed_loop_no_swirl.json 的 transport），另有“全关”。line、point：幅度系数里各算哪几个候选；move：手工规则搬运用的四个候选。"
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "move_by_measurement_um": null,
+  "use": "搬运的动作 = 改动 2 的分叉里胜出的 B40（figures/20261220_no_swirl_transport/transport_forks/TRANSPORT.json 的 winner）：先开一步线形三对，零线垂直于搬运方向、放在团心前方 ahead_um；再开一步垂直的线形三对，零线过团心。一个动作两步，控制器挑了它就连着走两步再重新挑。分叉只试了沿通道的正方向，另外三个方向照对称用。用哪一对喇叭：planner/pairs.py 的 channel_pairs 给的两对，按这条任务里已经做过几次搬运的动作轮流用。move_by_measurement_um 不给：B40 的第 1 步，模型说的位移和真实的比，4 个起点上夹角余弦的中位数 0.95（清单的界线 0.8）、长度之比的中位数 1.05（界线 0.5–2），所以位移照常问模型；模型只对两步里的头一步打分。"
+ },
+ "flung_um": 100.0,
+ "flung_use": "任何一步里相机看到的团心挪动超过它（微米），这条任务结束，记为被甩（和改动 2 的界线相同）。",
+ "cost": {
+  "position_um": 40.0,
+  "ratio_ln": 0.1,
+  "use": "代价 = (位置差 ÷ position_um)² + (ln(长 ÷ 宽) 之差 ÷ ratio_ln)²。两个除数分别是搬运一步的距离和一档的界线，是定的起点，没有调过。"
+ },
+ "gain": {
+  "start": 1.0,
+  "mix": 0.5,
+  "min": 0.3,
+  "max": 3.0,
+  "shape_min_ln": 0.03,
+  "move_min_um": 5.0,
+  "use": "幅度系数：线形声阱的形状变化、点形声阱的形状变化、位移各一个，每条任务开始时是 start。每走完一步，模型说的变化够大时（形状 shape_min_ln 以上，位移 move_min_um 以上）更新为 (1 − mix) × 原来的 + mix ×（看到的 ÷ 模型说的），限制在 min 到 max 之间。都是清单定的起点，没有调过。"
+ },
+ "tasks": {
+  "shape": {
+   "round_change_ln": 0.4,
+   "long_change_ln": -0.3,
+   "tolerance_ln": 0.1,
+   "steps": 10
+  },
+  "move": {
+   "along_um": 150.0,
+   "tolerance_um": 20.0,
+   "shape_tolerance_ln": 0.15,
+   "steps": 12
+  },
+  "use": "shape：变到指定的形状。圆的起点目标是 ln(长 ÷ 宽) 比起点大 round_change_ln，长的起点是比起点加 long_change_ln（负的 = 变圆）；位置不要求；steps 步以内进到目标 ± tolerance_ln 算成功。move：沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln；steps 步以内位置进到 ± tolerance_um 并且形状合格算成功。任何一步出事（新定义）或者团出了画面，这条任务就结束，算不成功。"
+ },
+ "hand": {
+  "strong_gap_ln": 0.25,
+  "longer": [
+   5,
+   0
+  ],
+  "rounder": [
+   7,
+   2
+  ],
+  "use": "手工规则（清单这一轮改的）。变圆：差得多（strong_gap_ln 以上）用候选 7（线形三对，零线垂直于长轴），差得少用候选 2（线形一对，零线垂直于长轴）；上一轮用的是点形三对和点形两对。变长照旧：候选 5 和候选 0。过头了就用反方向弱的那一种。搬运：没到位时用朝目标的那个搬运候选，到位以后照形状的规则修形状。"
+ },
+ "unseen_max": 0.1,
+ "controllers": [
+  "hand",
+  "model",
+  "model_gain"
+ ],
+ "controllers_use": "hand 手工规则；model 模型挑、不带幅度系数；model_gain 模型挑、带幅度系数。模型对每个候选只往前推一步。",
+ "criteria": {
+  "move_successes_min": 2,
+  "thrown_max": 2,
+  "use": "照第 50 节的两条算（collect）：搬运最好的控制器成功不少于 move_successes_min 条；12 条搬运任务里因为出事、被甩或者团被甩到尽头而结束的不超过 thrown_max 条。这一轮看的是另一条（README 第 51 节先定的）：两种带模型的控制器的 8 条搬运任务里这样结束的条数，新模型不超过 2 条。手工规则不用点形声阱，只是并排放着。"
+ },
+ "bootstraps": 2000
+}

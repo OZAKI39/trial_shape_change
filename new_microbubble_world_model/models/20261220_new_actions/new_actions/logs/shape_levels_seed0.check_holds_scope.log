@@ -1,0 +1,186 @@
+{
+ "data_dir": "/workspace/new_microbubble_world_model/data/20261218_check_runs_with_512",
+ "scope": {
+  "largest_fraction_min": 0.5
+ },
+ "min_steps": 4,
+ "holds": 169,
+ "runs": 99,
+ "without_an_answer": 0,
+ "steps_per_hold": {
+  "least": 4,
+  "most": 12
+ },
+ "all_holds": {
+  "truly_longer": 0.6153846153846154,
+  "no_change_error_ln": 0.1648712158203125
+ },
+ "bootstraps": 300,
+ "rank_correlation": {
+  "value": 0.8407264681020339,
+  "low": 0.7754117541143183,
+  "high": 0.8942407399705544
+ },
+ "error_ln": {
+  "value": 0.08268213272094727,
+  "low": 0.06276233792304993,
+  "high": 0.10581617057323456
+ },
+ "no_change_error_ln": {
+  "value": 0.1648712158203125,
+  "low": 0.12336230278015137,
+  "high": 0.19926044344902039
+ },
+ "same_side": {
+  "value": 0.834319526627219,
+  "low": 0.7796885518903023,
+  "high": 0.8875307629204265
+ },
+ "truly_longer": {
+  "value": 0.6153846153846154,
+  "low": 0.5363425925925926,
+  "high": 0.6891647739004749
+ },
+ "says_longer": {
+  "value": 0.6745562130177515,
+  "low": 0.6084214927109463,
+  "high": 0.7399614381091243
+ },
+ "end_position_error_um": {
+  "value": 10.326654607411612,
+  "low": 8.123966906119922,
+  "high": 11.884957926154014
+ },
+ "by_kind": {
+  "line": {
+   "holds": 57,
+   "with_an_answer": 57,
+   "true_change_ln_median": 0.16252732276916504,
+   "model_change_ln_median": 0.11411094665527344
+  },
+  "cross": {
+   "holds": 56,
+   "with_an_answer": 56,
+   "true_change_ln_median": 0.15756452083587646,
+   "model_change_ln_median": 0.19264507293701172
+  },
+  "point": {
+   "holds": 56,
+   "with_an_answer": 56,
+   "true_change_ln_median": -0.024059772491455078,
+   "model_change_ln_median": -0.014669656753540039
+  }
+ },
+ "levels": {
+  "edges": [
+   0.1,
+   0.4
+  ],
+  "holds_by_level": {
+   "train": [
+    27,
+    61,
+    118,
+    77,
+    46
+   ],
+   "validation": [
+    13,
+    24,
+    38,
+    28,
+    28
+   ],
+   "test": [
+    8,
+    29,
+    64,
+    41,
+    27
+   ]
+  },
+  "base_probabilities": [
+   0.08206686930091185,
+   0.18541033434650456,
+   0.3586626139817629,
+   0.23404255319148937,
+   0.1398176291793313
+  ],
+  "level_accuracy": {
+   "value": 0.6863905325443787,
+   "low": 0.615800237988993,
+   "high": 0.7564205023434684
+  },
+  "level_difference": {
+   "value": 0.33136094674556216,
+   "low": 0.2529845626072041,
+   "high": 0.4042701863354037
+  },
+  "reversed": {
+   "value": 0.005917159763313609,
+   "low": 0.0,
+   "high": 0.01868049119555141
+  },
+  "unchanged_accuracy": {
+   "value": 0.378698224852071,
+   "low": 0.3112238285144566,
+   "high": 0.4505987292277613
+  },
+  "unchanged_difference": {
+   "value": 0.8284023668639053,
+   "low": 0.7158932776707344,
+   "high": 0.9380907553984476
+  },
+  "probabilities": {
+   "copies": 100,
+   "draw_seed": 100,
+   "holds_counted": 169,
+   "log_loss": {
+    "value": 0.8425868335462653,
+    "low": 0.7207243347594187,
+    "high": 0.9743123331944372
+   },
+   "base_log_loss": {
+    "value": 1.4624767273566748,
+    "low": 1.3999160514929105,
+    "high": 1.5277381476184058
+   },
+   "log_loss_minus_base": {
+    "value": -0.6198898938104095,
+    "low": -0.7760435554141435,
+    "high": -0.4587806696015569
+   },
+   "brier": {
+    "value": 0.121915596872811,
+    "low": 0.08627179823330676,
+    "high": 0.15577021852777237
+   },
+   "base_brier": {
+    "value": 0.24128040162842845,
+    "low": 0.2230054456301237,
+    "high": 0.2576026428494808
+   },
+   "brier_minus_base": {
+    "value": -0.11936480475561745,
+    "low": -0.15667613394645324,
+    "high": -0.08192302685637563
+   },
+   "most_likely_accuracy": {
+    "value": 0.7041420118343196,
+    "low": 0.6340626494500239,
+    "high": 0.776860038999462
+   },
+   "unchanged_accuracy": {
+    "value": 0.378698224852071,
+    "low": 0.3112238285144566,
+    "high": 0.4505987292277613
+   }
+  },
+  "validation": {
+   "holds": 131,
+   "with_an_answer": 131,
+   "draw_seed": 200,
+   "holds_counted": 131
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "purpose": "把搬运的动作在更多的起点上各试一遍、当训练数据用到的全部数（README 第 51 节；用户 12-20 同意的第 50 节的下一步）。第 50 节胜出的搬运做法 B40（一步把线形三对的零线放在团心前方 40 微米、一步开垂直的线形三对，轮流）只在 130 微米一档的 4 个起点上、沿通道的正方向试过。这里把它的四个方向在第 48 节分叉检验的 96 个起点、已有的大团起点、和新造的 4 个只用来检验的大团起点上各走 6 步。清单由 planner/fork_states.py 的 moves 写，分叉由 datagen/generate.py 的 forks 跑。",
+ "targets_json": "configs/large_targets.json",
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0,
+  "use": "每个方向走 steps 步（三个两步的搬运动作），音调固定，同第 48–50 节。"
+ },
+ "starts": {
+  "earlier": {
+   "states_json": "data/20261219_fork_test/FORK_STATES.json"
+  },
+  "large_130": {
+   "data_dir": "data/20261219_large_targets_coarse_check",
+   "role": "coarse_check",
+   "tier_um": 130.0
+  },
+  "large_160": {
+   "data_dir": "data/20261219_large_targets",
+   "role": "target",
+   "tier_um": 160.0
+  },
+  "test_130": {
+   "data_dir": "data/20261220_large_test_starts",
+   "role": "test_start"
+  },
+  "use": "四套起点。earlier = 第 48 节分叉检验的 96 个起点（28–127 微米，16 个泡一个粒子；它们的存档 12-19 删了，generate forks 会先把分叉那一步之前重算出来，放在这一批自己的 prefix/ 里）。large_130、large_160 = 第 49 节造好、留着存档的大团靶子：130 微米一档 64 个泡一个粒子的 4 个，160 微米一档的 3 个。130 微米一档 16 个泡一个粒子的那 4 个不做：它们和 64 个一组的 4 个是同样的编号（同一个团换了分组），分叉的编号相同，汇总进同一份训练数据时只能要一套。test_130 = 新造的 4 个 130 微米起点（configs/large_targets.json 里 role = test_start 的），它们的分叉不进训练。"
+ },
+ "protocols": [
+  {
+   "code": "across +",
+   "number": 23,
+   "direction": 0,
+   "commanded_um": 120.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 40.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along +",
+   "number": 24,
+   "direction": 1,
+   "commanded_um": 120.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 40.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across -",
+   "number": 25,
+   "direction": 2,
+   "commanded_um": 120.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 40.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along -",
+   "number": 26,
+   "direction": 3,
+   "commanded_um": 120.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 40.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  }
+ ],
+ "protocols_use": "搬运的四个方向，候选号 23–26，和闭环里搬运的四个候选（configs/closed_loop_no_swirl.json 的 transport）是同一种动作、同样的编号：横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向。每个方向 6 步 = 三个两步的动作；零线垂直于搬运方向的那条线形声阱用 planner/pairs.py 的 channel_pairs 给的两对轮流。沿竖通道正方向的那一个（24）和第 50 节的 B40（候选 19）是同一串动作。"
+}

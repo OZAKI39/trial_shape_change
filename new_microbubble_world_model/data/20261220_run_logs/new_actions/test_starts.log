@@ -1,0 +1,17 @@
+TEST_STARTS_START 2026-12-20T13:08:34Z
+TARGETS made 4 2026-12-20T13:31:43Z
+{"states": 4, "long": 2, "round": 2, "by_tier": {"130": [[130055, 138.2, 0.196, 289], [130063, 137.0, 0.26, 289], [130071, 130.3, 0.551, 289], [130079, 129.4, 0.535, 289]], "160": [], "200": []}, "outside_the_size_range": [], "made_long_but_not_long": [], "forks": 56}
+{"states": 4, "start_set": "test_130", "seeds": [130055, 130063, 130071, 130079], "protocols": ["across +", "along +", "across -", "along -"], "forks": 16, "pairs_for_the_trough_across_the_channel": [3, 4], "pairs_for_the_trough_along_the_channel": [0, 7]}
+FORKS finished 72 errors 0 2026-12-20T13:52:55Z
+DATASET exit 0 2026-12-20T13:52:56Z
+BATCH_START data/20261220_new_action_forks_large_130 large_130 2026-12-20T13:52:56Z
+{"states": 4, "start_set": "large_130", "seeds": [130023, 130031, 130039, 130047], "protocols": ["across +", "along +", "across -", "along -"], "forks": 16, "pairs_for_the_trough_across_the_channel": [3, 4], "pairs_for_the_trough_along_the_channel": [0, 7]}
+FORKS exit 0 finished 16 errors 0 2026-12-20T13:57:37Z
+DATASET exit 0 2026-12-20T13:57:37Z
+BATCH_DONE data/20261220_new_action_forks_large_130 2026-12-20T13:57:37Z
+BATCH_START data/20261220_new_action_forks_large_160 large_160 2026-12-20T13:57:37Z
+{"states": 3, "start_set": "large_160", "seeds": [160023, 160031, 160047], "protocols": ["across +", "along +", "across -", "along -"], "forks": 12, "pairs_for_the_trough_across_the_channel": [3, 4], "pairs_for_the_trough_along_the_channel": [0, 7]}
+FORKS exit 0 finished 12 errors 0 2026-12-20T14:09:23Z
+DATASET exit 0 2026-12-20T14:09:24Z
+BATCH_DONE data/20261220_new_action_forks_large_160 2026-12-20T14:09:24Z
+TEST_STARTS_DONE 2026-12-20T14:09:24Z

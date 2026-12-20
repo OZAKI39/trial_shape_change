@@ -190,6 +190,55 @@
     "group_cap_m": 1.2001e-05,
     "group_scale_m": 1.2001e-05
    }
+  },
+  {
+   "seed": 130055,
+   "diameter_um": 130.0,
+   "bubbles": 18500,
+   "long": false,
+   "role": "test_start",
+   "start": {
+    "bubbles_per_group": 64,
+    "group_cap_m": 1.2001e-05,
+    "group_scale_m": 1.2001e-05
+   }
+  },
+  {
+   "seed": 130063,
+   "diameter_um": 130.0,
+   "bubbles": 18500,
+   "long": false,
+   "role": "test_start",
+   "start": {
+    "bubbles_per_group": 64,
+    "group_cap_m": 1.2001e-05,
+    "group_scale_m": 1.2001e-05
+   }
+  },
+  {
+   "seed": 130071,
+   "diameter_um": 130.0,
+   "bubbles": 18500,
+   "long": true,
+   "role": "test_start",
+   "start": {
+    "bubbles_per_group": 64,
+    "group_cap_m": 1.2001e-05,
+    "group_scale_m": 1.2001e-05
+   }
+  },
+  {
+   "seed": 130079,
+   "diameter_um": 130.0,
+   "bubbles": 18500,
+   "long": true,
+   "role": "test_start",
+   "start": {
+    "bubbles_per_group": 64,
+    "group_cap_m": 1.2001e-05,
+    "group_scale_m": 1.2001e-05
+   }
   }
- ]
+ ],
+ "test_start_use": "role = test_start 的四个（130055、130063 圆的，130071、130079 长的；64 个泡一个粒子，泡数和造法同 130 微米一档别的起点）是 2026-12-20 加的：它们的分叉不进训练，专门用来检验加了新动作的数据重训的模型在没见过的大团上学没学会（README 第 51 节）。编号照这一档的规则往后排。"
 }

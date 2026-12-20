@@ -1,0 +1,127 @@
+{
+ "what": "几组模型说的第 1 步位移和真实的比（planner/transport.py 的 first_step；README 第 51 节）",
+ "data_dir": "data/20261220_new_action_forks",
+ "flung_um": 100.0,
+ "forks": 104,
+ "start_states": 26,
+ "models": {
+  "default": {
+   "model_dirs": [
+    "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+    "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+    "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+   ],
+   "classes": {
+    "line trap, centred": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, two pairs": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, three pairs": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, three pairs, aimed off-centre": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "transport with line traps": {
+     "forks": 104,
+     "true_um": 36.894432067871094,
+     "said_um": 34.736934661865234,
+     "cosine": 0.9910992383956909,
+     "length_ratio": 1.0021766424179077,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    }
+   }
+  },
+  "new_actions": {
+   "model_dirs": [
+    "models/20261220_new_actions/new_actions/field_no_plates_shape_levels_seed0",
+    "models/20261220_new_actions/new_actions/field_no_plates_shape_levels_seed1",
+    "models/20261220_new_actions/new_actions/field_no_plates_shape_levels_seed2"
+   ],
+   "classes": {
+    "line trap, centred": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, two pairs": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, three pairs": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "point trap, three pairs, aimed off-centre": {
+     "forks": 0,
+     "true_um": null,
+     "said_um": null,
+     "cosine": null,
+     "length_ratio": null,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    },
+    "transport with line traps": {
+     "forks": 104,
+     "true_um": 36.894432067871094,
+     "said_um": 34.736934661865234,
+     "cosine": 0.9910992383956909,
+     "length_ratio": 1.0021766424179077,
+     "flung_forks": 0,
+     "flung_said_um": null,
+     "flung_said_at_least_half": null
+    }
+   }
+  }
+ }
+}

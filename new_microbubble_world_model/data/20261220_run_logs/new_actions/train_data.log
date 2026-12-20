@@ -1,0 +1,14 @@
+TRAIN_DATA_START 2026-12-20T14:33:24Z
+LINKED data/20261218_train_runs_with_512 total 896
+LINKED data/20261219_fork_test total 2264
+LINKED data/20261219_large_targets_both_tiers total 2362
+LINKED data/20261220_transport_forks total 2394
+LINKED data/20261220_new_action_forks total 2778
+LINKED data/20261220_new_action_forks_large_130 total 2794
+LINKED data/20261220_new_action_forks_large_160 total 2806
+COLLECT exit 0 2026-12-20T14:34:03Z
+RETAKE exit 0 2026-12-20T14:34:15Z
+dataset.npz rows 26684 plain rows in the new file 26684 fork rows 11442 columns 55 different []
+dataset_main_clump.npz rows 103204 plain rows in the new file 103204 fork rows 42704 columns 57 different []
+SAME_OLD_ROWS exit 0 2026-12-20T14:34:16Z
+TRAIN_DATA_DONE 2026-12-20T14:34:16Z

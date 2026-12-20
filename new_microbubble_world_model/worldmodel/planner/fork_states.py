@@ -12,6 +12,10 @@
         不带漩涡的搬运声阱的清单（“改动清单（第三轮）”改动 2；仿真器的环境）：MOVES_JSON = configs/transport_forks.json，START_SET = 它的
         starts 里用哪一套起点（coarse、fine）；CODE：只列这几种做法（不写 = 全部）。起点的各项同 targets；candidates 里每种做法一项
         （move_steps），candidate_numbers、prefix_dir 两项交给 generate forks（候选号接在已有的后面；起点的存档在上一轮的文件夹里）。
+        MOVES_JSON 也可以是 configs/new_action_forks.json（2026-12-20 起，把搬运的动作在更多的起点上各试一遍当训练数据，README 第 51 节）：
+        一套起点可以是 data_dir + role（大团靶子，另可以用 tier_um 只取一档），也可以是 states_json（别的清单里现成的起点，比如第 48 节
+        分叉检验的 96 个；这时存档由 generate forks 重算到这一批自己的 prefix/ 里，清单里不写 prefix_dir）；做法可以写 direction
+        （搬运的方向：0 横跨通道的正方向、1 沿竖通道的正方向、2 横跨的反方向、3 沿竖通道的反方向；不写 = 1）。
 CONFIG_JSON = configs/fork_test.json（规则和数都在它的 states、hold 两节，每个数的来历也写在那里）。
 OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 fork）和 planner/fork_test.py：
     hold        steps（每个候选保持几步）、tone_Hz（音调）
@@ -142,14 +146,16 @@ def move_steps(protocol, axes, zero_pair, steps):
     """一种搬运的做法（configs/transport_forks.json 的 protocols 里的一项）在一个起点上的候选。whole_hold 的做法：交给 designed.clean_hold 的
     几个数（整段一种声阱；点形的头一对用 zero_pair，同 candidates）。cycle 的做法：“逐步的一串”，steps 项，每项是一步的那几个数；
     横沟第 1、3、5 次开用 pairs.channel_pairs 给的头一对、第 2、4、6 次用另一对，纵沟用和它前一步的横沟垂直的那一对。
-    对准点都朝搬运方向（沿竖通道的正方向）偏。"""
+    对准点都朝搬运方向偏：protocol 的 direction（0 横跨通道的正方向、1 沿竖通道的正方向、2 横跨的反方向、3 沿竖通道的反方向；
+    不写 = 1）。横着搬时“横沟”“纵沟”跟着转过去：line_across_channel 一律是零线垂直于搬运方向的那条线形声阱。"""
     line, point = designed.KINDS.index("line"), designed.KINDS.index("point")
-    ahead = np.pi / 2                                             # 沿竖通道的正方向（designed.command 的 aim_direction_rad）
+    direction = protocol.get("direction", 1)
+    ahead = direction * np.pi / 2                                 # designed.command 的 aim_direction_rad：0 = 横跨通道的正方向，π/2 = 沿竖通道的正方向
     if "whole_hold" in protocol:
         one = protocol["whole_hold"]
         return dict(trap_kind=point, trap_fan=int(one["pairs"] == 3), trap_pair=zero_pair, aim_offset_um=one["ahead_um"], aim_direction_rad=ahead,
                     level=one["level"])
-    across, half = pairs.channel_pairs(axes, True), len(axes)
+    across, half = pairs.channel_pairs(axes, direction % 2 == 1), len(axes)   # 零线垂直于搬运方向的线形声阱用哪两对
     made, opened = [], 0                                          # opened：横沟已经开过几次
     for k in range(steps):
         one = protocol["cycle"][k % len(protocol["cycle"])]
@@ -169,9 +175,15 @@ def moves(moves_json, start_set, out_json, *codes):
     chosen, hold = cfg["starts"][start_set], cfg["hold"]
     protocols = [one for one in cfg["protocols"] if not codes or one["code"] in codes]
     states, axes = [], None
-    for one in listed["targets"]:
+    if "states_json" in chosen:                                   # 别的清单里现成的起点：各项照抄，只换候选
+        earlier = json.loads((HERE / chosen["states_json"]).read_text())
+        axes = np.array(earlier["pair_axes"])
+        states = [dict({key: value for key, value in one.items() if key != "candidates"},
+                       candidates=[move_steps(protocol, axes, one["zero_pair"], hold["steps"]) for protocol in protocols]) for one in earlier["states"]]
+    tier = chosen.get("tier_um", cfg.get("tier_um"))              # 只取这一档；不写 = 这一类靶子全要
+    for one in listed["targets"] if "states_json" not in chosen else []:
         folder = Path(chosen["data_dir"]) / "prefix" / f"run_{one['seed']:06d}"
-        if one["role"] != chosen["role"] or one["diameter_um"] != cfg["tier_um"] or not (folder / "PREFIX.json").is_file():
+        if one["role"] != chosen["role"] or (tier is not None and one["diameter_um"] != tier) or not (folder / "PREFIX.json").is_file():
             continue
         note = json.loads((folder / "PREFIX.json").read_text())
         if axes is None:
@@ -189,7 +201,7 @@ def moves(moves_json, start_set, out_json, *codes):
                  pairs_for_the_trough_along_the_channel=pairs.channel_pairs(axes, False))
     made = dict(what="不带漩涡的搬运声阱的起点和候选（planner/fork_states.py 的 moves 写的；README 第 50 节）", config=cfg,
                 hold=dict(steps=hold["steps"], tone_Hz=hold["tone_Hz"]), candidate_numbers=[one["number"] for one in protocols],
-                prefix_dir=str(Path(chosen["data_dir"]) / "prefix"),
+                **(dict(prefix_dir=str(Path(chosen["data_dir"]) / "prefix")) if "data_dir" in chosen else {}),
                 candidates=[dict(code=one["code"], number=one["number"], commanded_um=one["commanded_um"]) for one in protocols],
                 pair_axes=axes.tolist(), check=check, states=states)
     Path(out_json).parent.mkdir(parents=True, exist_ok=True)

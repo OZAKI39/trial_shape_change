@@ -1,0 +1,2 @@
+ABORTED 2026-12-20T13:40:33Z the prefix of run 919 in data/20261220_new_action_forks (recomputing the run up to its fork step 21): it had been in step 9 for 23 minutes at full CPU, all other 91 prefixes were done and the 384 forks were waiting for it; sent SIGABRT to its process so that the supervisor restarts it once from its checkpoint
+NOTE 2026-12-20T14:10Z the restarted prefix of run 919 finished (step 9 took more than 20 minutes again, the run was not hung): the abort above was premature and cost its progress on that step; all 384 forks of the batch were computed

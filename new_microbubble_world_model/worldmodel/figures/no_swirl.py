@@ -4,6 +4,7 @@
     python -m worldmodel.figures.no_swirl rotation  OUT_DIR ROTATION_DIR
     python -m worldmodel.figures.no_swirl transport OUT_DIR TRANSPORT_DIR [NAME]
     python -m worldmodel.figures.no_swirl loop      OUT_DIR CLOSED_LOOP_DIR EARLIER_LOOP_DIR
+    python -m worldmodel.figures.no_swirl new_actions OUT_DIR FIRST_STEP_JSON LOOP_DIR_BEFORE LOOP_DIR_AFTER
 ROTATION_DIR：planner/rotation.py measure 写的文件夹（ROTATION.json、ROTATION.npz）；TRANSPORT_DIR：planner/transport.py score 写的文件夹
 （TRANSPORT.json、TRANSPORT.npz）；NAME：图的文件名（不写 = fig_transport）；CLOSED_LOOP_DIR：planner/closed_loop.py 这一轮的 OUT_DIR
 （要先 collect），EARLIER_LOOP_DIR：上一轮的（只取同样几个起点的任务来比）。
@@ -23,6 +24,14 @@ transport  OUT_DIR/NAME（PNG + PDF；183 毫米宽，上面一行四格、下�
     c  每一步团转了多少度（绝对值，各步的中位数；对数刻度）
     d  6 步前后 ln(长 ÷ 宽) 变了多少
     e  每种做法一小格：团心的轨迹（横轴 = 沿通道，纵轴 = 横向，都从分叉那一刻的位置算起，微米；一个起点一条线，点 = 每一步以后）
+new_actions  OUT_DIR/fig_new_actions（PNG + PDF；四格；README 第 51 节：训练里加了大团靶子和搬运的分叉以后的模型，和默认模型并排）。
+    FIRST_STEP_JSON：planner/transport.py first_step 在没见过的大团起点上写的（两组模型，先默认模型、后新模型）；
+    LOOP_DIR_*：全部候选都放开的闭环，前一个用默认模型、后一个用新模型。
+    a  没见过的大团起点上，各类声阱的第 1 步：模型说的位移长度 ÷ 真实的（中位数，对数刻度）；灰带 = 0.5–2
+    b  同样这些分叉里被甩的（真实位移超过界线）：模型说的位移长度的中位数
+    c  闭环的搬运任务怎么结束的（到位、出事或被甩、步数用完），两个模型 × 三种控制器
+    d  闭环里带模型的两种控制器挑的动作各有几次：点形声阱、线形声阱、用线形声阱搬运、全关
+
 loop  OUT_DIR/fig_closed_loop（PNG + PDF；四格）：
     a  “变到指定的形状”的任务：ln(长 ÷ 宽) 离目标还差多少，横轴是已经走了几步（搬运的动作一个是两步）；一条任务一条线，颜色 = 哪种
        控制器（不带幅度系数的模型画成粗的灰线垫在下面）；灰带 = 算成功的范围；没成功的在最后一个点上打叉
@@ -271,5 +280,80 @@ def loop(out_dir, loop_dir, earlier_dir):
     style.save(fig, out_dir, "fig_closed_loop")
 
 
+def new_actions(out_dir, large_json, loop_before, loop_after):
+    style.use_arial()
+    large = json.loads(Path(large_json).read_text())
+    loops = [json.loads((Path(folder) / "CLOSED_LOOP.json").read_text()) for folder in (loop_before, loop_after)]
+    names = list(large["models"])                                  # 先默认模型，后新模型
+    words = ("Default model", "Model trained with the new fork data")
+    colours = ("#9A9A9A", "#E69F00")
+    labels = list(large["models"][names[0]]["classes"])
+    short = [label.replace("point trap, three pairs, aimed off-centre", "point, 3 pairs,\naimed off-centre").replace("point trap, three pairs", "point,\n3 pairs")
+             .replace("point trap, two pairs", "point,\n2 pairs").replace("line trap, centred", "line,\ncentred").replace("transport with line traps", "transport\n(line traps)")
+             for label in labels]
+    fig, axes = plt.subplots(2, 2, figsize=(style.PAGE_WIDTH_IN, 5.2))
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.9, bottom=0.11, wspace=0.27, hspace=0.55)
+    (a, b), (c, d) = axes
+    for k, name in enumerate(names):
+        table = large["models"][name]["classes"]
+        at = np.arange(len(labels)) + (k - 0.5) * 0.24
+        a.plot(at, [table[label]["length_ratio"] or np.nan for label in labels], ls="", marker="o", ms=4.2, mfc=colours[k], mec="white", mew=0.4, zorder=3)
+        b.bar(at, [table[label]["flung_said_um"] or 0.0 for label in labels], width=0.22, color=colours[k], zorder=2)
+        for x, label in zip(range(len(labels)), labels):          # 两个模型比的是同一批分叉：个数只写一次
+            if k == 0 and table[label]["flung_forks"]:
+                b.text(x, max(large["models"][name]["classes"][label]["flung_said_um"] or 0.0 for name in names) + 3,
+                       f"{table[label]['flung_forks']} forks", ha="center", va="bottom", fontsize=5.5)
+    a.axhspan(0.5, 2.0, color="#E6E6E6", lw=0, zorder=0)
+    a.axhline(1.0, color="black", lw=0.5, zorder=1)
+    a.set_yscale("log")
+    a.set_ylabel("Predicted / true displacement\nin the first step (median)")
+    b.axhline(large["flung_um"], color="black", lw=0.5, ls=(0, (3, 2)), zorder=1)
+    b.set_ylabel("Predicted first-step displacement of\nthe forks that were flung (median, µm)")
+    for ax in (a, b):
+        ax.set_xticks(range(len(labels)))
+        ax.set_xticklabels(short)
+        ax.set_xlim(-0.6, len(labels) - 0.4)
+        ax.set_title(f"{large['start_states']} large clusters not seen in training, {large['forks']} forks", fontsize=7)
+
+    ends = (("Reached the goal", "#009E73"), ("Event or flung", "#D55E00"), ("Steps used up", "#BDBDBD"))
+    controllers = list(CONTROLLERS)
+    for k, record in enumerate(loops):
+        counts = np.zeros((len(controllers), len(ends)))
+        for one in record["results"]:
+            if one["kind"] == "move":
+                thrown = one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung"
+                counts[controllers.index(one["controller"]), 0 if one["success"] else 1 if thrown else 2] += 1
+        bottom = np.zeros(len(controllers))
+        for j, (label, colour) in enumerate(ends):
+            c.bar(np.arange(len(controllers)) + (k - 0.5) * 0.36, counts[:, j], bottom=bottom, width=0.32, color=colour, edgecolor="black" if k else "none",
+                  lw=0.6, label=label if k == 0 else None, zorder=2)
+            bottom += counts[:, j]
+        picked = np.zeros(4)
+        for one in record["results"]:
+            if one["controller"] != "hand":
+                made = json.loads((Path((loop_before, loop_after)[k]) / "tasks" / one["name"] / "RESULT.json").read_text())
+                for entry in made["history"]:
+                    number = entry["candidate"]
+                    picked[3 if number is None else 2 if number in record["config"]["candidates"]["move"]
+                           else 0 if number in record["config"]["candidates"]["point"] else 1] += 1
+        d.bar(np.arange(4) + (k - 0.5) * 0.36, picked, width=0.32, color=colours[k], label=words[k], zorder=2)
+    c.set_xticks(range(len(controllers)))
+    c.set_xticklabels([CONTROLLERS[name][1].replace(", ", ",\n").replace(" with ", "\nwith ") for name in controllers])
+    c.set_ylabel("Move tasks (of 4 starts)")
+    c.set_ylim(0, 6.4)
+    c.set_title("Closed loop with every trap allowed\n(left bar: default model; outlined right bar: new model)", fontsize=6.5)
+    c.legend(loc="upper left", ncol=3, frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none", columnspacing=1.0)
+    d.set_xticks(range(4))
+    d.set_xticklabels(["Point traps", "Line traps", "Transport\n(line traps)", "All off"])
+    d.set_ylabel("Actions chosen by the two\nmodel controllers (both tasks)")
+    d.set_ylim(0, max(d.get_ylim()[1], 1) * 1.25)
+    d.legend(loc="upper left", frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
+    fig.legend(handles=[Line2D([], [], ls="", marker="o", ms=4.2, mfc=colour, mec="white", mew=0.4, label=label) for colour, label in zip(colours, words)]
+               + [Patch(color="#E6E6E6", label="Within a factor of 2")], loc="upper center", ncol=3, frameon=False, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0))
+    for ax, mark in zip((a, b, c, d), "abcd"):
+        style.letter(ax, mark, dx=-0.1, dy=1.04)
+    style.save(fig, out_dir, "fig_new_actions")
+
+
 if __name__ == "__main__":
-    dict(rotation=rotation, transport=transport, loop=loop)[sys.argv[1]](*sys.argv[2:])
+    dict(rotation=rotation, transport=transport, loop=loop, new_actions=new_actions)[sys.argv[1]](*sys.argv[2:])

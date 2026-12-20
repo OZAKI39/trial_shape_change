@@ -1,0 +1,269 @@
+{
+ "config_test": {
+  "model_dirs": [
+   "models/20261219_766_train_runs/field_no_plates_shape_levels_seed0",
+   "models/20261219_766_train_runs/field_no_plates_shape_levels_seed1",
+   "models/20261219_766_train_runs/field_no_plates_shape_levels_seed2"
+  ],
+  "levels_json": "models/20261219_766_train_runs/CHECK_LEVELS_SCOPE.json",
+  "largest_fraction_min": 0.5,
+  "shape_candidates": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "move_candidates": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "hand_longer": 5,
+  "hand_rounder": 9,
+  "unseen_max": 0.1,
+  "diameter_edges_um": [
+   40.0,
+   60.0,
+   80.0
+  ],
+  "line_three_pair_candidates": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "pair_gap_ln": 0.1,
+  "bootstraps": 2000,
+  "use": "比较用的数。model_dirs：默认模型的三个种子（带档次头的组合模型）；levels_json：它的档次范围现在的阈值（range_threshold），不重定；largest_fraction_min：读样本时的范围，同第 44–47 节的整段检验。shape_candidates：变形的目标（变长、变圆）在这些候选里挑；move_candidates：搬运的目标在这些候选里挑，顺序就是四个目标方向。成功：撑到 hold.steps 步，并且真实的整段变化落在目标那一边的档里（变长 ≥ +0.10，变圆 ≤ −0.10，界线是 model/clumps.py 的 LEVEL_EDGES）。手工规则：变长用候选 hand_longer（顺着长轴的线形，三对），变圆用候选 hand_rounder（点形，三对），搬运用对准点偏向目标方向的那一个。出事（2026-12-19 起的定义，“改动清单（第二轮）”改动 1）：这一段里有一步主要的团分裂了（样本的 split）；或者丢了泡（团还在画面里，它的泡有 unseen_max 以上不在任何一个认出来的团里；或者整个团找不到了、又不是因为走出了画面）；或者散开了（它变成的几个团里最大的那个，面积占不到这几个团加起来的一半）。不算出事、单独记的：出画面（团完整地走到了画面的边上或外面，这一段到此为止，不算成功也不算出事）、压紧（面积变小而泡没有少，只报告面积之比）。之前“一步以后的面积不到这一步之前的七成”也算出事（area_kept_min = 0.7，README 第 48 节的数是照它算的），那是声阱把团压紧了，现在不算。unseen_max = 0.10 是定的起点，没有调过。diameter_edges_um：只报告的“按起点的直径分组”用的界线（直径 = 2√(面积 ÷ π)）；line_three_pair_candidates：那张表里“线形三对”一起算的几个候选。pair_gap_ln：排序的“成对比较”只看真实的整段变化相差这么多以上的两个候选。bootstraps：范围按起点整个有放回地重抽这么多次（随机数种子 0；一个起点来自一条运行），取中间 95 %。"
+ },
+ "folders": {
+  "default": [
+   "",
+   "figures/20261220_new_actions/test_starts_default"
+  ],
+  "new_actions": [
+   "",
+   "figures/20261220_new_actions/test_starts_new_actions"
+  ]
+ },
+ "groups": {
+  "B": {
+   "states": 4,
+   "long_states": 2,
+   "seeds": [
+    130055,
+    130063,
+    130071,
+    130079
+   ],
+   "default": {
+    "error_ln": {
+     "value": 0.11511996278056391,
+     "low": 0.07856515160313358,
+     "high": 0.14752944972780013
+    },
+    "bias": {
+     "line_three_pair": {
+      "value": 0.019866923491160066,
+      "low": -0.029307405153910324,
+      "high": 0.06904125213623045
+     },
+     "point_three_pair_long_states": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN
+     },
+     "by_step": {
+      "line_three_pair": [
+       0.01584412654240926,
+       -0.0469764769077301,
+       -0.043256471554438264,
+       -0.021806180477142337,
+       -0.003947496414184574,
+       0.019866923491160066
+      ],
+      "point_three_pair_long_states": [
+       0.24912214279174805,
+       0.01802968978881836,
+       0.06720797220865884,
+       0.22840452194213867,
+       NaN,
+       NaN
+      ]
+     }
+    },
+    "pairs_right": {
+     "value": 0.85,
+     "low": 0.7419354838709677,
+     "high": 0.9655172413793104
+    },
+    "success": {
+     "both": {
+      "model": {
+       "value": 0.6666666666666666,
+       "low": 0.14285714285714285,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.5,
+       "low": 0.14285714285714285,
+       "high": 1.0
+      },
+      "model_minus_hand": {
+       "value": 0.16666666666666663,
+       "low": 0.0,
+       "high": 0.4285714285714286
+      }
+     },
+     "longer": {
+      "model": {
+       "value": 0.75,
+       "low": 0.25,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.75,
+       "low": 0.25,
+       "high": 1.0
+      },
+      "random": {
+       "value": 0.32500000000000007,
+       "low": 0.1,
+       "high": 0.55
+      }
+     },
+     "rounder": {
+      "model": {
+       "value": 0.5,
+       "low": 0.0,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "random": {
+       "value": 0.35,
+       "low": 0.3,
+       "high": 0.4000000000000001
+      }
+     }
+    },
+    "pairs": 120
+   },
+   "new_actions": {
+    "error_ln": {
+     "value": 0.10106975767347548,
+     "low": 0.06500204845711036,
+     "high": 0.13454176761485914
+    },
+    "bias": {
+     "line_three_pair": {
+      "value": 0.056382983922958374,
+      "low": 0.01904692252477011,
+      "high": 0.09371904532114664
+     },
+     "point_three_pair_long_states": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN
+     },
+     "by_step": {
+      "line_three_pair": [
+       0.03495250145594279,
+       0.01761150360107422,
+       0.03195994098981221,
+       0.04577919840812683,
+       0.048227945963541664,
+       0.056382983922958374
+      ],
+      "point_three_pair_long_states": [
+       0.1994593938191732,
+       -0.02788798014322917,
+       -0.07059828440348309,
+       0.10133854548136395,
+       NaN,
+       NaN
+      ]
+     }
+    },
+    "pairs_right": {
+     "value": 0.8416666666666667,
+     "low": 0.7419354838709677,
+     "high": 0.9482758620689655
+    },
+    "success": {
+     "both": {
+      "model": {
+       "value": 0.5,
+       "low": 0.14285714285714285,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.5,
+       "low": 0.14285714285714285,
+       "high": 1.0
+      },
+      "model_minus_hand": {
+       "value": 0.0,
+       "low": -0.42857142857142855,
+       "high": 0.42857142857142855
+      }
+     },
+     "longer": {
+      "model": {
+       "value": 0.5,
+       "low": 0.0,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.75,
+       "low": 0.25,
+       "high": 1.0
+      },
+      "random": {
+       "value": 0.32500000000000007,
+       "low": 0.1,
+       "high": 0.55
+      }
+     },
+     "rounder": {
+      "model": {
+       "value": 0.5,
+       "low": 0.0,
+       "high": 1.0
+      },
+      "hand": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "random": {
+       "value": 0.35,
+       "low": 0.3,
+       "high": 0.4000000000000001
+      }
+     }
+    },
+    "pairs": 120
+   },
+   "differences": {
+    "new_actions_minus_default": {
+     "error_ln": {
+      "value": -0.014050205107088432,
+      "low": -0.018803336002208543,
+      "high": -0.005245888233184823
+     }
+    }
+   }
+  }
+ }
+}
