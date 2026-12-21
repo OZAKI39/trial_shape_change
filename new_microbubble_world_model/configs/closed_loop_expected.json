@@ -1,0 +1,114 @@
+{
+ "purpose": "控制器只用一条界线的闭环（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 2 和 12-20 夜的修订，README 第 52 节；planner/closed_loop.py 开头的“一条界线”；文件名照清单原来起的）。前几轮靠人工清单拿掉会甩团的候选；这一份把候选全部放开，由模型的 failure 出口把危险的动作挡掉（hazard_max），剩下的按三份模型答的离目标的距离挑。原有的几份配置不动，照旧能重算。",
+ "model_dirs": [
+  "models/20261220_unit/seed0/combined",
+  "models/20261220_unit/seed1/combined",
+  "models/20261220_unit/seed2/combined"
+ ],
+ "model_dirs_use": "改动 1 整体重训的三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）。三份各自回答，不先平均。",
+ "tiers_um": [
+  130.0
+ ],
+ "tiers_um_use": "起点用 4 个大团检验起点（data/20261220_large_test_starts，130 微米一档，没进过训练）。",
+ "candidates": {
+  "line": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   23,
+   24,
+   25,
+   26
+  ],
+  "point": [
+   4,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "move": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "swirl_max": 0.05,
+  "use": "候选全部放开：没有 allowed，原有的 0–13（configs/fork_test.json 的 hold）、transport 的四个搬运候选和“全关”都参加打分。line = 压、搬两族（线形声阱），point = 点形声阱的 6 种；move = 手工规则搬运用的四个候选，依次是横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向。swirl_max：每份候选出来以后核一次，line 里的候选每一步在团心处的漩涡数的绝对值都要不超过它，超过就报错停下；各个候选的漩涡数记在 OFFER.json 的 swirl。"
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "use": "搬运的动作 = 第 50 节胜出的 B40：先开一步线形三对，零线垂直于搬运方向、放在团心前方 ahead_um；再开一步垂直的线形三对，零线过团心。一个动作两步，控制器挑了它就连着走两步再重新挑。模型从自己头一步的答案出发接着推第二步，按第二步以后的状态算离目标多远；第二步的旋钮按团此刻的中心算，写在 OFFER.npz 里。"
+ },
+ "flung_um": 100.0,
+ "flung_use": "任何一步里相机看到的团心挪动超过它（微米），这条任务结束，记为被甩（和改动 2 的界线相同）。",
+ "cost": {
+  "position_um": 40.0,
+  "ratio_ln": 0.1,
+  "use": "离目标的距离² = (位置差 ÷ position_um)² + (ln(长 ÷ 宽) 之差 ÷ ratio_ln)²（只要形状的任务没有位置那一项）。两个除数分别是搬运一步的距离和一档的界线，是定的起点，没有调过。每个候选的 D = 三份模型各自的“动作做完以后离目标的距离²”的平均。"
+ },
+ "hazard_max": 0.2,
+ "hazard_max_use": "控制器只有这一条界线：候选的失败把握 p 超过它的不参加，其余候选里取 D 最小的；“全关”p = 0、D = 此刻的距离²，没有候选的 D 比它小、或者全部候选都被挡掉，这一步就全关。p = 每一步三份模型 failure 出口的把握的平均，两步的动作 p = 1 −（1 − p₁）×（1 − p₂），哪一份答不出团，那一份在这一步的把握按 1 算。12-20 夜对清单的修订：清单原来是期望代价 =（1 − p）× D + p × 失败的代价（50）；那样安全的动作只要有 1 % 的失败把握，控制器就会停在离目标约 28 微米处（那里的距离² 是 0.49，抵不过 0.01 × 50 = 0.5），进不了 20 微米的容差。",
+ "gain": {
+  "start": 1.0,
+  "mix": 0.5,
+  "min": 0.3,
+  "max": 3.0,
+  "shape_min_ln": 0.03,
+  "move_min_um": 5.0,
+  "use": "幅度系数只有 model_gain 这种控制器用；这一份配置没有这种控制器，结果文件里照旧记三个系数（一直是 start）。"
+ },
+ "tasks": {
+  "shape": {
+   "round_change_ln": 0.4,
+   "long_change_ln": -0.3,
+   "tolerance_ln": 0.1,
+   "steps": 10
+  },
+  "move": {
+   "along_um": 150.0,
+   "tolerance_um": 20.0,
+   "shape_tolerance_ln": 0.15,
+   "steps": 12
+  },
+  "use": "shape：变到指定的形状。圆的起点目标是 ln(长 ÷ 宽) 比起点大 round_change_ln，长的起点是比起点加 long_change_ln（负的 = 变圆）；位置不要求；steps 步以内进到目标 ± tolerance_ln 算成功。move：沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln；steps 步以内位置进到 ± tolerance_um 并且形状合格算成功。任何一步出事（新定义）或者团出了画面，这条任务就结束，算不成功。"
+ },
+ "hand": {
+  "strong_gap_ln": 0.25,
+  "longer": [
+   5,
+   0
+  ],
+  "rounder": [
+   7,
+   2
+  ],
+  "use": "手工规则（清单这一轮改的）。变圆：差得多（strong_gap_ln 以上）用候选 7（线形三对，零线垂直于长轴），差得少用候选 2（线形一对，零线垂直于长轴）；上一轮用的是点形三对和点形两对。变长照旧：候选 5 和候选 0。过头了就用反方向弱的那一种。搬运：没到位时用朝目标的那个搬运候选，到位以后照形状的规则修形状。"
+ },
+ "unseen_max": 0.1,
+ "controllers": [
+  "hand",
+  "model"
+ ],
+ "controllers_use": "hand 手工规则（和第 50 节相同，当对照）；model 模型照 hazard_max 这一条界线挑。没有带幅度系数的那一种。",
+ "criteria": {
+  "model_ended_badly_max": 1,
+  "model_move_successes_min": 2,
+  "use": "改动 2 的两条判据（清单在跑之前定的；collect 算）。2-1：model 的 8 条任务里因为出事、被甩或仿真提前结束而结束的不多于 model_ended_badly_max 条。2-2：model 的 4 条搬运任务成功不少于 model_move_successes_min 条。"
+ },
+ "bootstraps": 2000
+}

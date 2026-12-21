@@ -30,6 +30,11 @@ OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 
 
 线形的方向怎么定：团的长轴在通道平面里的方向是（横, 沿）=（sin θ, cos θ），θ = 样本里的 angle_deg（0 = 沿竖通道）；线形声阱声压为零的
 那条线垂直于这一对喇叭的连线，所以连线和长轴最接近垂直的那一对，零线最顺着长轴，当作 0°；往后每隔两对（45°）一个方向。
+
+候选号的总表（各个配置共用，不重号；每个号的说明在 configs/fork_test.json 的 hold.use）：0–13 分叉检验的 14 种声阱（candidates），
+14 “原样”，15–22 第 50 节搬运分叉的 8 种做法（move_steps），23–26 胜出的搬运做法的四个方向（move_offer），27–62 带参数的两族动作里
+新加的候选（“改动清单（第四轮）”改动 3；parameter_offers，参数表在 configs/closed_loop_expected_params.json 的 parameters）：
+压 27–42 = 一对或三对 × 强弱 0.5、0.7 × 零线的四个方向，搬 43–62 = 提前量 20、40 微米 × 两步的强弱 × 四个搬运方向。
 """
 
 import json
@@ -140,6 +145,58 @@ def targets(targets_json, data_dir, out_json, role="target"):
     Path(out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(check, ensure_ascii=False))
+
+
+def move_offer(axes, direction, ahead_um, open_pairs, turn, levels=None):
+    """用线形声阱搬运的一个动作（两步，第 50 节胜出的做法）：[头一步, 第二步]，各是交给 designed.clean_hold 的几个数。头一步的零线垂直于
+    搬运方向、放在团心朝搬运方向 ahead_um 远的地方；第二步开和它垂直的那一对，零线过团心。direction：0 横跨通道的正方向、1 沿竖通道的
+    正方向、2 横跨的反方向、3 沿竖通道的反方向；open_pairs：三对合成还是只开一对；turn：已经做过几次搬运的动作（pairs.channel_pairs
+    给的两对轮流用）；levels：两步各自的强弱，不给 = 都是 1（这时不写 level 这一项，和第 50 节的候选逐项相同）。"""
+    line, half = designed.KINDS.index("line"), len(axes)
+    tied = pairs.channel_pairs(axes, direction % 2 == 1)          # 沿通道搬：零线横跨通道
+    pair = tied[turn % len(tied)]
+    first = dict(trap_kind=line, trap_fan=int(open_pairs == 3), trap_pair=pair, aim_offset_um=ahead_um, aim_direction_rad=direction * np.pi / 2)
+    second = dict(trap_kind=line, trap_fan=int(open_pairs == 3), trap_pair=(pair + half // 2) % half, aim_offset_um=0.0, aim_direction_rad=0.0)
+    if levels is not None:
+        first["level"], second["level"] = levels
+    return [first, second]
+
+
+def parameter_offers(parameters, zero_pair, axes, turn):
+    """带参数的两族动作里新加的候选（“改动清单（第四轮）”改动 3；配置的 parameters，见 configs/closed_loop_expected_params.json）在一个状态上
+    各是什么：一列（候选号, [这个动作每一步交给 designed.clean_hold 的几个数]）。
+    press（压：线形声阱，零线过团心）的每一行：numbers 四个候选号依次是零线相对长轴 0°、45°、90°、135°（同 candidates），pairs 开一对
+    还是三对，level 强弱；一个动作一步。move（搬）的每一行：numbers 四个候选号依次是四个方向（同 move_offer 的 direction），ahead_um
+    提前量，levels 两步各自的强弱，pairs 开几对；一个动作两步。zero_pair：0° 的那一对喇叭；turn：已经做过几次搬运的动作。"""
+    line, half = designed.KINDS.index("line"), len(axes)
+    made = []
+    for row in parameters["press"]:
+        for quarter, number in enumerate(row["numbers"]):
+            made.append((number, [dict(trap_kind=line, trap_fan=int(row["pairs"] == 3), trap_pair=(zero_pair + quarter * half // TURNS) % half,
+                                       aim_offset_um=0.0, aim_direction_rad=0.0, level=row["level"])]))
+    for row in parameters["move"]:
+        for direction, number in enumerate(row["numbers"]):
+            made.append((number, move_offer(axes, direction, row["ahead_um"], row["pairs"], turn, row["levels"])))
+    return made
+
+
+def offered(zero_pair, axes, offset_um, transport, parameters, turn):
+    """一个状态上能挑的全部候选（不含“全关”）：返回（候选号的一列, 每个候选的各步的一列：[头一步, 接着走的几步 …]，每一步是交给
+    designed.clean_hold 的几个数）。依次是 candidates 的 14 种（各一步）、transport 的搬运候选（配置的 transport，没有就是 None；
+    then_cross_trough 为真时两步）、parameters 的参数表里新加的候选（没有就是 None）。turn：已经做过几次搬运的动作。
+    闭环出候选（planner/closed_loop.py 的 simulate）和模型挑分叉（planner/pick.py）都用它。"""
+    each = [[one] for one in candidates(zero_pair, len(axes), offset_um)]
+    numbers = list(range(len(each)))
+    if transport:
+        for direction, number in enumerate(transport["numbers"]):
+            first, second = move_offer(axes, direction, transport["ahead_um"], transport["pairs"], turn)
+            numbers.append(number)
+            each.append([first, second] if transport["then_cross_trough"] else [first])
+    if parameters:
+        for number, steps in parameter_offers(parameters, zero_pair, axes, turn):
+            numbers.append(number)
+            each.append(steps)
+    return numbers, each
 
 
 def move_steps(protocol, axes, zero_pair, steps):

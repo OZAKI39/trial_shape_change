@@ -85,6 +85,8 @@ HOLD_PATHS_SCOPE.npz（每一步以后的连推）。只看三个种子都算进
     d  四条曲线，竖线 = 现在放到哪里，浅灰竖线 = 每一步的开头；曲线上面两行图例（动作的类别、曲线）靠右边对齐，
        第一行和字母 d 一样高：
        音调，上沿的色条 = 每一步是哪一类动作；
+       （PREDICTIONS.npz 里有 failure 时多一条，2026-12-20 起：这一步会不会失败。蓝线 = 标准答案，失败 = 1、没失败 = 0，
+       model/data.py 的 failure_labels；橙点 = 模型在这一步开始时说的把握；五条曲线一共占的高度不变）
        位置差（对数纵轴）：这一步结束时，模型答的团（面积最大的那个）的中心、"猜它不动"（这一步开始时的中心）各自离
        相机看到的团（样本里的第 0 个，一般是面积最大的那个）的中心多远；这一步放完才点上；
        面积、长宽比：蓝线 = 相机看到的（由跟着的团变来的团里面积最大的那个，随着放映往前画），橙点 = 模型答的这一步结束时的值，
@@ -762,6 +764,11 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     seen = np.isfinite(followed["truth"][:, 0])               # 这一步结束时相机还看得到由它变来的团
     error_model = np.linalg.norm(largest[:, :2] - followed["truth"][:, :2], axis=1)
     error_still = np.linalg.norm(followed["start"][:, :2] - followed["truth"][:, :2], axis=1)
+    danger = "failure" in pred                                # 带“这一步会不会失败”出口的模型：d 里多一条曲线
+    if danger:                                                # 每一步：模型说这一步失败的把握、标准答案（画面里没有团的步是空值）
+        where = {int(row): k for k, row in enumerate(pred["rows"])}
+        said_failure = np.array([pred["failure"][where[int(row)]] if row >= 0 else np.nan for row in track])
+        truly_failed = np.array([pred["failure_true"][where[int(row)]] if row >= 0 else np.nan for row in track])
 
     # 相机看到的：每一步里每张画面，由跟着的团变来的团里面积最大的那个的面积和长宽比（步 ×（per + 1）张）
     area, ratio = np.full((steps, per + 1), np.nan), np.full((steps, per + 1), np.nan)
@@ -788,7 +795,9 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     ax_dial = place(0.16, 0.52 + lift, 1.12, 1.12 * 2.8 / 2.6)
     curves, type_level, key_level = 2.45, 2.30 + lift, 2.11 + lift   # 四条曲线的左边（它左边写纵轴的名字）；曲线上面两行图例的高度：动作的类别（和字母 c、d 一样高）、曲线
     legend_right = WIDTH_IN - 0.14                            # d 的两行图例都靠这条线右对齐（也是四条曲线的右边）
-    series = [place(curves, 0.36 + lift + k * 0.43, legend_right - curves, 0.34) for k in (3, 2, 1, 0)]  # 从上到下：音调、位置差、面积、长宽比
+    count = 5 if danger else 4
+    pitch = 1.72 / count                                      # 几条曲线一共占 1.72 英寸高，每条之间留 0.09 英寸
+    series = [place(curves, 0.36 + lift + k * pitch, legend_right - curves, pitch - 0.09) for k in reversed(range(count))]  # 从上到下：音调、（失败的把握、）位置差、面积、长宽比
     over = fig.add_axes([0, 0, 1, 1])                         # 盖在最上面的一层：字母、b 的比例尺、c 下面的字、d 的图例
     over.set_xlim(0, WIDTH_IN)
     over.set_ylim(0, height)
@@ -851,15 +860,15 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     step_text = over.text(0.72, 0.42 + lift, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
     action_text = over.text(0.72, 0.28 + lift, "", ha="center", va="center", fontsize=TEXT_PT, color=INK)
 
-    # d：四条曲线
-    ax_tone, ax_error, ax_area, ax_ratio = series
+    # d：四条曲线（带“失败”出口的模型多一条，排在音调下面）
+    ax_tone, *ax_failure, ax_error, ax_area, ax_ratio = series
     ends = times[per::per]                                    # 每一步结束的时刻：模型答的值点在这里
     ax_tone.stairs(knobs["tone_Hz"][:steps] / 1e6, times[::per], color=KNOB, lw=0.9, baseline=None)
     for step, action in enumerate(actions):
         ax_tone.add_patch(Rectangle((times[step * per], 3.0), times[(step + 1) * per] - times[step * per], 0.4, facecolor=ACTION_COLOURS[action],
                                     edgecolor="white", lw=0.3))
     ax_tone.set_ylim(0, 3.4)
-    ax_tone.set_yticks([0, 1, 2])
+    ax_tone.set_yticks([0, 2] if danger else [0, 1, 2])       # 五条曲线时每条矮一些，刻度的数少标一个
     marks = dict(ms=2.6, mec="none", zorder=3, clip_on=False)   # 最后一步的点正好在右边框上，不裁
     still_line, = ax_error.plot([], [], "-o", color=GREY, lw=0.5, **marks)
     model_line, = ax_error.plot([], [], "-o", color=PREDICTION, lw=0.5, **marks)
@@ -875,11 +884,18 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
     ax_error.minorticks_off()
     camera_lines = [ax.plot(line_times, gapped(values), color=MAIN, lw=0.9)[0] for ax, values in ((ax_area, area), (ax_ratio, ratio))]  # 整条先画好，放到哪里露到哪里
     model_points = [ax.plot([], [], "o", color=PREDICTION, **marks)[0] for ax in (ax_area, ax_ratio)]
+    model_values = [said_area, said_ratio]
+    if danger:                                                # 蓝线 = 标准答案（失败 = 1，没失败 = 0），橙点 = 模型的把握
+        camera_lines.append(ax_failure[0].plot(line_times, gapped(np.repeat(truly_failed[:, None], per + 1, axis=1)), color=MAIN, lw=0.9)[0])
+        model_points.append(ax_failure[0].plot([], [], "o", color=PREDICTION, **marks)[0])
+        model_values.append(said_failure)
+        ax_failure[0].set_ylim(-0.12, 1.12)
+        ax_failure[0].set_yticks([0, 1])
     for ax, values, answer in ((ax_area, area, said_area), (ax_ratio, ratio, said_ratio)):
         low, top_value = np.nanmin(np.append(values, answer)), np.nanmax(np.append(values, answer))
         ax.set_ylim(low - 0.12 * (top_value - low), top_value + 0.12 * (top_value - low))
     cursors = []
-    for ax, label in zip(series, ("Frequency\n(MHz)", "Centre error\n(µm)", "Area\n(µm²)", "Length /\nwidth")):
+    for ax, label in zip(series, ("Frequency\n(MHz)", *(["Failure\n(1 = yes)"] if danger else []), "Centre error\n(µm)", "Area\n(µm²)", "Length /\nwidth")):
         for begin in times[::per]:
             ax.axvline(begin, color=STEP_LINE, lw=0.4, zorder=0)
         ax.set_xlim(times[first * per], times[(last + 1) * per])
@@ -962,7 +978,7 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
         quiet = actions[step] == "random" and knobs["loudness"][step] < 1
         step_text.set_text(f"Step {step + 1} of {steps}")
         action_text.set_text(STEP_WORDS[actions[step]] + (f", loudness {knobs['loudness'][step]:.2f}" if quiet else ""))
-        for points, values in zip(model_points, (said_area, said_ratio)):
+        for points, values in zip(model_points, model_values):
             points.set_data(ends[:step + 1], values[:step + 1])
 
     writer = FFMpegWriter(fps=FRAMES_PER_SECOND, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "16"])
@@ -995,6 +1011,7 @@ def page(run, stem, discs, data, pred, track, path, hold=None):
                              steps_model_closer=int((error_model[both] < error_still[both]).sum())),
         area_um2=dict(camera_at_step_end=listed(area[:, per]), model=listed(said_area)),
         length_over_width=dict(camera_at_step_end=listed(ratio[:, per]), model=listed(said_ratio)),
+        **(dict(failure=dict(truth=listed(truly_failed), model_confidence=listed(said_failure))) if danger else {}),
         labels=dict(largest_distance_of_a_particle_from_the_channel_axis_um=float(np.abs(run.positions_m[:, :, 0][here]).max() * 1e6),
                     channel_half_width_um=wall, farthest_reach_of_a_prediction_beyond_a_side_wall_um=float(np.nanmax(reach)),
                     steps_with_a_prediction_cut_at_a_side_wall_in_a=[int(n) + 1 for n in np.flatnonzero(reach > 0)]))

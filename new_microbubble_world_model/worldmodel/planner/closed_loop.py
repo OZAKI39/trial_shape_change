@@ -24,7 +24,7 @@ SITE_JSON 里另要有 python（simulator、torch 两个解释器的路径）：
 一步怎么走：simulate 把上一个选择写进存档里的动作表（designed.clean_hold，一步一段，对准那一刻画面里最大的团；全关 = 16 片全关的
     一步），仿真器从存档接着走一步，照分叉结尾的做法跟踪、取样本；再按团此刻的位置和长轴（样本里主要的团一步以后的朝向）出下一步
     14 个候选的旋钮（候选号的含义同分叉检验，planner/fork_states.py 的 candidates）。control 读样本：
-    1. 上一步出没出事（planner/fork_test.py 的 step_flags，新定义：分裂、丢泡、散开）、团出没出画面：出了就结束，不成功；
+    1. 上一步出没出事（model/data.py 的 step_flags，新定义：分裂、丢泡、散开）、团出没出画面：出了就结束，不成功；
        上一步没算完仿真的运行就结束了（团被甩到有壁那一段的尽头、粒子离了场）也结束，不成功（ended = simulation ended: …）；
     2. 更新幅度系数（见下）；主要的团进了目标范围就结束，成功；步数用完也结束，不成功；
     3. 挑下一步：手工规则，或者让模型（几个种子平均）对每个候选推一步，取代价最小的。
@@ -60,6 +60,39 @@ configs/closed_loop_no_swirl.json，原来的那一份不动，上一轮的结�
                          thrown_max = 全部搬运任务里因为出事、被甩、或者团被甩到有壁那一段的尽头仿真结束而结束的不超过几条
 OFFER.json 另有 numbers（各个候选的候选号）和 follow（各个候选头一步以后还要接着走的几步，没有就是空的）；选择里也带着 follow。
 HISTORY.json 的每一项另有 steps（这个动作一共几步）；任务的步数上限按走过的步数算。
+
+一条界线（2026-12-20，“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 2、3 和 12-20 夜的修订；README 第 52 节；
+配置另写 configs/closed_loop_expected.json 和带参数表的 configs/closed_loop_expected_params.json，原有的几份不动，照旧能重算）。配置里有
+hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的候选清单和兜底规则：
+    失败的把握 p 超过 hazard_max 的候选不参加；其余候选里取 D 最小的。“全关”不问模型：p = 0，D = 此刻的距离²；没有候选的 D 比它小，
+    或者全部候选都被挡掉，这一步就全关。
+    D   没失败时离目标多远：三份模型各自答出“动作做完以后的状态”，各算一个离目标的距离²（cost_of），再取平均。三份平均答案的距离²
+        加上三份答案散开的程度（spread_of），正好等于这个平均，所以三份说法不一的动作自动吃亏，不用另设罚项。
+    p   这个动作失败的把握：每一步取三份模型 failure 出口的把握的平均；几步的动作 p = 1 −（1 − p₁）×（1 − p₂）…；
+        哪一份答不出团，那一份在这一步（和它以后的各步）的把握按 1 算，它不参加 D 的平均。
+    几步的动作（follow）连着推几步（rolled）：模型从自己头一步的答案出发接着推（check.own_main_start，和训练时连着推两步的做法相同），
+    D 按最后一步以后的状态算。simulate 出候选时把 follow 各步的旋钮也写进 OFFER.npz（follow_strength、follow_timing_rad、follow_tone_Hz、
+    follow_duration_s：候选 × 接着走的最多几步 × …），按团此刻的中心算：搬运的第二步零线顺着搬运方向，团沿这个方向挪了不影响它。
+    HISTORY.json 的每一项另记每个候选的 failure（p）、failure_by_step、distance（D）、blocked（被 hazard_max 挡掉没有）、
+    distance_of_staying（“全关”的 D），和三份模型各自的回答（models：每份每个候选动作做完以后的 ln(长 ÷ 宽)、位置，每一步的把握，
+    答不答得出团）。
+    清单原来写的是期望代价 =（1 − p）× D + p × 失败的代价（50），取最小的。12-20 夜改成一条界线，原因：那样安全的动作只要有 1 % 的
+    失败把握，控制器就会停在离目标约 28 微米处（那里的距离² 是 0.49，抵不过 0.01 × 50 = 0.5），进不了 20 微米的容差。
+配置里另可以有：
+    parameters           带参数的两族动作里新加的候选（改动 3；planner/fork_states.py 的 parameter_offers）：press（压）每一行四个候选号 =
+                         零线相对长轴的四个方向，开一对或三对，强弱 level；move（搬）每一行四个候选号 = 四个方向，提前量 ahead_um，
+                         两步各自的强弱 levels。强弱经 designed.clean_hold 的 level 进旋钮。
+    candidates.swirl_max 出候选以后核一次漩涡数：control 第一次读到一份候选时，用声场公式层（model/field.py 的 swirl）算每个候选每一步在团心
+                         处（相机看到的团心）的漩涡数，记进 OFFER.json 的 swirl；candidates.line 里的候选（压、搬两族）有哪一步的绝对值超过
+                         swirl_max 就报错。
+    criteria             model_ended_badly_max、model_move_successes_min（collect 的判据 2-1、2-2）：model 的任务里因为出事、被甩或仿真提前
+                         结束而结束的不多于几条；model 的搬运任务成功不少于几条。
+两份闭环成对比较（versus；判据 3-1、3-2）：
+    python -m worldmodel.planner.closed_loop versus CONFIG_JSON WITH_DIR WITHOUT_DIR OUT_JSON
+    CONFIG_JSON = 带参数表的那一份配置；WITH_DIR、WITHOUT_DIR = 带参数、不带参数各跑一遍的文件夹（都 collect 过）。model 的每条任务结束时
+    离目标的代价，带参数 − 不带参数，按起点成对有放回地重抽 bootstraps 次的中间 95 %（结束时团已经没了的任务，代价按两遍全部任务里
+    最大的那个算，同 collect）：范围不整个在 0 以上算“不变坏”；带参数的那一遍里 model 挑的不是全关的动作中，参数表里新加的候选占几成：
+    不少于 criteria.new_parameter_share_min 算“用得上”。
 """
 
 import copy
@@ -87,8 +120,8 @@ def tasks(config_json, states_json, out_dir):
     for one in listed["states"]:
         if one["tier_um"] not in cfg["tiers_um"]:
             continue
-        seen = json.loads((Path(one["run_folder"]) / "PREFIX.json").read_text())["state"]
-        start = dict(ratio_ln=seen["ratio_ln"], along_um=seen["along_um"], across_um=seen["across_um"], diameter_um=seen["diameter_um"])
+        common = start_task(cfg, listed, one)
+        start = common["start"]
         shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
         goals = dict(shape=dict(ratio_ln=start["ratio_ln"] + (shape["long_change_ln"] if one["long"] else shape["round_change_ln"]), steps=shape["steps"]),
                      move=dict(ratio_ln=start["ratio_ln"], along_um=start["along_um"] + move["along_um"], across_um=start["across_um"], steps=move["steps"]))
@@ -99,14 +132,23 @@ def tasks(config_json, states_json, out_dir):
                 folder = out_dir / "tasks" / name
                 if not (folder / "TASK.json").is_file():
                     (folder / "steps").mkdir(parents=True)
-                    task = dict(name=name, kind=kind, controller=controller, seed=one["seed"], tier_um=one["tier_um"], long=one["long"],
-                                run_folder=one["run_folder"], fork_step=one["step"], tone_Hz=listed["hold"]["tone_Hz"],
-                                aim_offset_um=listed["config"]["hold"]["aim_offset_um"], start=start, goal=goal)
-                    if "transport" in cfg:
-                        task["transport"] = cfg["transport"]
+                    task = dict(name=name, kind=kind, controller=controller, **common, goal=goal)
                     (folder / "TASK.json").write_text(json.dumps(task, indent=1) + "\n")
     (out_dir / "TASKS.json").write_text(json.dumps(names, indent=1) + "\n")
     print(len(names), "tasks")
+
+
+def start_task(cfg, listed, one):
+    """一条任务里说起点和候选的那几项（simulate 只用这几项）：one = 清单 listed 里的一个起点。tasks 再加上名字、任务、控制器和目标；
+    planner/pick.py 给每个起点出候选时也用它。"""
+    seen = json.loads((Path(one["run_folder"]) / "PREFIX.json").read_text())["state"]
+    task = dict(seed=one["seed"], tier_um=one["tier_um"], long=one["long"], run_folder=one["run_folder"], fork_step=one["step"],
+                tone_Hz=listed["hold"]["tone_Hz"], aim_offset_um=listed["config"]["hold"]["aim_offset_um"],
+                start=dict(ratio_ln=seen["ratio_ln"], along_um=seen["along_um"], across_um=seen["across_um"], diameter_um=seen["diameter_um"]))
+    for name in ("transport", "parameters"):
+        if name in cfg:
+            task[name] = cfg[name]
+    return task
 
 
 def choices_of(task_dir):
@@ -182,31 +224,41 @@ def simulate(site_json, task_dir):
                 sounds[tone_Hz] = helmet.unit_sound(discs, tone_Hz, stem, cfg["helmet"], site["field"], site["device"])
             return sounds[tone_Hz]
 
-        offers = fork_states.candidates(zero_pair, len(axes), task["aim_offset_um"])
-        numbers, follow = list(range(len(offers))), [[] for _ in offers]
-        move = task.get("transport")
-        if move:                                                  # 用线形声阱搬运的四个候选（见本文件开头）
-            line, half = designed.KINDS.index("line"), len(axes)
-            turn = sum(one["candidate"] in move["numbers"] for one in choices)        # 已经做过几次搬运的动作
-            for k, number in enumerate(move["numbers"]):
-                tied = pairs.channel_pairs(axes, bool(AIMS[k, 0]))                   # 沿通道搬：零线横跨通道
-                pair = tied[turn % len(tied)]
-                offers.append(dict(trap_kind=line, trap_fan=int(move["pairs"] == 3), trap_pair=pair, aim_offset_um=move["ahead_um"],
-                                   aim_direction_rad=k * np.pi / 2))
-                numbers.append(number)
-                follow.append([dict(trap_kind=line, trap_fan=int(move["pairs"] == 3), trap_pair=(pair + half // 2) % half, aim_offset_um=0.0,
-                                    aim_direction_rad=0.0)] if move["then_cross_trough"] else [])
-        knobs = []
-        for trap in offers:
+        move, more = task.get("transport"), task.get("parameters")
+        moving = set(move["numbers"] if move else []) | {number for row in (more["move"] if more else []) for number in row["numbers"]}
+        turn = sum(one["candidate"] in moving for one in choices)   # 已经做过几次搬运的动作
+        numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], move, more, turn)
+        offers, follow = [steps[0] for steps in each], [steps[1:] for steps in each]
+
+        def knobs_of(trap):
             table = copy.deepcopy(saved["plan"])
             designed.clean_hold(table, step, 1, tone_Hz=task["tone_Hz"], **trap)
-            knobs.append(designed.command(table, step, centre_m, discs, stem, cfg, unit)[0])
+            return designed.command(table, step, centre_m, discs, stem, cfg, unit)[0]
+
+        knobs = [knobs_of(trap) for trap in offers]
         made = dict(strength=np.array([one["strength"] for one in knobs]), timing_rad=np.array([one["timing_rad"] for one in knobs]),
                     tone_Hz=np.array([one["tone_Hz"] for one in knobs]), duration_s=np.full(len(knobs), cfg["knobs"]["step_s"]))
+        # 接着走的几步的旋钮（按团此刻的中心算）：候选 × 接着走的最多几步；没有这一步的填 0
+        longest = max(len(rest) for rest in follow)
+        later = dict(follow_strength=np.zeros((len(offers), longest, len(discs))), follow_timing_rad=np.zeros((len(offers), longest, len(discs))),
+                     follow_tone_Hz=np.zeros((len(offers), longest)), follow_duration_s=np.zeros((len(offers), longest)))
+        for c, rest in enumerate(follow):
+            for k, trap in enumerate(rest):
+                one = knobs_of(trap)
+                later["follow_strength"][c, k], later["follow_timing_rad"][c, k] = one["strength"], one["timing_rad"]
+                later["follow_tone_Hz"][c, k], later["follow_duration_s"][c, k] = one["tone_Hz"], cfg["knobs"]["step_s"]
+        made.update(later)
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
                      zero_pair=zero_pair, numbers=numbers, follow=follow)
     np.savez_compressed(task_dir / "OFFER.npz", **made)
     (task_dir / "OFFER.json").write_text(json.dumps(offer, indent=1) + "\n")
+
+
+def largest_now(rows, step):
+    """第 step 步开始时画面里最大的团在样本 rows 里的行号（它是那条样本一步以后的第 0 个团）：还没走过一步时，下一步的声阱对着的就是它；
+    画面里有碎块时，它不一定是上一步开始时最大的那个团变来的。"""
+    mine = np.flatnonzero(rows["step"] == step - 1)
+    return int(mine[np.where(rows["after_mask"][mine, 0], rows["after"][mine, 0, 2], 0.0).argmax()])
 
 
 def ratio_of(numbers):
@@ -240,12 +292,37 @@ def cost_of(ratio_ln, place_um, goal, cost):
     return float(total)
 
 
+def first_inputs(model_cfg, tones_Hz, rows, last, made, now):
+    """一份模型对每个候选的头一步的那一批输入：主要的团是此刻的团（now，8 个数），没有近邻；“上一步挪了多少”和上一步的旋钮取自
+    上一步的那条样本（rows 的第 last 行）；这一步的旋钮是 made（OFFER.npz）里各个候选的。"""
+    import torch
+
+    from ..model import clumps, data
+
+    count = len(made["tone_Hz"])
+    before = np.zeros((count, rows["before"].shape[1], 8), np.float32)
+    before[:, 0] = now
+    mask = np.zeros(before.shape[:2], bool)
+    mask[:, 0] = True
+    gone = np.zeros((count, rows["before"].shape[1], 2), np.float32)
+    gone[:, 0] = now[:2] - rows["before"][last, 0, :2]                # 上一步挪了多少
+    repeat = lambda values: np.repeat(np.asarray(values)[None], count, axis=0)
+    return dict(
+        before_inside=clumps.to_inside(torch.as_tensor(before)), before_move=torch.as_tensor(gone), before_has_move=torch.as_tensor(mask),
+        before_mask=torch.as_tensor(mask), tone=torch.as_tensor(data.tone_index(made["tone_Hz"], tones_Hz)),
+        knobs=torch.as_tensor(data.knob_numbers(made["tone_Hz"], made["duration_s"], made["strength"], made["timing_rad"], model_cfg)),
+        last_tone=torch.as_tensor(data.tone_index(repeat(rows["tone_Hz"][last]), tones_Hz)),
+        last_knobs=torch.as_tensor(data.knob_numbers(repeat(rows["tone_Hz"][last]), repeat(rows["duration_s"][last]), repeat(rows["strength"][last]),
+                                                     repeat(rows["timing_rad"][last]), model_cfg)),
+        has_history=torch.ones(count, dtype=torch.bool), wall=torch.full((count,), float(rows["wall_strength"][last])),
+        held_steps=torch.zeros(count))
+
+
 def predicted(cfg, rows, last, made, now):
     """模型对每个候选推一步（几个种子平均）：返回（每个候选的形状变化 Δln(长 ÷ 宽)（候选）, 位移（候选 × 2：沿、横，微米）,
     每个种子都答得出团的候选（真假））。rows：SAMPLES.npz；last：上一步的那条样本的行号；made：OFFER.npz；now：主要的团此刻的 8 个数。"""
     import torch
 
-    from ..model import clumps, data
     from ..model.net import answered
     from ..model.shape_net import load_model
 
@@ -254,23 +331,7 @@ def predicted(cfg, rows, last, made, now):
     for model_dir in cfg["model_dirs"]:
         model, model_cfg, tones_Hz = load_model(HERE / model_dir)
         torch.set_num_threads(model_cfg["training"]["threads"])
-        tones_Hz = np.asarray(tones_Hz, float)
-        before = np.zeros((count, rows["before"].shape[1], 8), np.float32)
-        before[:, 0] = now
-        mask = np.zeros(before.shape[:2], bool)
-        mask[:, 0] = True
-        gone = np.zeros((count, rows["before"].shape[1], 2), np.float32)
-        gone[:, 0] = now[:2] - rows["before"][last, 0, :2]            # 上一步挪了多少
-        repeat = lambda values: np.repeat(np.asarray(values)[None], count, axis=0)
-        x = dict(
-            before_inside=clumps.to_inside(torch.as_tensor(before)), before_move=torch.as_tensor(gone), before_has_move=torch.as_tensor(mask),
-            before_mask=torch.as_tensor(mask), tone=torch.as_tensor(data.tone_index(made["tone_Hz"], tones_Hz)),
-            knobs=torch.as_tensor(data.knob_numbers(made["tone_Hz"], made["duration_s"], made["strength"], made["timing_rad"], model_cfg)),
-            last_tone=torch.as_tensor(data.tone_index(repeat(rows["tone_Hz"][last]), tones_Hz)),
-            last_knobs=torch.as_tensor(data.knob_numbers(repeat(rows["tone_Hz"][last]), repeat(rows["duration_s"][last]), repeat(rows["strength"][last]),
-                                                         repeat(rows["timing_rad"][last]), model_cfg)),
-            has_history=torch.ones(count, dtype=torch.bool), wall=torch.full((count,), float(rows["wall_strength"][last])),
-            held_steps=torch.zeros(count))
+        x = first_inputs(model_cfg, np.asarray(tones_Hz, float), rows, last, made, now)
         with torch.no_grad():
             out = model(x)
         present, _ = answered(out)
@@ -280,6 +341,97 @@ def predicted(cfg, rows, last, made, now):
         shape.append(said[:, 3] - said[:, 4] - ratio_of(now))
         move.append(said[:, :2] - now[:2])
     return np.mean(shape, axis=0), np.mean(move, axis=0), good
+
+
+def rolled(cfg, rows, last, made, now, steps):
+    """每份模型把每个候选连着推完它的几步（见本文件开头“一条界线”）。steps（候选）：各个候选一共几步（1 + OFFER.json 里它的 follow 的
+    长度）；别的参数同 predicted。返回 dict（模型 = cfg.model_dirs 的顺序）：
+    ratio_ln   （模型 × 候选）动作做完以后的 ln(长 ÷ 宽)
+    place_um   （模型 × 候选 × 2：沿、横）动作做完以后的位置
+    failure    （模型 × 候选 × 最多几步）每一步“会失败”的把握；这个候选没有的步是 0；答不出团的那一步和它以后的各步是 1
+    answered   （模型 × 候选）每一步都答得出团"""
+    import torch
+
+    from ..model import check, data
+    from ..model.net import answered
+    from ..model.shape_net import load_model
+
+    steps = np.asarray(steps)
+    count, longest = len(steps), int(steps.max())
+    made_all = dict(ratio_ln=[], place_um=[], failure=[], answered=[])
+    for model_dir in cfg["model_dirs"]:
+        model, model_cfg, tones_Hz = load_model(HERE / model_dir)
+        torch.set_num_threads(model_cfg["training"]["threads"])
+        tones_Hz = np.asarray(tones_Hz, float)
+        ratio, place = np.zeros(count), np.zeros((count, 2))
+        failure, good = np.zeros((count, longest)), np.ones(count, bool)
+        keep = np.arange(count)                                   # 还有这一步的候选
+        x = first_inputs(model_cfg, tones_Hz, rows, last, made, now)
+        for k in range(longest):
+            if k:
+                more = steps[keep] > k
+                tone, duration, strength, timing = (made["follow_" + name][keep[more], k - 1] for name in ("tone_Hz", "duration_s", "strength", "timing_rad"))
+                start = check.own_main_start({name: out[name][more] for name in ("inside", "reference")}, present[more],
+                                             {name: x[name][more] for name in ("before_inside", "before_mask", "before_move", "before_has_move")}, x)
+                x = dict(start, tone=torch.as_tensor(data.tone_index(tone, tones_Hz)),
+                         knobs=torch.as_tensor(data.knob_numbers(tone, duration, strength, timing, model_cfg)),
+                         last_tone=x["tone"][more], last_knobs=x["knobs"][more], has_history=x["has_history"][more], wall=x["wall"][more],
+                         held_steps=x["held_steps"][more])
+                keep = keep[more]
+            with torch.no_grad():
+                out = model(x)
+            present, _ = answered(out)
+            best = out["inside"][..., 2].masked_fill(~present, -torch.inf).argmax(dim=1)
+            said = out["inside"][torch.arange(len(keep)), best].numpy()
+            good[keep] &= present.any(1).numpy()
+            failure[keep, k] = np.where(good[keep], out["failure"].sigmoid().numpy(), 1.0)
+            ratio[keep], place[keep] = said[:, 3] - said[:, 4], said[:, :2]
+        for name, value in (("ratio_ln", ratio), ("place_um", place), ("failure", failure), ("answered", good)):
+            made_all[name].append(value)
+    return {name: np.array(value) for name, value in made_all.items()}
+
+
+def offer_swirl(cfg, made, now, steps):
+    """一份候选里每个候选每一步的声场在团此刻的中心（now 的头两个数：相机看到的团心）处的漩涡数：一列，每个候选一列数（它的几步）。
+    用 cfg.model_dirs 头一份模型的声场公式层（model/field.py 的 swirl）。"""
+    import torch
+
+    from ..model.shape_net import load_model
+
+    field = load_model(HERE / cfg["model_dirs"][0])[0].base.field
+    tone, drive, owner = [made["tone_Hz"]], [made["strength"] * np.exp(1j * made["timing_rad"])], [np.arange(len(steps))]
+    for c, count in enumerate(steps):                             # 头一步以后的各步，接在全部候选的头一步后面
+        tone.append(made["follow_tone_Hz"][c, :count - 1])
+        drive.append(made["follow_strength"][c, :count - 1] * np.exp(1j * made["follow_timing_rad"][c, :count - 1]))
+        owner.append(np.full(count - 1, c))
+    tone, drive, owner = np.concatenate(tone), np.concatenate(drive), np.concatenate(owner)
+    here = np.repeat(np.asarray(now[None, :2], float), len(tone), axis=0)
+    swirl = field.swirl(torch.as_tensor(tone), torch.as_tensor(drive), torch.as_tensor(here)).numpy()
+    return [swirl[owner == c].tolist() for c in range(len(steps))]
+
+
+def spread_of(ratio_ln, place_um, cost):
+    """几份模型的答案散开的程度（候选）：各份答案到它们的平均的距离²（按 cost_of 的两个除数）的平均。ratio_ln（模型 × 候选）、
+    place_um（模型 × 候选 × 2）。带位置的目标下，各份的距离²的平均 = 平均答案的距离² + 这个数。"""
+    return ((((ratio_ln - ratio_ln.mean(0)) / cost["ratio_ln"]) ** 2).mean(0)
+            + ((np.linalg.norm(place_um - place_um.mean(0), axis=-1) / cost["position_um"]) ** 2).mean(0))
+
+
+def failure_of(answers):
+    """每个候选失败的把握（见本文件开头的 p）：返回（p（候选）, 每一步三份模型的把握的平均（候选 × 步））。answers = rolled 的结果。"""
+    by_step = answers["failure"].mean(0)
+    return 1 - np.prod(1 - by_step, axis=1), by_step
+
+
+def weighed(answers, goal, cost):
+    """每个候选的 p 和 D（见本文件开头“一条界线”）：answers = rolled 的结果。返回 dict：failure（候选）p；failure_by_step（候选 × 步）
+    每一步三份模型的把握的平均；distance（候选）D = 答得出团的几份模型各自的距离²的平均，没有一份答得出的是 None。"""
+    p, by_step = failure_of(answers)
+    distance = []
+    for c in range(len(p)):
+        mine = np.flatnonzero(answers["answered"][:, c])
+        distance.append(float(np.mean([cost_of(answers["ratio_ln"][m, c], answers["place_um"][m, c], goal, cost) for m in mine])) if len(mine) else None)
+    return dict(failure=p.tolist(), failure_by_step=by_step.tolist(), distance=distance)
 
 
 def by_hand(cfg, task, ratio_ln, place_um):
@@ -301,7 +453,7 @@ def by_hand(cfg, task, ratio_ln, place_um):
 
 def control(config_json, task_dir):
     """带 PyTorch 的环境：读样本，看上一步的结果，结束这条任务（写 RESULT.json）或者挑下一步（写 steps/choice_XX.json）。"""
-    from .fork_test import step_flags
+    from ..model.data import step_flags
 
     cfg, task_dir = json.loads(Path(config_json).read_text()), Path(task_dir)
     task, offer = json.loads((task_dir / "TASK.json").read_text()), json.loads((task_dir / "OFFER.json").read_text())
@@ -324,9 +476,8 @@ def control(config_json, task_dir):
         (task_dir / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
         return
     last = int(np.flatnonzero((rows["step"] == step - 1) & (rows["clump"] == 0))[0])   # 上一步的声阱对着的团（那一步开始时画面里最大的）
-    if not history:                                               # 还没走过一步：取此刻画面里最大的团（下一步的声阱对着的就是它；
-        mine = np.flatnonzero(rows["step"] == step - 1)           # 画面里有碎块时，它不一定是上一步开始时最大的那个团变来的）
-        last = int(mine[np.where(rows["after_mask"][mine, 0], rows["after"][mine, 0, 2], 0.0).argmax()])
+    if not history:                                               # 还没走过一步
+        last = largest_now(rows, step)
     every = step_flags(rows, cfg["unseen_max"])
     flags = {name: bool(values[last]) for name, values in every.items()}
     now = rows["after"][last, 0]
@@ -374,8 +525,27 @@ def control(config_json, task_dir):
     follow = offer.get("follow") or [[] for _ in numbers]
     permitted = cfg["candidates"].get("allowed")
     entry = dict(step=step, state=state, gains=gains)
+    if "swirl_max" in cfg["candidates"]:                          # 核一次这份候选的漩涡数（见本文件开头）
+        offer["swirl"] = offer_swirl(cfg, made, now, [1 + len(rest) for rest in follow])
+        (task_dir / "OFFER.json").write_text(json.dumps(offer, indent=1) + "\n")
+        swirling = {number: values for number, values in zip(numbers, offer["swirl"])
+                    if number in cfg["candidates"]["line"] and max(abs(value) for value in values) > cfg["candidates"]["swirl_max"]}
+        if swirling:
+            raise ValueError(f"{task['name']} 第 {step} 步：压、搬两族的候选里有漩涡数超过 {cfg['candidates']['swirl_max']} 的：{swirling}")
     if task["controller"] == "hand":
         pick = numbers.index(by_hand(cfg, task, state["ratio_ln"], place))
+    elif "hazard_max" in cfg:                                     # 一条界线（见本文件开头）
+        answers = rolled(cfg, rows, last, made, now, [1 + len(rest) for rest in follow])
+        scored = weighed(answers, goal, cfg["cost"])
+        stay = cost_of(state["ratio_ln"], place, goal, cfg["cost"])
+        blocked = [p > cfg["hazard_max"] for p in scored["failure"]]
+        best = min((c for c in range(len(numbers)) if not blocked[c]), key=lambda c: scored["distance"][c], default=None)
+        pick = best if best is not None and scored["distance"][best] < stay else None
+        entry.update(numbers=numbers, **scored, blocked=blocked, distance_of_staying=stay, models={name: value.tolist() for name, value in answers.items()})
+        if pick is not None and answers["answered"][:, pick].any():
+            mine = answers["answered"][:, pick]
+            entry["said"] = dict(shape_ln=float(answers["ratio_ln"][mine, pick].mean() - state["ratio_ln"]),
+                                 move_um=(answers["place_um"][mine, pick].mean(0) - np.array(place)).tolist(), failure=scored["failure"][pick])
     else:
         shape, move, good = predicted(cfg, rows, last, made, now)
         measured = cfg.get("transport", {}).get("move_by_measurement_um")
@@ -479,18 +649,31 @@ def collect(config_json, out_dir):
         mean = lambda values: float(np.average(values, weights=times))
         success = {controller: mean(value(None, controller, "success")) for controller in cfg["controllers"]}
         cost = {controller: mean(value(None, controller, "cost")) for controller in cfg["controllers"]}
-        return {**{f"success.{name}": number for name, number in success.items()}, **{f"cost.{name}": number for name, number in cost.items()},
-                "success.model_gain_minus_hand": success["model_gain"] - success["hand"], "cost.model_gain_minus_model": cost["model_gain"] - cost["model"],
-                "success.model_minus_hand": success["model"] - success["hand"]}
+        made = {**{f"success.{name}": number for name, number in success.items()}, **{f"cost.{name}": number for name, number in cost.items()}}
+        for name, numbers, a, b in (("success", success, "model_gain", "hand"), ("cost", cost, "model_gain", "model"), ("success", success, "model", "hand")):
+            if a in numbers and b in numbers:                     # 只比这份配置里有的控制器
+                made[f"{name}.{a}_minus_{b}"] = numbers[a] - numbers[b]
+        return made
 
     complete = all((kind, seed, controller) in table for kind, seed in pairs for controller in cfg["controllers"])
     record = dict(config=cfg, tasks=len(names), finished=len(results), by_controller=by_controller, results=slim)
     if complete and pairs:
         made = check.resample(statistic, seeds, np.random.default_rng(0), cfg["bootstraps"])
-        record.update(compared=made, cost_when_the_cluster_is_gone=worst, criteria=dict(
-            able=dict(model_gain_minus_hand=made["success.model_gain_minus_hand"], passed=bool(made["success.model_gain_minus_hand"]["high"] >= 0)),
-            gain=dict(model_gain_minus_model=made["cost.model_gain_minus_model"], passed=bool(made["cost.model_gain_minus_model"]["low"] <= 0))))
-    if "criteria" in cfg:                                         # 第三轮的两条判据（见本文件开头）
+        record.update(compared=made, cost_when_the_cluster_is_gone=worst)
+        if "model_gain" in cfg["controllers"]:
+            record["criteria"] = dict(
+                able=dict(model_gain_minus_hand=made["success.model_gain_minus_hand"], passed=bool(made["success.model_gain_minus_hand"]["high"] >= 0)),
+                gain=dict(model_gain_minus_model=made["cost.model_gain_minus_model"], passed=bool(made["cost.model_gain_minus_model"]["low"] <= 0)))
+    if "model_ended_badly_max" in cfg.get("criteria", {}):        # 第四轮的判据 2-1、2-2（见本文件开头“一条界线”）
+        mine = [one for one in results if one["controller"] == "model"]
+        badly = [one["name"] for one in mine if one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung"]
+        moved = by_controller["model"]["move"]["successes"]
+        record.setdefault("criteria", {}).update(
+            model_not_failing=dict(model_tasks=len(mine), ended_by_event_flung_or_simulation_end=badly, allowed=cfg["criteria"]["model_ended_badly_max"],
+                                   passed=bool(len(badly) <= cfg["criteria"]["model_ended_badly_max"])),
+            model_moves=dict(successes=moved, needed=cfg["criteria"]["model_move_successes_min"],
+                             passed=bool(moved >= cfg["criteria"]["model_move_successes_min"])))
+    if "move_successes_min" in cfg.get("criteria", {}):           # 第三轮的两条判据（见本文件开头）
         moves = [one for one in results if one["kind"] == "move"]
         most = max(by_controller[controller]["move"]["successes"] for controller in cfg["controllers"])
         thrown = sum(one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung" for one in moves)
@@ -502,5 +685,37 @@ def collect(config_json, out_dir):
     print(json.dumps({key: value for key, value in record.items() if key not in ("config", "results")}, indent=1))
 
 
+def versus(config_json, with_dir, without_dir, out_json):
+    """带参数、不带参数两遍闭环成对比较（判据 3-1、3-2；见本文件开头）：写 OUT_JSON。"""
+    from ..model import check
+
+    cfg = json.loads(Path(config_json).read_text())
+    both = [json.loads((Path(folder) / "CLOSED_LOOP.json").read_text()) for folder in (with_dir, without_dir)]
+    worst = max(one["cost"] for made in both for one in made["results"] if one["cost"] is not None)
+    table = [{(one["kind"], one["seed"]): (one["cost"] if one["cost"] is not None else worst) for one in made["results"] if one["controller"] == "model"}
+             for made in both]
+    pairs = sorted(table[0])                                      # 一个起点上的一个任务
+    gap = np.array([table[0][pair] - table[1][pair] for pair in pairs])
+    made = check.resample(lambda times: {"cost.with_minus_without": float(np.average(gap, weights=times))}, np.array([seed for _, seed in pairs]),
+                          np.random.default_rng(0), cfg["bootstraps"])["cost.with_minus_without"]
+    picked = {}
+    for kind in both[0]["by_controller"]["model"].values():
+        for number, count in kind["picked"].items():
+            picked[number] = picked.get(number, 0) + count
+    new = {str(number) for family in cfg["parameters"].values() for row in family for number in row["numbers"]}
+    acted = sum(count for number, count in picked.items() if number != "None")
+    share = sum(count for number, count in picked.items() if number in new) / acted if acted else 0.0
+    record = dict(
+        with_dir=str(with_dir), without_dir=str(without_dir), cost_when_the_cluster_is_gone=worst,
+        tasks=[dict(kind=kind, seed=seed, cost_with=table[0][(kind, seed)], cost_without=table[1][(kind, seed)]) for kind, seed in pairs],
+        picked_with=picked,
+        criteria=dict(not_worse=dict(cost_with_minus_without=made, passed=bool(made["low"] <= 0)),
+                      used=dict(actions=acted, new_parameter_actions=sum(count for number, count in picked.items() if number in new), share=share,
+                                needed=cfg["criteria"]["new_parameter_share_min"], passed=bool(share >= cfg["criteria"]["new_parameter_share_min"]))))
+    record["criteria"]["both_passed"] = bool(record["criteria"]["not_worse"]["passed"] and record["criteria"]["used"]["passed"])
+    Path(out_json).write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+
+
 if __name__ == "__main__":
-    dict(tasks=tasks, simulate=simulate, control=control, run=run, batch=batch, collect=collect)[sys.argv[1]](*sys.argv[2:])
+    dict(tasks=tasks, simulate=simulate, control=control, run=run, batch=batch, collect=collect, versus=versus)[sys.argv[1]](*sys.argv[2:])

@@ -26,7 +26,7 @@ OUT_DIR/FORK_PATHS.npz（每个分叉每一步以后的数，例子动画用：r
 每个分叉的保持段（fork_chains）：第一条样本 = 分叉那一步、主要的团是画面里最大的团（clump = 0）、声阱对着它的那条；往后怎么接用
     check_holds.followed（和第 44–47 节的整段检验同一个接法）。“原样”的候选不在这里用。
 真实的数（truth；“以后的团”取主要的团变成的最大的那个）：
-    一步里主要的团出没出事（step_flags；2026-12-19 起的定义，“改动清单（第二轮）”改动 1。之前“一步以后的面积不到之前的七成”也算，
+    一步里主要的团出没出事（model/data.py 的 step_flags；2026-12-19 起的定义，“改动清单（第二轮）”改动 1。之前“一步以后的面积不到之前的七成”也算，
     那是声阱把团压紧了，不是出事）：
         split        分裂：一步以后变成了不止一个团（样本的 split）
         bubbles      丢泡：团还在画面里，可是它的泡有 test.unseen_max 以上不在任何一个认出来的团里（unseen_fraction）；或者整个团
@@ -117,10 +117,10 @@ import torch
 from scipy.stats import rankdata, spearmanr
 
 from ..datagen.generate import FORK_STRIDE
-from ..datagen.samples import EXTRAS
 from ..model import check, clumps, data
 from ..model.check_holds import COPIES, DRAW_SEEDS, followed, ratio_ln, roll, sampled
 from ..model.check_levels import pool, scores
+from ..model.data import step_flags
 from ..model.net import answered
 from ..model.shape_net import load_model
 
@@ -140,17 +140,6 @@ def fork_chains(raw, rows, states, column):
         if state is not None and candidate in column and raw["step"][first] == states[state]["step"] and raw["clump"][first] == 0:
             chains[state, column[candidate]] = chain
     return chains
-
-
-def step_flags(raw, unseen_max):
-    """每条样本那一步里主要的团的几件事（见本文件开头）：dict，各是一串真假（样本）：split、bubbles、scattered（三种出事）、
-    out（出了画面，不算出事）、still_there（一步以后主要的团还在）。unseen_max：丢泡的界线。"""
-    still_there = raw["after_mask"][:, 0] & ~raw["lost"]
-    away = raw["outside_fraction"][:, 0] + raw["left_fraction"][:, 0]       # 主要的团的泡这一步结束时在画面外面、或从尽头离了场的份额
-    out = np.where(still_there, raw["after_extra"][:, 0, EXTRAS.index("at_edge")] > 0, away > 0.5)
-    areas = np.where(raw["after_mask"], raw["after"][:, :, 2], 0.0)         # 主要的团变成的各个团的面积
-    return dict(split=raw["split"], bubbles=~out & (~still_there | (raw["unseen_fraction"] > unseen_max)),
-                scattered=still_there & (areas.max(1) < 0.5 * areas.sum(1)), out=out, still_there=still_there)
 
 
 def truth(x, raw, chains, shape, steps, unseen_max):

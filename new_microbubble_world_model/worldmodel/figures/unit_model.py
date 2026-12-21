@@ -1,0 +1,279 @@
+"""“让模型认得危险，自己挑仿真，算出新动作”这一轮的图（“改动清单（第四轮）”，README 第 52 节）。图上的字是英文（泡泡团写 cluster）。
+
+用法（在本工程根目录；只要 numpy 和 matplotlib）：
+    python -m worldmodel.figures.unit_model overview OUT_DIR UNIT_DIR LOOP_EARLIER LOOP_HAZARD LOOP_WITHOUT LOOP_WITH PICK_DIR
+    python -m worldmodel.figures.unit_model why      OUT_DIR UNIT_DIR
+UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
+LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
+LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
+LOOP_WITHOUT、LOOP_WITH：同一版模型上不带参数、带参数的两遍闭环（都要先 collect）；
+PICK_DIR：planner/pick.py judged 写过的文件夹（JUDGED.json）。
+
+overview  OUT_DIR/fig_unit_model（PNG + PDF；183 毫米宽，四格）：
+    a  没见过的大团起点上每个分叉的第 1 步：三份模型说“这一步会失败”的把握的平均（点）和三份里最小、最大的（细竖线），按声阱的类别
+       分五组，组里按把握从小到大排；颜色 = 标准答案（失败 / 没失败）。虚线 = 判据 1-1 前半句的界线（把握过它算“说会失败”），
+       点线 = 判据 1-1 后半句和控制器用的界线。每组上面写这一组在判据里的数
+    b  闭环的任务怎么结束的：到位、出事 / 被甩 / 仿真中断、步数用完（出了画面的另算一类）；横轴 = 控制器 × 任务，
+       每组两根柱：左 = 以前的打分，右（带黑边）= 一条界线
+    c  模型挑的动作各有几次（两个任务合起来）：原有的线形声阱、原有的搬运、新强弱的线形声阱、新参数的搬运、点形声阱、全关；
+       两根柱 = 不带参数、带参数的一遍。上面写带参数的一遍里新参数的动作占几成（判据 3-2）
+    d  挑出来算的分叉里“模型事先把第 1 步答错了”的占几成：按分数挑的、随机抽的各一根柱，柱里分两段：失败判反了的、
+       失败没判反而位置或形状差得多的；上面写几个里几个，另写两者之差和它的范围（判据 4-1）
+why  OUT_DIR/fig_failure_outlet（PNG + PDF；183 毫米宽，四格；判据 1-1 没过、后面几步没做时画的，README 第 52 节）。UNIT_DIR 里另要有
+    data/20261220_run_scripts/round4/large_cluster_danger.py 写的 LARGE_CLUSTER_DANGER.json：
+    a  同 overview 的 a（没见过的 4 个大团起点）
+    b  同样的画法，换成进了训练的大团起点上每个分叉的第 1 步；圆点 = 130 微米一档的起点，三角 = 160 微米一档的
+    c  只用来检验的那一批运行的测试样本：把样本按模型说的把握分成十段，每段一个点，横 = 这一段把握的平均，纵 = 这一段里真失败的比例；
+       斜线 = 说的和实际的一样（判据 1-2 比的是全部样本上这两个数的平均）
+    d  训练样本里声阱对着这个团的设计步，按团的等效直径分五档：点形三对的、别的设计步的，各有几成失败；柱上写这一档有多少条样本
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+from . import style
+
+LEGEND_ALPHA = 0.65
+FAILED, FINE = "#D55E00", "#0072B2"
+ENDS = (("Reached the goal", "#009E73"), ("Event, flung or simulation stopped", "#D55E00"), ("Steps used up", "#BDBDBD"), ("Left the view", "#56B4E9"))
+CONTROLLERS = dict(hand="Fixed rule", model="Model")
+KINDS = dict(shape="reach a shape", move="move")
+WITHOUT, WITH = "#9A9A9A", "#E69F00"
+WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
+LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
+
+
+def families(c):
+    """a 的五组：（图里的名字, 候选号）。候选号的含义见 planner/fork_states.py 开头的表；点形三对的一组 = 判据 1-1 前半句的那些。"""
+    three_pairs_line = [n for n in c["safe_families"] if n not in c["transport"] and n > 4]
+    one_pair_line = [n for n in c["safe_families"] if n < 4]
+    return (("Line trap,\none pair", one_pair_line), ("Line trap,\nthree pairs", three_pairs_line), ("Transport\n(line traps)", c["transport"]),
+            ("Point trap,\ntwo pairs", [4]), ("Point trap,\nthree pairs", c["point_three_pairs"]))
+
+
+def danger_panel(ax, c, candidate, confidence, failed, title, triangle=None):
+    """每个分叉第 1 步的把握对标准答案。c：configs/unit.json 的 criteria；candidate、failed：每个分叉的候选号、标准答案；
+    confidence：种子 × 分叉；triangle：哪些分叉画成三角（不给 = 都画圆点）。"""
+    mean, low, high = confidence.mean(0), confidence.min(0), confidence.max(0)
+    groups = families(c)
+    for k, (_, numbers) in enumerate(groups):
+        mine = np.flatnonzero(np.isin(candidate, numbers))
+        mine = mine[np.argsort(mean[mine], kind="stable")]
+        at = k + np.linspace(-0.32, 0.32, len(mine))
+        colours = np.where(failed[mine], FAILED, FINE)
+        ax.vlines(at, low[mine], high[mine], colors=colours, lw=0.5, alpha=0.6, zorder=2)
+        for marker, some in (("o", np.ones(len(mine), bool) if triangle is None else ~triangle[mine]), ("^", None if triangle is None else triangle[mine])):
+            if some is not None and some.any():
+                ax.scatter(at[some], mean[mine][some], s=9, c=colours[some], marker=marker, edgecolors="white", linewidths=0.3, zorder=3)
+        if numbers == c["point_three_pairs"]:
+            words = f"{int((mean[mine] > c['says_failure_above']).sum())} of {len(mine)}\nabove {c['says_failure_above']:g}"
+        elif set(numbers) <= set(c["safe_families"]):
+            fine = mine[~failed[mine]]
+            words = f"{int((mean[fine] > c['safe_above']).sum())} of {len(fine)} fine\nabove {c['safe_above']:g}"
+        else:
+            words = f"{len(mine)} forks"
+        ax.text(k, 1.07, words, ha="center", va="bottom", fontsize=5.5, linespacing=1.1)
+    ax.axhline(c["says_failure_above"], color="black", lw=0.5, ls=(0, (4, 2)), zorder=1)
+    ax.axhline(c["safe_above"], color="black", lw=0.5, ls=(0, (1, 1.5)), zorder=1)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([name for name, _ in groups])
+    ax.set_xlim(-0.55, len(groups) - 0.45)
+    ax.set_ylim(-0.05, 1.62)
+    ax.set_yticks([0, 0.2, 0.5, 1.0])
+    ax.set_ylabel("Failure confidence in the first step\n(mean and range of three models)")
+    ax.set_title(title, fontsize=6.5)
+    ax.legend(handles=[Line2D([], [], ls="", marker="o", ms=3.4, mfc=FAILED, mec="white", mew=0.3, label="Truly failed"),
+                       Line2D([], [], ls="", marker="o", ms=3.4, mfc=FINE, mec="white", mew=0.3, label="Truly fine"),
+                       Line2D([], [], color="black", lw=0.5, ls=(0, (4, 2)), label=f"{c['says_failure_above']:g}: counted as saying 'failure'"),
+                       Line2D([], [], color="black", lw=0.5, ls=(0, (1, 1.5)), label=f"{c['safe_above']:g}: controller's hazard line")],
+              loc="upper left", ncol=2, columnspacing=1.2, handletextpad=0.5, **LEGEND)
+
+
+def unseen_panel(ax, unit_dir):
+    """a：没见过的大团起点（model/unit.py criteria 存的 CRITERIA.npz）。"""
+    record = json.loads((Path(unit_dir) / "CRITERIA.json").read_text())
+    made = dict(np.load(Path(unit_dir) / "CRITERIA.npz"))
+    danger_panel(ax, record["criteria"], made["candidate"], made["confidence"], made["failed"],
+                 f"{record['1-1']['forks']} forks on {len(np.unique(made['fork'] % 8_000_000))} large clusters not seen in training\n"
+                 "(failed = an event, or the centre moved > 100 µm in the step)")
+
+
+def seen_panel(ax, unit_dir):
+    """进了训练的大团起点（large_cluster_danger.py 写的表）；三角 = 160 微米一档的起点。"""
+    c = json.loads((Path(unit_dir) / "CRITERIA.json").read_text())["criteria"]
+    forks = json.loads((Path(unit_dir) / "LARGE_CLUSTER_DANGER.json").read_text())["forks_on_large_training_starts"]
+    shown = [one for one in forks if any(one["candidate"] in numbers for _, numbers in families(c))]
+    start = np.array([one["start"] for one in shown])
+    danger_panel(ax, c, np.array([one["candidate"] for one in shown]), np.array([one["by_seed"] for one in shown]).T, np.array([one["failed"] for one in shown]),
+                 f"{len(shown)} forks on the {len(np.unique(start))} large clusters used in training\n(circle: 130 µm tier; triangle: 160 µm tier)",
+                 triangle=start >= 160000)
+
+
+def reliability_panel(ax, unit_dir, bins=10):
+    record = json.loads((Path(unit_dir) / "CRITERIA.json").read_text())["1-2"]
+    made = np.load(Path(unit_dir) / "CRITERIA.npz")
+    said, true = made["check_confidence"], made["check_failed"]
+    order = np.argsort(said, kind="stable")
+    parts = np.array_split(order, bins)                           # 按把握从小到大分成样本数一样多的十段
+    ax.plot([0, 1], [0, 1], color="black", lw=0.5, ls=(0, (4, 2)), zorder=1, label="Said = observed")
+    ax.plot([said[part].mean() for part in parts], [true[part].mean() for part in parts], ls="", marker="o", ms=3.6, mfc=FINE, mec="white", mew=0.3, zorder=3,
+            label=f"Tenths of the {len(said):,} test samples")
+    ax.set_xlim(-0.03, 1.03)
+    ax.set_ylim(-0.03, 1.03)
+    ax.set_xlabel("Failure confidence (mean of three models)")
+    ax.set_ylabel("Share that truly failed")
+    ax.set_title(f"Test runs of ordinary steps ({record['runs']} runs)\nmean confidence {record['said_share']['value']:.3f}, truly failed {record['true_share']['value']:.3f}",
+                 fontsize=6.5)
+    ax.legend(loc="upper left", **LEGEND)
+
+
+def sizes_panel(ax, unit_dir):
+    record = json.loads((Path(unit_dir) / "LARGE_CLUSTER_DANGER.json").read_text())
+    series = (("point_three_pairs", "Point trap, three pairs", FAILED), ("other_designed_steps", "Other designed steps", WITHOUT))
+    for k, (name, label, colour) in enumerate(series):
+        table = record["training_samples_by_size"][name]
+        share = [100 * row["failed"] / row["samples"] for row in table]
+        at = np.arange(len(table)) + (k - 0.5) * 0.38
+        ax.bar(at, share, width=0.34, color=colour, label=label, zorder=2)
+        for x, y, row in zip(at, share, table):
+            ax.text(x, y + 1.5, f"{row['samples']}", ha="center", va="bottom", fontsize=5.5)
+    edges = [row["diameter_um"] for row in record["training_samples_by_size"]["point_three_pairs"]]
+    ax.set_xticks(range(len(edges)))
+    ax.set_xticklabels([f"< {high}" if low == 0 else f"≥ {low}" if k == len(edges) - 1 else f"{low}–{high}" for k, (low, high) in enumerate(edges)])
+    ax.set_xlabel("Equivalent diameter of the cluster at the start of the step (µm)")
+    ax.set_ylabel("Steps that failed (%)")
+    ax.set_ylim(0, 118)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_title(f"Designed steps aimed at the cluster, among the {record['training_samples']:,} training samples\n(number above each bar: samples in that group)",
+                 fontsize=6.5)
+    ax.legend(loc="upper left", **LEGEND)
+
+
+def ending(one):
+    """一条闭环任务归到 ENDS 的第几类。"""
+    if one["success"]:
+        return 0
+    if one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung":
+        return 1
+    return 3 if one["ended"] == "out of view" else 2
+
+
+def ends_panel(ax, loop_earlier, loop_hazard):
+    loops = [json.loads((Path(folder) / "CLOSED_LOOP.json").read_text()) for folder in (loop_earlier, loop_hazard)]
+    seeds = {one["seed"] for one in loops[1]["results"]}
+    groups = [(controller, kind) for controller in CONTROLLERS for kind in KINDS]
+    used = set()
+    for k, record in enumerate(loops):
+        counts = np.zeros((len(groups), len(ENDS)))
+        for one in record["results"]:
+            if (one["controller"], one["kind"]) in groups and one["seed"] in seeds:
+                counts[groups.index((one["controller"], one["kind"])), ending(one)] += 1
+        bottom = np.zeros(len(groups))
+        for j, (_, colour) in enumerate(ENDS):
+            ax.bar(np.arange(len(groups)) + (k - 0.5) * 0.36, counts[:, j], bottom=bottom, width=0.32, color=colour, edgecolor="black" if k else "none", lw=0.6, zorder=2)
+            bottom += counts[:, j]
+            used |= {j} if counts[:, j].any() else set()
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([f"{CONTROLLERS[controller]}:\n{KINDS[kind]}" for controller, kind in groups])
+    ax.set_ylabel(f"Closed-loop tasks (of {len(seeds)} starts)")
+    ax.set_ylim(0, len(seeds) * 1.75)
+    ax.set_yticks(range(len(seeds) + 1))
+    ax.set_title("Closed loop with every trap allowed\n(left bar: earlier scoring; outlined right bar: hazard line)", fontsize=6.5)
+    ax.legend(handles=[Patch(facecolor=colour, edgecolor="none", label=label) for j, (label, colour) in enumerate(ENDS) if j in used],
+              loc="upper left", ncol=1, **LEGEND)
+
+
+def picks_panel(ax, loop_without, loop_with):
+    loops = [json.loads((Path(folder) / "CLOSED_LOOP.json").read_text()) for folder in (loop_without, loop_with)]
+    cfg = loops[1]["config"]
+    new = {family: {number for row in rows for number in row["numbers"]} for family, rows in cfg["parameters"].items() if family in ("press", "move")}
+    groups = (("Line traps\n(original)", lambda n: n in cfg["candidates"]["line"] and n not in cfg["candidates"]["move"] and n not in new["press"] | new["move"]),
+              ("Transport\n(original)", lambda n: n in cfg["candidates"]["move"]),
+              ("Line traps\n(new\nstrengths)", lambda n: n in new["press"]), ("Transport\n(new lead,\nstrengths)", lambda n: n in new["move"]),
+              ("Point\ntraps", lambda n: n in cfg["candidates"]["point"]), ("All off", lambda n: n is None))
+    for k, (record, colour, label) in enumerate(zip(loops, (WITHOUT, WITH), ("Original candidates only", "With the new parameters"))):
+        picked = {}
+        for kind in record["by_controller"]["model"].values():
+            for number, count in kind["picked"].items():
+                picked[None if number == "None" else int(number)] = picked.get(None if number == "None" else int(number), 0) + count
+        counts = [sum(count for number, count in picked.items() if belongs(number)) for _, belongs in groups]
+        ax.bar(np.arange(len(groups)) + (k - 0.5) * 0.36, counts, width=0.32, color=colour, label=label, zorder=2)
+        for x, count in zip(np.arange(len(groups)) + (k - 0.5) * 0.36, counts):
+            ax.text(x, count + 0.3, str(count), ha="center", va="bottom", fontsize=5.5)
+        if k:
+            acted = sum(count for number, count in picked.items() if number is not None)
+            fresh = sum(count for number, count in picked.items() if number in new["press"] | new["move"])
+            needed = cfg["criteria"]["new_parameter_share_min"]
+            ax.set_title(f"Actions chosen by the model controller (both tasks)\nnew parameters: {fresh} of {acted} actions ({100 * fresh / acted:.0f} %; needed ≥ {100 * needed:.0f} %)",
+                         fontsize=6.5)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([name for name, _ in groups], fontsize=5.5)
+    ax.set_ylabel("Actions chosen")
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)
+    ax.legend(loc="upper right", **LEGEND)
+
+
+def wrong_panel(ax, pick_dir):
+    record = json.loads((Path(pick_dir) / "JUDGED.json").read_text())
+    groups = (("score", f"Chosen by score\n({record['by_score']} forks)"), ("random", f"Drawn at random\n({record['random']} forks)"))
+    top = 0.0
+    for k, (chosen, _) in enumerate(groups):
+        mine = [one for one in record["table"] if one["chosen"] == chosen]
+        parts = [sum(one["failure_wrong"] for one in mine), sum(one["wrong"] and not one["failure_wrong"] for one in mine)]
+        bottom = 0.0
+        for count, (label, colour) in zip(parts, WRONG_PARTS):
+            ax.bar(k, 100 * count / len(mine), bottom=bottom, width=0.5, color=colour, label=label if k == 0 else None, zorder=2)
+            bottom += 100 * count / len(mine)
+        ax.text(k, bottom + 1.5, f"{sum(parts)} of {len(mine)}", ha="center", va="bottom", fontsize=6)
+        top = max(top, bottom)
+    gap = record["wrong"]["wrong.by_score_minus_random"]
+    ax.set_title(f"First step answered wrong before the simulation\nchosen − random: {100 * gap['value']:+.0f} points (95 % range {100 * gap['low']:+.0f} to {100 * gap['high']:+.0f})",
+                 fontsize=6.5)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([name for _, name in groups])
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    ax.set_ylabel("Forks answered wrong (%)")
+    ax.set_ylim(0, max(top, 10.0) * 1.55)
+    ax.set_yticks([tick for tick in ax.get_yticks() if tick <= 100])
+    ax.legend(loc="upper right", **LEGEND)
+
+
+def overview(out_dir, unit_dir, loop_earlier, loop_hazard, loop_without, loop_with, pick_dir):
+    style.use_arial()
+    fig, axes = plt.subplots(2, 2, figsize=(style.PAGE_WIDTH_IN, 5.6))
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.94, bottom=0.1, wspace=0.25, hspace=0.5)
+    (a, b), (c, d) = axes
+    unseen_panel(a, unit_dir)
+    ends_panel(b, loop_earlier, loop_hazard)
+    picks_panel(c, loop_without, loop_with)
+    wrong_panel(d, pick_dir)
+    for ax, mark in zip((a, b, c, d), "abcd"):
+        style.letter(ax, mark, dx=-0.1, dy=1.04)
+    style.save(fig, out_dir, "fig_unit_model")
+
+
+def why(out_dir, unit_dir):
+    style.use_arial()
+    fig, axes = plt.subplots(2, 2, figsize=(style.PAGE_WIDTH_IN, 5.6))
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.94, bottom=0.09, wspace=0.25, hspace=0.42)
+    (a, b), (c, d) = axes
+    unseen_panel(a, unit_dir)
+    seen_panel(b, unit_dir)
+    reliability_panel(c, unit_dir)
+    sizes_panel(d, unit_dir)
+    for ax, mark in zip((a, b, c, d), "abcd"):
+        style.letter(ax, mark, dx=-0.1, dy=1.04)
+    style.save(fig, out_dir, "fig_failure_outlet")
+
+
+if __name__ == "__main__":
+    dict(overview=overview, why=why)[sys.argv[1]](*sys.argv[2:])

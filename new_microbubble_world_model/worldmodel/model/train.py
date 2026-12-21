@@ -45,7 +45,15 @@
     模型多答一个把握"主要的团一步以后还在不在画面里"，和样本里的标准答案比（普通的交叉熵）；
     每一步的总误差里各加 weight × 这一项，挑模型用的验证误差里也加上，做法同 mix_in。
 
+配置里有 failure 时（"主要的团 + 近邻"的样本；2026-12-20 起，“改动清单（第四轮）”改动 1）：
+    模型多答一个把握"这一步会不会失败"（出事，或者团还在而一步挪得太远；标准答案见 data.py），和标准答案比（普通的交叉熵，
+    不给正例另外加权：这个把握要直接和控制器的界线比，不能被抬高）；每一步的总误差里各加 weight × 这一项，挑模型用的数里也加上，
+    做法同 alive。别的各项不因为它改：一步挪得远的样本照旧进位置和形状的误差，照旧往下连。
+
 配置里有 features.local_field 时不做练习题（配置的 practice 是 null）：团所在位置的声场由公式层算（field.py），没有要练的。
+
+配置的 training.start_from 给了一个模型文件夹（从本工程根目录写起）时（2026-12-20 起，同一轮的改动 4）：不从头训练，网络的参数先取
+    那个文件夹的 model.pt 里的，再照配置的遍数和学习率接着训；留下的仍是这几遍里验证误差最小的那一遍。
 
 样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：每一遍的验证误差另外按这两类分开算一遍
     （validation.by_action.random、validation.by_action.designed；设计步含"捞回来的一步"）。标签只用来分开看，不喂给模型，也不参加挑模型。
@@ -88,6 +96,12 @@ def alive_error(out, batch):
     """主要的团一步以后"还在不在"的把握答得对不对（交叉熵）；只算起点里有主要的团的样本。"""
     valid = batch["before_mask"][:, 0]
     return functional.binary_cross_entropy_with_logits(out["alive"][valid], batch["alive_true"][valid])
+
+
+def failure_error(out, batch):
+    """主要的团这一步"会不会失败"的把握答得对不对（交叉熵）；只算起点里有主要的团的样本。"""
+    valid = batch["before_mask"][:, 0]
+    return functional.binary_cross_entropy_with_logits(out["failure"][valid], batch["failure_true"][valid])
 
 
 def no_change_terms(cfg, x, rows):
@@ -179,14 +193,15 @@ def rollout(cfg, model, loaded, rows):
     """这几条样本连着往后推 training.rollout_steps 步（不写 = 2）。返回（训练用的总误差, 各部分的数）。
     各部分里每一步有 名字、名字_pairs、名字_presence（最初的算法）和 名字_term_七项的名字（这一步配上的各对七项各自的平均），
     名字见 step_name；total 是头两步按最初的算法（和以前的模型比用）；select 是挑模型用的数：各步的"差多少 + 有没有泡泡团"
-    按步的权重相加（有 loss.shape_terms 时"差多少"按放大以后的算），有 mix_in、alive 时再加上它们；
-    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 名字_mix；有 alive 时另有 名字_alive。"""
+    按步的权重相加（有 loss.shape_terms 时"差多少"按放大以后的算），有 mix_in、alive、failure 时再加上它们；
+    objective 是训练用的总误差；有练习题时另有 sound_own、sound_extra；有 mix_in 时另有 名字_mix；有 alive 时另有 名字_alive；
+    有 failure 时另有 名字_failure。"""
     t = cfg["training"]
     weight = t["later_step_weight"] if "later_step_weight" in t else t["second_step_weight"]
     chained = lambda values: values[0] + weight * sum(values[1:])   # 第 1 步 + 权重 ×（后面各步相加）
-    mix_in, alive = cfg.get("mix_in"), cfg.get("alive")
+    mix_in, alive, failure = cfg.get("mix_in"), cfg.get("alive"), cfg.get("failure")
     batch = data.take(loaded["x"], rows)
-    first_batch, losses, each, mixes, alives = batch, [], [], [], []
+    first_batch, losses, each, mixes, alives, failures = batch, [], [], [], [], []
     for k in range(t.get("rollout_steps", 2)):
         if k:
             batch, rows = next_start(loaded, rows, out, pairing, batch)
@@ -202,6 +217,8 @@ def rollout(cfg, model, loaded, rows):
             mixes.append(mix_error(out, batch))
         if alive:
             alives.append(alive_error(out, batch))
+        if failure:
+            failures.append(failure_error(out, batch))
     objective = chained(losses)
     parts = {}
     for k, one in enumerate(each):
@@ -218,6 +235,10 @@ def rollout(cfg, model, loaded, rows):
         objective = objective + alive["weight"] * chained(alives)
         parts.update({f"{step_name(k)}_alive": float(value) for k, value in enumerate(alives)})
         parts["select"] = parts["select"] + alive["weight"] * chained([float(value) for value in alives])
+    if failure:
+        objective = objective + failure["weight"] * chained(failures)
+        parts.update({f"{step_name(k)}_failure": float(value) for k, value in enumerate(failures)})
+        parts["select"] = parts["select"] + failure["weight"] * chained([float(value) for value in failures])
     if cfg.get("practice"):
         own = sound_error(first_out["sound"][first_batch["sound_known"]], first_batch["sound"][first_batch["sound_known"]])
         extra = extra_error(model, loaded["practice"], cfg["practice"]["batch"])
@@ -275,6 +296,8 @@ def main(config_json, data_dir, out_dir):
         cfg["loss"]["shape_terms"].update(no_change=still, no_change_pairs=pairs)
         print("no-change terms on the training runs:", ", ".join(f"{name} {value:.3f}" for name, value in still.items()), f"({pairs} pairs)", flush=True)
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
+    if t.get("start_from"):                      # 接着训：参数先取上一版的
+        model.load_state_dict(torch.load(Path(t["start_from"]) / "model.pt", weights_only=True)["state"])
     started = time.time()
     practice = practise(cfg, model, loaded["practice"]) if cfg.get("practice") else None
     optimiser = torch.optim.AdamW(model.parameters(), lr=t["learning_rate"], weight_decay=t["weight_decay"])

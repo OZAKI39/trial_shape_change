@@ -13,7 +13,7 @@ MOVES_JSON = configs/transport_forks.json（判据的数在它的 criteria）；
 “模型说的第 1 步位移和真实的比”（model_first_step）。
 
 每个分叉的每一步（一步对准的团 = 那一步开始时画面里最大的团，样本里 clump = 0 的那一条）：
-    event_split、event_bubbles、event_scattered   这一步出没出事（planner/fork_test.py 的 step_flags，2026-12-19 起的定义）
+    event_split、event_bubbles、event_scattered   这一步出没出事（model/data.py 的 step_flags，2026-12-19 起的定义）
     out              这一步以后团出了画面（不算出事）
     place_um         这一步开始时相机看到的团心（沿、横，微米）；最后另有一项 = 最后一步以后的
     ratio_ln、area_um2   同样各时刻的 ln(长 ÷ 宽)、面积
@@ -44,11 +44,10 @@ import torch
 
 from ..datagen.generate import FORK_STRIDE
 from ..model import data
+from ..model.data import step_flags
 from ..model.field import LocalField
-from ..model.net import answered
-from ..model.shape_net import load_model
+from ..model.unit import main_answers
 from . import rotation
-from .fork_test import step_flags
 
 HERE = Path(__file__).resolve().parents[2]
 EVENTS = ("split", "bubbles", "scattered")
@@ -87,20 +86,8 @@ def fork_steps(raw, flags, ident, first, steps):
 
 def model_moves(model_dirs, data_dir, rows):
     """模型对 rows 这几条样本各答一步的位移（样本 × 2：沿、横，微米；几个种子平均），和每个种子都答得出团的样本（真假）。"""
-    moved, good = [], np.ones(len(rows), bool)
-    for model_dir in model_dirs:
-        model, model_cfg, _ = load_model(Path(model_dir))
-        torch.set_num_threads(model_cfg["training"]["threads"])
-        x = data.load(data_dir, model_cfg)["x"]
-        pick = torch.as_tensor(rows)
-        with torch.no_grad():
-            out = model(data.take(x, pick))
-        present, _ = answered(out)
-        best = out["inside"][..., 2].masked_fill(~present, -torch.inf).argmax(dim=1)
-        said = out["inside"][torch.arange(len(rows)), best]
-        moved.append((said[:, :2] - x["before_inside"][pick, 0, :2]).numpy())
-        good &= present.any(1).numpy()
-    return np.mean(moved, axis=0), good
+    each = [main_answers(model_dir, data_dir, rows) for model_dir in model_dirs]
+    return np.mean([one["move_um"] for one in each], axis=0), np.logical_and.reduce([one["answered"] for one in each])
 
 
 def score(moves_json, states_json, data_dir, out_dir, *model_dirs):
@@ -217,13 +204,7 @@ def score(moves_json, states_json, data_dir, out_dir, *model_dirs):
 def first_step(out_json, data_dir, *named):
     """几组模型在一批分叉的第 1 步上并排比（见本文件开头）。"""
     raw = dict(np.load(Path(data_dir) / "dataset_main_clump.npz"))
-    forked = np.flatnonzero((raw["fork_state"] >= 0) & (raw["clump"] == 0))
-    opening = {}                                                  # 分叉的编号 → 它第 1 步的那条样本
-    for row in forked:
-        ident = int(raw["seed"][row])
-        if ident not in opening or raw["step"][row] < raw["step"][opening[ident]]:
-            opening[ident] = int(row)
-    rows = np.array(sorted(opening.values()))
+    rows = data.fork_first_rows(raw)
     rows = rows[step_flags(raw, 1.0)["still_there"][rows]]
     origin, candidate = raw["seed"][rows] % FORK_STRIDE, raw["fork_candidate"][rows]
     sets, unseen = {}, np.ones(len(rows), bool)

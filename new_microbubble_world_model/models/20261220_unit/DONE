@@ -1,0 +1,19 @@
+START unit=configs/unit.json train=data/20261220_train_runs_with_new_forks previous=none 2026-12-20T21:18:03Z
+prepare exit 0 2026-12-20T21:19:10Z
+seed 1 base exit 0 2026-12-21T01:38:08Z
+seed 1 shape_net exit 0 2026-12-21T01:38:42Z
+seed 1 level_head exit 0 2026-12-21T01:39:07Z
+seed 1 check_holds exit 0 2026-12-21T01:41:45Z
+seed 0 base exit 0 2026-12-21T01:43:31Z
+seed 0 shape_net exit 0 2026-12-21T01:44:06Z
+seed 0 level_head exit 0 2026-12-21T01:44:34Z
+seed 0 check_holds exit 0 2026-12-21T01:47:09Z
+seed 2 base exit 0 2026-12-21T02:39:26Z
+seed 2 shape_net exit 0 2026-12-21T02:40:37Z
+seed 2 level_head exit 0 2026-12-21T02:41:29Z
+seed 2 check_holds exit 0 2026-12-21T02:44:45Z
+all seeds done 2026-12-21T02:44:45Z
+check_levels exit 0 2026-12-21T02:44:46Z
+compare_holds exit 0 2026-12-21T02:44:53Z
+criteria exit 0 2026-12-21T02:45:06Z
+UNIT_DONE 2026-12-21T02:45:06Z

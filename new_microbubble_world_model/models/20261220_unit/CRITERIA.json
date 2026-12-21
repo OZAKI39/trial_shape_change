@@ -1,0 +1,191 @@
+{
+ "unit_json": "configs/unit.json",
+ "new_dirs": [
+  "models/20261220_unit/seed0/combined",
+  "models/20261220_unit/seed1/combined",
+  "models/20261220_unit/seed2/combined"
+ ],
+ "default_dirs": [
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed0",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed1",
+  "models/20261219_fork_trained/all_forks/field_no_plates_shape_levels_seed2"
+ ],
+ "criteria": {
+  "point_three_pairs": [
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "safe_families": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   23,
+   24,
+   25,
+   26
+  ],
+  "transport": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "says_failure_above": 0.5,
+  "found_share_min": 0.85,
+  "safe_above": 0.2,
+  "safe_share_max": 0.1,
+  "calibration_ratio": [
+   0.67,
+   1.5
+  ],
+  "cosine_min": 0.8,
+  "length_ratio": [
+   0.5,
+   2.0
+  ],
+  "large_um": 120.0,
+  "bootstraps": 2000,
+  "use": "改动 1 的四条判据（清单在跑之前定的；worldmodel/model/unit.py 的 criteria）。把握 = 三份模型的平均。1-1 大团上认得出失败（4 个大团检验起点的分叉的第 1 步）：点形三对的分叉（候选 point_three_pairs，共 20 个）里把握超过 says_failure_above 的不少于 found_share_min；线形和搬运的分叉（候选 safe_families，共 48 个）里真没事的，把握超过 safe_above 的不多于 safe_share_max（把握的平均和最大值照报，不作判据）。safe_above 和闭环挡候选的界线 hazard_max 是同一个数：真没事的动作被挡掉的不能多于一成。这半句是 12-20 夜对清单的修订：原来是“把握的平均不超过 0.02”，而进训练的大团起点上线形和搬运的步本身就有失败的（全在 160 微米一档），0.02 定得过紧。1-2 把握和实际对得上（check_data 的测试运行的全部步）：把握的平均 ÷ 真实的失败比例在 calibration_ratio 之间。1-3 位移不变坏：大团检验起点上搬运（候选 transport）的第 1 步，模型说的位移和真实位移的夹角余弦的中位数不低于 cosine_min、长度之比的中位数在 length_ratio 之间；check_data 的测试运行上一步的位置误差（配上的各对中心相距的中位数，三个种子各算一次再平均），新 − 默认，范围不整个在 0 以上。1-4 形状不变坏（check_data 的验证保持段，compare_holds）：整段误差之差的范围不整个在 0 以上；五档答对率之差的范围不整个在 0 以下。范围 = 把运行整条有放回地重抽 bootstraps 次的中间 95 %，随机数种子 0。large_um：数“大团上的失败的步”时等效直径不小于它算大团（只用来数，不是判据）。"
+ },
+ "1-1": {
+  "forks": 72,
+  "point_three_pairs": {
+   "forks": 20,
+   "truly_failed": 20,
+   "truly_moved_far": 20,
+   "says_failure": 0,
+   "share": 0.0,
+   "needed": 0.85,
+   "confidence_least": 0.02759845368564129,
+   "passed": false
+  },
+  "line_and_transport": {
+   "forks": 48,
+   "truly_fine": 48,
+   "above": 0.2,
+   "confidence_above": 8,
+   "share": 0.16666666666666666,
+   "allowed": 0.1,
+   "mean_confidence": 0.06626822799444199,
+   "largest_confidence": 0.27147582173347473,
+   "passed": false
+  },
+  "passed": false
+ },
+ "1-2": {
+  "samples": 22191,
+  "runs": 192,
+  "said_share": {
+   "value": 0.20796971732754121,
+   "low": 0.1956685249312507,
+   "high": 0.22050298446172642
+  },
+  "true_share": {
+   "value": 0.20900365012843045,
+   "low": 0.19607911483504842,
+   "high": 0.22229555543095597
+  },
+  "ratio": {
+   "value": 0.9950530395031193,
+   "low": 0.9785033960616493,
+   "high": 1.0130302442111716
+  },
+  "allowed": [
+   0.67,
+   1.5
+  ],
+  "said_share_by_seed": [
+   0.20112144947052002,
+   0.20864930748939514,
+   0.21413840353488922
+  ],
+  "passed": true
+ },
+ "1-3": {
+  "transport_first_step": {
+   "forks": 16,
+   "cosine_median": 0.9954376220703125,
+   "length_ratio_median": 1.0096220970153809,
+   "cosine_needed": 0.8,
+   "length_ratio_allowed": [
+    0.5,
+    2.0
+   ],
+   "passed": true
+  },
+  "position_error_um": {
+   "samples": 22191,
+   "runs": 192,
+   "pairs_by_seed": [
+    21407,
+    21408,
+    21438
+   ],
+   "new": {
+    "value": 7.541171232859294,
+    "low": 7.048281445105871,
+    "high": 8.101827104886373
+   },
+   "default": {
+    "value": 9.81052796045939,
+    "low": 9.204679751396178,
+    "high": 10.46817481915156
+   },
+   "new_minus_default": {
+    "value": -2.2693567276000968,
+    "low": -2.450083885590236,
+    "high": -2.0799587448438004
+   },
+   "passed": true
+  },
+  "passed": true
+ },
+ "1-4": {
+  "holds_used": 130,
+  "runs": 86,
+  "error_ln": {
+   "old": {
+    "value": 0.145465943752191,
+    "low": 0.12163846703688996,
+    "high": 0.17069519266540953
+   },
+   "new": {
+    "value": 0.14052887696486252,
+    "low": 0.11839722301725482,
+    "high": 0.1646837631391074
+   },
+   "new_minus_old": {
+    "value": -0.00493706678732847,
+    "low": -0.016956707845453077,
+    "high": 0.0071818310177276376
+   }
+  },
+  "level_accuracy": {
+   "old": {
+    "value": 0.6846153846153846,
+    "low": 0.6134425770308124,
+    "high": 0.7552125336021505
+   },
+   "new": {
+    "value": 0.676923076923077,
+    "low": 0.5999875621890547,
+    "high": 0.75
+   },
+   "new_minus_old": {
+    "value": -0.007692307692307665,
+    "low": -0.04761904761904756,
+    "high": 0.03390869059488188
+   }
+  },
+  "passed": true
+ },
+ "all_passed": false
+}

@@ -20,6 +20,9 @@ OUT_DIR 必须是新文件夹，它就是组合模型的文件夹：写出 shape
     配置里有 inputs.field_extent 时（2026-12-19 起，“改动清单（第二轮）”改动 3；{radius_factor: 0.8}）：声场的 8 个数和"松"的方向 n 改用
     按这个团的实际范围量的那一份（field.py：步长 = radius_factor × 等效半径，|p|² 和斜率取 5 个点的平均），输入还是那 15 个；训练时、
     组合模型里都现算（main_raw）。大模型照旧用在中心量的那一份。这个设置随配置存在 shape_net.pt 里，没有就是在中心量。
+    配的大模型的配置里 features.local_field.swirl 为真时（2026-12-20 起，“改动清单（第四轮）”改动 1）另读主要的团团心处的漩涡数
+    （INPUTS 的 swirl；和大模型读的第 9 个声场数是同一个数，训练时取预先算好的，组合模型里取 ResponseModel.field_swirl 的），
+    输入从 15 个变成 16 个。
     每个数减去训练样本上的均值、再除以标准差。网络读哪几个输入存在 shape_net.pt 的 inputs 里；没存的（2026-12-17、18 训的）就是 15 个。
     输出 5 个数（OUTPUTS）= 这一步的变化：ln 长、ln 宽、两个朝向数的变化 Δq 沿声场"松"的方向 n 的分量（Δq·n）、垂直于它的分量
     （Δq₀n₁ − Δq₁n₀）、ln 面积。n 就是 LocalField.loose。网络答的是每个数除以训练样本上的标准差以后的值。
@@ -63,20 +66,23 @@ from .net import ResponseModel, answered
 HERE = Path(__file__).resolve().parents[2]
 INPUTS = ("relative_pressure", "slope_along", "slope_across", "mean_curvature", "curvature_lean_1", "curvature_lean_2",
           "heading_along_loose", "heading_across_loose", "drive_level", "tone_MHz", "ln_area", "flatness", "waist", "solidity", "wall",
-          "held_steps")             # seen 给的全部输入；一个小网络读其中哪几个，存在 shape_net.pt 的 inputs 里
+          "held_steps", "swirl")    # seen 给的全部输入；一个小网络读其中哪几个，存在 shape_net.pt 的 inputs 里
 FIRST_INPUTS = INPUTS[:15]          # 2026-12-17 起的 15 个输入；shape_net.pt 里没存 inputs 的模型就是这 15 个
 HELD_MAX = 11                       # 声阱已开几步最多喂到这么多（训练样本里最大就是 11）
 OUTPUTS = ("ln_length", "ln_width", "heading_along_loose", "heading_across_loose", "ln_area")
 
 
-def seen(layer, raw, frequency_Hz, power, main, wall, held):
-    """小网络的全部输入（批 × 16，顺序同 INPUTS）和声场"松"的方向 n（批 × 2，双精度）。
+def seen(layer, raw, frequency_Hz, power, main, wall, held, swirl=None):
+    """小网络的全部输入（批 × 17，顺序同 INPUTS）和声场"松"的方向 n（批 × 2，双精度）。
     layer：声场公式层（LocalField）；raw：主要的团所在位置的 6 个原始量（批 × 6）；frequency_Hz、power：这一步的频率、
     16 片强弱的平方和（批）；main：主要的团的 9 个数（批 × 9）；wall：通道壁修正的强弱（批）；held：声阱已经对着这个团开了几步
-    （批，data.py 的 held_steps），超过 HELD_MAX 的按 HELD_MAX。"""
+    （批，data.py 的 held_steps），超过 HELD_MAX 的按 HELD_MAX；swirl：主要的团团心处的漩涡数（批），不给时这一列是 0
+    （不读它的小网络用不着）。"""
     numbers = layer.numbers(raw[:, None], frequency_Hz, power, main[:, None, 5:7], torch.ones(len(main), 1, dtype=torch.bool))[:, 0]
+    swirl = torch.zeros(len(main)) if swirl is None else swirl.float()
     inputs = torch.cat([numbers, drive_level(power)[:, None], (frequency_Hz / 1e6).float()[:, None], main[:, 2:3],
-                        main[:, 5:7].norm(dim=-1, keepdim=True), main[:, 7:9], wall[:, None], held.clamp(max=HELD_MAX)[:, None]], dim=-1)
+                        main[:, 5:7].norm(dim=-1, keepdim=True), main[:, 7:9], wall[:, None], held.clamp(max=HELD_MAX)[:, None], swirl[:, None]],
+                       dim=-1)
     return inputs, layer.loose(raw)
 
 
@@ -121,12 +127,12 @@ class ShapeNet(nn.Module):
         self.register_buffer("out_std", torch.ones(len(OUTPUTS)))
 
     def features(self, inputs):
-        """seen 给的全部输入（批 × 16，原样；只读 names 那几列）→ 第二层 GELU 之后的数（批 × width）：最后一层看到的就是它们，
+        """seen 给的全部输入（批 × 17，原样；只读 names 那几列）→ 第二层 GELU 之后的数（批 × width）：最后一层看到的就是它们，
         档次头（level_head.py）也读它们。"""
         return self.net[:-1]((inputs[:, self.pick] - self.in_mean) / self.in_std)
 
     def forward(self, inputs):
-        """seen 给的全部输入（批 × 16，原样）→ 网络答的变化（批 × 5，除以输出的标准差以后的值；乘 out_std 就是原样的单位）。"""
+        """seen 给的全部输入（批 × 17，原样）→ 网络答的变化（批 × 5，除以输出的标准差以后的值；乘 out_std 就是原样的单位）。"""
         return self.net[-1](self.features(inputs))
 
 
@@ -147,10 +153,14 @@ class WithShapeNet(nn.Module):
     def forward(self, batch):
         inside, there = batch["before_inside"], batch["before_mask"]
         raw = self.base.field_raw(batch, inside, there)
-        out = self.base(dict(batch, field=raw, field_place=inside[..., :2]))
+        here = dict(field=raw, field_place=inside[..., :2])           # 算好的声场交给大模型，它不用再算一遍
+        if self.base.field.with_swirl:
+            here["swirl"] = self.base.field_swirl(batch, inside, there)
+        out = self.base(dict(batch, **here))
         frequency, drive = plate_drive(batch["knobs"], self.base.tone_scale_Hz)
         inputs, n = seen(self.base.field, main_raw(self.base.field, raw[:, 0], frequency, drive, inside[:, 0], self.shape.extent), frequency,
-                         (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[:, 0], batch["wall"], batch["held_steps"])
+                         (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), inside[:, 0], batch["wall"], batch["held_steps"],
+                         here["swirl"][:, 0] if "swirl" in here else None)
         hidden = self.shape.features(inputs)
         step, extra = self.shape.net[-1](hidden) * self.shape.out_std, {}
         if self.levels is not None:
@@ -200,7 +210,7 @@ def load_model(model_dir):
 def training_samples(data_dir, base, cfg):
     """小网络（和档次头，level_head.py）用的样本：主要的团一步以后还在（after_mask 的第 0 个为真、lost 为假）、在范围之内的样本。
     base：配的大模型存的配置（声场公式层的设置、样本文件、分法）；cfg：小网络的配置（data 一节除了说明以外的各项盖在 base 的 data 上：
-    scope、fork_training；inputs.field_extent：声场按团的实际范围量）。返回 dict：inputs（样本 × 16，seen 给的全部输入，顺序同 INPUTS）、
+    scope、fork_training；inputs.field_extent：声场按团的实际范围量）。返回 dict：inputs（样本 × 17，seen 给的全部输入，顺序同 INPUTS）、
     target（真实的一步变化，样本 × 5，顺序同 OUTPUTS）、rows（{"train" / "validation" / "test": 这些样本的序号}）、seed（每条样本是哪条运行的）。"""
     loaded = data.load(data_dir, dict(base, data=dict(base["data"], **{name: value for name, value in cfg["data"].items() if name != "use"})))
     x, raw = loaded["x"], loaded["data"]
@@ -209,7 +219,8 @@ def training_samples(data_dir, base, cfg):
     frequency, drive = plate_drive(x["knobs"], base["features"]["tone_scale_Hz"])
     layer = LocalField(base["features"]["local_field"])
     here = main_raw(layer, x["field"][:, 0], frequency, drive, x["before_inside"][:, 0], cfg.get("inputs", {}).get("field_extent"))
-    inputs, n = seen(layer, here, frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), x["before_inside"][:, 0], x["wall"], x["held_steps"])
+    inputs, n = seen(layer, here, frequency, (x["knobs"][:, 2:2 + DISCS] ** 2).sum(-1), x["before_inside"][:, 0], x["wall"], x["held_steps"],
+                     x["swirl"][:, 0] if "swirl" in x else None)
     return dict(inputs=inputs, target=change(x["before_inside"][:, 0], x["after_inside"][:, 0], n), rows=rows, seed=raw["seed"])
 
 
@@ -233,8 +244,9 @@ def main(config_file, data_dir, base_dir, out_dir, train_runs_fraction=1.0):
     made = training_samples(data_dir, base, cfg)
     rows, runs = fewer_runs(made["rows"], made["seed"], train_runs_fraction)
     inputs, target = made["inputs"], made["target"]
-    net = ShapeNet(cfg["network"]["width"], INPUTS if cfg.get("inputs", {}).get("held_steps") else FIRST_INPUTS,
-                   cfg.get("inputs", {}).get("field_extent"))
+    extra = [name for name, used in (("held_steps", cfg.get("inputs", {}).get("held_steps")), ("swirl", base["features"]["local_field"].get("swirl")))
+             if used]                                            # 15 个之外还读哪几个
+    net = ShapeNet(cfg["network"]["width"], FIRST_INPUTS + tuple(extra), cfg.get("inputs", {}).get("field_extent"))
     train_in, train_out = inputs[rows["train"]], target[rows["train"]]
     net.in_mean.copy_(train_in[:, net.pick].mean(0))
     net.in_std.copy_(train_in[:, net.pick].std(0))

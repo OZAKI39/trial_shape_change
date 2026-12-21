@@ -31,8 +31,10 @@ h 是 3 微米。2.5 MHz 下声阱的零点到最近的波峰约 150 微米，�
 算法相同，|p|² 和斜率只差“5 个点平均”和“中心一点”的那一点（步长 3 微米时相对差在千分之一上下）。大模型照旧用在中心量的那一份。
 
 漩涡数（swirl；2026-12-20 起，“改动清单（第三轮）：找一种不带漩涡的办法搬动大团”改动 1）：点形声阱是两条垂直的线形声阱错开四分之一拍
-合成的，声压的节拍绕着零点依次推进，团会跟着转。swirl 给出一个位置上这股“绕着转”有多强、朝哪边（−1 到 1）。它不交给网络，
-planner/rotation.py 拿它和从粒子位置量到的转角对照。
+合成的，声压的节拍绕着零点依次推进，团会跟着转。swirl 给出一个位置上这股“绕着转”有多强、朝哪边（−1 到 1）。
+planner/rotation.py 拿它和从粒子位置量到的转角对照。配置的 features.local_field.swirl 为真时（2026-12-20 起，“改动清单（第四轮）”改动 1）
+它是交给网络的第 9 个声场数（count = 9；团心处的漩涡数原样，带正负号，全关的步、没有的团是 0）：被甩的大团全是点形三对声阱下的，
+而前 8 个数里没有“转”这个量。不写这个开关时仍是 8 个数，已有的模型照旧能读，输出不变。
 """
 
 import json
@@ -63,12 +65,14 @@ def drive_level(power):
 
 class LocalField(nn.Module):
     """团所在位置的声场。settings：配置的 features.local_field（h_um、ref、sound_speed_m_s、discs、
-    single_disc_pressure_at_aim_Pa、correction_file）。"""
+    single_disc_pressure_at_aim_Pa、correction_file；swirl 为真时漩涡数是第 9 个声场数）。count：交给网络几个数（8 或 9）。"""
 
     def __init__(self, settings):
         super().__init__()
         self.h_m, self.ref = settings["h_um"] * 1e-6, settings["ref"]
         self.sound_speed, self.single = settings["sound_speed_m_s"], settings["single_disc_pressure_at_aim_Pa"]
+        self.with_swirl = bool(settings.get("swirl"))
+        self.count = NUMBERS + self.with_swirl
         discs = json.loads((HERE / settings["discs"]).read_text())["discs"]
         number = lambda values: torch.tensor(values, dtype=torch.float64)
         # 圆片的数不是训练出来的，也不存进模型文件
@@ -202,11 +206,11 @@ class LocalField(nn.Module):
         return -(lean / lean.norm(dim=-1).clamp_min(1e-300)[..., None])
 
     @torch.no_grad()
-    def numbers(self, raw, frequency_Hz, power, heading, there):
-        """6 个原始量 → 交给网络的 8 个数（批 × 团 × 8，单精度）。
+    def numbers(self, raw, frequency_Hz, power, heading, there, swirl=None):
+        """6 个原始量 → 交给网络的 8 个数（批 × 团 × 8，单精度）；给了 swirl 时后面接上它，共 9 个。
 
         raw（批 × 团 × 6）；frequency_Hz、power（批）这一步的频率、16 片强弱的平方和；heading（批 × 团 × 2）团的朝向两个数；
-        there（批 × 团）有没有这个团。
+        there（批 × 团）有没有这个团；swirl（批 × 团）团心处的漩涡数（self.swirl 算的）。
         """
         k = (2 * math.pi * torch.round(frequency_Hz / 1e3) * 1e3 / self.sound_speed)[:, None]
         R = (self.single**2 * power.double())[:, None]
@@ -226,5 +230,5 @@ class LocalField(nn.Module):
             (mean.sign() * fold(mean.abs() / (k**2 * R)))[..., None],
             lean_way * fold(lean_size / (k**2 * R))[..., None],
             (q * loose).sum(-1, keepdim=True),
-            (q[..., 0] * loose[..., 1] - q[..., 1] * loose[..., 0])[..., None]], dim=-1)
+            (q[..., 0] * loose[..., 1] - q[..., 1] * loose[..., 0])[..., None]] + ([] if swirl is None else [swirl.double()[..., None]]), dim=-1)
         return (out * on[..., None]).float()

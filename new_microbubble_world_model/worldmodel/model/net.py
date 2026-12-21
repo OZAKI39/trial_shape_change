@@ -36,6 +36,11 @@ data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说�
 配置里 features.shape_history 是 1 或 3 时（2026-12-16 起）：每个团的笔记的输入里多"形状历史"：往回看几步，每一步 6 个数
 = 这个团的形状那一步变了多少（5 个数，data.shape_history；除以 SHAPE_MOVE_SCALE，没有历史时是 0）和"有没有这一步的历史"的标记。
 只有主要的团有，近邻的全是 0。不写或者写 0 时没有这项输入，网络和以前一样。
+配置的 features.local_field.swirl 为真时（2026-12-20 起，“改动清单（第四轮）”改动 1）：每个团的声场数从 8 个变成 9 个，第 9 个是团心处的
+漩涡数（field.py）。batch 带着预先算好的 swirl、field_place 时，位置相同的团直接用，其余现算（field_swirl）。不写时仍是 8 个。
+配置里有 failure 时（同一轮；只用于"主要的团 + 近邻"的样本）多一个出口，做法同 alive：消息传完以后，主要的团的笔记交给一个两层的
+小网络，写出"这一步会不会失败"的把握（失败 = 出事或被甩，标准答案见 data.py）。模型分两层回答：第一层是这个把握，
+第二层是"没失败的话团走到哪、形状怎么变"（各个格子的答案）。
 """
 
 import math
@@ -45,7 +50,6 @@ from torch import nn
 
 from . import clumps
 from .data import DISCS, KNOB_NUMBERS, plate_drive
-from .field import NUMBERS as FIELD_NUMBERS
 from .field import LocalField, drive_level
 
 SHAPE_MOVE_SCALE = 0.1  # 形状历史的 5 个数进网络之前除以它（一步里形状的对数变化大多在 0.1 上下）
@@ -107,9 +111,9 @@ class ResponseModel(nn.Module):
         self.level = self.local_field and bool(f["local_field"].get("drive_level"))   # 驱动强度 L 也读进去
         self.plates = bool(f.get("plate_knobs", True))                 # 每片的强弱和先后直接交给"读旋钮"那一小块
         self.knobs = layers(2 * (n["tone_width"] + (KNOB_NUMBERS if self.plates else 2) + self.level) + 1 + self.wall, width, width)
-        sound_note = n["sound_note"] if self.practice else FIELD_NUMBERS if self.local_field else 0
         if self.local_field:
             self.field = LocalField(f["local_field"])
+        sound_note = n["sound_note"] if self.practice else self.field.count if self.local_field else 0
         if self.practice:
             sizes = [n["tone_width"] + KNOB_NUMBERS - 1 + 2] + [n["sound_width"]] * n["sound_layers"]
             self.sound = nn.Sequential(*(part for a, b in zip(sizes, sizes[1:]) for part in (nn.Linear(a, b), nn.GELU())),
@@ -140,6 +144,9 @@ class ResponseModel(nn.Module):
         self.alive_out = bool(cfg.get("alive"))
         if self.alive_out:
             self.alive = layers(width, width, 1)             # 主要的团一步以后还在不在画面里
+        self.failure_out = bool(cfg.get("failure"))
+        if self.failure_out:
+            self.failure = layers(width, width, 1)           # 这一步会不会失败（出事或被甩）
 
     def read_knobs(self, knobs, has_history=None):
         """一步旋钮的一串数（批 × KNOB_NUMBERS）→ 交给"读旋钮"那一小块的数：plate_knobs 为假时只留音调、时长；
@@ -165,11 +172,28 @@ class ResponseModel(nn.Module):
             raw[sample, clump] = self.field.raw(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
         return raw
 
+    def field_swirl(self, batch, inside, there):
+        """每个团所在位置的漩涡数（批 × 团，双精度；没有的团是 0）。batch 带着 swirl、field_place 时，位置和 field_place 相同的团
+        用预先算好的，其余现算；做法同 field_raw。"""
+        frequency, drive = plate_drive(batch["knobs"], self.tone_scale_Hz)
+        swirl = torch.zeros(there.shape, dtype=torch.float64)
+        need = there
+        if "swirl" in batch:
+            same = there & (batch["field_place"] == inside[..., :2]).all(-1)
+            swirl[same] = batch["swirl"][same]
+            need = there & ~same
+        if need.any():
+            sample, clump = torch.nonzero(need, as_tuple=True)
+            swirl[sample, clump] = self.field.swirl(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
+        return swirl
+
     def field_numbers(self, batch, inside, there):
-        """每个团所在位置的 8 个数（批 × 团 × 8）：field_raw 的 6 个原始量，经 LocalField.numbers 整理。"""
+        """每个团所在位置的 8 个数（批 × 团 × 8）：field_raw 的 6 个原始量，经 LocalField.numbers 整理；local_field.swirl 为真时
+        后面接上漩涡数（field_swirl），共 9 个。"""
         frequency, _ = plate_drive(batch["knobs"], self.tone_scale_Hz)
+        swirl = self.field_swirl(batch, inside, there) if self.field.with_swirl else None
         return self.field.numbers(self.field_raw(batch, inside, there), frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
-                                  inside[..., 5:7].detach(), there)
+                                  inside[..., 5:7].detach(), there, swirl)
 
     def listen(self, tone, knobs, place):
         """"听声音"：tone（批）音调序号，knobs（批, KNOB_NUMBERS）这一步旋钮的一串数，
@@ -179,7 +203,8 @@ class ResponseModel(nn.Module):
 
     def forward(self, batch):
         """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall；
-        有 features.local_field 时 field、field_place 可有可无；features.shape_history 不是 0 时另用 before_shape_move、before_has_shape_move）。
+        有 features.local_field 时 field、field_place（和 local_field.swirl 为真时的 swirl）可有可无；features.shape_history 不是 0 时
+        另用 before_shape_move、before_has_shape_move）。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -188,6 +213,7 @@ class ResponseModel(nn.Module):
         有 mix_in 时另有 mix（批, 近邻）：每个近邻"泡会混进来"的把握（没过 sigmoid 的数）；这时 batch 里可以有
         mixed（批, 近邻；1 = 这个近邻混进来了），没有就按 mix 过半算。
         有 alive 时另有 alive（批）：主要的团一步以后还在不在的把握（没过 sigmoid 的数）。
+        有 failure 时另有 failure（批）：这一步会不会失败的把握（没过 sigmoid 的数）。
         """
         inside, there = batch["before_inside"], batch["before_mask"]
         knobs = self.knobs(torch.cat([self.tone(batch["tone"]), self.read_knobs(batch["knobs"]),
@@ -226,6 +252,8 @@ class ResponseModel(nn.Module):
             notes = torch.cat([notes[:, :1], notes[:, 1:] + mixed[..., None] * self.mixed], dim=1)
         if self.alive_out:
             alive = self.alive(notes[:, 0])[..., 0]
+        if self.failure_out:
+            failure = self.failure(notes[:, 0])[..., 0]
         slots = self.slots[None].expand(len(inside), -1, -1)
         for readout in self.readout:
             slots = readout(slots, notes, ~there)
@@ -248,4 +276,6 @@ class ResponseModel(nn.Module):
             out["mix"] = mix
         if self.alive_out:
             out["alive"] = alive
+        if self.failure_out:
+            out["failure"] = failure
         return out

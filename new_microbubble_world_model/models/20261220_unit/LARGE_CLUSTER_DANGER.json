@@ -1,0 +1,2448 @@
+{
+ "unit_dir": "models/20261220_unit",
+ "train_data": "data/20261220_train_runs_with_new_forks",
+ "training_samples": 130418,
+ "forks_on_large_training_starts": [
+  {
+   "start": 130023,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.354937881231308,
+   "by_seed": [
+    0.4571540057659149,
+    0.4194354712963104,
+    0.1882241666316986
+   ],
+   "true_move_um": 379.24609375,
+   "said_move_um": 32.34119415283203
+  },
+  {
+   "start": 130031,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.26967552304267883,
+   "by_seed": [
+    0.1413978636264801,
+    0.09793972223997116,
+    0.5696889758110046
+   ],
+   "true_move_um": 758.8077392578125,
+   "said_move_um": 28.252466201782227
+  },
+  {
+   "start": 130039,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.45136764645576477,
+   "by_seed": [
+    0.4788324236869812,
+    0.5130125880241394,
+    0.3622579872608185
+   ],
+   "true_move_um": 626.1392822265625,
+   "said_move_um": 29.27895164489746
+  },
+  {
+   "start": 130047,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.3739149570465088,
+   "by_seed": [
+    0.49033641815185547,
+    0.43285393714904785,
+    0.19855448603630066
+   ],
+   "true_move_um": 364.8133850097656,
+   "said_move_um": 37.5615119934082
+  },
+  {
+   "start": 160031,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.5403175354003906,
+   "by_seed": [
+    0.5008614659309387,
+    0.6516788005828857,
+    0.4684123694896698
+   ],
+   "true_move_um": 340.94140625,
+   "said_move_um": 40.298126220703125
+  },
+  {
+   "start": 160047,
+   "candidate": 12,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.5514143109321594,
+   "by_seed": [
+    0.6004021763801575,
+    0.5323176383972168,
+    0.5215232968330383
+   ],
+   "true_move_um": 735.6527099609375,
+   "said_move_um": 30.509201049804688
+  },
+  {
+   "start": 130023,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.3220232427120209,
+   "by_seed": [
+    0.34007373452186584,
+    0.4892672300338745,
+    0.13672883808612823
+   ],
+   "true_move_um": 751.3717041015625,
+   "said_move_um": 57.72468566894531
+  },
+  {
+   "start": 130031,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.1558159440755844,
+   "by_seed": [
+    0.09387344121932983,
+    0.32430604100227356,
+    0.04926836118102074
+   ],
+   "true_move_um": 458.3235168457031,
+   "said_move_um": 32.726348876953125
+  },
+  {
+   "start": 130039,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.27484580874443054,
+   "by_seed": [
+    0.28373417258262634,
+    0.4017515778541565,
+    0.13905175030231476
+   ],
+   "true_move_um": 532.1102294921875,
+   "said_move_um": 56.95119094848633
+  },
+  {
+   "start": 130047,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.334575891494751,
+   "by_seed": [
+    0.36342349648475647,
+    0.4847855567932129,
+    0.15551865100860596
+   ],
+   "true_move_um": 1078.7864990234375,
+   "said_move_um": 62.536109924316406
+  },
+  {
+   "start": 160023,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.5619873404502869,
+   "by_seed": [
+    0.6603579521179199,
+    0.537120521068573,
+    0.4884834885597229
+   ],
+   "true_move_um": 1149.54541015625,
+   "said_move_um": 55.120784759521484
+  },
+  {
+   "start": 160031,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.39137282967567444,
+   "by_seed": [
+    0.5187566876411438,
+    0.2644490599632263,
+    0.39091283082962036
+   ],
+   "true_move_um": 395.3415832519531,
+   "said_move_um": 25.537649154663086
+  },
+  {
+   "start": 160047,
+   "candidate": 13,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.36771735548973083,
+   "by_seed": [
+    0.4724240005016327,
+    0.42132991552352905,
+    0.209398090839386
+   ],
+   "true_move_um": 855.906982421875,
+   "said_move_um": 33.336917877197266
+  },
+  {
+   "start": 130023,
+   "candidate": 15,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01195084024220705,
+   "by_seed": [
+    0.013718938454985619,
+    0.016096899285912514,
+    0.0060366857796907425
+   ],
+   "true_move_um": 18.81529426574707,
+   "said_move_um": 16.294042587280273
+  },
+  {
+   "start": 130031,
+   "candidate": 15,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.021029820665717125,
+   "by_seed": [
+    0.018972724676132202,
+    0.02423221617937088,
+    0.019884515553712845
+   ],
+   "true_move_um": 5.822691440582275,
+   "said_move_um": 13.587754249572754
+  },
+  {
+   "start": 130039,
+   "candidate": 15,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.029519816860556602,
+   "by_seed": [
+    0.02454780787229538,
+    0.0423361212015152,
+    0.021675515919923782
+   ],
+   "true_move_um": 25.03505516052246,
+   "said_move_um": 19.560516357421875
+  },
+  {
+   "start": 130047,
+   "candidate": 15,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.013731728307902813,
+   "by_seed": [
+    0.014970553107559681,
+    0.02202349156141281,
+    0.004201140720397234
+   ],
+   "true_move_um": 25.70787811279297,
+   "said_move_um": 18.841585159301758
+  },
+  {
+   "start": 130023,
+   "candidate": 16,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032107483595609665,
+   "by_seed": [
+    0.025996971875429153,
+    0.05212143063545227,
+    0.018204055726528168
+   ],
+   "true_move_um": 41.33359146118164,
+   "said_move_um": 39.2169189453125
+  },
+  {
+   "start": 130031,
+   "candidate": 16,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.05493367835879326,
+   "by_seed": [
+    0.04151196405291557,
+    0.07306814938783646,
+    0.05022092163562775
+   ],
+   "true_move_um": 25.850618362426758,
+   "said_move_um": 33.40800476074219
+  },
+  {
+   "start": 130039,
+   "candidate": 16,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.061875104904174805,
+   "by_seed": [
+    0.03876199573278427,
+    0.09318884462118149,
+    0.05367448180913925
+   ],
+   "true_move_um": 47.3463249206543,
+   "said_move_um": 45.45181655883789
+  },
+  {
+   "start": 130047,
+   "candidate": 16,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032648246735334396,
+   "by_seed": [
+    0.027306320145726204,
+    0.05713086947798729,
+    0.013507543131709099
+   ],
+   "true_move_um": 49.203121185302734,
+   "said_move_um": 43.79246139526367
+  },
+  {
+   "start": 130023,
+   "candidate": 17,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01372916717082262,
+   "by_seed": [
+    0.02179882489144802,
+    0.009212799370288849,
+    0.010175876319408417
+   ],
+   "true_move_um": 6.417551517486572,
+   "said_move_um": 7.22692346572876
+  },
+  {
+   "start": 130031,
+   "candidate": 17,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.02386610023677349,
+   "by_seed": [
+    0.032837606966495514,
+    0.015420511364936829,
+    0.02334018051624298
+   ],
+   "true_move_um": 4.445102214813232,
+   "said_move_um": 5.333220958709717
+  },
+  {
+   "start": 130039,
+   "candidate": 17,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.0344226248562336,
+   "by_seed": [
+    0.04206211864948273,
+    0.026963967829942703,
+    0.03424179181456566
+   ],
+   "true_move_um": 2.3683769702911377,
+   "said_move_um": 7.728282928466797
+  },
+  {
+   "start": 130047,
+   "candidate": 17,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.015222661197185516,
+   "by_seed": [
+    0.025134585797786713,
+    0.01160369347780943,
+    0.008929705247282982
+   ],
+   "true_move_um": 9.521590232849121,
+   "said_move_um": 9.486367225646973
+  },
+  {
+   "start": 130023,
+   "candidate": 18,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01195084024220705,
+   "by_seed": [
+    0.013718938454985619,
+    0.016096899285912514,
+    0.0060366857796907425
+   ],
+   "true_move_um": 18.81529426574707,
+   "said_move_um": 16.294042587280273
+  },
+  {
+   "start": 130031,
+   "candidate": 18,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.021029820665717125,
+   "by_seed": [
+    0.018972724676132202,
+    0.02423221617937088,
+    0.019884515553712845
+   ],
+   "true_move_um": 5.822691440582275,
+   "said_move_um": 13.587754249572754
+  },
+  {
+   "start": 130039,
+   "candidate": 18,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.029519816860556602,
+   "by_seed": [
+    0.02454780787229538,
+    0.0423361212015152,
+    0.021675515919923782
+   ],
+   "true_move_um": 25.03505516052246,
+   "said_move_um": 19.560516357421875
+  },
+  {
+   "start": 130047,
+   "candidate": 18,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.013731728307902813,
+   "by_seed": [
+    0.014970553107559681,
+    0.02202349156141281,
+    0.004201140720397234
+   ],
+   "true_move_um": 25.70787811279297,
+   "said_move_um": 18.841585159301758
+  },
+  {
+   "start": 130023,
+   "candidate": 19,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032107483595609665,
+   "by_seed": [
+    0.025996971875429153,
+    0.05212143063545227,
+    0.018204055726528168
+   ],
+   "true_move_um": 41.33359146118164,
+   "said_move_um": 39.2169189453125
+  },
+  {
+   "start": 130031,
+   "candidate": 19,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.05493367835879326,
+   "by_seed": [
+    0.04151196405291557,
+    0.07306814938783646,
+    0.05022092163562775
+   ],
+   "true_move_um": 25.850618362426758,
+   "said_move_um": 33.40800476074219
+  },
+  {
+   "start": 130039,
+   "candidate": 19,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.0618751086294651,
+   "by_seed": [
+    0.03876202180981636,
+    0.09318884462118149,
+    0.05367445573210716
+   ],
+   "true_move_um": 47.3463249206543,
+   "said_move_um": 45.451812744140625
+  },
+  {
+   "start": 130047,
+   "candidate": 19,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032648246735334396,
+   "by_seed": [
+    0.027306320145726204,
+    0.05713086947798729,
+    0.013507543131709099
+   ],
+   "true_move_um": 49.203121185302734,
+   "said_move_um": 43.79246139526367
+  },
+  {
+   "start": 130023,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.005824522580951452,
+   "by_seed": [
+    0.007895748130977154,
+    0.008434676565229893,
+    0.0011431435123085976
+   ],
+   "true_move_um": 0.6502284407615662,
+   "said_move_um": 0.3426639139652252
+  },
+  {
+   "start": 130031,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.006098685786128044,
+   "by_seed": [
+    0.011414668522775173,
+    0.005525707732886076,
+    0.0013556818012148142
+   ],
+   "true_move_um": 0.8670991063117981,
+   "said_move_um": 0.5125867128372192
+  },
+  {
+   "start": 130039,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.00869076419621706,
+   "by_seed": [
+    0.01463491190224886,
+    0.009519868530333042,
+    0.0019175127381458879
+   ],
+   "true_move_um": 0.6469801068305969,
+   "said_move_um": 0.622316837310791
+  },
+  {
+   "start": 130047,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.008105400949716568,
+   "by_seed": [
+    0.011141517199575901,
+    0.011555992998182774,
+    0.0016186931170523167
+   ],
+   "true_move_um": 0.7663310766220093,
+   "said_move_um": 0.39329665899276733
+  },
+  {
+   "start": 160023,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.1469547301530838,
+   "by_seed": [
+    0.17122645676136017,
+    0.12518879771232605,
+    0.1444489061832428
+   ],
+   "true_move_um": 4.977391719818115,
+   "said_move_um": 0.5432409644126892
+  },
+  {
+   "start": 160031,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.1028258427977562,
+   "by_seed": [
+    0.13993924856185913,
+    0.15038377046585083,
+    0.018154503777623177
+   ],
+   "true_move_um": 8.043768882751465,
+   "said_move_um": 0.7385661602020264
+  },
+  {
+   "start": 160047,
+   "candidate": 1,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.11791419237852097,
+   "by_seed": [
+    0.0975196361541748,
+    0.16131335496902466,
+    0.09490957856178284
+   ],
+   "true_move_um": 4.0548553466796875,
+   "said_move_um": 0.3472897708415985
+  },
+  {
+   "start": 130023,
+   "candidate": 20,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.022510364651679993,
+   "by_seed": [
+    0.035057466477155685,
+    0.025477686896920204,
+    0.00699593685567379
+   ],
+   "true_move_um": 4.702472686767578,
+   "said_move_um": 0.3510144352912903
+  },
+  {
+   "start": 130031,
+   "candidate": 20,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.026079408824443817,
+   "by_seed": [
+    0.0426044799387455,
+    0.022767391055822372,
+    0.01286635734140873
+   ],
+   "true_move_um": 1.3731999397277832,
+   "said_move_um": 0.7528009414672852
+  },
+  {
+   "start": 130039,
+   "candidate": 20,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.039429668337106705,
+   "by_seed": [
+    0.05320218577980995,
+    0.045896030962467194,
+    0.01919078826904297
+   ],
+   "true_move_um": 4.5746073722839355,
+   "said_move_um": 0.9284837245941162
+  },
+  {
+   "start": 130047,
+   "candidate": 20,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.021927671507000923,
+   "by_seed": [
+    0.03377045691013336,
+    0.026068830862641335,
+    0.005943730939179659
+   ],
+   "true_move_um": 7.566764831542969,
+   "said_move_um": 0.58828204870224
+  },
+  {
+   "start": 130023,
+   "candidate": 21,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.16218410432338715,
+   "by_seed": [
+    0.07895176857709885,
+    0.19811175763607025,
+    0.20948877930641174
+   ],
+   "true_move_um": 757.9619140625,
+   "said_move_um": 27.151714324951172
+  },
+  {
+   "start": 130031,
+   "candidate": 21,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.03632576763629913,
+   "by_seed": [
+    0.018055854365229607,
+    0.035405006259679794,
+    0.05551644042134285
+   ],
+   "true_move_um": 420.06292724609375,
+   "said_move_um": 21.992252349853516
+  },
+  {
+   "start": 130039,
+   "candidate": 21,
+   "failed": true,
+   "event": true,
+   "far": false,
+   "confidence": 0.16658492386341095,
+   "by_seed": [
+    0.08275498449802399,
+    0.20513775944709778,
+    0.21186204254627228
+   ],
+   "true_move_um": 69.28437805175781,
+   "said_move_um": 27.230579376220703
+  },
+  {
+   "start": 130047,
+   "candidate": 21,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.20408928394317627,
+   "by_seed": [
+    0.08911963552236557,
+    0.2694893181324005,
+    0.25365889072418213
+   ],
+   "true_move_um": 663.5026245117188,
+   "said_move_um": 32.18876266479492
+  },
+  {
+   "start": 130023,
+   "candidate": 22,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.018875963985919952,
+   "by_seed": [
+    0.023077601566910744,
+    0.014532103203237057,
+    0.01901818811893463
+   ],
+   "true_move_um": 36.90754318237305,
+   "said_move_um": 6.064672946929932
+  },
+  {
+   "start": 130031,
+   "candidate": 22,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.0060165137983858585,
+   "by_seed": [
+    0.008093745447695255,
+    0.004484138451516628,
+    0.005471658427268267
+   ],
+   "true_move_um": 24.856117248535156,
+   "said_move_um": 4.649484157562256
+  },
+  {
+   "start": 130039,
+   "candidate": 22,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01942664384841919,
+   "by_seed": [
+    0.025615621358156204,
+    0.014212227426469326,
+    0.018452079966664314
+   ],
+   "true_move_um": 21.763427734375,
+   "said_move_um": 6.1792683601379395
+  },
+  {
+   "start": 130047,
+   "candidate": 22,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.02367142029106617,
+   "by_seed": [
+    0.026058729737997055,
+    0.022159215062856674,
+    0.02279631607234478
+   ],
+   "true_move_um": 59.833736419677734,
+   "said_move_um": 8.034085273742676
+  },
+  {
+   "start": 130023,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.24419689178466797,
+   "by_seed": [
+    0.2413834035396576,
+    0.363546222448349,
+    0.12766103446483612
+   ],
+   "true_move_um": 36.06049728393555,
+   "said_move_um": 44.117347717285156
+  },
+  {
+   "start": 130031,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.18607620894908905,
+   "by_seed": [
+    0.18520355224609375,
+    0.2598884403705597,
+    0.11313659697771072
+   ],
+   "true_move_um": 25.657251358032227,
+   "said_move_um": 32.71992492675781
+  },
+  {
+   "start": 130039,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.25043681263923645,
+   "by_seed": [
+    0.2493492066860199,
+    0.3637075424194336,
+    0.1382536143064499
+   ],
+   "true_move_um": 34.47605895996094,
+   "said_move_um": 42.42881393432617
+  },
+  {
+   "start": 130047,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.2802231013774872,
+   "by_seed": [
+    0.2551209628582001,
+    0.43618667125701904,
+    0.14936168491840363
+   ],
+   "true_move_um": 36.06656265258789,
+   "said_move_um": 50.87980270385742
+  },
+  {
+   "start": 160023,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.48184671998023987,
+   "by_seed": [
+    0.6433896422386169,
+    0.4054293930530548,
+    0.39672112464904785
+   ],
+   "true_move_um": 39.42010498046875,
+   "said_move_um": 51.22007751464844
+  },
+  {
+   "start": 160031,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.42263272404670715,
+   "by_seed": [
+    0.4852471947669983,
+    0.482713907957077,
+    0.2999371588230133
+   ],
+   "true_move_um": 67.92728424072266,
+   "said_move_um": 34.093475341796875
+  },
+  {
+   "start": 160047,
+   "candidate": 23,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.40577900409698486,
+   "by_seed": [
+    0.5128012299537659,
+    0.45831039547920227,
+    0.24622531235218048
+   ],
+   "true_move_um": 69.34326171875,
+   "said_move_um": 38.79487609863281
+  },
+  {
+   "start": 130023,
+   "candidate": 24,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032107483595609665,
+   "by_seed": [
+    0.025996971875429153,
+    0.05212143063545227,
+    0.018204055726528168
+   ],
+   "true_move_um": 41.33359146118164,
+   "said_move_um": 39.2169189453125
+  },
+  {
+   "start": 130031,
+   "candidate": 24,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.05493367835879326,
+   "by_seed": [
+    0.04151196405291557,
+    0.07306814938783646,
+    0.05022092163562775
+   ],
+   "true_move_um": 25.850618362426758,
+   "said_move_um": 33.40800476074219
+  },
+  {
+   "start": 130039,
+   "candidate": 24,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.0618751086294651,
+   "by_seed": [
+    0.03876202180981636,
+    0.09318884462118149,
+    0.05367445573210716
+   ],
+   "true_move_um": 47.3463249206543,
+   "said_move_um": 45.451812744140625
+  },
+  {
+   "start": 130047,
+   "candidate": 24,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.032648246735334396,
+   "by_seed": [
+    0.027306320145726204,
+    0.05713086947798729,
+    0.013507543131709099
+   ],
+   "true_move_um": 49.203121185302734,
+   "said_move_um": 43.79246139526367
+  },
+  {
+   "start": 160023,
+   "candidate": 24,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.18269647657871246,
+   "by_seed": [
+    0.1317666918039322,
+    0.204415962100029,
+    0.2119068056344986
+   ],
+   "true_move_um": 139.8206024169922,
+   "said_move_um": 31.847618103027344
+  },
+  {
+   "start": 160031,
+   "candidate": 24,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.19299596548080444,
+   "by_seed": [
+    0.09867854416370392,
+    0.28506481647491455,
+    0.19524453580379486
+   ],
+   "true_move_um": 36.08985900878906,
+   "said_move_um": 44.4069938659668
+  },
+  {
+   "start": 160047,
+   "candidate": 24,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.18821276724338531,
+   "by_seed": [
+    0.1877972036600113,
+    0.2178056836128235,
+    0.15903542935848236
+   ],
+   "true_move_um": 122.44823455810547,
+   "said_move_um": 19.9400634765625
+  },
+  {
+   "start": 130023,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.22036872804164886,
+   "by_seed": [
+    0.24889211356639862,
+    0.28888291120529175,
+    0.12333112210035324
+   ],
+   "true_move_um": 41.03472137451172,
+   "said_move_um": 36.408660888671875
+  },
+  {
+   "start": 130031,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.21483545005321503,
+   "by_seed": [
+    0.21979652345180511,
+    0.30786338448524475,
+    0.11684645712375641
+   ],
+   "true_move_um": 25.80306053161621,
+   "said_move_um": 26.280851364135742
+  },
+  {
+   "start": 130039,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.23646318912506104,
+   "by_seed": [
+    0.2620515525341034,
+    0.3105170428752899,
+    0.1368209719657898
+   ],
+   "true_move_um": 27.577293395996094,
+   "said_move_um": 31.480344772338867
+  },
+  {
+   "start": 130047,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.23750346899032593,
+   "by_seed": [
+    0.25350141525268555,
+    0.30511796474456787,
+    0.15389104187488556
+   ],
+   "true_move_um": 39.747718811035156,
+   "said_move_um": 42.01978302001953
+  },
+  {
+   "start": 160023,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.3355366289615631,
+   "by_seed": [
+    0.4723387658596039,
+    0.3648364245891571,
+    0.1694347858428955
+   ],
+   "true_move_um": 93.76542663574219,
+   "said_move_um": 36.10456848144531
+  },
+  {
+   "start": 160031,
+   "candidate": 25,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.48667648434638977,
+   "by_seed": [
+    0.5584806799888611,
+    0.6578778028488159,
+    0.24367110431194305
+   ],
+   "true_move_um": 85.82266998291016,
+   "said_move_um": 41.980552673339844
+  },
+  {
+   "start": 160047,
+   "candidate": 25,
+   "failed": true,
+   "event": true,
+   "far": false,
+   "confidence": 0.33384469151496887,
+   "by_seed": [
+    0.4653574526309967,
+    0.422463059425354,
+    0.11371364444494247
+   ],
+   "true_move_um": 66.77214050292969,
+   "said_move_um": 24.786588668823242
+  },
+  {
+   "start": 130023,
+   "candidate": 26,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.13015291094779968,
+   "by_seed": [
+    0.11800321936607361,
+    0.20966868102550507,
+    0.06278683990240097
+   ],
+   "true_move_um": 37.27635192871094,
+   "said_move_um": 32.891624450683594
+  },
+  {
+   "start": 130031,
+   "candidate": 26,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.19275252521038055,
+   "by_seed": [
+    0.21599093079566956,
+    0.2695276439189911,
+    0.09273895621299744
+   ],
+   "true_move_um": 15.538717269897461,
+   "said_move_um": 26.457834243774414
+  },
+  {
+   "start": 130039,
+   "candidate": 26,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.16280953586101532,
+   "by_seed": [
+    0.15203611552715302,
+    0.24367940425872803,
+    0.09271308779716492
+   ],
+   "true_move_um": 42.268741607666016,
+   "said_move_um": 34.2877311706543
+  },
+  {
+   "start": 130047,
+   "candidate": 26,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.10647416114807129,
+   "by_seed": [
+    0.0976247787475586,
+    0.16586431860923767,
+    0.055933400988578796
+   ],
+   "true_move_um": 39.35446548461914,
+   "said_move_um": 34.076881408691406
+  },
+  {
+   "start": 160023,
+   "candidate": 26,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.4348269999027252,
+   "by_seed": [
+    0.643971860408783,
+    0.39920419454574585,
+    0.26130497455596924
+   ],
+   "true_move_um": 155.22384643554688,
+   "said_move_um": 38.46803665161133
+  },
+  {
+   "start": 160031,
+   "candidate": 26,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.19918711483478546,
+   "by_seed": [
+    0.2827148139476776,
+    0.17176419496536255,
+    0.1430823653936386
+   ],
+   "true_move_um": 44.320404052734375,
+   "said_move_um": 14.417082786560059
+  },
+  {
+   "start": 160047,
+   "candidate": 26,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.40599480271339417,
+   "by_seed": [
+    0.6131815910339355,
+    0.450575053691864,
+    0.15422770380973816
+   ],
+   "true_move_um": 120.81107330322266,
+   "said_move_um": 33.67947006225586
+  },
+  {
+   "start": 130023,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.005577803123742342,
+   "by_seed": [
+    0.006398444063961506,
+    0.009083213284611702,
+    0.0012517519062384963
+   ],
+   "true_move_um": 0.6884753108024597,
+   "said_move_um": 0.3186759948730469
+  },
+  {
+   "start": 130031,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.008461538702249527,
+   "by_seed": [
+    0.0156891867518425,
+    0.007490543182939291,
+    0.002204886404797435
+   ],
+   "true_move_um": 1.274681568145752,
+   "said_move_um": 0.38795456290245056
+  },
+  {
+   "start": 130039,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.012929350137710571,
+   "by_seed": [
+    0.01717887446284294,
+    0.017065877094864845,
+    0.004543296527117491
+   ],
+   "true_move_um": 0.5947697758674622,
+   "said_move_um": 0.2878962457180023
+  },
+  {
+   "start": 130047,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.008812093175947666,
+   "by_seed": [
+    0.009427045471966267,
+    0.014856843277812004,
+    0.002152388682588935
+   ],
+   "true_move_um": 1.0654834508895874,
+   "said_move_um": 0.5915141105651855
+  },
+  {
+   "start": 160023,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.12144448608160019,
+   "by_seed": [
+    0.1418411284685135,
+    0.12529081106185913,
+    0.09720151871442795
+   ],
+   "true_move_um": 8.758214950561523,
+   "said_move_um": 0.4041754901409149
+  },
+  {
+   "start": 160031,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.09134653955698013,
+   "by_seed": [
+    0.06779773533344269,
+    0.16233070194721222,
+    0.043911173939704895
+   ],
+   "true_move_um": 6.590479373931885,
+   "said_move_um": 0.26370498538017273
+  },
+  {
+   "start": 160047,
+   "candidate": 2,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.13284407556056976,
+   "by_seed": [
+    0.10950306802988052,
+    0.12285370379686356,
+    0.16617542505264282
+   ],
+   "true_move_um": 21.718326568603516,
+   "said_move_um": 0.25265610218048096
+  },
+  {
+   "start": 130023,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.005390317644923925,
+   "by_seed": [
+    0.008852395229041576,
+    0.005972726736217737,
+    0.0013458295725286007
+   ],
+   "true_move_um": 0.25370317697525024,
+   "said_move_um": 0.3933170735836029
+  },
+  {
+   "start": 130031,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.0053899553604424,
+   "by_seed": [
+    0.008293299935758114,
+    0.006497614551335573,
+    0.0013789513614028692
+   ],
+   "true_move_um": 1.0763602256774902,
+   "said_move_um": 0.2979269027709961
+  },
+  {
+   "start": 130039,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.006520923692733049,
+   "by_seed": [
+    0.0063713365234434605,
+    0.01081308163702488,
+    0.0023783533833920956
+   ],
+   "true_move_um": 0.27808496356010437,
+   "said_move_um": 0.3486664593219757
+  },
+  {
+   "start": 130047,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.006328184623271227,
+   "by_seed": [
+    0.010116836056113243,
+    0.0072710406966507435,
+    0.0015966782812029123
+   ],
+   "true_move_um": 1.4957934617996216,
+   "said_move_um": 0.7556318640708923
+  },
+  {
+   "start": 160023,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.07731354981660843,
+   "by_seed": [
+    0.085421621799469,
+    0.09395335614681244,
+    0.05256568640470505
+   ],
+   "true_move_um": 13.272578239440918,
+   "said_move_um": 0.3320680856704712
+  },
+  {
+   "start": 160031,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.084324412047863,
+   "by_seed": [
+    0.07868590950965881,
+    0.1276731640100479,
+    0.046614162623882294
+   ],
+   "true_move_um": 10.096331596374512,
+   "said_move_um": 0.7747310996055603
+  },
+  {
+   "start": 160047,
+   "candidate": 3,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.10288352519273758,
+   "by_seed": [
+    0.10645735263824463,
+    0.13081297278404236,
+    0.07138026505708694
+   ],
+   "true_move_um": 1.6919115781784058,
+   "said_move_um": 0.3605700731277466
+  },
+  {
+   "start": 130023,
+   "candidate": 4,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.06594007462263107,
+   "by_seed": [
+    0.08841920644044876,
+    0.07959024608135223,
+    0.029810775071382523
+   ],
+   "true_move_um": 0.49155518412590027,
+   "said_move_um": 0.3551206588745117
+  },
+  {
+   "start": 130031,
+   "candidate": 4,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01459198072552681,
+   "by_seed": [
+    0.024939019232988358,
+    0.015712304040789604,
+    0.003124621231108904
+   ],
+   "true_move_um": 2.422259569168091,
+   "said_move_um": 0.40563368797302246
+  },
+  {
+   "start": 130039,
+   "candidate": 4,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.07297668606042862,
+   "by_seed": [
+    0.08979185670614243,
+    0.08198949694633484,
+    0.0471486896276474
+   ],
+   "true_move_um": 1.3101391792297363,
+   "said_move_um": 0.49210116267204285
+  },
+  {
+   "start": 130047,
+   "candidate": 4,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.09543091058731079,
+   "by_seed": [
+    0.120149165391922,
+    0.11817076802253723,
+    0.04797279089689255
+   ],
+   "true_move_um": 15.775282859802246,
+   "said_move_um": 0.5672048926353455
+  },
+  {
+   "start": 160023,
+   "candidate": 4,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.4400237500667572,
+   "by_seed": [
+    0.5028136968612671,
+    0.41443341970443726,
+    0.40282413363456726
+   ],
+   "true_move_um": 923.8206176757812,
+   "said_move_um": 0.49837639927864075
+  },
+  {
+   "start": 160031,
+   "candidate": 4,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.2520205080509186,
+   "by_seed": [
+    0.2649024426937103,
+    0.3832951784133911,
+    0.10786393284797668
+   ],
+   "true_move_um": 21.115577697753906,
+   "said_move_um": 0.7710704803466797
+  },
+  {
+   "start": 160047,
+   "candidate": 4,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.27340903878211975,
+   "by_seed": [
+    0.33253544569015503,
+    0.21852581202983856,
+    0.26916587352752686
+   ],
+   "true_move_um": 1079.406982421875,
+   "said_move_um": 0.3837151825428009
+  },
+  {
+   "start": 130023,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.022510364651679993,
+   "by_seed": [
+    0.035057466477155685,
+    0.025477686896920204,
+    0.00699593685567379
+   ],
+   "true_move_um": 4.702472686767578,
+   "said_move_um": 0.3510144352912903
+  },
+  {
+   "start": 130031,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.01727249287068844,
+   "by_seed": [
+    0.010112720541656017,
+    0.03564168140292168,
+    0.006063074339181185
+   ],
+   "true_move_um": 0.8314499258995056,
+   "said_move_um": 0.2957349419593811
+  },
+  {
+   "start": 130039,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.023322289809584618,
+   "by_seed": [
+    0.014622393995523453,
+    0.0473310612142086,
+    0.008013415150344372
+   ],
+   "true_move_um": 2.6632494926452637,
+   "said_move_um": 0.8852846026420593
+  },
+  {
+   "start": 130047,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.021927671507000923,
+   "by_seed": [
+    0.03377045691013336,
+    0.026068830862641335,
+    0.005943730939179659
+   ],
+   "true_move_um": 7.566764831542969,
+   "said_move_um": 0.58828204870224
+  },
+  {
+   "start": 160023,
+   "candidate": 5,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.2933843433856964,
+   "by_seed": [
+    0.3650488257408142,
+    0.18118861317634583,
+    0.3339155614376068
+   ],
+   "true_move_um": 164.79832458496094,
+   "said_move_um": 0.19178764522075653
+  },
+  {
+   "start": 160031,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.18273325264453888,
+   "by_seed": [
+    0.21919001638889313,
+    0.25299501419067383,
+    0.07601473480463028
+   ],
+   "true_move_um": 3.0680105686187744,
+   "said_move_um": 0.9020377993583679
+  },
+  {
+   "start": 160047,
+   "candidate": 5,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.23057138919830322,
+   "by_seed": [
+    0.109188973903656,
+    0.28014469146728516,
+    0.3023804724216461
+   ],
+   "true_move_um": 25.37314796447754,
+   "said_move_um": 0.24221765995025635
+  },
+  {
+   "start": 130023,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.03405153378844261,
+   "by_seed": [
+    0.04055288806557655,
+    0.046651165932416916,
+    0.014950547367334366
+   ],
+   "true_move_um": 5.280685901641846,
+   "said_move_um": 0.32852959632873535
+  },
+  {
+   "start": 130031,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.02251422218978405,
+   "by_seed": [
+    0.03592413663864136,
+    0.023779282346367836,
+    0.007839244790375233
+   ],
+   "true_move_um": 2.1645443439483643,
+   "said_move_um": 0.9035921692848206
+  },
+  {
+   "start": 130039,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.030539536848664284,
+   "by_seed": [
+    0.04865995794534683,
+    0.03204984590411186,
+    0.010908813215792179
+   ],
+   "true_move_um": 6.697486400604248,
+   "said_move_um": 1.5901237726211548
+  },
+  {
+   "start": 130047,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.05585123971104622,
+   "by_seed": [
+    0.06572292745113373,
+    0.0778317004442215,
+    0.023999100551009178
+   ],
+   "true_move_um": 3.576923370361328,
+   "said_move_um": 0.5321353077888489
+  },
+  {
+   "start": 160023,
+   "candidate": 6,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.37351202964782715,
+   "by_seed": [
+    0.429592490196228,
+    0.2916221022605896,
+    0.3993214964866638
+   ],
+   "true_move_um": 172.79307556152344,
+   "said_move_um": 1.8846262693405151
+  },
+  {
+   "start": 160031,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.3296954929828644,
+   "by_seed": [
+    0.4162271022796631,
+    0.5058175921440125,
+    0.06704181432723999
+   ],
+   "true_move_um": 38.0620231628418,
+   "said_move_um": 1.6812690496444702
+  },
+  {
+   "start": 160047,
+   "candidate": 6,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.28561267256736755,
+   "by_seed": [
+    0.3041488230228424,
+    0.3539661467075348,
+    0.19872301816940308
+   ],
+   "true_move_um": 8.344386100769043,
+   "said_move_um": 1.3348292112350464
+  },
+  {
+   "start": 130023,
+   "candidate": 7,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.03684041276574135,
+   "by_seed": [
+    0.020855817943811417,
+    0.07513118535280228,
+    0.014534233137965202
+   ],
+   "true_move_um": 1.4444082975387573,
+   "said_move_um": 0.3013051748275757
+  },
+  {
+   "start": 130031,
+   "candidate": 7,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.026079408824443817,
+   "by_seed": [
+    0.0426044799387455,
+    0.022767391055822372,
+    0.01286635734140873
+   ],
+   "true_move_um": 1.3731999397277832,
+   "said_move_um": 0.7528011798858643
+  },
+  {
+   "start": 130039,
+   "candidate": 7,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.05460113659501076,
+   "by_seed": [
+    0.05988796055316925,
+    0.06495345383882523,
+    0.038961999118328094
+   ],
+   "true_move_um": 4.6601762771606445,
+   "said_move_um": 0.6061518788337708
+  },
+  {
+   "start": 130047,
+   "candidate": 7,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.065971739590168,
+   "by_seed": [
+    0.03438742458820343,
+    0.13777077198028564,
+    0.025757035240530968
+   ],
+   "true_move_um": 10.172865867614746,
+   "said_move_um": 0.9000512957572937
+  },
+  {
+   "start": 160023,
+   "candidate": 7,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.4158017933368683,
+   "by_seed": [
+    0.512227475643158,
+    0.3785417377948761,
+    0.3566361963748932
+   ],
+   "true_move_um": 142.52052307128906,
+   "said_move_um": 0.8057386875152588
+  },
+  {
+   "start": 160031,
+   "candidate": 7,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.4864605665206909,
+   "by_seed": [
+    0.6001075506210327,
+    0.5520788431167603,
+    0.3071953356266022
+   ],
+   "true_move_um": 15.139118194580078,
+   "said_move_um": 0.7787402868270874
+  },
+  {
+   "start": 160047,
+   "candidate": 7,
+   "failed": true,
+   "event": false,
+   "far": true,
+   "confidence": 0.24428097903728485,
+   "by_seed": [
+    0.19760464131832123,
+    0.24148452281951904,
+    0.2937537729740143
+   ],
+   "true_move_um": 156.5498046875,
+   "said_move_um": 0.1641356199979782
+  },
+  {
+   "start": 130023,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.026318101212382317,
+   "by_seed": [
+    0.032190289348363876,
+    0.03569764271378517,
+    0.011066371574997902
+   ],
+   "true_move_um": 3.8670308589935303,
+   "said_move_um": 0.43422481417655945
+  },
+  {
+   "start": 130031,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.022787317633628845,
+   "by_seed": [
+    0.027718819677829742,
+    0.02763138711452484,
+    0.013011742383241653
+   ],
+   "true_move_um": 1.8148661851882935,
+   "said_move_um": 0.3275712728500366
+  },
+  {
+   "start": 130039,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.04422597214579582,
+   "by_seed": [
+    0.02822820656001568,
+    0.0712650790810585,
+    0.03318462148308754
+   ],
+   "true_move_um": 2.549870252609253,
+   "said_move_um": 0.4934222102165222
+  },
+  {
+   "start": 130047,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.027302006259560585,
+   "by_seed": [
+    0.03289259970188141,
+    0.04017277806997299,
+    0.008840641938149929
+   ],
+   "true_move_um": 7.520677089691162,
+   "said_move_um": 1.5259771347045898
+  },
+  {
+   "start": 160023,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.26866528391838074,
+   "by_seed": [
+    0.22278109192848206,
+    0.2541366219520569,
+    0.32907816767692566
+   ],
+   "true_move_um": 32.17744064331055,
+   "said_move_um": 0.9128690958023071
+  },
+  {
+   "start": 160031,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.2747499942779541,
+   "by_seed": [
+    0.4540407359600067,
+    0.3112938106060028,
+    0.05891546234488487
+   ],
+   "true_move_um": 51.155853271484375,
+   "said_move_um": 4.505180358886719
+  },
+  {
+   "start": 160047,
+   "candidate": 8,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.3262580931186676,
+   "by_seed": [
+    0.38338926434516907,
+    0.4099249839782715,
+    0.18546006083488464
+   ],
+   "true_move_um": 2.9406580924987793,
+   "said_move_um": 0.15713205933570862
+  },
+  {
+   "start": 130023,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.15693052113056183,
+   "by_seed": [
+    0.19161663949489594,
+    0.18156717717647552,
+    0.09760776162147522
+   ],
+   "true_move_um": 509.6005859375,
+   "said_move_um": 0.3403499126434326
+  },
+  {
+   "start": 130031,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.022848716005682945,
+   "by_seed": [
+    0.040551163256168365,
+    0.021429361775517464,
+    0.006565626710653305
+   ],
+   "true_move_um": 396.49945068359375,
+   "said_move_um": 0.4760492444038391
+  },
+  {
+   "start": 130039,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": false,
+   "confidence": 0.12050581723451614,
+   "by_seed": [
+    0.13406477868556976,
+    0.1271510273218155,
+    0.10030164569616318
+   ],
+   "true_move_um": 26.812358856201172,
+   "said_move_um": 0.7813679575920105
+  },
+  {
+   "start": 130047,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.19219708442687988,
+   "by_seed": [
+    0.22134511172771454,
+    0.21818037331104279,
+    0.13706575334072113
+   ],
+   "true_move_um": 445.67474365234375,
+   "said_move_um": 0.7242264151573181
+  },
+  {
+   "start": 160023,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.5402626991271973,
+   "by_seed": [
+    0.6466531157493591,
+    0.432500422000885,
+    0.5416345000267029
+   ],
+   "true_move_um": 712.1048583984375,
+   "said_move_um": 0.48652082681655884
+  },
+  {
+   "start": 160031,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.3083677589893341,
+   "by_seed": [
+    0.3746664822101593,
+    0.37695741653442383,
+    0.17347943782806396
+   ],
+   "true_move_um": 728.7412719726562,
+   "said_move_um": 2.4653539657592773
+  },
+  {
+   "start": 160047,
+   "candidate": 9,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.3232717216014862,
+   "by_seed": [
+    0.3890960216522217,
+    0.2070031315088272,
+    0.3737160563468933
+   ],
+   "true_move_um": 799.5505981445312,
+   "said_move_um": 0.7395601868629456
+  },
+  {
+   "start": 130023,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.005133835598826408,
+   "by_seed": [
+    0.008701618760824203,
+    0.005820654798299074,
+    0.0008792337030172348
+   ],
+   "true_move_um": 0.47644200921058655,
+   "said_move_um": 0.3571781516075134
+  },
+  {
+   "start": 130031,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.003323547774925828,
+   "by_seed": [
+    0.004280618391931057,
+    0.005013468209654093,
+    0.0006765568978153169
+   ],
+   "true_move_um": 0.5517824292182922,
+   "said_move_um": 0.3474746644496918
+  },
+  {
+   "start": 130039,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.004145846702158451,
+   "by_seed": [
+    0.004859854467213154,
+    0.0065409597009420395,
+    0.0010367260547354817
+   ],
+   "true_move_um": 0.5220471024513245,
+   "said_move_um": 0.5826101303100586
+  },
+  {
+   "start": 130047,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.005453625228255987,
+   "by_seed": [
+    0.00927859265357256,
+    0.006187058985233307,
+    0.0008952227653935552
+   ],
+   "true_move_um": 0.4617692530155182,
+   "said_move_um": 0.3913261592388153
+  },
+  {
+   "start": 160023,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.102603979408741,
+   "by_seed": [
+    0.14245302975177765,
+    0.06469927728176117,
+    0.10065963864326477
+   ],
+   "true_move_um": 8.947859764099121,
+   "said_move_um": 0.1597312092781067
+  },
+  {
+   "start": 160031,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.050852447748184204,
+   "by_seed": [
+    0.040991898626089096,
+    0.08612097799777985,
+    0.025444459170103073
+   ],
+   "true_move_um": 5.3178629875183105,
+   "said_move_um": 0.2803785502910614
+  },
+  {
+   "start": 160047,
+   "candidate": 0,
+   "failed": false,
+   "event": false,
+   "far": false,
+   "confidence": 0.06495130807161331,
+   "by_seed": [
+    0.03058423288166523,
+    0.09154367446899414,
+    0.07272601872682571
+   ],
+   "true_move_um": 0.9746831655502319,
+   "said_move_um": 0.14708484709262848
+  },
+  {
+   "start": 130023,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.19269485771656036,
+   "by_seed": [
+    0.2515328824520111,
+    0.196379154920578,
+    0.1301725208759308
+   ],
+   "true_move_um": 716.8378295898438,
+   "said_move_um": 84.0920639038086
+  },
+  {
+   "start": 130031,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.21132893860340118,
+   "by_seed": [
+    0.23037464916706085,
+    0.2629101872444153,
+    0.140702024102211
+   ],
+   "true_move_um": 902.860107421875,
+   "said_move_um": 35.70199966430664
+  },
+  {
+   "start": 130039,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": false,
+   "confidence": 0.34112659096717834,
+   "by_seed": [
+    0.36804044246673584,
+    0.31930556893348694,
+    0.33603379130363464
+   ],
+   "true_move_um": 22.965618133544922,
+   "said_move_um": 93.22700500488281
+  },
+  {
+   "start": 130047,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.20386938750743866,
+   "by_seed": [
+    0.2544708251953125,
+    0.23214544355869293,
+    0.12499190866947174
+   ],
+   "true_move_um": 1051.9949951171875,
+   "said_move_um": 108.71588134765625
+  },
+  {
+   "start": 160031,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.2740973234176636,
+   "by_seed": [
+    0.3256717920303345,
+    0.1188093051314354,
+    0.37781089544296265
+   ],
+   "true_move_um": 369.6029968261719,
+   "said_move_um": 22.483041763305664
+  },
+  {
+   "start": 160047,
+   "candidate": 10,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.4502396583557129,
+   "by_seed": [
+    0.5900067687034607,
+    0.3608177602291107,
+    0.39989450573921204
+   ],
+   "true_move_um": 864.3800659179688,
+   "said_move_um": 43.418212890625
+  },
+  {
+   "start": 130023,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.28926771879196167,
+   "by_seed": [
+    0.14272353053092957,
+    0.35966384410858154,
+    0.3654157519340515
+   ],
+   "true_move_um": 475.93914794921875,
+   "said_move_um": 45.06098556518555
+  },
+  {
+   "start": 130031,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.07862963527441025,
+   "by_seed": [
+    0.03383168205618858,
+    0.06397125869989395,
+    0.1380859613418579
+   ],
+   "true_move_um": 469.8667907714844,
+   "said_move_um": 36.46308898925781
+  },
+  {
+   "start": 130039,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.2892717719078064,
+   "by_seed": [
+    0.14650721848011017,
+    0.3715626001358032,
+    0.349745512008667
+   ],
+   "true_move_um": 708.0709838867188,
+   "said_move_um": 44.29014205932617
+  },
+  {
+   "start": 130047,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.33532285690307617,
+   "by_seed": [
+    0.15555879473686218,
+    0.4240809977054596,
+    0.4263288378715515
+   ],
+   "true_move_um": 1103.490966796875,
+   "said_move_um": 52.876853942871094
+  },
+  {
+   "start": 160031,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.5457327961921692,
+   "by_seed": [
+    0.33384421467781067,
+    0.7078521251678467,
+    0.5955021977424622
+   ],
+   "true_move_um": 729.54443359375,
+   "said_move_um": 43.853267669677734
+  },
+  {
+   "start": 160047,
+   "candidate": 11,
+   "failed": true,
+   "event": true,
+   "far": true,
+   "confidence": 0.2587222754955292,
+   "by_seed": [
+    0.2612990140914917,
+    0.21254593133926392,
+    0.3023219108581543
+   ],
+   "true_move_um": 735.4581298828125,
+   "said_move_um": 23.557165145874023
+  }
+ ],
+ "training_samples_by_size": {
+  "point_three_pairs": [
+   {
+    "diameter_um": [
+     0,
+     60
+    ],
+    "samples": 2396,
+    "failed": 225,
+    "moved_far": 161,
+    "from_forks": 1460,
+    "from_forks_failed": 9
+   },
+   {
+    "diameter_um": [
+     60,
+     100
+    ],
+    "samples": 2272,
+    "failed": 229,
+    "moved_far": 182,
+    "from_forks": 1446,
+    "from_forks_failed": 57
+   },
+   {
+    "diameter_um": [
+     100,
+     120
+    ],
+    "samples": 149,
+    "failed": 58,
+    "moved_far": 39,
+    "from_forks": 83,
+    "from_forks_failed": 34
+   },
+   {
+    "diameter_um": [
+     120,
+     150
+    ],
+    "samples": 98,
+    "failed": 68,
+    "moved_far": 48,
+    "from_forks": 87,
+    "from_forks_failed": 63
+   },
+   {
+    "diameter_um": [
+     150,
+     400
+    ],
+    "samples": 44,
+    "failed": 32,
+    "moved_far": 31,
+    "from_forks": 41,
+    "from_forks_failed": 29
+   }
+  ],
+  "other_designed_steps": [
+   {
+    "diameter_um": [
+     0,
+     60
+    ],
+    "samples": 8635,
+    "failed": 809,
+    "moved_far": 541,
+    "from_forks": 3474,
+    "from_forks_failed": 3
+   },
+   {
+    "diameter_um": [
+     60,
+     100
+    ],
+    "samples": 7632,
+    "failed": 589,
+    "moved_far": 336,
+    "from_forks": 3804,
+    "from_forks_failed": 3
+   },
+   {
+    "diameter_um": [
+     100,
+     120
+    ],
+    "samples": 457,
+    "failed": 73,
+    "moved_far": 30,
+    "from_forks": 166,
+    "from_forks_failed": 3
+   },
+   {
+    "diameter_um": [
+     120,
+     150
+    ],
+    "samples": 593,
+    "failed": 32,
+    "moved_far": 17,
+    "from_forks": 541,
+    "from_forks_failed": 10
+   },
+   {
+    "diameter_um": [
+     150,
+     400
+    ],
+    "samples": 203,
+    "failed": 47,
+    "moved_far": 26,
+    "from_forks": 193,
+    "from_forks_failed": 41
+   }
+  ]
+ }
+}

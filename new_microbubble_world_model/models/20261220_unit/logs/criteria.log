@@ -1,0 +1,135 @@
+{
+ "1-1": {
+  "forks": 72,
+  "point_three_pairs": {
+   "forks": 20,
+   "truly_failed": 20,
+   "truly_moved_far": 20,
+   "says_failure": 0,
+   "share": 0.0,
+   "needed": 0.85,
+   "confidence_least": 0.02759845368564129,
+   "passed": false
+  },
+  "line_and_transport": {
+   "forks": 48,
+   "truly_fine": 48,
+   "above": 0.2,
+   "confidence_above": 8,
+   "share": 0.16666666666666666,
+   "allowed": 0.1,
+   "mean_confidence": 0.06626822799444199,
+   "largest_confidence": 0.27147582173347473,
+   "passed": false
+  },
+  "passed": false
+ },
+ "1-2": {
+  "samples": 22191,
+  "runs": 192,
+  "said_share": {
+   "value": 0.20796971732754121,
+   "low": 0.1956685249312507,
+   "high": 0.22050298446172642
+  },
+  "true_share": {
+   "value": 0.20900365012843045,
+   "low": 0.19607911483504842,
+   "high": 0.22229555543095597
+  },
+  "ratio": {
+   "value": 0.9950530395031193,
+   "low": 0.9785033960616493,
+   "high": 1.0130302442111716
+  },
+  "allowed": [
+   0.67,
+   1.5
+  ],
+  "said_share_by_seed": [
+   0.20112144947052002,
+   0.20864930748939514,
+   0.21413840353488922
+  ],
+  "passed": true
+ },
+ "1-3": {
+  "transport_first_step": {
+   "forks": 16,
+   "cosine_median": 0.9954376220703125,
+   "length_ratio_median": 1.0096220970153809,
+   "cosine_needed": 0.8,
+   "length_ratio_allowed": [
+    0.5,
+    2.0
+   ],
+   "passed": true
+  },
+  "position_error_um": {
+   "samples": 22191,
+   "runs": 192,
+   "pairs_by_seed": [
+    21407,
+    21408,
+    21438
+   ],
+   "new": {
+    "value": 7.541171232859294,
+    "low": 7.048281445105871,
+    "high": 8.101827104886373
+   },
+   "default": {
+    "value": 9.81052796045939,
+    "low": 9.204679751396178,
+    "high": 10.46817481915156
+   },
+   "new_minus_default": {
+    "value": -2.2693567276000968,
+    "low": -2.450083885590236,
+    "high": -2.0799587448438004
+   },
+   "passed": true
+  },
+  "passed": true
+ },
+ "1-4": {
+  "holds_used": 130,
+  "runs": 86,
+  "error_ln": {
+   "old": {
+    "value": 0.145465943752191,
+    "low": 0.12163846703688996,
+    "high": 0.17069519266540953
+   },
+   "new": {
+    "value": 0.14052887696486252,
+    "low": 0.11839722301725482,
+    "high": 0.1646837631391074
+   },
+   "new_minus_old": {
+    "value": -0.00493706678732847,
+    "low": -0.016956707845453077,
+    "high": 0.0071818310177276376
+   }
+  },
+  "level_accuracy": {
+   "old": {
+    "value": 0.6846153846153846,
+    "low": 0.6134425770308124,
+    "high": 0.7552125336021505
+   },
+   "new": {
+    "value": 0.676923076923077,
+    "low": 0.5999875621890547,
+    "high": 0.75
+   },
+   "new_minus_old": {
+    "value": -0.007692307692307665,
+    "low": -0.04761904761904756,
+    "high": 0.03390869059488188
+   }
+  },
+  "passed": true
+ },
+ "all_passed": false
+}

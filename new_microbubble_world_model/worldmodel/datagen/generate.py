@@ -92,7 +92,8 @@ states（每个起点：run_folder = 原来那条运行的文件夹，step = 第
 几个数；null = “原样”，动作表不改，核对用；2026-12-20 起也可以是“逐步的一串”：一列 hold.steps 个这样的几个数，每一步一段
 clean_hold，每一步开始前重新对准那一刻画面里最大的团，和闭环里一步一段的走法相同，用来写两种声阱轮流开）。清单里另可以有
 candidate_numbers：candidates 里的各项依次是第几号候选（不写 = 从 0 数起）；新加的候选接在已有的编号后面时用它，分叉的编号照
-候选号算。prefix_dir：起点的存档在哪个文件夹里（不写 = OUT_DIR/prefix）；起点是别的批里已经造好的大团靶子时用它。
+候选号算；某个起点自己另写了 candidate_numbers 时，这个起点用它自己的（每个起点算的候选不一样时用）。
+prefix_dir：起点的存档在哪个文件夹里（不写 = OUT_DIR/prefix）；起点是别的批里已经造好的大团靶子时用它。
     prefix   运行算完以后存档就删了，所以先照原来那条运行 RUN.json 里记的种子和整份配置把它重算到第 STEP 步开始之前（起始状态、
              旋钮、动作表按种子重新生成，同 one_run），留下存档。写在 OUT_DIR/prefix/run_<种子六位>/：start.npz、resume.pkl、
              resume_frames/、parts/，算完写 PREFIX.json（不写 RUN.json，collect 不会把它当成一条运行）。第 0 步分叉的起点不用 prefix。
@@ -644,8 +645,9 @@ def branch(source, folder):
 
 
 def candidate_numbers(listed, one):
-    """清单 listed 里起点 one 的各个候选依次是第几号（见本文件开头的 candidate_numbers）。"""
-    return list(listed.get("candidate_numbers", range(len(one["candidates"]))))
+    """清单 listed 里起点 one 的各个候选依次是第几号（见本文件开头的 candidate_numbers）。起点自己写了 candidate_numbers 时用它自己的
+    （2026-12-20 起，模型挑的分叉每个起点的候选不一样，planner/pick.py）。"""
+    return list(one.get("candidate_numbers", listed.get("candidate_numbers", range(len(one["candidates"])))))
 
 
 def prefix_folder(listed, out_dir, seed):

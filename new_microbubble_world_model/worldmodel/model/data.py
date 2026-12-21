@@ -22,7 +22,8 @@ features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）
 读样本时现算，不改样本文件；更早造的样本文件没有设计步（没有 step_class 这一列），全是 0。
 配置里有 features.local_field 时（2026-12-15 起，声场公式层，见 field.py）：每条样本里每个团真实位置上的声场预先算好，
 连同算它们时用的位置一起放进 x（field：6 个原始量；field_place）。第一次算完写到样本文件夹里的 field_<样本文件名>.npz，
-以后直接读；文件里记着算它用的设置和位置，和现在的对不上就重算。
+以后直接读；文件里记着算它用的设置和位置，和现在的对不上就重算。local_field.swirl 为真时（2026-12-20 起，“改动清单（第四轮）”改动 1）
+每个团真实位置上的漩涡数也预先算好（x 的 swirl），存在同一个文件里；文件里还没有就只补算这一样，6 个原始量不重算。
 配置里有 alive 时另有每条样本的 alive_true：主要的团一步以后还在不在画面里（样本文件里的 lost 取反）。
 配置里 features.shape_history 是 1 或 3 时（2026-12-16 起；只用于"主要的团 + 近邻"的样本）另有主要的团的形状历史
 （before_shape_move、before_has_shape_move，见 shape_history）：读样本时现算，不改样本文件。
@@ -35,7 +36,13 @@ features.wall_strength 为真时网络把它和旋钮一起读进去（net.py）
 配置的 data 里有 fork_training 时（2026-12-19 起，“改动清单（第二轮）”改动 3；分叉数据进训练的开关）：读档分叉的样本（样本文件的
 fork_state 不是 −1；datagen/generate.py）按编号除以 8 的余数本来都归测试。fork_training = {seeds: 哪些起点（原来那条运行的种子）,
 candidates: 哪些候选} 里点到的分叉的样本改归训练（原来那条运行的种子 = 分叉的编号除以 generate.FORK_STRIDE 的余数）；没点到的
-分叉、别的运行都照原来的分法。不写这一项 = 不改，和以前一样。
+分叉、别的运行都照原来的分法。不写这一项 = 不改，和以前一样。没有分叉这两列的样本文件（更早造的）里没有分叉，这一项不起作用。
+
+配置里有 failure 时（2026-12-20 起，“改动清单（第四轮）”改动 1；“这一步会不会失败”的出口，见 net.py）另有每条样本的标准答案
+failure_true：这一步里出事（step_flags 的 split、bubbles、scattered 任何一项为真），或者主要的团一步以后还在、而团心这一步挪动超过
+failure.flung_um（和闭环的 flung_um 同一条界线；团心 = 主要的团变成的最大的那个团）。后一类在大团上是“被甩”；在普通的训练运行里
+它只是“挪得远”（小团在低音调下一步走一百多微米很常见，766 条训练运行里占 15 %），所以别的各项都不因为它改：这些步照旧进位置和
+形状的误差、照旧往下连，形状小网络取样本的规则也不变（清单原来的第 3 条不执行，12-20 夜的修订，README 第 52 节）。
 """
 
 import json
@@ -44,6 +51,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from ..datagen.samples import EXTRAS
 from . import clumps
 from .field import LocalField
 
@@ -78,22 +86,32 @@ def plate_drive(knobs, tone_scale_Hz):
 
 def local_field(data_dir, cfg, x):
     """每条样本里每个团真实位置上的声场：{"field": 6 个原始量（样本 × 团 × 6，双精度；没有的团是 0）, "field_place": 算它们时
-    用的位置（样本 × 团 × 2）}。读样本文件夹里的 field_<样本文件名>.npz；没有、或者它记的设置、位置和现在的对不上，就算一遍再写。"""
+    用的位置（样本 × 团 × 2）}；local_field.swirl 为真时另有 "swirl"：漩涡数（样本 × 团，双精度；没有的团是 0）。
+    读样本文件夹里的 field_<样本文件名>.npz；没有、或者它记的设置、位置和现在的对不上，就算一遍再写。文件记的设置里不含 swirl 这个开关：
+    要漩涡数而文件里还没有时，只补算漩涡数、连同原来的各项重写这个文件，不带这个开关的模型照旧能读它。"""
     settings = cfg["features"]["local_field"]
     place, there = x["before_inside"][..., :2], x["before_mask"]
     path = Path(data_dir) / f"field_{Path(cfg['data'].get('file', 'dataset.npz')).stem}.npz"
-    note = json.dumps(dict(settings, tone_scale_Hz=cfg["features"]["tone_scale_Hz"]), sort_keys=True)
+    note = json.dumps(dict({name: value for name, value in settings.items() if name != "swirl"}, tone_scale_Hz=cfg["features"]["tone_scale_Hz"]),
+                      sort_keys=True)
+    kept = {}
     if path.exists():
         made = np.load(path)
         if str(made["settings"]) == note and np.array_equal(made["place"], place.numpy()) and np.array_equal(made["there"], there.numpy()):
-            return dict(field=torch.as_tensor(made["field"]), field_place=place)
-    layer = LocalField(settings)
-    frequency, drive = plate_drive(x["knobs"], cfg["features"]["tone_scale_Hz"])
-    sample, clump = torch.nonzero(there, as_tuple=True)
-    field = torch.zeros(*there.shape, 6, dtype=torch.float64)
-    field[sample, clump] = layer.raw(frequency[sample], drive[sample], place[sample, clump])
-    np.savez(path, field=field.numpy(), place=place.numpy(), there=there.numpy(), settings=note)
-    return dict(field=field, field_place=place)
+            kept = {name: torch.as_tensor(made[name]) for name in ("field", "swirl") if name in made}
+    wanted = ("field", "swirl") if settings.get("swirl") else ("field",)
+    if any(name not in kept for name in wanted):
+        layer = LocalField(settings)
+        frequency, drive = plate_drive(x["knobs"], cfg["features"]["tone_scale_Hz"])
+        sample, clump = torch.nonzero(there, as_tuple=True)
+        if "field" not in kept:
+            kept["field"] = torch.zeros(*there.shape, 6, dtype=torch.float64)
+            kept["field"][sample, clump] = layer.raw(frequency[sample], drive[sample], place[sample, clump])
+        if "swirl" in wanted and "swirl" not in kept:
+            kept["swirl"] = torch.zeros(there.shape, dtype=torch.float64)
+            kept["swirl"][sample, clump] = layer.swirl(frequency[sample], drive[sample], place[sample, clump])
+        np.savez(path, place=place.numpy(), there=there.numpy(), settings=note, **{name: value.numpy() for name, value in kept.items()})
+    return dict({name: kept[name] for name in wanted}, field_place=place)
 
 
 def tone_index(tone_Hz, tones_Hz):
@@ -190,6 +208,37 @@ def shape_history(data, following, steps):
     return move, has
 
 
+def step_flags(raw, unseen_max):
+    """每条样本那一步里主要的团的几件事：dict，各是一串真假（样本）。三种出事（2026-12-19 起的定义，说明见 planner/fork_test.py 开头）：
+    split 分裂、bubbles 丢泡（团还在画面里，它的泡有 unseen_max 以上不在任何一个认出来的团里；或者整个团找不到了，并且不是因为
+    走出了画面）、scattered 散开；不算出事的：out（出了画面）、still_there（一步以后主要的团还在）。raw：样本文件的内容。"""
+    still_there = raw["after_mask"][:, 0] & ~raw["lost"]
+    away = raw["outside_fraction"][:, 0] + raw["left_fraction"][:, 0]       # 主要的团的泡这一步结束时在画面外面、或从尽头离了场的份额
+    out = np.where(still_there, raw["after_extra"][:, 0, EXTRAS.index("at_edge")] > 0, away > 0.5)
+    areas = np.where(raw["after_mask"], raw["after"][:, :, 2], 0.0)         # 主要的团变成的各个团的面积
+    return dict(split=raw["split"], bubbles=~out & (~still_there | (raw["unseen_fraction"] > unseen_max)),
+                scattered=still_there & (areas.max(1) < 0.5 * areas.sum(1)), out=out, still_there=still_there)
+
+
+def failure_labels(raw, settings):
+    """“这一步会不会失败”的标准答案（见本文件开头）：返回（失败（样本，真假）, 出事（样本，真假）, 团还在而挪得远（样本，真假））；
+    失败 = 后两样有一样为真。raw：样本文件的内容；settings：配置的 failure（flung_um、unseen_max）。"""
+    flags = step_flags(raw, settings["unseen_max"])
+    moved_um = np.hypot(*(raw["after"][:, 0, :2] - raw["before"][:, 0, :2]).T)
+    event, far = flags["split"] | flags["bubbles"] | flags["scattered"], flags["still_there"] & (moved_um > settings["flung_um"])
+    return event | far, event, far
+
+
+def fork_first_rows(raw):
+    """样本文件里每个读档分叉的第 1 步：分叉的那些样本（fork_state 不是 −1）里 clump = 0、步号最小的那一条的序号，从小到大排。"""
+    opening = {}                                                  # 分叉的编号 → 它第 1 步的那条样本
+    for row in np.flatnonzero((raw["fork_state"] >= 0) & (raw["clump"] == 0)):
+        ident = int(raw["seed"][row])
+        if ident not in opening or raw["step"][row] < raw["step"][opening[ident]]:
+            opening[ident] = int(row)
+    return np.array(sorted(opening.values()))
+
+
 def largest_fraction(data):
     """"主要的团 + 近邻"的样本：每条样本那一步开始时画面里最大的团的面积（那一步 clump = 0 的样本里第 0 个团的面积），
     除以同一条运行第 0 步的这个数（样本）。样本文件里没有第 0 步的运行，它的样本是空值（NaN；和任何数比都不小，不算分散）。"""
@@ -204,7 +253,8 @@ def load(data_dir, cfg):
     """一批样本 → dict：
 
     x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱，held_steps 是声阱已经对着这个团开了几步（见本文件开头）
-    next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1
+    next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1；
+               配置里有 failure 时，被甩的样本的 next 是 −1
     rows       {"train" / "validation" / "test": 样本序号}，按运行划分；配置的 data 里有 scope 时不含"已经分散"的样本
     tones_Hz   音调表
     data       样本文件（data.file，没写就是 dataset.npz）的原样内容（numpy），检验和画图用
@@ -213,6 +263,7 @@ def load(data_dir, cfg):
     配置里有 mix_in 时 x 里另有 mixed_true（样本 × 近邻，1 = 要答的某个团里有原来在这个近邻里的泡）。
     配置里有 features.local_field 时 x 里另有 field、field_place（见 local_field）；有 alive 时另有 alive_true（样本，1 = 主要的团还在）。
     配置里 features.shape_history 不是 0 时 x 里另有 before_shape_move、before_has_shape_move（见 shape_history）。
+    配置里有 failure 时 x 里另有 failure_true（样本，1 = 这一步失败）；local_field.swirl 为真时另有 swirl。
     """
     data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
     tones_Hz = tone_table(data_dir)
@@ -237,6 +288,8 @@ def load(data_dir, cfg):
         x["mixed_true"] = number(((data["after_from"][:, :, 1:] > 0) & data["after_mask"][:, :, None]).any(axis=1) & data["before_mask"][:, 1:])
     if cfg.get("alive"):
         x["alive_true"] = number(~data["lost"])
+    if cfg.get("failure"):
+        x["failure_true"] = number(failure_labels(data, cfg["failure"])[0])
     if cfg["features"].get("local_field"):
         x.update(local_field(data_dir, cfg, x))
     practice = None
@@ -259,7 +312,7 @@ def load(data_dir, cfg):
     d = cfg["data"]
     remainder = data["seed"] % d["seed_modulus"]
     part = np.where(remainder == d["validation_remainder"], 1, np.where(remainder == d["test_remainder"], 2, 0))
-    if d.get("fork_training"):  # 点到的分叉的样本改归训练
+    if d.get("fork_training") and "fork_state" in data:  # 点到的分叉的样本改归训练
         part[(data["fork_state"] >= 0) & np.isin(data["seed"] % FORK_STRIDE, d["fork_training"]["seeds"])
              & np.isin(data["fork_candidate"], d["fork_training"]["candidates"])] = 0
     rows = dict(train=np.flatnonzero(part == 0), validation=np.flatnonzero(part == 1), test=np.flatnonzero(part == 2))

@@ -36,6 +36,9 @@ numbers = 样本里的 8 个数，inside = 网络里的 9 个数（2026-12-17 �
     "没了"的占几成），"个数答对"按旧读法（只算把握过半的格子）再报一遍，新读法多算了答案的样本有多少条。
     PREDICTIONS.npz 里另有 answered（每个格子算不算答案）、alive_sure（这个出口的把握）。
 
+带“这一步会不会失败”出口的模型（配置里有 failure；2026-12-20 起）：PREDICTIONS.npz 里另有 failure（每条测试样本上这个出口的把握）、
+    failure_true（标准答案，model/data.py 的 failure_labels）；例子动画（figures/test_cases.py）把它们画成一条曲线。判据在 model/unit.py 里算。
+
 样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：一步的各项按这两类分开再列一遍（one_step_by_action；
     设计步含"捞回来的一步"），区间只在有这一类样本的测试运行里重抽。标签只用来分开看，不喂给模型。
 """
@@ -314,6 +317,8 @@ def main(model_dir, data_dir, largest_fraction_min=None):
 
         record["spread"] = resample(sure_of_place, seed, rng)
         kept.update(spread=out["spread"].numpy())
+    if "failure" in out:  # “这一步会不会失败”的把握和标准答案
+        kept.update(failure=out["failure"].sigmoid().numpy(), failure_true=batch["failure_true"].numpy())
     (model_dir / f"CHECK{suffix}.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
     for name, result in (*one.items(), *two.items()):
         kept.update({f"{name}_{key}": value for key, value in result.items()})
