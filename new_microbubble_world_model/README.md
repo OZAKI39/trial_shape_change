@@ -7814,3 +7814,4 @@ Each cell: the model's value; in parentheses, the paired difference from Analyti
 - `models/20261220_unit/`：三个种子各三块（`seed<k>/base`、`shape_net`、`combined`）、每个种子的配置、`COUNTS.json`、`CRITERIA.json`、`COMPARE_HOLDS_with_default.json`、`CHECK_LEVELS_SCOPE.json`、`LARGE_CLUSTER_DANGER.json`、`DONE`、`logs/`；`cases/` 是例子动画用的。
 - `figures/20261220_unit_model/`、`figures/20261220_unit_model_cases/`、`figures/20261220_unit_model_safe_cases/`。
 - 训练用的数据集和 4 个没见过的起点的分叉是第 51 节的（`data/20261220_train_runs_with_new_forks/`、`data/20261220_large_test_starts/`）；这一轮没有新的仿真数据。
+- 清单把同步列在这一轮要做的事里，第 A 步停下以后 12-21 同步到了 GitHub（`OZAKI39/trial_shape_change`）：这一节的代码、配置、脚本、这一版模型（三个种子各三块、配置、判据和结果的 JSON、日志）、一张图的 PNG、六段例子动画（mp4 和最后一刻的 PNG），和例子动画画的六个分叉各自的全部文件。不带的同前几轮：`.npz` 的结果文件、图的 `.pdf`、`cases/` 里一步检验的预测结果。
