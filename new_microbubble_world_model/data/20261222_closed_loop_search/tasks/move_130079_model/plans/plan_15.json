@@ -1,0 +1,47 @@
+{
+ "step": 15,
+ "index": 1,
+ "why": [
+  "off the last waypoint",
+  "waypoints used up"
+ ],
+ "start": {
+  "ratio_ln": 0.38577795028686523,
+  "along_um": 156.5452880859375,
+  "across_um": -37.13148880004883,
+  "steps_left": 3
+ },
+ "expanded": 34,
+ "merged": 99,
+ "blocked": 170,
+ "too_long": 310,
+ "batches": 5,
+ "found": 34,
+ "orientation": {
+  "states": 33,
+  "models_disagree": 1
+ },
+ "arrived": false,
+ "seconds": 3.582338480046019,
+ "actions": [
+  5,
+  5
+ ],
+ "steps": 2,
+ "waypoints": [
+  {
+   "along_um": 156.44510904947916,
+   "across_um": -37.20319747924805,
+   "ratio_ln": 0.46239423751831055,
+   "steps": 1,
+   "failure": 4.934307495807477e-05
+  },
+  {
+   "along_um": 156.33491007486978,
+   "across_um": -37.22744115193685,
+   "ratio_ln": 0.5119679768880209,
+   "steps": 2,
+   "failure": 6.279466955072532e-05
+  }
+ ]
+}

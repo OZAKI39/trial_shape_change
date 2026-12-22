@@ -1,0 +1,23 @@
+PIPELINE_START 2026-12-22T14:32:41Z
+CLOSED_LOOP_START global=two_stage data/20261222_closed_loop_two_stage 2026-12-22T14:32:41Z
+16 tasks
+BATCH exit 0 finished 15 2026-12-22T14:38:05Z
+COLLECT exit 0 2026-12-22T14:38:06Z
+CLOSED_LOOP_DONE data/20261222_closed_loop_two_stage 2026-12-22T14:38:06Z
+shape_130055_model: picks [5, 5, 5] / [5, 5, 5], same picks: True, same content without the new items: True
+shape_130063_model: picks [5, 5, 5, 5, 5] / [5, 5, 5, 5, 5], same picks: True, same content without the new items: True
+shape_130071_model: picks [26] / [26], same picks: True, same content without the new items: True
+shape_130079_model: picks [23, 24] / [23, 24], same picks: True, same content without the new items: True
+FIRST_PLAN_START data/20261222_search_first_plan move_130071_model 2026-12-22T14:38:06Z
+16 tasks
+SIMULATE exit 0 2026-12-22T14:38:07Z
+CONTROL exit 0 2026-12-22T14:38:10Z
+data/20261222_search_first_plan/tasks/move_130071_model/plans/plan_06.json {"step": 6, "index": 0, "why": ["no plan yet"], "start": {"ratio_ln": 0.5507055521011353, "along_um": -20.023448944091797, "across_um": 14.560603141784668, "steps_left": 12}, "expanded": 27, "merged": 277, "blocked": 135, "too_long": 0, "batches": 4, "found": 75, "orientation": {"states": 26, "models_disagree": 1}, "arrived": true, "seconds": 2.239875039900653, "actions": [24, 24, 24, 5], "steps": 7}
+FIRST_PLAN_DONE 2026-12-22T14:38:10Z
+CLOSED_LOOP_START global=search data/20261222_closed_loop_search 2026-12-22T14:38:10Z
+16 tasks
+BATCH exit 0 finished 16 2026-12-22T14:44:02Z
+COLLECT exit 0 2026-12-22T14:44:02Z
+CLOSED_LOOP_DONE data/20261222_closed_loop_search 2026-12-22T14:44:03Z
+PLANNERS exit 1 2026-12-22T14:44:03Z
+PIPELINE_DONE 2026-12-22T14:44:03Z

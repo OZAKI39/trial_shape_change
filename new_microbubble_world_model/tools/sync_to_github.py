@@ -55,6 +55,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          的 runs/ 是链接、不带，只带汇总成的数据集；
                          第 54 节没有新的仿真数据，两遍闭环（data/20261222_closed_loop_tolerance、data/20261222_closed_loop_ahead，
                          各 16 条任务）照同样的规则，例子动画画的闭环任务（LOOP_SHOWN）别的文件也带，…/cases 的 runs/ 是链接、不带；
+                         第 55 节也没有新的仿真数据，两遍闭环（data/20261222_closed_loop_two_stage、data/20261222_closed_loop_search，
+                         各 16 条任务）和单独量的一份规划（data/20261222_search_first_plan）照同样的规则，每条任务的各份规划
+                         （plans/）都带，例子动画画的闭环任务（LOOP_SHOWN）别的文件也带，…/cases 的 runs/ 是链接、不带；
                          和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
                          的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
@@ -113,7 +116,9 @@ LOOP_SHOWN = {"20261219_closed_loop": ("shape_130039_model_gain", "shape_130023_
               "20261221_closed_loop_expected_final": ("shape_130071_model", "move_130063_model", "move_130079_model"),
               "20261221_closed_loop_expected_params": ("move_130055_model", "shape_130079_model", "shape_130071_model"),
               "20261222_closed_loop_tolerance": ("move_130071_model", "move_130079_model"),
-              "20261222_closed_loop_ahead": ("move_130055_model", "move_130063_model", "move_130071_model", "move_130079_model")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
+              "20261222_closed_loop_ahead": ("move_130055_model", "move_130063_model", "move_130071_model", "move_130079_model"),
+              "20261222_closed_loop_two_stage": ("move_130071_model", "move_130079_model"),
+              "20261222_closed_loop_search": ("move_130071_model", "move_130079_model")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 FIGURE_KINDS = {".png", ".json", ".mp4"}

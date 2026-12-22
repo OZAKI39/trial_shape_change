@@ -1,0 +1,94 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.11 ms  (cached)
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.07 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.95 ms  (cached)
+PRETRAIN run_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_step_07 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.94 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.44 ms  (cached)
+PRETRAIN run_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_step_09 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.10 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.42 ms  (cached)
+PRETRAIN run_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_step_11 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.66 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.40 ms  (cached)
+PRETRAIN run_step_12 PASS 0.10200000000000001 steps 200
+PRETRAIN run_step_13 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.61 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.41 ms  (cached)
+PRETRAIN run_step_14 PASS 0.10200000000000001 steps 200
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.56 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.39 ms  (cached)
+PRETRAIN run_step_15 PASS 0.10200000000000001 steps 200
+PRETRAIN run_step_16 PASS 0.10200000000000001 steps 200
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 1335, in <module>
+    dict(tasks=tasks, simulate=simulate, ahead=ahead, knobs=knobs, control=control, run=run, batch=batch, collect=collect, versus=versus,
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 279, in simulate
+    designed.clean_hold(saved["plan"], step - len(traps) + k, 1, tone_Hz=task["tone_Hz"], **trap)
+  File "/workspace/new_microbubble_world_model/worldmodel/datagen/designed.py", line 179, in clean_hold
+    plan["keep_target"][rows], plan["target_pick"][first] = False, 0.0
+                               ~~~~~~~~~~~~~~~~~~~^^^^^^^
+IndexError: index 18 is out of bounds for axis 0 with size 18
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.41 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.37 ms  (cached)
+PRETRAIN run_step_17 PASS 0.10200000000000001 steps 200

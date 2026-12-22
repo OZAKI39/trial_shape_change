@@ -5,6 +5,7 @@
     python -m worldmodel.figures.unit_model why      OUT_DIR UNIT_DIR
     python -m worldmodel.figures.unit_model tries    OUT_DIR "NAME=UNIT_DIR" ["NAME=UNIT_DIR" ...]
     python -m worldmodel.figures.unit_model ahead    OUT_DIR LOOP_BEFORE LOOP_ONE LOOP_TWO TASK [TASK ...]
+    python -m worldmodel.figures.unit_model planners OUT_DIR LOOP_NONE LOOP_TWO_STAGE LOOP_SEARCH PLANNERS_JSON TASK [TASK ...]
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -43,6 +44,14 @@ ahead  “改动清单（第六轮）：小的掉块不算出事，控制器多�
        垫在下面，和后面的线重合时露出一圈边）；线的末端按这条任务怎么结束的上色（颜色同 b）。浅绿的一带 = 离目标位置不超过
        任务的容差（配置的 tasks.move.tolerance_um）；虚线 = 判据 5-1 的界线，只画在判据点名的任务（criteria.long_move_tasks）上
     b  模型控制的任务各是怎么结束的：每遍一组柱，柱上写条数
+planners  “改动清单（第七轮）：先全局规划，再局部修正”（README 第 55 节）的图。LOOP_NONE、LOOP_TWO_STAGE、LOOP_SEARCH：不规划、第一版规划器
+    （先到位置、再修形状）、第二版规划器（用模型做图搜索）的三遍闭环（都要先 collect）；PLANNERS_JSON：planner/closed_loop.py planners 写的
+    比较；TASK：图 a 画哪几条任务（同 ahead）。OUT_DIR/fig_global_plan（PNG + PDF；183 毫米宽）：
+    a  同 ahead 的 a，三遍各一条线（不规划的那一遍画粗、垫在下面）；虚线 = 判据 6-3 的界线，只画在判据点名的任务上
+    b  同 ahead 的 b
+    c  第二版规划器的路标准不准：横轴 = 规划里的第 k 个路标，纵轴 = 路标和那次动作做完以后实际到达的状态差多少（左一小格位置，
+       右一小格 ln(长 ÷ 宽)）；每次决策一个点（圆 = 搬运任务，三角 = 变形状任务），线 = 中位数；点线 = 差得超过它就重新规划的界线
+       （位置 tasks.move.tolerance_um；形状两条：搬运任务的 shape_tolerance_ln、变形状任务的 tolerance_ln）
 """
 
 import json
@@ -69,7 +78,10 @@ WITHOUT, WITH = "#9A9A9A", "#E69F00"
 LOOPS = (("One action ahead, any split ends the task", "One action,\nno tolerance", "#CC79A7", 2.8),
          ("One action ahead, splits up to 10 % tolerated", "One action,\n10 % tolerance", "#E69F00", 1.1),
          ("Two actions ahead, splits up to 10 % tolerated", "Two actions,\n10 % tolerance", "#0072B2", 1.4))   # ahead：三遍闭环各叫什么（图例里、柱下面）、什么颜色、线多粗（头一遍画粗垫在下面，和后面的重合时露出一圈边）
-GOAL_ZONE = "#D9F0E8"            # ahead：离目标位置不超过任务容差的那一带
+PLANS = (("No global plan", "No global\nplan", "#E69F00", 3.4),
+         ("Two-stage plan: position first, then shape", "Two-stage\nplan", "#0072B2", 2.0),
+         ("Graph-search plan made with the model", "Graph-search\nplan", "#CC79A7", 0.9))    # planners：三遍闭环（同 LOOPS 的四样）
+GOAL_ZONE = "#D9F0E8"            # ahead、planners：离目标位置不超过任务容差的那一带
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
 VERSION_COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")   # tries：每一版模型一种颜色（Okabe–Ito）
@@ -355,19 +367,14 @@ def tries(out_dir, *versions):
     style.save(fig, out_dir, "fig_remembered_by_epoch")
 
 
-def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
-    """这一轮的图（见本文件开头）：离目标位置的距离随步数怎么变，和模型控制的任务各是怎么结束的。"""
-    style.use_arial()
-    folders = [Path(folder) for folder in (loop_before, loop_one, loop_two)]
-    config = json.loads((folders[2] / "CLOSED_LOOP.json").read_text())["config"]
+def away_panels(axes, tasks, folders, looks, config):
+    """每条任务一小格（axes 里的一个坐标轴）：离目标位置的距离随走过的步数怎么变，每遍闭环一条线，线的末端按这条任务怎么结束的上色；
+    浅绿的一带 = 离目标位置不超过任务的容差；虚线 = criteria.long_move_position_um，只画在 criteria.long_move_tasks 点名的任务上。
+    folders：各遍闭环的文件夹；looks：每遍的（图例里的名字, 柱下面的名字, 颜色, 线多粗），同 LOOPS；config：闭环的配置。"""
     limit, close = config["criteria"]["long_move_position_um"], config["tasks"]["move"]["tolerance_um"]
-    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, 3.05))
-    grid = fig.add_gridspec(1, len(tasks) + 2, width_ratios=[1.0] * len(tasks) + [0.36, 2.05], left=0.07, right=0.99, top=0.9, bottom=0.36, wspace=0.16)
-    lines = [fig.add_subplot(grid[0, 0])]
-    lines += [fig.add_subplot(grid[0, k], sharey=lines[0]) for k in range(1, len(tasks))]
     shapes = []
-    for ax, task in zip(lines, tasks):
-        for (label, _, colour, thick), folder in zip(LOOPS, folders):
+    for ax, task in zip(axes, tasks):
+        for (label, _, colour, thick), folder in zip(looks, folders):
             one = json.loads((folder / "tasks" / task / "RESULT.json").read_text())
             states = [step["state"] for step in one["history"]] + [one["state"]]
             walked = np.concatenate([[0], np.cumsum([step["steps"] for step in one["history"]])])
@@ -383,16 +390,14 @@ def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
         ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=7))
         shapes.append("Long" if one["long"] else "Round")
         ax.set_title(f"{shapes[-1]} cluster, start {shapes.count(shapes[-1])}", fontsize=6.5)
-    lines[0].set_ylabel("Distance to the goal position (µm)")
-    lines[0].set_ylim(0, None)
-    for ax in lines[1:]:
+    axes[0].set_ylabel("Distance to the goal position (µm)")
+    axes[0].set_ylim(0, None)
+    for ax in axes[1:]:
         ax.tick_params(labelleft=False)
-    fig.legend(handles=[Line2D([], [], color=colour, lw=thick, marker="o", ms=thick + 1.2, label=label) for label, _, colour, thick in LOOPS]
-               + [Patch(facecolor=GOAL_ZONE, edgecolor="none", label=f"Within {close:g} µm of the goal position (needed to reach the goal)"),
-                  Line2D([], [], color="black", lw=0.6, ls=(0, (4, 2)), label=f"{limit:g} µm (criterion set for the long clusters)")],
-               loc="lower left", bbox_to_anchor=(0.06, 0.0), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
 
-    bars = fig.add_subplot(grid[0, len(tasks) + 1])
+
+def ended_bars(ax, folders, looks):
+    """模型控制的任务各是怎么结束的：每遍闭环一组柱，柱上写条数。返回用到了 ENDS 的哪几类（序号）。folders、looks 同 away_panels。"""
     counts = np.zeros((len(folders), len(ENDS)), int)
     for k, folder in enumerate(folders):
         for one in json.loads((folder / "CLOSED_LOOP.json").read_text())["results"]:
@@ -402,16 +407,36 @@ def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
     width = 0.8 / len(used)
     for n, j in enumerate(used):
         at = np.arange(len(folders)) + (n - (len(used) - 1) / 2) * width
-        bars.bar(at, counts[:, j], width=width * 0.9, color=ENDS[j][1], zorder=2)
+        ax.bar(at, counts[:, j], width=width * 0.9, color=ENDS[j][1], zorder=2)
         for x, count in zip(at, counts[:, j]):
-            bars.text(x, count + 0.12, str(count), ha="center", va="bottom", fontsize=6)
-    bars.set_xticks(range(len(folders)))
-    bars.set_xticklabels([short for _, short, _, _ in LOOPS], fontsize=5.5)
-    for tick, (_, _, colour, _) in zip(bars.get_xticklabels(), LOOPS):
+            ax.text(x, count + 0.12, str(count), ha="center", va="bottom", fontsize=6)
+    ax.set_xticks(range(len(folders)))
+    ax.set_xticklabels([short for _, short, _, _ in looks], fontsize=5.5)
+    for tick, (_, _, colour, _) in zip(ax.get_xticklabels(), looks):
         tick.set_color(colour)
-    bars.set_ylabel(f"Model-controlled tasks (of {counts[0].sum()})")
-    bars.set_ylim(0, counts.sum(1).max() * 1.0 + 1.2)
-    bars.yaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.set_ylabel(f"Model-controlled tasks (of {counts[0].sum()})")
+    ax.set_ylim(0, counts.sum(1).max() * 1.0 + 1.2)
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    return used
+
+
+def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
+    """第六轮的图（见本文件开头）：离目标位置的距离随步数怎么变，和模型控制的任务各是怎么结束的。"""
+    style.use_arial()
+    folders = [Path(folder) for folder in (loop_before, loop_one, loop_two)]
+    config = json.loads((folders[2] / "CLOSED_LOOP.json").read_text())["config"]
+    limit, close = config["criteria"]["long_move_position_um"], config["tasks"]["move"]["tolerance_um"]
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, 3.05))
+    grid = fig.add_gridspec(1, len(tasks) + 2, width_ratios=[1.0] * len(tasks) + [0.36, 2.05], left=0.07, right=0.99, top=0.9, bottom=0.36, wspace=0.16)
+    lines = [fig.add_subplot(grid[0, 0])]
+    lines += [fig.add_subplot(grid[0, k], sharey=lines[0]) for k in range(1, len(tasks))]
+    away_panels(lines, tasks, folders, LOOPS, config)
+    fig.legend(handles=[Line2D([], [], color=colour, lw=thick, marker="o", ms=thick + 1.2, label=label) for label, _, colour, thick in LOOPS]
+               + [Patch(facecolor=GOAL_ZONE, edgecolor="none", label=f"Within {close:g} µm of the goal position (needed to reach the goal)"),
+                  Line2D([], [], color="black", lw=0.6, ls=(0, (4, 2)), label=f"{limit:g} µm (criterion set for the long clusters)")],
+               loc="lower left", bbox_to_anchor=(0.06, 0.0), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
+    bars = fig.add_subplot(grid[0, len(tasks) + 1])
+    used = ended_bars(bars, folders, LOOPS)
     fig.legend(handles=[Patch(facecolor=ENDS[j][1], edgecolor="none", label=ENDS[j][0]) for j in used], loc="lower left", bbox_to_anchor=(0.7, 0.0), ncol=1,
                fontsize=6, frameon=False, labelspacing=0.3, title="How a task ended (also the end markers in a)", title_fontsize=6, alignment="left")
     style.letter(lines[0], "a", dx=-0.2, dy=1.04)
@@ -419,5 +444,61 @@ def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
     style.save(fig, out_dir, "fig_look_ahead")
 
 
+def planners(out_dir, loop_none, loop_two_stage, loop_search, planners_json, *tasks):
+    """第七轮的图（见本文件开头）：三遍闭环离目标位置的距离、任务各是怎么结束的，和第二版规划器的路标准不准。"""
+    style.use_arial()
+    folders = [Path(folder) for folder in (loop_none, loop_two_stage, loop_search)]
+    config = json.loads((folders[2] / "CLOSED_LOOP.json").read_text())["config"]
+    made = json.loads(Path(planners_json).read_text())
+    limit, move, shape = config["criteria"]["long_move_position_um"], config["tasks"]["move"], config["tasks"]["shape"]
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, 4.9))
+    top = fig.add_gridspec(1, len(tasks), left=0.07, right=0.99, top=0.95, bottom=0.64, wspace=0.1)
+    lines = [fig.add_subplot(top[0, 0])]
+    lines += [fig.add_subplot(top[0, k], sharey=lines[0]) for k in range(1, len(tasks))]
+    away_panels(lines, tasks, folders, PLANS, config)
+    fig.legend(handles=[Line2D([], [], color=colour, lw=thick, marker="o", ms=thick + 1.2, label=label) for label, _, colour, thick in PLANS],
+               loc="upper left", bbox_to_anchor=(0.06, 0.56), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
+    fig.legend(handles=[Patch(facecolor=GOAL_ZONE, edgecolor="none", label=f"Within {move['tolerance_um']:g} µm of the goal position (needed to reach the goal)"),
+                        Line2D([], [], color="black", lw=0.6, ls=(0, (4, 2)), label=f"{limit:g} µm (criterion set for the long clusters)")],
+               loc="upper left", bbox_to_anchor=(0.52, 0.56), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
+
+    low = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.0, 1.0], left=0.07, right=0.99, top=0.36, bottom=0.09, wspace=0.38)
+    bars = fig.add_subplot(low[0, 0])
+    used = ended_bars(bars, folders, PLANS)
+    bars.legend(handles=[Patch(facecolor=ENDS[j][1], edgecolor="none", label=ENDS[j][0]) for j in used], loc="upper right", fontsize=6,
+                title="How a task ended\n(also the end markers in a)", title_fontsize=6, alignment="left", **LEGEND)
+    bars.set_ylim(0, bars.get_ylim()[1] + 2.6)
+
+    colour = PLANS[2][2]
+    marks = dict(move=("o", "Move tasks"), shape=("^", "Shape tasks"))
+    panels = [(fig.add_subplot(low[0, 1]), "position_error_um", "Waypoint to reached position (µm)", [(move["tolerance_um"], "move")]),
+              (fig.add_subplot(low[0, 2]), "shape_error_ln", "Waypoint to reached shape,\n|Δ ln(length ÷ width)|", [(move["shape_tolerance_ln"], "move"), (shape["tolerance_ln"], "shape")])]
+    for ax, name, label, edges in panels:
+        for one in made["waypoint_errors"]:
+            for kind, (marker, _) in marks.items():
+                mine = [value for value, which in zip(one[name], one["task_kind"]) if which == kind]
+                spread = np.linspace(-0.16, 0.16, len(mine)) if len(mine) > 1 else np.zeros(len(mine))
+                ax.plot(one["k"] + spread + (0.0 if kind == "move" else 0.0), mine, ls="none", marker=marker, ms=3.4, mfc="none", mec="#7A7A7A", mew=0.6, zorder=2)
+        ax.plot([one["k"] for one in made["waypoint_errors"]], [float(np.median(one[name])) for one in made["waypoint_errors"]], color=colour, lw=1.4, marker="s", ms=3.2, zorder=3)
+        for edge, kind in edges:
+            ax.axhline(edge, color="black", lw=0.6, ls=(0, (1, 2)), zorder=1)
+            if len(edges) > 1:
+                ax.annotate(marks[kind][1], (1.0, edge), xycoords=("axes fraction", "data"), xytext=(0, 1.5), textcoords="offset points",
+                            ha="right", va="bottom", fontsize=5.5)
+        ax.set_xlabel("Waypoint number in its plan, k")
+        ax.set_ylabel(label)
+        ax.set_ylim(0, None)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    corner = panels[0][0].get_position()
+    fig.legend(handles=[Line2D([], [], color=colour, lw=1.4, marker="s", ms=3.2, label="Median")]
+               + [Line2D([], [], ls="none", marker=marker, ms=3.4, mfc="none", mec="#7A7A7A", mew=0.6, label=label) for marker, label in marks.values()]
+               + [Line2D([], [], color="black", lw=0.6, ls=(0, (1, 2)), label="Replanned above this")],
+               loc="lower left", bbox_to_anchor=(corner.x0 - 0.005, corner.y1 + 0.012), ncol=4, fontsize=6, frameon=False, handlelength=2.2, columnspacing=1.4)
+    style.letter(lines[0], "a", dx=-0.2, dy=1.04)
+    style.letter(panels[0][0], "c", dx=-0.2, dy=1.16)
+    style.letter(bars, "b", dx=-0.16, dy=1.16)
+    style.save(fig, out_dir, "fig_global_plan")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why, tries=tries, ahead=ahead)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners)[sys.argv[1]](*sys.argv[2:])

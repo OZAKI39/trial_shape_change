@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 1335, in <module>
+    dict(tasks=tasks, simulate=simulate, ahead=ahead, knobs=knobs, control=control, run=run, batch=batch, collect=collect, versus=versus,
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 1270, in planners
+    tables = {run: {name: json.loads((folder / "tasks" / name / "RESULT.json").read_text()) for name in json.loads((folder / "TASKS.json").read_text())}
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/microbubble/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/microbubble/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/20261222_closed_loop_two_stage/tasks/move_130079_model/RESULT.json'
