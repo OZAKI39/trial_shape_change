@@ -1,0 +1,18 @@
+d5709baa9574dbce525e460e2f97c006  configs/closed_loop_expected.json
+93c96655a1df24f076831d50d6538af8  worldmodel/planner/closed_loop.py
+CLOSED_LOOP_START depth=1 ahead_min_um=10 data/20261222_closed_loop_lead_20_steps 2026-12-22T21:15:36Z
+16 tasks
+BATCH exit 0 finished 16 2026-12-22T21:20:37Z
+COLLECT exit 0 2026-12-22T21:20:38Z
+CLOSED_LOOP_DONE data/20261222_closed_loop_lead_20_steps 2026-12-22T21:20:38Z
+move_130055_model: the whole task, decisions compared 4, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+move_130063_model: the whole task, decisions compared 3, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+move_130071_model: the first 12 steps, decisions compared 6, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+move_130079_model: the whole task, decisions compared 5, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+shape_130055_model: the whole task, decisions compared 3, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+shape_130063_model: the whole task, decisions compared 5, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+shape_130071_model: the whole task, decisions compared 1, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+shape_130079_model: the whole task, decisions compared 2, same True, run files {'trajectory.npz': True, 'samples.npz': True, 'knobs.npz': True}
+same as the old run where it should be: True | model: {'tasks': 8, 'reached_within_allowed_steps': 7, 'reached_within_12_steps': 7, 'steps_used_up': 0, 'ended_by_event_flung_or_simulation_end': []} | hand: {'tasks': 8, 'reached_within_allowed_steps': 6, 'reached_within_12_steps': 6, 'steps_used_up': 1, 'ended_by_event_flung_or_simulation_end': []}
+AGAINST exit 0 2026-12-22T21:20:38Z
+ALL_DONE 2026-12-22T21:20:38Z

@@ -315,6 +315,7 @@ def simulate(site_json, task_dir, config_json=None):
                 saved = pickle.load(handle)
         else:                                                     # 第一步：从起点的存档分出来
             saved = generate.branch(source, folder)
+            generate.lengthen(saved, task["fork_step"] + task["goal"]["steps"])   # 起点只留了 steps_after_fork 步的位置：不够任务的步数上限时加长
         choice = choices[-1]
         if choice["candidate"] is None:                           # 全关的一步
             designed.unaimed(saved["plan"], step - 1)

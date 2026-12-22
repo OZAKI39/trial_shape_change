@@ -18,7 +18,7 @@
   "use": "分叉的 14 种声阱，和 configs/fork_test.json 的 hold 完全一样（候选号、音调、强弱 1、不加扰动、搬运的对准点偏 40 微米）。"
  },
  "steps_after_fork": 12,
- "steps_after_fork_use": "起点的运行在分叉那一步以后留几步的位置（动作表和旋钮表的长度 = 压实的几步 + 它）：分叉用其中的 hold.steps 步，闭环（configs/closed_loop.json）最多用 12 步。头一回探路的四个起点（130007、160007、130015、160015）造的时候只留了 hold.steps = 6 步。",
+ "steps_after_fork_use": "起点的运行在分叉那一步以后留几步的位置（动作表和旋钮表的长度 = 压实的几步 + 它）：分叉用其中的 hold.steps 步，闭环（configs/closed_loop.json）最多用 12 步；步数上限比它大的闭环任务（2026-12-22 起 configs/closed_loop_expected.json 的搬运任务是 20 步）从起点分出来时把这两张表加长（datagen/generate.py 的 lengthen），起点的存档不改。头一回探路的四个起点（130007、160007、130015、160015）造的时候只留了 hold.steps = 6 步。",
  "tiers": {
   "diameter_um": [
    130.0,

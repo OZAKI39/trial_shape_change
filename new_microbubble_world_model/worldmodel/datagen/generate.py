@@ -123,7 +123,8 @@ start 可以不写 = 盖在配置的 start 一节上的数，比如换成 64 个
                约 530 微米，所以正式的起点不用它；
                line_across = 线形三对，每一步开始前看那一刻团的长轴，声压为零的那条线垂直于长轴（连线和长轴最接近平行的那一对），
                一步一步把长的方向压回去；线形三对不甩团，面积能压小两成多。
-    留下存档   只算到分叉那一步开始之前（步数 = 压实的几步 + 清单的 steps_after_fork，后面的几步留给分叉和闭环去换），写在
+    留下存档   只算到分叉那一步开始之前（步数 = 压实的几步 + 清单的 steps_after_fork，后面的几步留给分叉和闭环去换；闭环任务的
+               步数上限比 steps_after_fork 大时，从起点分出来的那条运行把两张表加长，见 lengthen），写在
                OUT_DIR/prefix/run_<编号六位>/：同一个文件夹既是一条算完的运行（RUN.json、samples.npz 等，同 finish_run），
                又留着存档（resume.pkl、resume_frames/、parts/、start.npz），fork、forks 直接拿它当起点，不用 prefix 重算；
                另写 PREFIX.json：造起点用的时间和内存最高占用、每一步的用时、分叉那一刻相机看到的这个团（面积、等效直径、
@@ -642,6 +643,17 @@ def branch(source, folder):
         (folder / CHECKPOINT_FRAMES / old.name).symlink_to(old.resolve())
     with open(source / CHECKPOINT, "rb") as handle:
         return pickle.load(handle)
+
+
+def lengthen(saved, steps):
+    """把存档 saved（branch 读出来的）里的动作表和旋钮表原地加长到 steps 步；已经够长的不动。起点的存档只留了“压实的几步 +
+    steps_after_fork”步的位置，步数上限比它大的闭环任务从起点分出来时用（planner/closed_loop.py 的 simulate）；起点自己的存档不改。
+    多出来的行照表里最后一行抄，只是占位、保证每一样都是合法的数：闭环的每一步在算之前都把这一行换掉——选了声阱的一步由
+    designed.clean_hold 整行重写、旋钮按团此刻的位置重算；全关的一步把喇叭的几样清零，音调用抄来的那一个。原有的行一个数都不变。"""
+    for table in (saved["knobs"], saved["plan"]):
+        for name, values in table.items():
+            if np.ndim(values) and len(values) < steps:          # 动作表里的 designed_share、base_pair 两个数不分步
+                table[name] = np.concatenate([values, np.repeat(values[-1:], steps - len(values), axis=0)])
 
 
 def candidate_numbers(listed, one):
