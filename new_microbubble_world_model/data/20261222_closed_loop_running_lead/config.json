@@ -1,0 +1,141 @@
+{
+ "purpose": "控制器只用一条界线的闭环（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 2 和 12-20 夜的修订，README 第 52 节；planner/closed_loop.py 开头的“一条界线”；文件名照清单原来起的；实际是第 53 节那一轮跑的）。前几轮靠人工清单拿掉会甩团的候选；这一份把候选全部放开，由模型的 failure 出口把危险的动作挡掉（hazard_max），剩下的按三份模型答的离目标的距离挑。原有的几份配置不动，照旧能重算。",
+ "model_dirs": [
+  "models/20261222_unit_tolerance/seed0/combined",
+  "models/20261222_unit_tolerance/seed1/combined",
+  "models/20261222_unit_tolerance/seed2/combined"
+ ],
+ "model_dirs_use": "三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）：README 第 54 节采纳的那一版 —— 第 53 节最后采纳的 models/20261221_unit_continued（“改动清单（第五轮）：让模型在按下之前认出大团上的危险”台阶二过了闸，再加模型自己挑的 64 个分叉接着训）只把 failure 出口照带容差的标签（configs/model_field_unit.json 的 failure.split_max）重训，别的出口逐位不变，四条判据仍然全过。以前各遍闭环用的模型原样记在各自的 CLOSED_LOOP.json 里。四条判据全过，所以候选全部放开。三份各自回答，不先平均。",
+ "tiers_um": [
+  130.0
+ ],
+ "tiers_um_use": "起点用 4 个大团检验起点（data/20261220_large_test_starts，130 微米一档，没进过训练）。",
+ "candidates": {
+  "line": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   23,
+   24,
+   25,
+   26
+  ],
+  "point": [
+   4,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "move": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "swirl_max": 0.05,
+  "use": "候选全部放开：没有 allowed，原有的 0–13（configs/fork_test.json 的 hold）、transport 的四个搬运候选和“全关”都参加打分。line = 压、搬两族（线形声阱），point = 点形声阱的 6 种；move = 手工规则搬运用的四个候选，依次是横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向。swirl_max：每份候选出来以后核一次，line 里的候选每一步在团心处的漩涡数的绝对值都要不超过它，超过就报错停下；各个候选的漩涡数记在 OFFER.json 的 swirl。"
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "use": "搬运的动作 = 第 50 节胜出的 B40：先开一步线形三对，零线垂直于搬运方向、放在团心前方 ahead_um；再开一步垂直的线形三对，零线过团心。一个动作两步，控制器挑了它就连着走两步再重新挑。模型从自己头一步的答案出发接着推第二步，按第二步以后的状态算离目标多远；第二步的旋钮按团此刻的中心算，写在 OFFER.npz 里。",
+  "ahead_min_um": 10.0
+ },
+ "flung_um": 100.0,
+ "flung_use": "任何一步里相机看到的团心挪动超过它（微米），这条任务结束，记为被甩（和改动 2 的界线相同）。",
+ "cost": {
+  "position_um": 40.0,
+  "ratio_ln": 0.1,
+  "use": "离目标的距离² = (位置差 ÷ position_um)² + (ln(长 ÷ 宽) 之差 ÷ ratio_ln)²（只要形状的任务没有位置那一项）。两个除数分别是搬运一步的距离和一档的界线，是定的起点，没有调过。每个候选的 D = 三份模型各自的“动作做完以后离目标的距离²”的平均。"
+ },
+ "hazard_max": 0.2,
+ "hazard_max_use": "控制器只有这一条界线：候选的失败把握 p 超过它的不参加，其余候选里取 D 最小的；“全关”p = 0、D = 此刻的距离²，没有候选的 D 比它小、或者全部候选都被挡掉，这一步就全关。p = 每一步三份模型 failure 出口的把握的平均，两步的动作 p = 1 −（1 − p₁）×（1 − p₂），哪一份答不出团，那一份在这一步的把握按 1 算。12-20 夜对清单的修订：清单原来是期望代价 =（1 − p）× D + p × 失败的代价（50）；那样安全的动作只要有 1 % 的失败把握，控制器就会停在离目标约 28 微米处（那里的距离² 是 0.49，抵不过 0.01 × 50 = 0.5），进不了 20 微米的容差。",
+ "plan": {
+  "depth": 2,
+  "use": "model 这种控制器往前看几个动作（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 3，README 第 54 节；planner/closed_loop.py 末尾）。1 = 只看一个动作（和不写这一项逐位相同）；2 = 看两个：p 不超过 hazard_max 的每个候选 a 后面接上每个候选 b，模型从自己对 a 的回答出发接着推，一串的 p 超过 hazard_max 的丢掉；V(a) = a 自己的 D 和留下的各串的 D 里最小的，取 V 最小的 a，没有 V 比“全关”的 D 小就全关；只执行 a，下一步重新挑。第二个动作的旋钮按 a 做完以后预测的团心重算（仿真器那一侧的 ahead）。候选仍是 18 个，不看三个动作。这里定为 1：看两个动作的那一遍（data/20261222_closed_loop_ahead，它用的配置在那里的 config.json）四条判据只过了一条——两个长的起点搬得更近了（离目标位置 98.6 → 57.5、88.7 → 30.6 微米），可是两个圆的起点上原来 6、7 步到位的搬运变成了步数用完：两串的 V 只差千分之几到百分之几时，控制器把修形状的动作排在最后一次搬运前面，步数就这样用掉了。",
+  "score": "running",
+  "score_use": "看两个动作（depth = 2）时怎么算分（2026-12-22 起，“改动清单（第八轮）：规划只出状态，连推放进控制”改动 2，README 第 56 节；planner/closed_loop.py 末尾“规划只出状态”）。end（不写也是它）= 只看终点，第六轮的算法，结果和以前逐位相同。running = 每个动作之后都算分：D0 = 此刻离当前路标的距离²，D1(a) = 做完 a 以后的，D2(a, b) = 再做完 b 以后的；V(a) 同第六轮；a 的分 = D1(a) + V(a)，“全关”的分 = D0 +（D0 和各个参加的 a 的 D1 里最小的）；取分最小的 a，它的分不比“全关”的小就全关；a 和 b 的步数加起来超过任务剩下的步数的串不留。只看一个动作（depth = 1）时这一项不起作用。",
+  "cell_um": 10.0,
+  "cell_ln": 0.05,
+  "step_um": 32.0,
+  "seconds_max": 300.0,
+  "global": "two_stage",
+  "global_use": "全局规划（2026-12-22 起，“改动清单（第七轮）：先全局规划，再局部修正”，README 第 55 节；planner/closed_loop.py 末尾“先全局规划”）。global = model 这种控制器用哪一版全局规划：不写或 none = 不规划（和以前逐位相同）；two_stage = 第一版（搬运任务先到位置、再修形状）；search = 第二版（用模型做图搜索，排出一串路标，控制器每一步只管靠近下一个路标）。这里定为 two_stage：第 55 节的三遍闭环里（不规划 data/20261222_closed_loop_tolerance、第一版 data/20261222_closed_loop_two_stage、第二版 data/20261222_closed_loop_search，各自用的配置在各自的 config.json），第一版四条判据全过（model 的 8 条任务到位 6 条、没有出事，两个圆的起点的搬运都到位，两个长的起点的搬运结束时离目标位置 31.9、26.9 微米），第二版只过两条（到位 4 条，圆的起点 1 的搬运步数用完）；照清单，只过一版就用那一版。第八轮起（README 第 56 节）规划层只交出一张路标表、不排动作：two_stage 就是照表走。表可以写在这里的 waypoints（{\"move\": […], \"shape\": […]}，只写任务目标以前的各个路标；每个路标写它管的量 along_um、across_um、ratio_ln 的目标值，数写 \"goal\" = 任务目标的那个数，可以只管位置或者只管形状；容差 tolerance_um、tolerance_ln 不写 = 任务的容差；hold = 保持不保持），最后一个路标总是任务的目标，不用写。这里没写 waypoints = 默认的表：搬运任务先到位置（只管位置，保持）、再是任务的目标，变形状任务只有任务的目标。走表的规则：指针指的路标到了就往下挪到第一个还没到的，只往下不往回；当前路标 = 指针前面带保持、此刻不满足的头一个路标，没有就是指针指的那个。默认的表照这条规则走，和第七轮写死的第一版规划器在 31 个决策点上的当前路标全部相同。第二版规划器（search）不再往下做，程序和第 55 节的记录留着。下面四个数只有 search 用，都是清单在跑之前定的，没有调过：cell_um、cell_ln = 合并用的格子（位置 10 微米 = 位置容差的一半，ln(长 ÷ 宽) 0.05 = 形状容差 0.15 的三分之一）；step_um = 估“至少还要几步”时一步最多挪多远（32 微米 = 一次搬运最多挪的 63 微米 ÷ 2 步）；seconds_max = 一份规划最多用几秒，超过就报错停下。"
+ },
+ "gain": {
+  "start": 1.0,
+  "mix": 0.5,
+  "min": 0.3,
+  "max": 3.0,
+  "shape_min_ln": 0.03,
+  "move_min_um": 5.0,
+  "use": "幅度系数只有 model_gain 这种控制器用；这一份配置没有这种控制器，结果文件里照旧记三个系数（一直是 start）。"
+ },
+ "tasks": {
+  "shape": {
+   "round_change_ln": 0.4,
+   "long_change_ln": -0.3,
+   "tolerance_ln": 0.1,
+   "steps": 10
+  },
+  "move": {
+   "along_um": 150.0,
+   "tolerance_um": 20.0,
+   "shape_tolerance_ln": 0.15,
+   "steps": 12
+  },
+  "use": "shape：变到指定的形状。圆的起点目标是 ln(长 ÷ 宽) 比起点大 round_change_ln，长的起点是比起点加 long_change_ln（负的 = 变圆）；位置不要求；steps 步以内进到目标 ± tolerance_ln 算成功。move：沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln；steps 步以内位置进到 ± tolerance_um 并且形状合格算成功。任何一步出事（新定义）或者团出了画面，这条任务就结束，算不成功。"
+ },
+ "hand": {
+  "strong_gap_ln": 0.25,
+  "longer": [
+   5,
+   0
+  ],
+  "rounder": [
+   7,
+   2
+  ],
+  "use": "手工规则（清单这一轮改的）。变圆：差得多（strong_gap_ln 以上）用候选 7（线形三对，零线垂直于长轴），差得少用候选 2（线形一对，零线垂直于长轴）；上一轮用的是点形三对和点形两对。变长照旧：候选 5 和候选 0。过头了就用反方向弱的那一种。搬运：没到位时用朝目标的那个搬运候选，到位以后照形状的规则修形状。"
+ },
+ "unseen_max": 0.1,
+ "split_max": 0.1,
+ "split_max_use": "分裂的容差（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 1，README 第 54 节；用户定的数，和 configs/model_field_unit.json 的 failure.split_max 同一个）。一步里掉出去的面积占比（split_share，model/data.py）不超过它的分裂不算出事；闭环里另按累计算：从任务的第一步起，把所控制的团（每一步开始时画面里最大的团）每一步的（1 − split_share）连乘，1 − 连乘积超过 split_max，这条任务结束，记 event: split（掉出去的块后来并回来也不往回算）。手工规则和模型两种控制器都用这一条。不写这一项 = 没有容差，和以前逐位相同。",
+ "controllers": [
+  "hand",
+  "model"
+ ],
+ "controllers_use": "hand 手工规则（和第 50 节相同，当对照）；model 模型照 hazard_max 这一条界线挑。没有带幅度系数的那一种。",
+ "criteria": {
+  "model_ended_badly_max": 1,
+  "model_move_successes_min": 2,
+  "long_move_tasks": [
+   "move_130071_model",
+   "move_130079_model"
+  ],
+  "long_move_position_um": 40.0,
+  "reached_min": 6,
+  "round_move_tasks": [
+   "move_130055_model",
+   "move_130063_model"
+  ],
+  "usable_ended_badly_max": 0,
+  "usable_reached_min": 7,
+  "use": "改动 2 的两条判据（清单在跑之前定的；collect 算）。2-1：model 的 8 条任务里因为出事、被甩或仿真提前结束而结束的不多于 model_ended_badly_max 条。2-2：model 的 4 条搬运任务成功不少于 model_move_successes_min 条。 第六轮另加两条（planner/closed_loop.py 的 deeper 算，清单在跑之前定的）。5-1：看两个动作的那一遍里，long_move_tasks 点的两条搬运任务（两个长的起点）结束时离目标位置不超过 long_move_position_um 微米（第 53 节的两遍里是 120、99 微米和 90 微米）。5-2：model 的 8 条任务，看两个动作比看一个动作，成功的条数不少、出事的条数不多。2-1、2-2 在看两个动作的那一遍上照旧算。四条全过，plan.depth 才定为 2；第 54 节只过了 2-1（5-1：57.5 和 30.6 微米；5-2：到位 4 条对 6 条；2-2：搬运到位 0 条），所以留在 1。 第七轮的四条（planner/closed_loop.py 的 planners 算，清单在跑之前定的；每版规划器单独判，只看 model 的 8 条任务，四条全过才算过）。2-1：照旧，不多于 model_ended_badly_max 条。6-1：到位的不少于 reached_min 条（不规划的那一遍是 6 条）。6-2：round_move_tasks 点的两条搬运任务（两个圆的起点）都到位。6-3：long_move_tasks 点的两条搬运任务（两个长的起点）结束时离目标位置不超过 long_move_position_um 微米（不规划的那一遍是 98.6 和 88.7 微米）。 第八轮的三条（planner/closed_loop.py 的 compared 算，清单在跑之前定的；每一遍单独判，只看 model 的 8 条任务，三条全过算“可用”）。8-1：因为出事、被甩或仿真提前结束而结束的不多于 usable_ended_badly_max 条。8-2：基线（看一个动作、提前量 40 微米的那一遍，data/20261222_closed_loop_two_stage）里到位的 6 条任务仍然都到位。8-3：到位的不少于 usable_reached_min 条。"
+ },
+ "bootstraps": 2000
+}

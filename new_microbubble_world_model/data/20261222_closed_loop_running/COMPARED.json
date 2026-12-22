@@ -2,7 +2,9 @@
  "base_dir": "data/20261222_closed_loop_two_stage",
  "runs": {
   "base": "data/20261222_closed_loop_two_stage",
-  "running": "data/20261222_closed_loop_running"
+  "lead": "data/20261222_closed_loop_lead",
+  "running": "data/20261222_closed_loop_running",
+  "running_lead": "data/20261222_closed_loop_running_lead"
  },
  "model_tasks": {
   "base": [
@@ -337,6 +339,332 @@
     "position_first_within_tolerance": null
    }
   ],
+  "lead": [
+   {
+    "name": "shape_130055_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 3,
+    "cost": 0.7430727101970603,
+    "position_error_um": null,
+    "ratio_error_ln": -0.08620166530856932,
+    "split_cumulative": 0.0,
+    "picked": [
+     5,
+     5,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130055_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 8,
+    "cost": 0.17432350563470866,
+    "position_error_um": 16.117385696407915,
+    "ratio_error_ln": 0.010939460489656078,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     16.270506173239283
+    ],
+    "path_um": [
+     [
+      -149.99999979125076,
+      -4.826800790169727e-07
+     ],
+     [
+      -103.24803760634475,
+      -6.635490900160548
+     ],
+     [
+      -61.306410103903346,
+      -21.448103433729884
+     ],
+     [
+      -16.270506173239283,
+      -12.048017984511134
+     ],
+     [
+      13.930658072366185,
+      -8.10597849476504
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 8,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130063_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 5,
+    "cost": 0.9549275263080085,
+    "position_error_um": null,
+    "ratio_error_ln": -0.097720393281444,
+    "split_cumulative": 0.0,
+    "picked": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130063_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 6,
+    "cost": 0.25271309489587584,
+    "position_error_um": 18.33479072128777,
+    "ratio_error_ln": -0.02064225051925983,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24
+    ],
+    "waypoints": [
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "path_um": [
+     [
+      -150.00000007001452,
+      2.9703372028677677e-07
+     ],
+     [
+      -87.91776187268786,
+      4.671515761816435
+     ],
+     [
+      -59.41977603284411,
+      9.965235768759184
+     ],
+     [
+      -10.374274323859737,
+      15.117505847418242
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 6,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130071_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 2,
+    "cost": 0.504999011373789,
+    "position_error_um": null,
+    "ratio_error_ln": 0.07106328245822796,
+    "split_cumulative": 0.0,
+    "picked": [
+     26
+    ],
+    "waypoints": [
+     0
+    ],
+    "transport_ahead_um": [
+     40.0
+    ],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130071_model",
+    "ended": "steps used up",
+    "success": false,
+    "steps": 12,
+    "cost": 5.072421287919507,
+    "position_error_um": 4.265802511364422,
+    "ratio_error_ln": -0.22496773365314593,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     23,
+     26
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     33.240344554502855,
+     31.263554142238874,
+     19.019314258973708
+    ],
+    "path_um": [
+     [
+      -149.99999955328215,
+      4.308202097291769e-07
+     ],
+     [
+      -112.4395079913925,
+      -1.8788609964869192
+     ],
+     [
+      -80.62497285040129,
+      -21.737545059444685
+     ],
+     [
+      -33.240344554502855,
+      -21.89474110436656
+     ],
+     [
+      2.201046436708083,
+      -31.263554142238874
+     ],
+     [
+      19.019314258973708,
+      -7.114080475094097
+     ],
+     [
+      1.9961666759658954,
+      -3.7699323160669973
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 12,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130079_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 4,
+    "cost": 0.3353908423056362,
+    "position_error_um": null,
+    "ratio_error_ln": 0.05791293830446148,
+    "split_cumulative": 0.0,
+    "picked": [
+     23,
+     24
+    ],
+    "waypoints": [
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0
+    ],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130079_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 9,
+    "cost": 0.6201443560830873,
+    "position_error_um": 12.503157430214111,
+    "ratio_error_ln": -0.07227992563673113,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     29.70529834887924
+    ],
+    "path_um": [
+     [
+      -149.99999992511215,
+      7.604533820426695e-07
+     ],
+     [
+      -102.54216663501205,
+      15.549842641251722
+     ],
+     [
+      -65.77746479175033,
+      8.706391141312757
+     ],
+     [
+      -29.70529834887924,
+      -3.7736637140339226
+     ],
+     [
+      1.2768183503395107,
+      -12.762349321944079
+     ],
+     [
+      1.6537714753395107,
+      -12.39330406437572
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 8,
+     "steps_after": 1
+    }
+   }
+  ],
   "running": [
    {
     "name": "shape_130055_model",
@@ -668,6 +996,332 @@
     ],
     "position_first_within_tolerance": null
    }
+  ],
+  "running_lead": [
+   {
+    "name": "shape_130055_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 3,
+    "cost": 0.7430727101970603,
+    "position_error_um": null,
+    "ratio_error_ln": -0.08620166530856932,
+    "split_cumulative": 0.0,
+    "picked": [
+     5,
+     5,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130055_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 8,
+    "cost": 0.17432350563470866,
+    "position_error_um": 16.117385696407915,
+    "ratio_error_ln": 0.010939460489656078,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     16.270506173239283
+    ],
+    "path_um": [
+     [
+      -149.99999979125076,
+      -4.826800790169727e-07
+     ],
+     [
+      -103.24803760634475,
+      -6.635490900160548
+     ],
+     [
+      -61.306410103903346,
+      -21.448103433729884
+     ],
+     [
+      -16.270506173239283,
+      -12.048017984511134
+     ],
+     [
+      13.930658072366185,
+      -8.10597849476504
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 8,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130063_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 5,
+    "cost": 0.9549275263080085,
+    "position_error_um": null,
+    "ratio_error_ln": -0.097720393281444,
+    "split_cumulative": 0.0,
+    "picked": [
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130063_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 6,
+    "cost": 0.25271309489587584,
+    "position_error_um": 18.33479072128777,
+    "ratio_error_ln": -0.02064225051925983,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24
+    ],
+    "waypoints": [
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "path_um": [
+     [
+      -150.00000007001452,
+      2.9703372028677677e-07
+     ],
+     [
+      -87.91776187268786,
+      4.671515761816435
+     ],
+     [
+      -59.41977603284411,
+      9.965235768759184
+     ],
+     [
+      -10.374274323859737,
+      15.117505847418242
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 6,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130071_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 2,
+    "cost": 0.504999011373789,
+    "position_error_um": null,
+    "ratio_error_ln": 0.07106328245822796,
+    "split_cumulative": 0.0,
+    "picked": [
+     26
+    ],
+    "waypoints": [
+     0
+    ],
+    "transport_ahead_um": [
+     40.0
+    ],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130071_model",
+    "ended": "steps used up",
+    "success": false,
+    "steps": 12,
+    "cost": 5.072421287919507,
+    "position_error_um": 4.265802511364422,
+    "ratio_error_ln": -0.22496773365314593,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     23,
+     26
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     33.240344554502855,
+     31.263554142238874,
+     19.019314258973708
+    ],
+    "path_um": [
+     [
+      -149.99999955328215,
+      4.308202097291769e-07
+     ],
+     [
+      -112.4395079913925,
+      -1.8788609964869192
+     ],
+     [
+      -80.62497285040129,
+      -21.737545059444685
+     ],
+     [
+      -33.240344554502855,
+      -21.89474110436656
+     ],
+     [
+      2.201046436708083,
+      -31.263554142238874
+     ],
+     [
+      19.019314258973708,
+      -7.114080475094097
+     ],
+     [
+      1.9961666759658954,
+      -3.7699323160669973
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 12,
+     "steps_after": 0
+    }
+   },
+   {
+    "name": "shape_130079_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 4,
+    "cost": 0.3353908423056362,
+    "position_error_um": null,
+    "ratio_error_ln": 0.05791293830446148,
+    "split_cumulative": 0.0,
+    "picked": [
+     23,
+     24
+    ],
+    "waypoints": [
+     0,
+     0
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0
+    ],
+    "path_um": null,
+    "position_first_within_tolerance": null
+   },
+   {
+    "name": "move_130079_model",
+    "ended": "reached",
+    "success": true,
+    "steps": 9,
+    "cost": 0.6201443560830873,
+    "position_error_um": 12.503157430214111,
+    "ratio_error_ln": -0.07227992563673113,
+    "split_cumulative": 0.0,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     5
+    ],
+    "waypoints": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "transport_ahead_um": [
+     40.0,
+     40.0,
+     40.0,
+     29.70529834887924
+    ],
+    "path_um": [
+     [
+      -149.99999992511215,
+      7.604533820426695e-07
+     ],
+     [
+      -102.54216663501205,
+      15.549842641251722
+     ],
+     [
+      -65.77746479175033,
+      8.706391141312757
+     ],
+     [
+      -29.70529834887924,
+      -3.7736637140339226
+     ],
+     [
+      1.2768183503395107,
+      -12.762349321944079
+     ],
+     [
+      1.6537714753395107,
+      -12.39330406437572
+     ]
+    ],
+    "position_first_within_tolerance": {
+     "steps_before": 8,
+     "steps_after": 1
+    }
+   }
   ]
  },
  "summary": {
@@ -696,6 +1350,29 @@
    },
    "transports": 20
   },
+  "lead": {
+   "model_tasks": 8,
+   "reached": [
+    "shape_130055_model",
+    "move_130055_model",
+    "shape_130063_model",
+    "move_130063_model",
+    "shape_130071_model",
+    "shape_130079_model",
+    "move_130079_model"
+   ],
+   "reached_count": 7,
+   "ended_by_event": [],
+   "ended_by_event_flung_or_simulation_end": [],
+   "steps_used_up": 1,
+   "picked": {
+    "23": 2,
+    "24": 16,
+    "26": 2,
+    "5": 9
+   },
+   "transports": 20
+  },
   "running": {
    "model_tasks": 8,
    "reached": [
@@ -720,12 +1397,62 @@
     "8": 1
    },
    "transports": 20
+  },
+  "running_lead": {
+   "model_tasks": 8,
+   "reached": [
+    "shape_130055_model",
+    "move_130055_model",
+    "shape_130063_model",
+    "move_130063_model",
+    "shape_130071_model",
+    "shape_130079_model",
+    "move_130079_model"
+   ],
+   "reached_count": 7,
+   "ended_by_event": [],
+   "ended_by_event_flung_or_simulation_end": [],
+   "steps_used_up": 1,
+   "picked": {
+    "23": 2,
+    "24": 16,
+    "26": 2,
+    "5": 9
+   },
+   "transports": 20
   }
  },
  "hand_tasks_same_as_in_the_base_run": {
-  "running": true
+  "lead": true,
+  "running": true,
+  "running_lead": true
  },
  "criteria": {
+  "lead": {
+   "8-1": {
+    "ended_by_event_flung_or_simulation_end": [],
+    "allowed": 0,
+    "passed": true
+   },
+   "8-2": {
+    "reached_in_the_base_run": [
+     "shape_130055_model",
+     "move_130055_model",
+     "shape_130063_model",
+     "move_130063_model",
+     "shape_130071_model",
+     "shape_130079_model"
+    ],
+    "no_longer_reached": [],
+    "passed": true
+   },
+   "8-3": {
+    "reached": 7,
+    "needed": 7,
+    "passed": true
+   },
+   "usable": true
+  },
   "running": {
    "8-1": {
     "ended_by_event_flung_or_simulation_end": [],
@@ -750,10 +1477,38 @@
     "passed": false
    },
    "usable": false
+  },
+  "running_lead": {
+   "8-1": {
+    "ended_by_event_flung_or_simulation_end": [],
+    "allowed": 0,
+    "passed": true
+   },
+   "8-2": {
+    "reached_in_the_base_run": [
+     "shape_130055_model",
+     "move_130055_model",
+     "shape_130063_model",
+     "move_130063_model",
+     "shape_130071_model",
+     "shape_130079_model"
+    ],
+    "no_longer_reached": [],
+    "passed": true
+   },
+   "8-3": {
+    "reached": 7,
+    "needed": 7,
+    "passed": true
+   },
+   "usable": true
   }
  },
- "usable": [],
- "default": "base",
+ "usable": [
+  "lead",
+  "running_lead"
+ ],
+ "default": "lead",
  "long_moves": {
   "base": {
    "move_130071_model": {
@@ -773,6 +1528,24 @@
     "steps_after": null
    }
   },
+  "lead": {
+   "move_130071_model": {
+    "position_error_um": 4.265802511364422,
+    "ratio_error_ln": -0.22496773365314593,
+    "steps": 12,
+    "ended": "steps used up",
+    "steps_before": 12,
+    "steps_after": 0
+   },
+   "move_130079_model": {
+    "position_error_um": 12.503157430214111,
+    "ratio_error_ln": -0.07227992563673113,
+    "steps": 9,
+    "ended": "reached",
+    "steps_before": 8,
+    "steps_after": 1
+   }
+  },
   "running": {
    "move_130071_model": {
     "position_error_um": 31.943136755367068,
@@ -790,6 +1563,24 @@
     "steps_before": null,
     "steps_after": null
    }
+  },
+  "running_lead": {
+   "move_130071_model": {
+    "position_error_um": 4.265802511364422,
+    "ratio_error_ln": -0.22496773365314593,
+    "steps": 12,
+    "ended": "steps used up",
+    "steps_before": 12,
+    "steps_after": 0
+   },
+   "move_130079_model": {
+    "position_error_um": 12.503157430214111,
+    "ratio_error_ln": -0.07227992563673113,
+    "steps": 9,
+    "ended": "reached",
+    "steps_before": 8,
+    "steps_after": 1
+   }
   }
  },
  "decision_seconds": {
@@ -798,10 +1589,20 @@
    "median": 1.9120781749952585,
    "largest": 2.693626959924586
   },
+  "lead": {
+   "decisions": 29,
+   "median": 1.7725475130137056,
+   "largest": 2.4952921939548105
+  },
   "running": {
    "decisions": 31,
    "median": 7.861415687017143,
    "largest": 12.315534888883121
+  },
+  "running_lead": {
+   "decisions": 29,
+   "median": 8.171185018960387,
+   "largest": 17.509916538139805
   }
  },
  "prediction_errors": {
@@ -817,6 +1618,18 @@
     "shape_error_ln_median": 0.035315593083699526
    }
   },
+  "lead": {
+   "two_actions": {
+    "predictions": 0,
+    "position_error_um_median": null,
+    "shape_error_ln_median": null
+   },
+   "one_action": {
+    "predictions": 29,
+    "position_error_um_median": 7.7011002702538445,
+    "shape_error_ln_median": 0.03857077658176422
+   }
+  },
   "running": {
    "two_actions": {
     "predictions": 18,
@@ -827,6 +1640,18 @@
     "predictions": 31,
     "position_error_um_median": 7.889311983240308,
     "shape_error_ln_median": 0.035315593083699526
+   }
+  },
+  "running_lead": {
+   "two_actions": {
+    "predictions": 19,
+    "position_error_um_median": 16.372549953072035,
+    "shape_error_ln_median": 0.03671145439147949
+   },
+   "one_action": {
+    "predictions": 29,
+    "position_error_um_median": 7.7011002702538445,
+    "shape_error_ln_median": 0.03857077658176422
    }
   }
  }

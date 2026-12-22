@@ -91,9 +91,9 @@ LOOPS = (("One action ahead, any split ends the task", "One action,\nno toleranc
 PLANS = (("No global plan", "No global\nplan", "#E69F00", 3.4),
          ("Two-stage plan: position first, then shape", "Two-stage\nplan", "#0072B2", 2.0),
          ("Graph-search plan made with the model", "Graph-search\nplan", "#CC79A7", 0.9))    # planners：三遍闭环（同 LOOPS 的四样）
-RUNS = dict(base=("One action ahead, lead fixed at 40 µm", "#0072B2", 2.6), lead=("One action ahead, lead set by the remaining distance", "#CC79A7", 1.2),
-            running=("Two actions ahead, scored after each action, lead fixed at 40 µm", "#E69F00", 1.6),
-            running_lead=("Two actions ahead, scored after each action, lead set by the remaining distance", "#000000", 0.8))   # paths：各遍闭环在图例里的名字、颜色、线多粗
+RUNS = dict(base=("One action ahead, lead fixed at 40 µm", "#0072B2", 3.6), lead=("One action ahead, lead set by the remaining distance", "#CC79A7", 2.6),
+            running=("Two actions ahead, scored after each action, lead fixed at 40 µm", "#E69F00", 1.7),
+            running_lead=("Two actions ahead, scored after each action, lead set by the remaining distance", "#000000", 0.8))   # paths：各遍闭环在图例里的名字、颜色、线多粗（照这个次序画，一条比一条细，重合的线都看得见）
 STARTS = (("Round starts", "#0072B2"), ("Long starts", "#E69F00"))    # capability：圆的起点、长的起点
 GOAL_ZONE = "#D9F0E8"            # ahead、planners：离目标位置不超过任务容差的那一带
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
