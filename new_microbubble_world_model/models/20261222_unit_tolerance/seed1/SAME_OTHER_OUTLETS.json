@@ -1,0 +1,41 @@
+{
+ "new": "models/20261222_unit_tolerance/seed1/base",
+ "old": "models/20261221_unit_continued/seed1/base",
+ "only": [
+  "failure"
+ ],
+ "parameters": 83,
+ "parameters_changed": [
+  "failure.0.bias",
+  "failure.0.weight",
+  "failure.2.bias",
+  "failure.2.weight"
+ ],
+ "outputs": {
+  "check_data_test": {
+   "samples": 22191,
+   "same": {
+    "presence": true,
+    "inside": true,
+    "reference": true,
+    "points": true,
+    "mix": true,
+    "alive": true,
+    "failure": false
+   }
+  },
+  "large_test_data_first_steps": {
+   "samples": 72,
+   "same": {
+    "presence": true,
+    "inside": true,
+    "reference": true,
+    "points": true,
+    "mix": true,
+    "alive": true,
+    "failure": false
+   }
+  }
+ },
+ "other_outlets_unchanged": true
+}

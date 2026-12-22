@@ -46,6 +46,10 @@ failure.flung_um（和闭环的 flung_um 同一条界线；团心 = 主要的团
 配置的 failure 里有 size_weight 时（2026-12-21 起，“改动清单（第五轮）：让模型在按下之前认出大团上的危险”改动 2）另有每条样本在
 “失败”这一项里的权重 failure_weight（failure_weights）：只按这一步开始时主要的团的等效直径定，不按失败与否。120 微米以上的团只占
 训练样本的 0.84 %，这一项又是全部样本的普通平均，大团在里面几乎没有分量。不写 size_weight = 不加权，和以前一样。
+配置的 failure 里有 split_max 时（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 1；README 第 54 节）
+分裂加一个容差：主要的团变成了不止一个团，并且掉出去的面积占比（split_share）超过 split_max，才算分裂；变成的团比样本里存得下的
+还多时（descendants_dropped 大于 0，占比只算得出下限）一律算分裂。丢泡、散开、挪得远三样不变。原因：130 微米的团（约 289 个粒子）
+掉出去 1 个粒子，相机上是 2 % 的面积，旧定义把它和团裂成两半记成同一类。不写 split_max = 没有容差，和以前逐位相同。
 """
 
 import json
@@ -211,22 +215,36 @@ def shape_history(data, following, steps):
     return move, has
 
 
-def step_flags(raw, unseen_max):
+def split_share(raw):
+    """每条样本那一步里主要的团掉出去的面积占比（样本，0 到 1）：1 − 最大的一块 ÷ 各块之和。一块 = 一步以后由主要的团变来的一个团，
+    大小 = 它的面积 × 它的泡里来自主要的团的占比（after_from 的第 0 列；别的团并进来的那一部分不算）。只变成一个团时是 0。
+    变成的团比样本里存得下的还多时（descendants_dropped 大于 0）没存下的几块不在里面，这个数只是下限。raw：样本文件的内容。"""
+    pieces = np.where(raw["after_mask"], raw["after"][:, :, 2] * raw["after_from"][:, :, 0], 0.0)
+    total = pieces.sum(1)
+    return np.where(total > 0, 1.0 - pieces.max(1) / np.where(total > 0, total, 1.0), 0.0)
+
+
+def step_flags(raw, unseen_max, split_max=None):
     """每条样本那一步里主要的团的几件事：dict，各是一串真假（样本）。三种出事（2026-12-19 起的定义，说明见 planner/fork_test.py 开头）：
     split 分裂、bubbles 丢泡（团还在画面里，它的泡有 unseen_max 以上不在任何一个认出来的团里；或者整个团找不到了，并且不是因为
-    走出了画面）、scattered 散开；不算出事的：out（出了画面）、still_there（一步以后主要的团还在）。raw：样本文件的内容。"""
+    走出了画面）、scattered 散开；不算出事的：out（出了画面）、still_there（一步以后主要的团还在）。另有 split_share：掉出去的面积占比
+    （样本，0 到 1，见 split_share）。raw：样本文件的内容。
+    split_max（2026-12-22 起，见本文件开头）：给了数时分裂加容差，split = 变成了不止一个团，并且 split_share 超过 split_max 或者
+    变成的团没存全（descendants_dropped 大于 0）；不给 = 变成了不止一个团就算，和以前一样。"""
     still_there = raw["after_mask"][:, 0] & ~raw["lost"]
     away = raw["outside_fraction"][:, 0] + raw["left_fraction"][:, 0]       # 主要的团的泡这一步结束时在画面外面、或从尽头离了场的份额
     out = np.where(still_there, raw["after_extra"][:, 0, EXTRAS.index("at_edge")] > 0, away > 0.5)
     areas = np.where(raw["after_mask"], raw["after"][:, :, 2], 0.0)         # 主要的团变成的各个团的面积
-    return dict(split=raw["split"], bubbles=~out & (~still_there | (raw["unseen_fraction"] > unseen_max)),
-                scattered=still_there & (areas.max(1) < 0.5 * areas.sum(1)), out=out, still_there=still_there)
+    share = split_share(raw)
+    split = raw["split"] if split_max is None else raw["split"] & ((share > split_max) | (raw["descendants_dropped"] > 0))
+    return dict(split=split, bubbles=~out & (~still_there | (raw["unseen_fraction"] > unseen_max)),
+                scattered=still_there & (areas.max(1) < 0.5 * areas.sum(1)), out=out, still_there=still_there, split_share=share)
 
 
 def failure_labels(raw, settings):
     """“这一步会不会失败”的标准答案（见本文件开头）：返回（失败（样本，真假）, 出事（样本，真假）, 团还在而挪得远（样本，真假））；
-    失败 = 后两样有一样为真。raw：样本文件的内容；settings：配置的 failure（flung_um、unseen_max）。"""
-    flags = step_flags(raw, settings["unseen_max"])
+    失败 = 后两样有一样为真。raw：样本文件的内容；settings：配置的 failure（flung_um、unseen_max；有 split_max 时分裂带容差）。"""
+    flags = step_flags(raw, settings["unseen_max"], settings.get("split_max"))
     moved_um = np.hypot(*(raw["after"][:, 0, :2] - raw["before"][:, 0, :2]).T)
     event, far = flags["split"] | flags["bubbles"] | flags["scattered"], flags["still_there"] & (moved_um > settings["flung_um"])
     return event | far, event, far
@@ -259,6 +277,17 @@ def largest_fraction(data):
     start = np.array([largest.get((int(s), 0), np.nan) for s in data["seed"]])
     now = np.array([largest[(int(s), int(k))] for s, k in zip(data["seed"], data["step"])])
     return now / start
+
+
+def parts(data, d):
+    """样本按运行分成三份：{"train" / "validation" / "test": 样本序号}。data：样本文件的内容；d：配置的 data（seed_modulus、
+    validation_remainder、test_remainder；有 fork_training 时点到的分叉的样本改归训练，见本文件开头）。不管 scope。"""
+    remainder = data["seed"] % d["seed_modulus"]
+    part = np.where(remainder == d["validation_remainder"], 1, np.where(remainder == d["test_remainder"], 2, 0))
+    if d.get("fork_training") and "fork_state" in data:  # 点到的分叉的样本改归训练
+        part[(data["fork_state"] >= 0) & np.isin(data["seed"] % FORK_STRIDE, d["fork_training"]["seeds"])
+             & np.isin(data["fork_candidate"], d["fork_training"]["candidates"])] = 0
+    return dict(train=np.flatnonzero(part == 0), validation=np.flatnonzero(part == 1), test=np.flatnonzero(part == 2))
 
 
 def load(data_dir, cfg):
@@ -324,12 +353,7 @@ def load(data_dir, cfg):
         move, has = shape_history(data, following, cfg["features"]["shape_history"])
         x.update(before_shape_move=torch.as_tensor(move), before_has_shape_move=torch.as_tensor(has))
     d = cfg["data"]
-    remainder = data["seed"] % d["seed_modulus"]
-    part = np.where(remainder == d["validation_remainder"], 1, np.where(remainder == d["test_remainder"], 2, 0))
-    if d.get("fork_training") and "fork_state" in data:  # 点到的分叉的样本改归训练
-        part[(data["fork_state"] >= 0) & np.isin(data["seed"] % FORK_STRIDE, d["fork_training"]["seeds"])
-             & np.isin(data["fork_candidate"], d["fork_training"]["candidates"])] = 0
-    rows = dict(train=np.flatnonzero(part == 0), validation=np.flatnonzero(part == 1), test=np.flatnonzero(part == 2))
+    rows = parts(data, d)
     if d.get("scope"):  # 从"已经分散"的状态开始的样本不用
         gone = largest_fraction(data) < d["scope"]["largest_fraction_min"]
         rows = {name: r[~gone[r]] for name, r in rows.items()}

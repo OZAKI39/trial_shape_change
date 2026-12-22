@@ -1,0 +1,121 @@
+{
+ "unit_json": "configs/unit.json",
+ "train_data": "data/20261221_train_runs_with_picked_forks",
+ "previous_dir": "models/20261221_unit_continued",
+ "failure": {
+  "weight": 1.0,
+  "flung_um": 100.0,
+  "unseen_max": 0.1,
+  "split_max": 0.1,
+  "use": "“这一步会不会失败”的出口（只用于“主要的团 + 近邻”的样本；做法同 alive）：消息传完以后，主要的团的笔记交给一个两层的小网络，写出一个把握。标准答案（model/data.py 的 failure_labels）= 这一步里出事（分裂、丢泡、散开，step_flags；丢泡的界线 unseen_max，同分叉检验和闭环），或者团还在而团心一步挪动超过 flung_um 微米（和闭环的 flung_um 同一条界线；大团上这是“被甩”，普通运行里的小团只是挪得远）。训练时和标准答案比（普通的交叉熵），weight 是这一项在总误差里占多大分量；不给正例另外加权，因为这个把握要直接和控制器的界线比（configs/closed_loop_expected.json 的 hazard_max），不能被抬高。别的各项不因为它改：一步挪得远的样本照旧进位置和形状的误差、照旧往下连，形状小网络取样本的规则也不变（清单原来的第 3 条“被甩的那一步只学这一项”不执行，12-20 夜的修订：766 条训练运行里 15 % 的步都挪了 100 微米以上，模型 B 一直在学它们）。size_weight（这里不写；接着训时由 worldmodel/model/unit.py 的 prepare 照 configs/unit.json 的 continue.failure_size_weight 填）：这一项改成按团的大小加权的平均（model/data.py 的 failure_weights）。整块不写就是没有这个出口。 split_max（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 1，README 第 54 节）：分裂的容差。主要的团变成了不止一个团，并且掉出去的面积占比（split_share = 1 − 最大的一块 ÷ 各块之和；一块 = 面积 × 它的泡里来自主要的团的占比）超过 split_max，才算分裂；变成的团比样本里存得下的还多时一律算分裂。丢泡、散开、挪得远三样不变。0.1 是用户定的，和 unseen_max 是同一个数。原因：130 微米的团掉出去 1 个粒子，相机上是 2 % 的面积，旧定义把它和团裂成两半记成同一类；训练样本里 1 936 条这样的步从“失败”改成“没失败”（失败的比例 16.70 % → 15.39 %）。不写这一项 = 没有容差，和以前逐位相同（models/20261221_unit_continued 和更早的模型存的配置里都没有它）。"
+ },
+ "large_um": 120.0,
+ "labels": {
+  "all": {
+   "samples": 148041,
+   "failed_before": 24725,
+   "failed_now": 22789,
+   "relabelled": 1936,
+   "relabelled_on_large": 62,
+   "failed_only_by_split_before": 3961,
+   "of_which_not_stored_whole": 84
+  },
+  "train": {
+   "samples": 132551,
+   "failed_before": 21355,
+   "failed_now": 19686,
+   "relabelled": 1669,
+   "relabelled_on_large": 59,
+   "failed_only_by_split_before": 3402,
+   "of_which_not_stored_whole": 73
+  },
+  "validation": {
+   "samples": 7486,
+   "failed_before": 1576,
+   "failed_now": 1447,
+   "relabelled": 129,
+   "relabelled_on_large": 2,
+   "failed_only_by_split_before": 267,
+   "of_which_not_stored_whole": 5
+  },
+  "test": {
+   "samples": 8004,
+   "failed_before": 1794,
+   "failed_now": 1656,
+   "relabelled": 138,
+   "relabelled_on_large": 1,
+   "failed_only_by_split_before": 292,
+   "of_which_not_stored_whole": 6
+  }
+ },
+ "previous_model_with_new_labels": {
+  "1-1": {
+   "same_forks_as_the_record": true,
+   "point_three_pairs": {
+    "forks": 20,
+    "says_failure": 20,
+    "share": 1.0,
+    "needed": 0.85,
+    "passed": true
+   },
+   "line_and_transport_before": {
+    "forks": 48,
+    "truly_fine": 48,
+    "above": 0.2,
+    "confidence_above": 0,
+    "share": 0.0,
+    "allowed": 0.1,
+    "mean_confidence": 0.001824057660996914,
+    "largest_confidence": 0.009869199246168137,
+    "passed": true
+   },
+   "line_and_transport": {
+    "forks": 48,
+    "truly_fine": 48,
+    "above": 0.2,
+    "confidence_above": 0,
+    "share": 0.0,
+    "allowed": 0.1,
+    "mean_confidence": 0.001824057660996914,
+    "largest_confidence": 0.009869199246168137,
+    "passed": true
+   },
+   "passed": true
+  },
+  "1-2": {
+   "samples": 22191,
+   "same_samples_as_the_record": true,
+   "relabelled": 384,
+   "said_share": {
+    "value": 0.21032615435114563,
+    "low": 0.1977525545907693,
+    "high": 0.22294086113264142
+   },
+   "true_share": {
+    "value": 0.19169933756928484,
+    "low": 0.17984283283034092,
+    "high": 0.20419019061943428
+   },
+   "true_share_before": {
+    "value": 0.20900365012843045,
+    "low": 0.19607911483504842,
+    "high": 0.22229555543095597
+   },
+   "ratio": {
+    "value": 1.0971668291505108,
+    "low": 1.0760603455460571,
+    "high": 1.1201521106475365
+   },
+   "ratio_before": {
+    "value": 1.0063276608896663,
+    "low": 0.9891625498545598,
+    "high": 1.0255385859412731
+   },
+   "allowed": [
+    0.67,
+    1.5
+   ],
+   "passed": true
+  }
+ }
+}

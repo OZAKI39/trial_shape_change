@@ -1,0 +1,230 @@
+{
+ "tasks": 16,
+ "finished": 16,
+ "by_controller": {
+  "hand": {
+   "shape": {
+    "tasks": 4,
+    "successes": 3,
+    "steps_of_successes": [
+     5,
+     1,
+     1
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 11,
+     "5": 4,
+     "7": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 1,
+    "end_ratio_error_ln_median": 0.08595811824709768,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 3,
+    "steps_of_successes": [
+     12,
+     6,
+     11
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 1,
+     "23": 3,
+     "24": 15,
+     "26": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 1,
+    "end_ratio_error_ln_median": 0.08332025768038959,
+    "end_position_error_um_median": 19.041671622546318,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model": {
+   "shape": {
+    "tasks": 4,
+    "successes": 4,
+    "steps_of_successes": [
+     3,
+     5,
+     2,
+     2
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "24": 1,
+     "25": 1,
+     "5": 8
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.07270089785963887,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 6,
+     "23": 1,
+     "24": 12,
+     "4": 1,
+     "5": 11,
+     "6": 1,
+     "7": 2,
+     "None": 1
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 4,
+    "end_ratio_error_ln_median": 0.024011975091715876,
+    "end_position_error_um_median": 36.44274577516167,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "decision_seconds": {
+  "hand": {
+   "decisions": 38,
+   "median": 1.5118452344904654,
+   "largest": 2.1581430149963126
+  },
+  "model": {
+   "decisions": 45,
+   "median": 6.4499769769608974,
+   "largest": 12.877661184989847
+  }
+ },
+ "compared": {
+  "success.hand": {
+   "value": 0.75,
+   "low": 0.5,
+   "high": 1.0
+  },
+  "success.model": {
+   "value": 0.5,
+   "low": 0.5,
+   "high": 0.5
+  },
+  "cost.hand": {
+   "value": 1.6666289475012566,
+   "low": 0.7272828457117179,
+   "high": 2.8774178805490704
+  },
+  "cost.model": {
+   "value": 0.8532242905811354,
+   "low": 0.5198949369239105,
+   "high": 1.1865536442383602
+  },
+  "success.model_minus_hand": {
+   "value": -0.25,
+   "low": -0.5,
+   "high": 0.0
+  }
+ },
+ "cost_when_the_cluster_is_gone": 6.521182604103075,
+ "criteria": {
+  "model_not_failing": {
+   "model_tasks": 8,
+   "ended_by_event_flung_or_simulation_end": [],
+   "allowed": 1,
+   "passed": true
+  },
+  "model_moves": {
+   "successes": 0,
+   "needed": 2,
+   "passed": false
+  }
+ }
+}

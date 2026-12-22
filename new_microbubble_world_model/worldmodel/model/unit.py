@@ -9,6 +9,7 @@ model.train、model.shape_net、model.level_head、model.check_holds、model.che
     python -m worldmodel.model.unit prepare  UNIT_JSON TRAIN_DATA OUT_DIR [PREVIOUS_DIR [ONLY]]
     python -m worldmodel.model.unit reuse    UNIT_JSON OUT_DIR PREVIOUS_DIR SEED
     python -m worldmodel.model.unit criteria UNIT_JSON OUT_DIR
+    python -m worldmodel.model.unit relabelled UNIT_JSON TRAIN_DATA PREVIOUS_DIR OUT_JSON
 UNIT_JSON = configs/unit.json（每个数的来历写在那里）；TRAIN_DATA = 训练用的那一批样本；OUT_DIR = 这一版模型的文件夹
 （models/<日期>_unit）：seed<k>/base（模型 B）、seed<k>/shape_net（形状小网络）、seed<k>/combined（带档次头的组合模型，读模型的地方用它）。
 
@@ -54,6 +55,14 @@ criteria（三个种子都训练、检验完以后；OUT_DIR/CRITERIA.json、CRI
                           OUT_DIR 里有 COMPARE_HOLDS_with_reference.json 时 1-4 另报新 − 上一版。
     CRITERIA.npz：大团检验起点每个分叉第 1 步的把握（每个种子的、平均的）、标准答案、候选号、真实的和模型说的位移，画图用；
     remembered_ 开头的几项是 WATCH.npz 列的样本上同样几个数（fork 分叉的编号、step 分叉里的第几步、action 这一步是哪个候选、tier 哪一档）。
+
+relabelled（2026-12-22，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 1、2 开头的两件事；README 第 54 节；不训练，只读文件）：
+    模型 B 的配置（UNIT_JSON 的 model）的 failure 里加了分裂的容差 split_max 以后，
+    1. 标签改了多少（TRAIN_DATA）：全部样本和训练、验证、测试三份里各有多少条，失败的从多少条变成多少条，改判的（原来失败、现在没失败）
+       多少条，其中大团上的（criteria.large_um 以上）多少条；原来只因为分裂而失败的多少条，其中变成的团没存全、一律不改判的多少条。
+    2. 上一版模型（PREVIOUS_DIR，它的 CRITERIA.npz 里存着每条样本的把握）在新标签下的判据 1-1、1-2：把握不变，只换标准答案。
+       1-1 后半句的“真没事的”、1-2 的“实际失败的比例”照新标签重数，算法同 criteria；原来的数并排列出。只报告，不作闸。
+    写 OUT_JSON。
 """
 
 import copy
@@ -386,5 +395,65 @@ def criteria(unit_json, out_dir):
     print(json.dumps({name: record[name] for name in ("1-1", "1-2", "1-3", "1-4", "all_passed", "passed_without_1_1", "remembered")}, indent=1, ensure_ascii=False))
 
 
+def relabelled(unit_json, train_data, previous_dir, out_json):
+    """分裂加了容差以后标签改了多少、上一版模型在新标签下的判据 1-1、1-2（见本文件开头）：写 OUT_JSON。"""
+    unit, previous_dir = json.loads(Path(unit_json).read_text()), Path(previous_dir)
+    model, c = json.loads(Path(unit["model"]).read_text()), unit["criteria"]
+    new = model["failure"]
+    old = {name: value for name, value in new.items() if name != "split_max"}
+
+    raw = dict(np.load(Path(train_data) / model["data"]["file"]))
+    before, after = data.failure_labels(raw, old), data.failure_labels(raw, new)
+    flags = data.step_flags(raw, old["unseen_max"])
+    only_split = flags["split"] & ~flags["bubbles"] & ~flags["scattered"] & ~before[2]
+    large = raw["before_extra"][:, 0, EXTRAS.index("eq_diam_um")] >= c["large_um"]
+    turned = before[0] & ~after[0]
+
+    def numbers(rows):
+        keep = np.zeros(len(turned), bool)
+        keep[rows] = True
+        return dict(samples=int(keep.sum()), failed_before=int((before[0] & keep).sum()), failed_now=int((after[0] & keep).sum()),
+                    relabelled=int((turned & keep).sum()), relabelled_on_large=int((turned & large & keep).sum()),
+                    failed_only_by_split_before=int((only_split & keep).sum()),
+                    of_which_not_stored_whole=int((only_split & (raw["descendants_dropped"] > 0) & keep).sum()))
+
+    counts = dict(all=numbers(np.arange(len(turned))), **{part: numbers(rows) for part, rows in data.parts(raw, model["data"]).items()})
+
+    # 上一版模型：把握不变，只换标准答案
+    kept = np.load(previous_dir / "CRITERIA.npz")
+    raw = dict(np.load(Path(unit["large_test_data"]) / "dataset_main_clump.npz"))
+    rows = data.fork_first_rows(raw)
+    mean, candidate = kept["confidence"].mean(0), kept["candidate"]
+    point, family = np.isin(candidate, c["point_three_pairs"]), np.isin(candidate, c["safe_families"])
+    said, wary = mean > c["says_failure_above"], mean > c["safe_above"]
+    first = dict(same_forks_as_the_record=bool(np.array_equal(kept["fork"], raw["seed"][rows])),
+                 point_three_pairs=dict(forks=int(point.sum()), says_failure=int((point & said).sum()), share=float(said[point].mean()),
+                                        needed=c["found_share_min"], passed=bool(said[point].mean() >= c["found_share_min"])))
+    for name, failed in (("line_and_transport_before", data.failure_labels(raw, old)[0][rows]), ("line_and_transport", data.failure_labels(raw, new)[0][rows])):
+        safe = family & ~failed
+        first[name] = dict(forks=int(family.sum()), truly_fine=int(safe.sum()), above=c["safe_above"], confidence_above=int((safe & wary).sum()),
+                           share=float(wary[safe].mean()), allowed=c["safe_share_max"], mean_confidence=float(mean[safe].mean()),
+                           largest_confidence=float(mean[safe].max()), passed=bool(wary[safe].mean() <= c["safe_share_max"]))
+    first["passed"] = first["point_three_pairs"]["passed"] and first["line_and_transport"]["passed"]
+
+    raw = dict(np.load(Path(unit["check_data"]) / "dataset_main_clump.npz"))
+    rows = data.parts(raw, model["data"])["test"]
+    was, now = data.failure_labels(raw, old)[0][rows], data.failure_labels(raw, new)[0][rows]
+
+    def statistic(times):
+        out = {"said_share": np.average(kept["check_confidence"], weights=times), "true_share": np.average(now, weights=times),
+               "true_share_before": np.average(was, weights=times)}
+        return dict(out, ratio=out["said_share"] / out["true_share"], ratio_before=out["said_share"] / out["true_share_before"])
+
+    made = check.resample(statistic, kept["check_seed"], np.random.default_rng(0), c["bootstraps"])
+    low, high = c["calibration_ratio"]
+    calibration = dict(samples=int(len(rows)), same_samples_as_the_record=bool(np.array_equal(kept["check_failed"], was)), relabelled=int((was & ~now).sum()),
+                       **made, allowed=c["calibration_ratio"], passed=bool(low <= made["ratio"]["value"] <= high))
+    record = {"unit_json": str(unit_json), "train_data": str(train_data), "previous_dir": str(previous_dir), "failure": new, "large_um": c["large_um"],
+              "labels": counts, "previous_model_with_new_labels": {"1-1": first, "1-2": calibration}}
+    write(out_json, record)
+    print(json.dumps(record, indent=1, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    dict(prepare=prepare, reuse=reuse, criteria=criteria)[sys.argv[1]](*sys.argv[2:])
+    dict(prepare=prepare, reuse=reuse, criteria=criteria, relabelled=relabelled)[sys.argv[1]](*sys.argv[2:])

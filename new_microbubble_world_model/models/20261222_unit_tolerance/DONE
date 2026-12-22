@@ -1,0 +1,24 @@
+START unit=configs/unit.json train=data/20261221_train_runs_with_picked_forks previous=models/20261221_unit_continued only=failure 2026-12-22T11:21:16Z
+prepare exit 0 2026-12-22T11:21:19Z
+seed 0 base exit 0 2026-12-22T12:08:19Z
+seed 0 reuse exit 0 2026-12-22T12:08:23Z
+seed 0 shape_net exit 0 2026-12-22T12:08:23Z
+seed 0 level_head exit 0 2026-12-22T12:08:23Z
+seed 1 base exit 0 2026-12-22T12:08:25Z
+seed 1 reuse exit 0 2026-12-22T12:08:29Z
+seed 1 shape_net exit 0 2026-12-22T12:08:29Z
+seed 1 level_head exit 0 2026-12-22T12:08:29Z
+seed 0 check_holds exit 0 2026-12-22T12:11:19Z
+seed 1 check_holds exit 0 2026-12-22T12:11:24Z
+seed 2 base exit 0 2026-12-22T12:16:39Z
+seed 2 reuse exit 0 2026-12-22T12:16:45Z
+seed 2 shape_net exit 0 2026-12-22T12:16:45Z
+seed 2 level_head exit 0 2026-12-22T12:16:45Z
+seed 2 check_holds exit 0 2026-12-22T12:19:59Z
+all seeds done 2026-12-22T12:19:59Z
+check_levels exit 0 2026-12-22T12:20:00Z
+compare_holds exit 0 2026-12-22T12:20:06Z
+compare_holds with the reference exit 0 2026-12-22T12:20:13Z
+criteria exit 136 2026-12-22T12:20:16Z
+UNIT_DONE 2026-12-22T12:20:16Z
+criteria rerun exit 0 2026-12-22T12:23:00Z

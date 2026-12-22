@@ -4,6 +4,7 @@
     python -m worldmodel.figures.unit_model overview OUT_DIR UNIT_DIR LOOP_EARLIER LOOP_HAZARD LOOP_WITHOUT LOOP_WITH PICK_DIR
     python -m worldmodel.figures.unit_model why      OUT_DIR UNIT_DIR
     python -m worldmodel.figures.unit_model tries    OUT_DIR "NAME=UNIT_DIR" ["NAME=UNIT_DIR" ...]
+    python -m worldmodel.figures.unit_model ahead    OUT_DIR LOOP_BEFORE LOOP_ONE LOOP_TWO TASK [TASK ...]
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -35,6 +36,13 @@ tries  “改动清单（第五轮）：让模型在按下之前认出大团上�
     OUT_DIR/fig_remembered_by_epoch（183 毫米宽，两格）：“记住了没有”两行随遍数怎么变（CRITERIA.json 的 remembered_by_epoch，把握 = 三个种子的
         平均；第 0 遍 = 接着训之前）。a 点形三对的步里把握过半的占几成，b 真没事的线形和搬运的步里把握超过 0.2 的占几成；
         每一版一种颜色，实线 = 130 微米一档，虚线 = 160 微米一档。没有这一项的版本（从头训的）不画。
+ahead  “改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”（README 第 54 节）的图。LOOP_BEFORE：上一轮的闭环（只看一个动作，
+    一有分裂就算出事）；LOOP_ONE、LOOP_TWO：这一轮分裂带容差以后只看一个动作、看两个动作的两遍（都要先 collect）；TASK：图 a 画哪几条任务
+    （模型控制的搬运任务的名字，一条一小格）。OUT_DIR/fig_look_ahead（PNG + PDF；183 毫米宽）：
+    a  每条 TASK 一小格（标题按起点是圆的还是长的各自编号）：离目标位置的距离随走过的步数怎么变，三遍各一条线（LOOP_BEFORE 画粗、
+       垫在下面，和后面的线重合时露出一圈边）；线的末端按这条任务怎么结束的上色（颜色同 b）。浅绿的一带 = 离目标位置不超过
+       任务的容差（配置的 tasks.move.tolerance_um）；虚线 = 判据 5-1 的界线，只画在判据点名的任务（criteria.long_move_tasks）上
+    b  模型控制的任务各是怎么结束的：每遍一组柱，柱上写条数
 """
 
 import json
@@ -58,6 +66,10 @@ ENDS = (("Reached the goal", "#009E73"), ("Event, flung or simulation stopped", 
 CONTROLLERS = dict(hand="Fixed rule", model="Model")
 KINDS = dict(shape="reach a shape", move="move")
 WITHOUT, WITH = "#9A9A9A", "#E69F00"
+LOOPS = (("One action ahead, any split ends the task", "One action,\nno tolerance", "#CC79A7", 2.8),
+         ("One action ahead, splits up to 10 % tolerated", "One action,\n10 % tolerance", "#E69F00", 1.1),
+         ("Two actions ahead, splits up to 10 % tolerated", "Two actions,\n10 % tolerance", "#0072B2", 1.4))   # ahead：三遍闭环各叫什么（图例里、柱下面）、什么颜色、线多粗（头一遍画粗垫在下面，和后面的重合时露出一圈边）
+GOAL_ZONE = "#D9F0E8"            # ahead：离目标位置不超过任务容差的那一带
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
 VERSION_COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")   # tries：每一版模型一种颜色（Okabe–Ito）
@@ -343,5 +355,69 @@ def tries(out_dir, *versions):
     style.save(fig, out_dir, "fig_remembered_by_epoch")
 
 
+def ahead(out_dir, loop_before, loop_one, loop_two, *tasks):
+    """这一轮的图（见本文件开头）：离目标位置的距离随步数怎么变，和模型控制的任务各是怎么结束的。"""
+    style.use_arial()
+    folders = [Path(folder) for folder in (loop_before, loop_one, loop_two)]
+    config = json.loads((folders[2] / "CLOSED_LOOP.json").read_text())["config"]
+    limit, close = config["criteria"]["long_move_position_um"], config["tasks"]["move"]["tolerance_um"]
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, 3.05))
+    grid = fig.add_gridspec(1, len(tasks) + 2, width_ratios=[1.0] * len(tasks) + [0.36, 2.05], left=0.07, right=0.99, top=0.9, bottom=0.36, wspace=0.16)
+    lines = [fig.add_subplot(grid[0, 0])]
+    lines += [fig.add_subplot(grid[0, k], sharey=lines[0]) for k in range(1, len(tasks))]
+    shapes = []
+    for ax, task in zip(lines, tasks):
+        for (label, _, colour, thick), folder in zip(LOOPS, folders):
+            one = json.loads((folder / "tasks" / task / "RESULT.json").read_text())
+            states = [step["state"] for step in one["history"]] + [one["state"]]
+            walked = np.concatenate([[0], np.cumsum([step["steps"] for step in one["history"]])])
+            seen = [k for k, state in enumerate(states) if state is not None]
+            away = [np.hypot(states[k]["along_um"] - one["goal"]["along_um"], states[k]["across_um"] - one["goal"]["across_um"]) for k in seen]
+            ax.plot(walked[seen], away, color=colour, lw=thick, marker="o", ms=thick + 1.2, zorder=3)
+            ax.plot(walked[seen[-1]], away[-1], ls="none", marker="o", ms=5.2 + thick, mfc=ENDS[ending(one)][1], mec=colour, mew=1.1, zorder=4)
+        ax.axhspan(0, close, color=GOAL_ZONE, lw=0, zorder=0)
+        if task in config["criteria"]["long_move_tasks"]:
+            ax.axhline(limit, color="black", lw=0.6, ls=(0, (4, 2)), zorder=1)
+        ax.set_xlabel("Steps taken")
+        ax.set_xlim(-0.5, one["goal"]["steps"] + 1.0)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=7))
+        shapes.append("Long" if one["long"] else "Round")
+        ax.set_title(f"{shapes[-1]} cluster, start {shapes.count(shapes[-1])}", fontsize=6.5)
+    lines[0].set_ylabel("Distance to the goal position (µm)")
+    lines[0].set_ylim(0, None)
+    for ax in lines[1:]:
+        ax.tick_params(labelleft=False)
+    fig.legend(handles=[Line2D([], [], color=colour, lw=thick, marker="o", ms=thick + 1.2, label=label) for label, _, colour, thick in LOOPS]
+               + [Patch(facecolor=GOAL_ZONE, edgecolor="none", label=f"Within {close:g} µm of the goal position (needed to reach the goal)"),
+                  Line2D([], [], color="black", lw=0.6, ls=(0, (4, 2)), label=f"{limit:g} µm (criterion set for the long clusters)")],
+               loc="lower left", bbox_to_anchor=(0.06, 0.0), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
+
+    bars = fig.add_subplot(grid[0, len(tasks) + 1])
+    counts = np.zeros((len(folders), len(ENDS)), int)
+    for k, folder in enumerate(folders):
+        for one in json.loads((folder / "CLOSED_LOOP.json").read_text())["results"]:
+            if one["controller"] == "model":
+                counts[k, ending(one)] += 1
+    used = [j for j in range(len(ENDS)) if counts[:, j].any()]
+    width = 0.8 / len(used)
+    for n, j in enumerate(used):
+        at = np.arange(len(folders)) + (n - (len(used) - 1) / 2) * width
+        bars.bar(at, counts[:, j], width=width * 0.9, color=ENDS[j][1], zorder=2)
+        for x, count in zip(at, counts[:, j]):
+            bars.text(x, count + 0.12, str(count), ha="center", va="bottom", fontsize=6)
+    bars.set_xticks(range(len(folders)))
+    bars.set_xticklabels([short for _, short, _, _ in LOOPS], fontsize=5.5)
+    for tick, (_, _, colour, _) in zip(bars.get_xticklabels(), LOOPS):
+        tick.set_color(colour)
+    bars.set_ylabel(f"Model-controlled tasks (of {counts[0].sum()})")
+    bars.set_ylim(0, counts.sum(1).max() * 1.0 + 1.2)
+    bars.yaxis.set_major_locator(MaxNLocator(integer=True))
+    fig.legend(handles=[Patch(facecolor=ENDS[j][1], edgecolor="none", label=ENDS[j][0]) for j in used], loc="lower left", bbox_to_anchor=(0.7, 0.0), ncol=1,
+               fontsize=6, frameon=False, labelspacing=0.3, title="How a task ended (also the end markers in a)", title_fontsize=6, alignment="left")
+    style.letter(lines[0], "a", dx=-0.2, dy=1.04)
+    style.letter(bars, "b", dx=-0.12, dy=1.04)
+    style.save(fig, out_dir, "fig_look_ahead")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why, tries=tries)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries, ahead=ahead)[sys.argv[1]](*sys.argv[2:])

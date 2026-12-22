@@ -1,0 +1,839 @@
+{
+ "config": {
+  "purpose": "\u63a7\u5236\u5668\u53ea\u7528\u4e00\u6761\u754c\u7ebf\u7684\u95ed\u73af\uff08\u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u56db\u8f6e\uff09\uff1a\u8ba9\u6a21\u578b\u8ba4\u5f97\u5371\u9669\uff0c\u81ea\u5df1\u6311\u4eff\u771f\uff0c\u7b97\u51fa\u65b0\u52a8\u4f5c\u201d\u6539\u52a8 2 \u548c 12-20 \u591c\u7684\u4fee\u8ba2\uff0cREADME \u7b2c 52 \u8282\uff1bplanner/closed_loop.py \u5f00\u5934\u7684\u201c\u4e00\u6761\u754c\u7ebf\u201d\uff1b\u6587\u4ef6\u540d\u7167\u6e05\u5355\u539f\u6765\u8d77\u7684\uff1b\u5b9e\u9645\u662f\u7b2c 53 \u8282\u90a3\u4e00\u8f6e\u8dd1\u7684\uff09\u3002\u524d\u51e0\u8f6e\u9760\u4eba\u5de5\u6e05\u5355\u62ff\u6389\u4f1a\u7529\u56e2\u7684\u5019\u9009\uff1b\u8fd9\u4e00\u4efd\u628a\u5019\u9009\u5168\u90e8\u653e\u5f00\uff0c\u7531\u6a21\u578b\u7684 failure \u51fa\u53e3\u628a\u5371\u9669\u7684\u52a8\u4f5c\u6321\u6389\uff08hazard_max\uff09\uff0c\u5269\u4e0b\u7684\u6309\u4e09\u4efd\u6a21\u578b\u7b54\u7684\u79bb\u76ee\u6807\u7684\u8ddd\u79bb\u6311\u3002\u539f\u6709\u7684\u51e0\u4efd\u914d\u7f6e\u4e0d\u52a8\uff0c\u7167\u65e7\u80fd\u91cd\u7b97\u3002",
+  "model_dirs": [
+   "models/20261222_unit_tolerance/seed0/combined",
+   "models/20261222_unit_tolerance/seed1/combined",
+   "models/20261222_unit_tolerance/seed2/combined"
+  ],
+  "model_dirs_use": "\u4e09\u4efd\u7ec4\u5408\u6a21\u578b\uff08tools/retrain_unit.sh \u7684\u7ed3\u679c\uff1b\u5e26 failure \u51fa\u53e3\u3001\u58f0\u573a\u7684\u7b2c 9 \u4e2a\u6570\u6f29\u6da1\u6570\uff09\uff1aREADME \u7b2c 53 \u8282\u6700\u540e\u91c7\u7eb3\u7684\u90a3\u4e00\u7248 \u2014\u2014 \u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u4e94\u8f6e\uff09\uff1a\u8ba9\u6a21\u578b\u5728\u6309\u4e0b\u4e4b\u524d\u8ba4\u51fa\u5927\u56e2\u4e0a\u7684\u5371\u9669\u201d\u53f0\u9636\u4e8c\u8fc7\u4e86\u95f8\uff08models/20261221_unit_two_step\uff0c\u5224\u636e 2-1\u30012-2 \u7684\u90a3\u4e00\u904d\u95ed\u73af\u7528\u7684\u662f\u5b83\uff0c\u914d\u7f6e\u539f\u6837\u8bb0\u5728 data/20261221_closed_loop_expected/CLOSED_LOOP.json\uff09\uff0c\u518d\u52a0\u6a21\u578b\u81ea\u5df1\u6311\u7684 64 \u4e2a\u5206\u53c9\u63a5\u7740\u8bad\u3001\u56db\u6761\u5224\u636e\u4ecd\u7136\u5168\u8fc7\u7684\u8fd9\u4e00\u7248\u3002\u56db\u6761\u5224\u636e\u5168\u8fc7\uff0c\u6240\u4ee5\u5019\u9009\u5168\u90e8\u653e\u5f00\u3002\u4e09\u4efd\u5404\u81ea\u56de\u7b54\uff0c\u4e0d\u5148\u5e73\u5747\u3002",
+  "tiers_um": [
+   130.0
+  ],
+  "tiers_um_use": "\u8d77\u70b9\u7528 4 \u4e2a\u5927\u56e2\u68c0\u9a8c\u8d77\u70b9\uff08data/20261220_large_test_starts\uff0c130 \u5fae\u7c73\u4e00\u6863\uff0c\u6ca1\u8fdb\u8fc7\u8bad\u7ec3\uff09\u3002",
+  "candidates": {
+   "line": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    23,
+    24,
+    25,
+    26
+   ],
+   "point": [
+    4,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "move": [
+    23,
+    24,
+    25,
+    26
+   ],
+   "swirl_max": 0.05,
+   "use": "\u5019\u9009\u5168\u90e8\u653e\u5f00\uff1a\u6ca1\u6709 allowed\uff0c\u539f\u6709\u7684 0\u201313\uff08configs/fork_test.json \u7684 hold\uff09\u3001transport \u7684\u56db\u4e2a\u642c\u8fd0\u5019\u9009\u548c\u201c\u5168\u5173\u201d\u90fd\u53c2\u52a0\u6253\u5206\u3002line = \u538b\u3001\u642c\u4e24\u65cf\uff08\u7ebf\u5f62\u58f0\u9631\uff09\uff0cpoint = \u70b9\u5f62\u58f0\u9631\u7684 6 \u79cd\uff1bmove = \u624b\u5de5\u89c4\u5219\u642c\u8fd0\u7528\u7684\u56db\u4e2a\u5019\u9009\uff0c\u4f9d\u6b21\u662f\u6a2a\u8de8\u901a\u9053\u7684\u6b63\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u6b63\u65b9\u5411\u3001\u6a2a\u8de8\u7684\u53cd\u65b9\u5411\u3001\u6cbf\u7ad6\u901a\u9053\u7684\u53cd\u65b9\u5411\u3002swirl_max\uff1a\u6bcf\u4efd\u5019\u9009\u51fa\u6765\u4ee5\u540e\u6838\u4e00\u6b21\uff0cline \u91cc\u7684\u5019\u9009\u6bcf\u4e00\u6b65\u5728\u56e2\u5fc3\u5904\u7684\u6f29\u6da1\u6570\u7684\u7edd\u5bf9\u503c\u90fd\u8981\u4e0d\u8d85\u8fc7\u5b83\uff0c\u8d85\u8fc7\u5c31\u62a5\u9519\u505c\u4e0b\uff1b\u5404\u4e2a\u5019\u9009\u7684\u6f29\u6da1\u6570\u8bb0\u5728 OFFER.json \u7684 swirl\u3002"
+  },
+  "transport": {
+   "numbers": [
+    23,
+    24,
+    25,
+    26
+   ],
+   "ahead_um": 40.0,
+   "pairs": 3,
+   "then_cross_trough": true,
+   "use": "\u642c\u8fd0\u7684\u52a8\u4f5c = \u7b2c 50 \u8282\u80dc\u51fa\u7684 B40\uff1a\u5148\u5f00\u4e00\u6b65\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u642c\u8fd0\u65b9\u5411\u3001\u653e\u5728\u56e2\u5fc3\u524d\u65b9 ahead_um\uff1b\u518d\u5f00\u4e00\u6b65\u5782\u76f4\u7684\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u8fc7\u56e2\u5fc3\u3002\u4e00\u4e2a\u52a8\u4f5c\u4e24\u6b65\uff0c\u63a7\u5236\u5668\u6311\u4e86\u5b83\u5c31\u8fde\u7740\u8d70\u4e24\u6b65\u518d\u91cd\u65b0\u6311\u3002\u6a21\u578b\u4ece\u81ea\u5df1\u5934\u4e00\u6b65\u7684\u7b54\u6848\u51fa\u53d1\u63a5\u7740\u63a8\u7b2c\u4e8c\u6b65\uff0c\u6309\u7b2c\u4e8c\u6b65\u4ee5\u540e\u7684\u72b6\u6001\u7b97\u79bb\u76ee\u6807\u591a\u8fdc\uff1b\u7b2c\u4e8c\u6b65\u7684\u65cb\u94ae\u6309\u56e2\u6b64\u523b\u7684\u4e2d\u5fc3\u7b97\uff0c\u5199\u5728 OFFER.npz \u91cc\u3002"
+  },
+  "flung_um": 100.0,
+  "flung_use": "\u4efb\u4f55\u4e00\u6b65\u91cc\u76f8\u673a\u770b\u5230\u7684\u56e2\u5fc3\u632a\u52a8\u8d85\u8fc7\u5b83\uff08\u5fae\u7c73\uff09\uff0c\u8fd9\u6761\u4efb\u52a1\u7ed3\u675f\uff0c\u8bb0\u4e3a\u88ab\u7529\uff08\u548c\u6539\u52a8 2 \u7684\u754c\u7ebf\u76f8\u540c\uff09\u3002",
+  "cost": {
+   "position_um": 40.0,
+   "ratio_ln": 0.1,
+   "use": "\u79bb\u76ee\u6807\u7684\u8ddd\u79bb\u00b2 = (\u4f4d\u7f6e\u5dee \u00f7 position_um)\u00b2 + (ln(\u957f \u00f7 \u5bbd) \u4e4b\u5dee \u00f7 ratio_ln)\u00b2\uff08\u53ea\u8981\u5f62\u72b6\u7684\u4efb\u52a1\u6ca1\u6709\u4f4d\u7f6e\u90a3\u4e00\u9879\uff09\u3002\u4e24\u4e2a\u9664\u6570\u5206\u522b\u662f\u642c\u8fd0\u4e00\u6b65\u7684\u8ddd\u79bb\u548c\u4e00\u6863\u7684\u754c\u7ebf\uff0c\u662f\u5b9a\u7684\u8d77\u70b9\uff0c\u6ca1\u6709\u8c03\u8fc7\u3002\u6bcf\u4e2a\u5019\u9009\u7684 D = \u4e09\u4efd\u6a21\u578b\u5404\u81ea\u7684\u201c\u52a8\u4f5c\u505a\u5b8c\u4ee5\u540e\u79bb\u76ee\u6807\u7684\u8ddd\u79bb\u00b2\u201d\u7684\u5e73\u5747\u3002"
+  },
+  "hazard_max": 0.2,
+  "hazard_max_use": "\u63a7\u5236\u5668\u53ea\u6709\u8fd9\u4e00\u6761\u754c\u7ebf\uff1a\u5019\u9009\u7684\u5931\u8d25\u628a\u63e1 p \u8d85\u8fc7\u5b83\u7684\u4e0d\u53c2\u52a0\uff0c\u5176\u4f59\u5019\u9009\u91cc\u53d6 D \u6700\u5c0f\u7684\uff1b\u201c\u5168\u5173\u201dp = 0\u3001D = \u6b64\u523b\u7684\u8ddd\u79bb\u00b2\uff0c\u6ca1\u6709\u5019\u9009\u7684 D \u6bd4\u5b83\u5c0f\u3001\u6216\u8005\u5168\u90e8\u5019\u9009\u90fd\u88ab\u6321\u6389\uff0c\u8fd9\u4e00\u6b65\u5c31\u5168\u5173\u3002p = \u6bcf\u4e00\u6b65\u4e09\u4efd\u6a21\u578b failure \u51fa\u53e3\u7684\u628a\u63e1\u7684\u5e73\u5747\uff0c\u4e24\u6b65\u7684\u52a8\u4f5c p = 1 \u2212\uff081 \u2212 p\u2081\uff09\u00d7\uff081 \u2212 p\u2082\uff09\uff0c\u54ea\u4e00\u4efd\u7b54\u4e0d\u51fa\u56e2\uff0c\u90a3\u4e00\u4efd\u5728\u8fd9\u4e00\u6b65\u7684\u628a\u63e1\u6309 1 \u7b97\u300212-20 \u591c\u5bf9\u6e05\u5355\u7684\u4fee\u8ba2\uff1a\u6e05\u5355\u539f\u6765\u662f\u671f\u671b\u4ee3\u4ef7 =\uff081 \u2212 p\uff09\u00d7 D + p \u00d7 \u5931\u8d25\u7684\u4ee3\u4ef7\uff0850\uff09\uff1b\u90a3\u6837\u5b89\u5168\u7684\u52a8\u4f5c\u53ea\u8981\u6709 1 % \u7684\u5931\u8d25\u628a\u63e1\uff0c\u63a7\u5236\u5668\u5c31\u4f1a\u505c\u5728\u79bb\u76ee\u6807\u7ea6 28 \u5fae\u7c73\u5904\uff08\u90a3\u91cc\u7684\u8ddd\u79bb\u00b2 \u662f 0.49\uff0c\u62b5\u4e0d\u8fc7 0.01 \u00d7 50 = 0.5\uff09\uff0c\u8fdb\u4e0d\u4e86 20 \u5fae\u7c73\u7684\u5bb9\u5dee\u3002",
+  "plan": {
+   "depth": 1,
+   "use": "model \u8fd9\u79cd\u63a7\u5236\u5668\u5f80\u524d\u770b\u51e0\u4e2a\u52a8\u4f5c\uff082026-12-22 \u8d77\uff0c\u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u516d\u8f6e\uff09\uff1a\u5c0f\u7684\u6389\u5757\u4e0d\u7b97\u51fa\u4e8b\uff0c\u63a7\u5236\u5668\u591a\u770b\u4e00\u4e2a\u52a8\u4f5c\u201d\u6539\u52a8 3\uff0cREADME \u7b2c 54 \u8282\uff1bplanner/closed_loop.py \u672b\u5c3e\uff09\u30021 = \u53ea\u770b\u4e00\u4e2a\u52a8\u4f5c\uff08\u548c\u4e0d\u5199\u8fd9\u4e00\u9879\u9010\u4f4d\u76f8\u540c\uff09\uff1b2 = \u770b\u4e24\u4e2a\uff1ap \u4e0d\u8d85\u8fc7 hazard_max \u7684\u6bcf\u4e2a\u5019\u9009 a \u540e\u9762\u63a5\u4e0a\u6bcf\u4e2a\u5019\u9009 b\uff0c\u6a21\u578b\u4ece\u81ea\u5df1\u5bf9 a \u7684\u56de\u7b54\u51fa\u53d1\u63a5\u7740\u63a8\uff0c\u4e00\u4e32\u7684 p \u8d85\u8fc7 hazard_max \u7684\u4e22\u6389\uff1bV(a) = a \u81ea\u5df1\u7684 D \u548c\u7559\u4e0b\u7684\u5404\u4e32\u7684 D \u91cc\u6700\u5c0f\u7684\uff0c\u53d6 V \u6700\u5c0f\u7684 a\uff0c\u6ca1\u6709 V \u6bd4\u201c\u5168\u5173\u201d\u7684 D \u5c0f\u5c31\u5168\u5173\uff1b\u53ea\u6267\u884c a\uff0c\u4e0b\u4e00\u6b65\u91cd\u65b0\u6311\u3002\u7b2c\u4e8c\u4e2a\u52a8\u4f5c\u7684\u65cb\u94ae\u6309 a \u505a\u5b8c\u4ee5\u540e\u9884\u6d4b\u7684\u56e2\u5fc3\u91cd\u7b97\uff08\u4eff\u771f\u5668\u90a3\u4e00\u4fa7\u7684 ahead\uff09\u3002\u539f\u56e0\uff1a\u53ea\u770b\u4e00\u4e2a\u52a8\u4f5c\u65f6\uff0c\u957f\u7684\u56e2\u642c\u4e00\u6b21\u5f62\u72b6\u5c31\u88ab\u538b\u6b6a\uff0c\u4ee3\u4ef7\u91cc\u5f62\u72b6\u90a3\u4e00\u9879\u6da8\u5f97\u6bd4\u4f4d\u7f6e\u90a3\u4e00\u9879\u964d\u5f97\u591a\uff0c\u63a7\u5236\u5668\u6bcf\u4e00\u6b65\u90fd\u9009\u201c\u4e0d\u642c\u201d\u3002\u5019\u9009\u4ecd\u662f 18 \u4e2a\uff0c\u4e0d\u770b\u4e09\u4e2a\u52a8\u4f5c\u3002"
+  },
+  "gain": {
+   "start": 1.0,
+   "mix": 0.5,
+   "min": 0.3,
+   "max": 3.0,
+   "shape_min_ln": 0.03,
+   "move_min_um": 5.0,
+   "use": "\u5e45\u5ea6\u7cfb\u6570\u53ea\u6709 model_gain \u8fd9\u79cd\u63a7\u5236\u5668\u7528\uff1b\u8fd9\u4e00\u4efd\u914d\u7f6e\u6ca1\u6709\u8fd9\u79cd\u63a7\u5236\u5668\uff0c\u7ed3\u679c\u6587\u4ef6\u91cc\u7167\u65e7\u8bb0\u4e09\u4e2a\u7cfb\u6570\uff08\u4e00\u76f4\u662f start\uff09\u3002"
+  },
+  "tasks": {
+   "shape": {
+    "round_change_ln": 0.4,
+    "long_change_ln": -0.3,
+    "tolerance_ln": 0.1,
+    "steps": 10
+   },
+   "move": {
+    "along_um": 150.0,
+    "tolerance_um": 20.0,
+    "shape_tolerance_ln": 0.15,
+    "steps": 12
+   },
+   "use": "shape\uff1a\u53d8\u5230\u6307\u5b9a\u7684\u5f62\u72b6\u3002\u5706\u7684\u8d77\u70b9\u76ee\u6807\u662f ln(\u957f \u00f7 \u5bbd) \u6bd4\u8d77\u70b9\u5927 round_change_ln\uff0c\u957f\u7684\u8d77\u70b9\u662f\u6bd4\u8d77\u70b9\u52a0 long_change_ln\uff08\u8d1f\u7684 = \u53d8\u5706\uff09\uff1b\u4f4d\u7f6e\u4e0d\u8981\u6c42\uff1bsteps \u6b65\u4ee5\u5185\u8fdb\u5230\u76ee\u6807 \u00b1 tolerance_ln \u7b97\u6210\u529f\u3002move\uff1a\u6cbf\u7ad6\u901a\u9053\u642c along_um\uff0c\u5230\u4e86\u4ee5\u540e\u957f\u5bbd\u6bd4\u548c\u8d77\u70b9\u76f8\u5dee\u4e0d\u8d85\u8fc7 shape_tolerance_ln\uff1bsteps \u6b65\u4ee5\u5185\u4f4d\u7f6e\u8fdb\u5230 \u00b1 tolerance_um \u5e76\u4e14\u5f62\u72b6\u5408\u683c\u7b97\u6210\u529f\u3002\u4efb\u4f55\u4e00\u6b65\u51fa\u4e8b\uff08\u65b0\u5b9a\u4e49\uff09\u6216\u8005\u56e2\u51fa\u4e86\u753b\u9762\uff0c\u8fd9\u6761\u4efb\u52a1\u5c31\u7ed3\u675f\uff0c\u7b97\u4e0d\u6210\u529f\u3002"
+  },
+  "hand": {
+   "strong_gap_ln": 0.25,
+   "longer": [
+    5,
+    0
+   ],
+   "rounder": [
+    7,
+    2
+   ],
+   "use": "\u624b\u5de5\u89c4\u5219\uff08\u6e05\u5355\u8fd9\u4e00\u8f6e\u6539\u7684\uff09\u3002\u53d8\u5706\uff1a\u5dee\u5f97\u591a\uff08strong_gap_ln \u4ee5\u4e0a\uff09\u7528\u5019\u9009 7\uff08\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u957f\u8f74\uff09\uff0c\u5dee\u5f97\u5c11\u7528\u5019\u9009 2\uff08\u7ebf\u5f62\u4e00\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u957f\u8f74\uff09\uff1b\u4e0a\u4e00\u8f6e\u7528\u7684\u662f\u70b9\u5f62\u4e09\u5bf9\u548c\u70b9\u5f62\u4e24\u5bf9\u3002\u53d8\u957f\u7167\u65e7\uff1a\u5019\u9009 5 \u548c\u5019\u9009 0\u3002\u8fc7\u5934\u4e86\u5c31\u7528\u53cd\u65b9\u5411\u5f31\u7684\u90a3\u4e00\u79cd\u3002\u642c\u8fd0\uff1a\u6ca1\u5230\u4f4d\u65f6\u7528\u671d\u76ee\u6807\u7684\u90a3\u4e2a\u642c\u8fd0\u5019\u9009\uff0c\u5230\u4f4d\u4ee5\u540e\u7167\u5f62\u72b6\u7684\u89c4\u5219\u4fee\u5f62\u72b6\u3002"
+  },
+  "unseen_max": 0.1,
+  "split_max": 0.1,
+  "split_max_use": "\u5206\u88c2\u7684\u5bb9\u5dee\uff082026-12-22 \u8d77\uff0c\u201c\u6539\u52a8\u6e05\u5355\uff08\u7b2c\u516d\u8f6e\uff09\uff1a\u5c0f\u7684\u6389\u5757\u4e0d\u7b97\u51fa\u4e8b\uff0c\u63a7\u5236\u5668\u591a\u770b\u4e00\u4e2a\u52a8\u4f5c\u201d\u6539\u52a8 1\uff0cREADME \u7b2c 54 \u8282\uff1b\u7528\u6237\u5b9a\u7684\u6570\uff0c\u548c configs/model_field_unit.json \u7684 failure.split_max \u540c\u4e00\u4e2a\uff09\u3002\u4e00\u6b65\u91cc\u6389\u51fa\u53bb\u7684\u9762\u79ef\u5360\u6bd4\uff08split_share\uff0cmodel/data.py\uff09\u4e0d\u8d85\u8fc7\u5b83\u7684\u5206\u88c2\u4e0d\u7b97\u51fa\u4e8b\uff1b\u95ed\u73af\u91cc\u53e6\u6309\u7d2f\u8ba1\u7b97\uff1a\u4ece\u4efb\u52a1\u7684\u7b2c\u4e00\u6b65\u8d77\uff0c\u628a\u6240\u63a7\u5236\u7684\u56e2\uff08\u6bcf\u4e00\u6b65\u5f00\u59cb\u65f6\u753b\u9762\u91cc\u6700\u5927\u7684\u56e2\uff09\u6bcf\u4e00\u6b65\u7684\uff081 \u2212 split_share\uff09\u8fde\u4e58\uff0c1 \u2212 \u8fde\u4e58\u79ef\u8d85\u8fc7 split_max\uff0c\u8fd9\u6761\u4efb\u52a1\u7ed3\u675f\uff0c\u8bb0 event: split\uff08\u6389\u51fa\u53bb\u7684\u5757\u540e\u6765\u5e76\u56de\u6765\u4e5f\u4e0d\u5f80\u56de\u7b97\uff09\u3002\u624b\u5de5\u89c4\u5219\u548c\u6a21\u578b\u4e24\u79cd\u63a7\u5236\u5668\u90fd\u7528\u8fd9\u4e00\u6761\u3002\u4e0d\u5199\u8fd9\u4e00\u9879 = \u6ca1\u6709\u5bb9\u5dee\uff0c\u548c\u4ee5\u524d\u9010\u4f4d\u76f8\u540c\u3002",
+  "controllers": [
+   "hand",
+   "model"
+  ],
+  "controllers_use": "hand \u624b\u5de5\u89c4\u5219\uff08\u548c\u7b2c 50 \u8282\u76f8\u540c\uff0c\u5f53\u5bf9\u7167\uff09\uff1bmodel \u6a21\u578b\u7167 hazard_max \u8fd9\u4e00\u6761\u754c\u7ebf\u6311\u3002\u6ca1\u6709\u5e26\u5e45\u5ea6\u7cfb\u6570\u7684\u90a3\u4e00\u79cd\u3002",
+  "criteria": {
+   "model_ended_badly_max": 1,
+   "model_move_successes_min": 2,
+   "long_move_tasks": [
+    "move_130071_model",
+    "move_130079_model"
+   ],
+   "long_move_position_um": 40.0,
+   "use": "\u6539\u52a8 2 \u7684\u4e24\u6761\u5224\u636e\uff08\u6e05\u5355\u5728\u8dd1\u4e4b\u524d\u5b9a\u7684\uff1bcollect \u7b97\uff09\u30022-1\uff1amodel \u7684 8 \u6761\u4efb\u52a1\u91cc\u56e0\u4e3a\u51fa\u4e8b\u3001\u88ab\u7529\u6216\u4eff\u771f\u63d0\u524d\u7ed3\u675f\u800c\u7ed3\u675f\u7684\u4e0d\u591a\u4e8e model_ended_badly_max \u6761\u30022-2\uff1amodel \u7684 4 \u6761\u642c\u8fd0\u4efb\u52a1\u6210\u529f\u4e0d\u5c11\u4e8e model_move_successes_min \u6761\u3002 \u7b2c\u516d\u8f6e\u53e6\u52a0\u4e24\u6761\uff08planner/closed_loop.py \u7684 deeper \u7b97\uff0c\u6e05\u5355\u5728\u8dd1\u4e4b\u524d\u5b9a\u7684\uff09\u30025-1\uff1a\u770b\u4e24\u4e2a\u52a8\u4f5c\u7684\u90a3\u4e00\u904d\u91cc\uff0clong_move_tasks \u70b9\u7684\u4e24\u6761\u642c\u8fd0\u4efb\u52a1\uff08\u4e24\u4e2a\u957f\u7684\u8d77\u70b9\uff09\u7ed3\u675f\u65f6\u79bb\u76ee\u6807\u4f4d\u7f6e\u4e0d\u8d85\u8fc7 long_move_position_um \u5fae\u7c73\uff08\u7b2c 53 \u8282\u662f 120 \u548c 93 \u5fae\u7c73\uff09\u30025-2\uff1amodel \u7684 8 \u6761\u4efb\u52a1\uff0c\u770b\u4e24\u4e2a\u52a8\u4f5c\u6bd4\u770b\u4e00\u4e2a\u52a8\u4f5c\uff0c\u6210\u529f\u7684\u6761\u6570\u4e0d\u5c11\u3001\u51fa\u4e8b\u7684\u6761\u6570\u4e0d\u591a\u30022-1\u30012-2 \u5728\u770b\u4e24\u4e2a\u52a8\u4f5c\u7684\u90a3\u4e00\u904d\u4e0a\u7167\u65e7\u7b97\u3002\u56db\u6761\u5168\u8fc7\uff0cplan.depth \u624d\u5b9a\u4e3a 2\u3002"
+  },
+  "bootstraps": 2000
+ },
+ "tasks": 16,
+ "finished": 16,
+ "by_controller": {
+  "hand": {
+   "shape": {
+    "tasks": 4,
+    "successes": 3,
+    "steps_of_successes": [
+     5,
+     1,
+     1
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 11,
+     "5": 4,
+     "7": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 1,
+    "end_ratio_error_ln_median": 0.08595811824709768,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 3,
+    "steps_of_successes": [
+     12,
+     6,
+     11
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 1,
+     "23": 3,
+     "24": 15,
+     "26": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 1,
+    "end_ratio_error_ln_median": 0.08332025768038959,
+    "end_position_error_um_median": 19.041671622546318,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "model": {
+   "shape": {
+    "tasks": 4,
+    "successes": 4,
+    "steps_of_successes": [
+     3,
+     5,
+     2,
+     4
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "23": 1,
+     "24": 1,
+     "26": 1,
+     "5": 8
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.07863247388339864,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 4,
+    "successes": 2,
+    "steps_of_successes": [
+     7,
+     6
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 3,
+     "1": 1,
+     "24": 8,
+     "4": 1,
+     "5": 10,
+     "None": 6
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 2,
+    "end_ratio_error_ln_median": 0.04352260889289111,
+    "end_position_error_um_median": 53.50503515213848,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "name": "shape_130055_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130055,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 5,
+   "state": {
+    "ratio_ln": 0.5052262544631958,
+    "along_um": -15.427577018737793,
+    "across_um": -42.71760559082031,
+    "area_um2": 19060.958984375
+   },
+   "goal": {
+    "ratio_ln": 0.5963299845720276,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.829988963974286,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130055_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130055,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 3,
+   "state": {
+    "ratio_ln": 0.5101283192634583,
+    "along_um": -18.15020751953125,
+    "across_um": -49.757164001464844,
+    "area_um2": 15286.3310546875
+   },
+   "goal": {
+    "ratio_ln": 0.5963299845720276,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.7430727101970603,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130055_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130055,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.18123015761375427,
+    "along_um": 147.77120971679688,
+    "across_um": -14.01489543914795,
+    "area_um2": 14232.1015625
+   },
+   "goal": {
+    "ratio_ln": 0.19632998457202758,
+    "along_um": 142.84505298720413,
+    "across_um": -23.975484365342382,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.09997569734269166,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130055_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130055,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 7,
+   "state": {
+    "ratio_ln": 0.19051802158355713,
+    "along_um": 129.14617919921875,
+    "across_um": -33.74322509765625,
+    "area_um2": 15992.1806640625
+   },
+   "goal": {
+    "ratio_ln": 0.19632998457202758,
+    "along_um": 142.84505298720413,
+    "across_um": -23.975484365342382,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.18029533017347021,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130063_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130063,
+   "tier_um": 130.0,
+   "long": false,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 10,
+   "state": {
+    "ratio_ln": 0.5082439184188843,
+    "along_um": 6.154942989349365,
+    "across_um": -21.941619873046875,
+    "area_um2": 22381.17578125
+   },
+   "goal": {
+    "ratio_ln": 0.6598903027586779,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.29966258833324,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130063_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130063,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 5,
+   "state": {
+    "ratio_ln": 0.5621699094772339,
+    "along_um": 14.474270820617676,
+    "across_um": -27.97650718688965,
+    "area_um2": 15334.8017578125
+   },
+   "goal": {
+    "ratio_ln": 0.6598903027586779,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.9549275263080085,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130063_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130063,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 6,
+   "state": {
+    "ratio_ln": 0.23924805223941803,
+    "along_um": 143.35537719726562,
+    "across_um": 2.1576504707336426,
+    "area_um2": 14138.1904296875
+   },
+   "goal": {
+    "ratio_ln": 0.25989030275867786,
+    "along_um": 153.72965152112536,
+    "across_um": -12.9598553766846,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.25271309489587584,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130063_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130063,
+   "tier_um": 130.0,
+   "long": false,
+   "success": true,
+   "ended": "reached",
+   "steps": 6,
+   "state": {
+    "ratio_ln": 0.23924805223941803,
+    "along_um": 143.35537719726562,
+    "across_um": 2.1576504707336426,
+    "area_um2": 14138.1904296875
+   },
+   "goal": {
+    "ratio_ln": 0.25989030275867786,
+    "along_um": 153.72965152112536,
+    "across_um": -12.9598553766846,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.25271309489587584,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130071_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130071,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.3055816888809204,
+    "along_um": -22.230798721313477,
+    "across_um": 13.388631820678711,
+    "area_um2": 12805.255859375
+   },
+   "goal": {
+    "ratio_ln": 0.2507054782229244,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.30113984961807566,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130071_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130071,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 2,
+   "state": {
+    "ratio_ln": 0.32176876068115234,
+    "along_um": -57.48421859741211,
+    "across_um": 8.679622650146484,
+    "area_um2": 12402.3466796875
+   },
+   "goal": {
+    "ratio_ln": 0.2507054782229244,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.504999011373789,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130071_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130071,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.308147132396698,
+    "along_um": 114.27713012695312,
+    "across_um": 42.379520416259766,
+    "area_um2": 12905.2265625
+   },
+   "goal": {
+    "ratio_ln": 0.5507054782229244,
+    "along_um": 129.97655060919035,
+    "across_um": 14.560602710964458,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 6.521182604103075,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130071_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130071,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.4727726876735687,
+    "along_um": 31.399864196777344,
+    "across_um": 14.93438720703125,
+    "area_um2": 18303.609375
+   },
+   "goal": {
+    "ratio_ln": 0.5507054782229244,
+    "along_um": 129.97655060919035,
+    "across_um": 14.560602710964458,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 6.680791246093919,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130079_hand",
+   "kind": "shape",
+   "controller": "hand",
+   "seed": 130079,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 1,
+   "state": {
+    "ratio_ln": 0.31593427062034607,
+    "along_um": -6.701615333557129,
+    "across_um": -18.274578094482422,
+    "area_um2": 12571.9921875
+   },
+   "goal": {
+    "ratio_ln": 0.2351217642349825,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.6530661188284429,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "shape_130079_model",
+   "kind": "shape",
+   "controller": "model",
+   "seed": 130079,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 4,
+   "state": {
+    "ratio_ln": 0.29303470253944397,
+    "along_um": 51.1168212890625,
+    "across_um": 26.667072296142578,
+    "area_um2": 12650.7568359375
+   },
+   "goal": {
+    "ratio_ln": 0.2351217642349825,
+    "steps": 10
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 0.3353908423056362,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130079_hand",
+   "kind": "move",
+   "controller": "hand",
+   "seed": 130079,
+   "tier_um": 130.0,
+   "long": true,
+   "success": true,
+   "ended": "reached",
+   "steps": 11,
+   "state": {
+    "ratio_ln": 0.38912349939346313,
+    "along_um": 160.6041259765625,
+    "across_um": -7.7523603439331055,
+    "area_um2": 13583.810546875
+   },
+   "goal": {
+    "ratio_ln": 0.5351217642349825,
+    "along_um": 144.84780017993393,
+    "across_um": -19.657969281571546,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 2.375302662914367,
+   "split_cumulative": 0.0,
+   "split_exceeded_by": null
+  },
+  {
+   "name": "move_130079_model",
+   "kind": "move",
+   "controller": "model",
+   "seed": 130079,
+   "tier_um": 130.0,
+   "long": true,
+   "success": false,
+   "ended": "steps used up",
+   "steps": 12,
+   "state": {
+    "ratio_ln": 0.4687187969684601,
+    "along_um": 59.23955154418945,
+    "across_um": 3.4619998931884766,
+    "area_um2": 17176.673828125
+   },
+   "goal": {
+    "ratio_ln": 0.5351217642349825,
+    "along_um": 144.84780017993393,
+    "across_um": -19.657969281571546,
+    "steps": 12
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "cost": 5.355501161880696,
+   "split_cumulative": 0.022467076778411865,
+   "split_exceeded_by": null
+  }
+ ],
+ "decision_seconds": {
+  "hand": {
+   "decisions": 38,
+   "median": 1.4945353644434363,
+   "largest": 2.1404231609776616
+  },
+  "model": {
+   "decisions": 40,
+   "median": 1.7425203029997647,
+   "largest": 2.6983995449263602
+  }
+ },
+ "compared": {
+  "success.hand": {
+   "value": 0.75,
+   "low": 0.5,
+   "high": 1.0
+  },
+  "success.model": {
+   "value": 0.75,
+   "low": 0.5,
+   "high": 1.0
+  },
+  "cost.hand": {
+   "value": 1.6666289475012566,
+   "low": 0.7272828457117179,
+   "high": 2.8774178805490704
+  },
+  "cost.model": {
+   "value": 1.8759613654035567,
+   "low": 0.5327521653936037,
+   "high": 3.21917056541351
+  },
+  "success.model_minus_hand": {
+   "value": 0.0,
+   "low": -0.375,
+   "high": 0.375
+  }
+ },
+ "cost_when_the_cluster_is_gone": 6.680791246093919,
+ "criteria": {
+  "model_not_failing": {
+   "model_tasks": 8,
+   "ended_by_event_flung_or_simulation_end": [],
+   "allowed": 1,
+   "passed": true
+  },
+  "model_moves": {
+   "successes": 2,
+   "needed": 2,
+   "passed": true
+  }
+ }
+}
