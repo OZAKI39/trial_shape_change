@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 727, in <module>
+    dict(tasks=tasks, simulate=simulate, control=control, run=run, batch=batch, collect=collect, versus=versus)[sys.argv[1]](*sys.argv[2:])
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/closed_loop.py", line 711, in versus
+    new = {str(number) for family in cfg["parameters"].values() for row in family for number in row["numbers"]}
+                                                                                                ~~~^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'

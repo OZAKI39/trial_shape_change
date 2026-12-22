@@ -1,0 +1,87 @@
+{
+ "with_dir": "data/20261221_closed_loop_expected_params",
+ "without_dir": "data/20261221_closed_loop_expected_final",
+ "cost_when_the_cluster_is_gone": 6.680791246093919,
+ "tasks": [
+  {
+   "kind": "move",
+   "seed": 130055,
+   "cost_with": 0.514302896007751,
+   "cost_without": 0.18029533017347021
+  },
+  {
+   "kind": "move",
+   "seed": 130063,
+   "cost_with": 0.25271309489587584,
+   "cost_without": 0.25271309489587584
+  },
+  {
+   "kind": "move",
+   "seed": 130071,
+   "cost_with": 6.390608823456853,
+   "cost_without": 6.680791246093919
+  },
+  {
+   "kind": "move",
+   "seed": 130079,
+   "cost_with": 5.132277540195381,
+   "cost_without": 5.132277540195381
+  },
+  {
+   "kind": "shape",
+   "seed": 130055,
+   "cost_with": 0.7430727101970603,
+   "cost_without": 0.7430727101970603
+  },
+  {
+   "kind": "shape",
+   "seed": 130063,
+   "cost_with": 0.9549275263080085,
+   "cost_without": 0.9549275263080085
+  },
+  {
+   "kind": "shape",
+   "seed": 130071,
+   "cost_with": 0.054309252273536814,
+   "cost_without": 0.504999011373789
+  },
+  {
+   "kind": "shape",
+   "seed": 130079,
+   "cost_with": 0.10866576237975387,
+   "cost_without": 0.3353908423056362
+  }
+ ],
+ "picked_with": {
+  "5": 17,
+  "60": 4,
+  "62": 1,
+  "8": 1,
+  "0": 2,
+  "24": 5,
+  "35": 1,
+  "38": 1,
+  "39": 1,
+  "52": 2,
+  "59": 1,
+  "None": 2
+ },
+ "criteria": {
+  "not_worse": {
+   "cost_with_minus_without": {
+    "value": -0.0791987119786149,
+    "low": -0.27782706815149416,
+    "high": 0.09691220219712
+   },
+   "passed": true
+  },
+  "used": {
+   "actions": 36,
+   "new_parameter_actions": 11,
+   "share": 0.3055555555555556,
+   "needed": 0.25,
+   "passed": true
+  },
+  "both_passed": true
+ }
+}

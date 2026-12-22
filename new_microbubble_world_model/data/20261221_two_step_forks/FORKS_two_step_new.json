@@ -1,0 +1,6774 @@
+{
+ "what": "“先压一步、再开点形”的分叉的起点和候选（planner/fork_states.py 的 moves 写的；README 第 53 节）",
+ "config": {
+  "purpose": "在大团上补“先压一步、再开点形”的分叉用到的全部数（“改动清单（第五轮）：让模型在按下之前认出大团上的危险”改动 3，README 第 53 节）。“团还完整时对大团开点形三对”的训练样本只有约 45 条，主要来自 7 个大团起点，每个团几乎只有起点那一种形状。这里先用一步线形声阱把团换成另一种形状（130 微米的团上线形声阱是安全的），再开一步点形声阱：同一个团得到 8 种不同的形状，每种形状上把 6 种点形声阱各试一遍。清单由 planner/fork_states.py 的 moves 写，分叉由 datagen/generate.py 的 forks 跑。",
+  "what": "“先压一步、再开点形”的分叉的起点和候选（planner/fork_states.py 的 moves 写的；README 第 53 节）",
+  "targets_json": "configs/large_targets.json",
+  "hold": {
+   "steps": 2,
+   "tone_Hz": 2500000.0,
+   "aim_offset_um": 40.0,
+   "use": "每个分叉只算 steps 步：第 1 步线形，第 2 步点形；音调、强弱 1、不加扰动、对准点偏 aim_offset_um（候选 10–13）都同 configs/fork_test.json 的 hold。每一步开始前重新对准那一刻画面里最大的团，所以第 2 步对准的是第 1 步之后的团心。"
+  },
+  "starts": {
+   "new_130": {
+    "data_dir": "data/20261220_large_train_starts",
+    "role": "train_start"
+   },
+   "earlier_130": {
+    "data_dir": "data/20261219_large_targets_coarse_check",
+    "role": "coarse_check",
+    "tier_um": 130.0
+   },
+   "use": "两套起点，一共 12 个，都是 130 微米一档、64 个泡一个粒子、进训练的。new_130 = 这一轮新造的 8 个（configs/large_targets.json 里 role = train_start 的，130087–130143，圆的、长的各 4 个）；earlier_130 = 第 49 节造好、留着存档的 4 个（130023、130031、130039、130047）。4 个检验起点不在里面。"
+  },
+  "two_step": {
+   "first_number": 63,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+   ],
+   "points": [
+    4,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "use": "候选号 = first_number + 6 × 第几种线形 + 第几种点形，一共 8 × 6 = 48 个（63–110），接在已有的候选号后面（总表见 configs/fork_test.json 的 hold）。lines：第 1 步的线形声阱，写的是原有的候选号（0–3 只开一对、5–8 三对合成，零线相对团的长轴 0°、45°、90°、135°，正对团心）；points：第 2 步的点形声阱，同样是原有的候选号（4 两对；9 三对、正对团心；10–13 三对、对准点偏开 40 微米的四个方向）。每个起点 48 个分叉，12 个起点一共 576 个、1 152 步。“团还完整时开点形三对”的样本最多 480 条，两对的 96 条；第 1 步另得 576 条大团上安全的线形样本。第 1 步之后团如果已经出事，这个分叉照记，不另补。"
+  }
+ },
+ "hold": {
+  "steps": 2,
+  "tone_Hz": 2500000.0
+ },
+ "candidate_numbers": [
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110
+ ],
+ "prefix_dir": "data/20261220_large_train_starts/prefix",
+ "candidates": [
+  {
+   "code": "line 0 then point 4",
+   "number": 63,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 0 then point 9",
+   "number": 64,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 0 then point 10",
+   "number": 65,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 0 then point 11",
+   "number": 66,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 0 then point 12",
+   "number": 67,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 0 then point 13",
+   "number": 68,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 4",
+   "number": 69,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 9",
+   "number": 70,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 10",
+   "number": 71,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 11",
+   "number": 72,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 12",
+   "number": 73,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 1 then point 13",
+   "number": 74,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 4",
+   "number": 75,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 9",
+   "number": 76,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 10",
+   "number": 77,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 11",
+   "number": 78,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 12",
+   "number": 79,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 2 then point 13",
+   "number": 80,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 4",
+   "number": 81,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 9",
+   "number": 82,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 10",
+   "number": 83,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 11",
+   "number": 84,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 12",
+   "number": 85,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 3 then point 13",
+   "number": 86,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 4",
+   "number": 87,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 9",
+   "number": 88,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 10",
+   "number": 89,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 11",
+   "number": 90,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 12",
+   "number": 91,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 5 then point 13",
+   "number": 92,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 4",
+   "number": 93,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 9",
+   "number": 94,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 10",
+   "number": 95,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 11",
+   "number": 96,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 12",
+   "number": 97,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 6 then point 13",
+   "number": 98,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 4",
+   "number": 99,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 9",
+   "number": 100,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 10",
+   "number": 101,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 11",
+   "number": 102,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 12",
+   "number": 103,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 7 then point 13",
+   "number": 104,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 4",
+   "number": 105,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 9",
+   "number": 106,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 10",
+   "number": 107,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 11",
+   "number": 108,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 12",
+   "number": 109,
+   "commanded_um": 0.0
+  },
+  {
+   "code": "line 8 then point 13",
+   "number": 110,
+   "commanded_um": 0.0
+  }
+ ],
+ "pair_axes": [
+  [
+   0.9807852804032304,
+   0.19509032201612872
+  ],
+  [
+   0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   0.19509032201612797,
+   0.9807852804032305
+  ],
+  [
+   -0.19509032201612872,
+   0.9807852804032304
+  ],
+  [
+   -0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   -0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   -0.9807852804032304,
+   0.19509032201612872
+  ]
+ ],
+ "check": {
+  "states": 8,
+  "start_set": "new_130",
+  "seeds": [
+   130087,
+   130095,
+   130103,
+   130111,
+   130119,
+   130127,
+   130135,
+   130143
+  ],
+  "protocols": [
+   "line 0 then point 4",
+   "line 0 then point 9",
+   "line 0 then point 10",
+   "line 0 then point 11",
+   "line 0 then point 12",
+   "line 0 then point 13",
+   "line 1 then point 4",
+   "line 1 then point 9",
+   "line 1 then point 10",
+   "line 1 then point 11",
+   "line 1 then point 12",
+   "line 1 then point 13",
+   "line 2 then point 4",
+   "line 2 then point 9",
+   "line 2 then point 10",
+   "line 2 then point 11",
+   "line 2 then point 12",
+   "line 2 then point 13",
+   "line 3 then point 4",
+   "line 3 then point 9",
+   "line 3 then point 10",
+   "line 3 then point 11",
+   "line 3 then point 12",
+   "line 3 then point 13",
+   "line 5 then point 4",
+   "line 5 then point 9",
+   "line 5 then point 10",
+   "line 5 then point 11",
+   "line 5 then point 12",
+   "line 5 then point 13",
+   "line 6 then point 4",
+   "line 6 then point 9",
+   "line 6 then point 10",
+   "line 6 then point 11",
+   "line 6 then point 12",
+   "line 6 then point 13",
+   "line 7 then point 4",
+   "line 7 then point 9",
+   "line 7 then point 10",
+   "line 7 then point 11",
+   "line 7 then point 12",
+   "line 7 then point 13",
+   "line 8 then point 4",
+   "line 8 then point 9",
+   "line 8 then point 10",
+   "line 8 then point 11",
+   "line 8 then point 12",
+   "line 8 then point 13"
+  ],
+  "forks": 384,
+  "pairs_for_the_trough_across_the_channel": [
+   3,
+   4
+  ],
+  "pairs_for_the_trough_along_the_channel": [
+   0,
+   7
+  ]
+ },
+ "states": [
+  {
+   "state": 0,
+   "seed": 130087,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130087",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.33074507945615533,
+   "angle_deg": 169.3509171722695,
+   "area_um2": 12350.846688466982,
+   "zero_pair": 0,
+   "tier_um": 130.0,
+   "diameter_um": 125.4017002066459,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.9559820726987907,
+   "along_um": -1.8069006121437858,
+   "across_um": -3.8197857595171234,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 1,
+   "seed": 130095,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130095",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.15730403797785453,
+   "angle_deg": 100.51470622016531,
+   "area_um2": 15022.77378663423,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 138.30252946621584,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.3927281252180526,
+   "along_um": 5.005167943288469,
+   "across_um": 4.532045234578875,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 2,
+   "seed": 130103,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130103",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.18626689873844413,
+   "angle_deg": 123.11193527046541,
+   "area_um2": 15116.685056524462,
+   "zero_pair": 2,
+   "tier_um": 130.0,
+   "diameter_um": 138.73413855022866,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.44086729727592616,
+   "along_um": 11.531005427387678,
+   "across_um": -10.940834485037966,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 3,
+   "seed": 130111,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130111",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.25431868066909613,
+   "angle_deg": 103.6707171254696,
+   "area_um2": 14344.18912678223,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 135.1428460310766,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.4174590497186746,
+   "along_um": 15.880967524165774,
+   "across_um": -5.545206651910182,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 5,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 1,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 4,
+   "seed": 130119,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130119",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5312767882397338,
+   "angle_deg": 33.71392450252296,
+   "area_um2": 12753.756330254106,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 127.43071412966317,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.3643392510454966,
+   "along_um": -14.583539298672749,
+   "across_um": -0.4212792783939688,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 5,
+   "seed": 130127,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130127",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.45911082874000253,
+   "angle_deg": 78.71623763610454,
+   "area_um2": 15137.890827144838,
+   "zero_pair": 4,
+   "tier_um": 130.0,
+   "diameter_um": 138.83141296192477,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.3566742256437877,
+   "along_um": -14.383028966495207,
+   "across_um": -6.862620708159204,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 6,
+   "seed": 130135,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130135",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5911061874441245,
+   "angle_deg": 34.69843015898127,
+   "area_um2": 12356.905480072803,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 125.43245476264639,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.4076672395885996,
+   "along_um": 5.24437641379991,
+   "across_um": -0.01898822264462943,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  },
+  {
+   "state": 7,
+   "seed": 130143,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130143",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.4978799099888832,
+   "angle_deg": 34.19401518658697,
+   "area_um2": 13508.075885178874,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 131.14502045557498,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.2448963884023634,
+   "along_um": -13.553892329249154,
+   "across_um": 2.388281429478915,
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 1,
+      "trap_pair": 6,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469
+     }
+    ]
+   ]
+  }
+ ]
+}

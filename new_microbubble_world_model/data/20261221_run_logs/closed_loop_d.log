@@ -1,0 +1,13 @@
+CLOSED_LOOP_START configs/closed_loop_expected.json data/20261221_closed_loop_expected_final 2026-12-22T02:03:40Z
+16 tasks
+BATCH exit 0 finished 16 2026-12-22T02:08:44Z
+COLLECT exit 0 2026-12-22T02:08:45Z
+CLOSED_LOOP_DONE data/20261221_closed_loop_expected_final 2026-12-22T02:08:45Z
+CLOSED_LOOP_START configs/closed_loop_expected_params.json data/20261221_closed_loop_expected_params 2026-12-22T02:08:45Z
+16 tasks
+BATCH exit 0 finished 16 2026-12-22T02:14:00Z
+COLLECT exit 0 2026-12-22T02:14:01Z
+CLOSED_LOOP_DONE data/20261221_closed_loop_expected_params 2026-12-22T02:14:01Z
+VERSUS exit 1 2026-12-22T02:14:02Z
+D_DONE 2026-12-22T02:14:02Z
+VERSUS rerun exit 0 2026-12-22T02:16:29Z

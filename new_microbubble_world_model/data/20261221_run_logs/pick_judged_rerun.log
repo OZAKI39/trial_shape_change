@@ -1,0 +1,37 @@
+{
+ "forks": 63,
+ "by_score": 47,
+ "random": 16,
+ "wrong": {
+  "wrong.by_score": {
+   "value": 0.3617021276595745,
+   "low": 0.08,
+   "high": 0.627950043066322
+  },
+  "wrong.random": {
+   "value": 0.3125,
+   "low": 0.06666666666666667,
+   "high": 0.6
+  },
+  "wrong.by_score_minus_random": {
+   "value": 0.04920212765957449,
+   "low": -0.38762919896640824,
+   "high": 0.4722270114942529
+  }
+ },
+ "wrong_counts": {
+  "by_score": 17,
+  "random": 5
+ },
+ "criterion": {
+  "passed": true
+ },
+ "no_first_step": [
+  {
+   "seed": 160023,
+   "candidate": 10,
+   "chosen": "score",
+   "said_failure": 0.9998922149340311
+  }
+ ]
+}

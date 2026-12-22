@@ -1,0 +1,332 @@
+{
+ "what": "模型挑的分叉的清单（planner/pick.py；README 第 52 节）",
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0
+ },
+ "prefix_dir": "data/20261219_large_targets_coarse_check/prefix",
+ "pair_axes": [
+  [
+   0.9807852804032304,
+   0.19509032201612872
+  ],
+  [
+   0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   0.19509032201612797,
+   0.9807852804032305
+  ],
+  [
+   -0.19509032201612872,
+   0.9807852804032304
+  ],
+  [
+   -0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   -0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   -0.9807852804032304,
+   0.19509032201612872
+  ]
+ ],
+ "states": [
+  {
+   "state": 0,
+   "seed": 130023,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130023",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.36656789026328224,
+   "angle_deg": 98.59722967953793,
+   "area_um2": 13920.07371437473,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 133.12996777123618,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.621782988787474,
+   "candidate_numbers": [
+    36,
+    51
+   ],
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 5,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.7
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  },
+  {
+   "state": 1,
+   "seed": 130031,
+   "step": 3,
+   "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130031",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.3650302916879485,
+   "angle_deg": 13.246971301882155,
+   "area_um2": 12568.963186276553,
+   "zero_pair": 7,
+   "tier_um": 130.0,
+   "diameter_um": 126.50415394400208,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.3023968358890843,
+   "candidate_numbers": [
+    35,
+    52
+   ],
+   "candidates": [
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.7
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  },
+  {
+   "state": 2,
+   "seed": 130039,
+   "step": 6,
+   "run_folder": "data/20261219_large_targets_coarse_check/prefix/run_130039",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5371456397920896,
+   "angle_deg": 168.07148150194905,
+   "area_um2": 15237.860888640891,
+   "zero_pair": 0,
+   "tier_um": 130.0,
+   "diameter_um": 139.28907731976284,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.6505679967653856,
+   "candidate_numbers": [
+    61,
+    62
+   ],
+   "candidates": [
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  }
+ ]
+}

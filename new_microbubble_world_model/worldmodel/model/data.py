@@ -43,6 +43,9 @@ failure_true：这一步里出事（step_flags 的 split、bubbles、scattered �
 failure.flung_um（和闭环的 flung_um 同一条界线；团心 = 主要的团变成的最大的那个团）。后一类在大团上是“被甩”；在普通的训练运行里
 它只是“挪得远”（小团在低音调下一步走一百多微米很常见，766 条训练运行里占 15 %），所以别的各项都不因为它改：这些步照旧进位置和
 形状的误差、照旧往下连，形状小网络取样本的规则也不变（清单原来的第 3 条不执行，12-20 夜的修订，README 第 52 节）。
+配置的 failure 里有 size_weight 时（2026-12-21 起，“改动清单（第五轮）：让模型在按下之前认出大团上的危险”改动 2）另有每条样本在
+“失败”这一项里的权重 failure_weight（failure_weights）：只按这一步开始时主要的团的等效直径定，不按失败与否。120 微米以上的团只占
+训练样本的 0.84 %，这一项又是全部样本的普通平均，大团在里面几乎没有分量。不写 size_weight = 不加权，和以前一样。
 """
 
 import json
@@ -229,6 +232,15 @@ def failure_labels(raw, settings):
     return event | far, event, far
 
 
+def failure_weights(raw, settings):
+    """“失败”这一项里每条样本的权重（见本文件开头）：这一步开始时主要的团的等效直径在 below_um 微米以下是 1，above_um 以上是 factor，
+    中间线性过渡。同样大小的团上失败和没失败的样本权重相同，所以把握不会被整体抬高。raw：样本文件的内容；settings：配置的
+    failure.size_weight（below_um、above_um、factor）。返回（样本）。"""
+    size_um = raw["before_extra"][:, 0, EXTRAS.index("eq_diam_um")]
+    share = np.clip((size_um - settings["below_um"]) / (settings["above_um"] - settings["below_um"]), 0.0, 1.0)
+    return 1.0 + (settings["factor"] - 1.0) * share
+
+
 def fork_first_rows(raw):
     """样本文件里每个读档分叉的第 1 步：分叉的那些样本（fork_state 不是 −1）里 clump = 0、步号最小的那一条的序号，从小到大排。"""
     opening = {}                                                  # 分叉的编号 → 它第 1 步的那条样本
@@ -253,8 +265,7 @@ def load(data_dir, cfg):
     """一批样本 → dict：
 
     x          训练用的张量（第一维是样本）；其中 wall 是每条样本的通道壁修正的强弱，held_steps 是声阱已经对着这个团开了几步（见本文件开头）
-    next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1；
-               配置里有 failure 时，被甩的样本的 next 是 −1
+    next, next_from   连着的两条样本（见 chain）；配置的 data 里有 scope 时，指向"已经分散"的样本的 next 是 −1
     rows       {"train" / "validation" / "test": 样本序号}，按运行划分；配置的 data 里有 scope 时不含"已经分散"的样本
     tones_Hz   音调表
     data       样本文件（data.file，没写就是 dataset.npz）的原样内容（numpy），检验和画图用
@@ -263,7 +274,8 @@ def load(data_dir, cfg):
     配置里有 mix_in 时 x 里另有 mixed_true（样本 × 近邻，1 = 要答的某个团里有原来在这个近邻里的泡）。
     配置里有 features.local_field 时 x 里另有 field、field_place（见 local_field）；有 alive 时另有 alive_true（样本，1 = 主要的团还在）。
     配置里 features.shape_history 不是 0 时 x 里另有 before_shape_move、before_has_shape_move（见 shape_history）。
-    配置里有 failure 时 x 里另有 failure_true（样本，1 = 这一步失败）；local_field.swirl 为真时另有 swirl。
+    配置里有 failure 时 x 里另有 failure_true（样本，1 = 这一步失败）；failure.size_weight 另给 failure_weight（样本，见 failure_weights）；
+    local_field.swirl 为真时另有 swirl。
     """
     data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
     tones_Hz = tone_table(data_dir)
@@ -290,6 +302,8 @@ def load(data_dir, cfg):
         x["alive_true"] = number(~data["lost"])
     if cfg.get("failure"):
         x["failure_true"] = number(failure_labels(data, cfg["failure"])[0])
+        if cfg["failure"].get("size_weight"):
+            x["failure_weight"] = number(failure_weights(data, cfg["failure"]["size_weight"]))
     if cfg["features"].get("local_field"):
         x.update(local_field(data_dir, cfg, x))
     practice = None

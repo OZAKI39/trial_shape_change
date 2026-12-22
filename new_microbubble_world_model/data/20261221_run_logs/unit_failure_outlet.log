@@ -1,0 +1,1 @@
+tools/retrain_unit.sh: 第 84 行： 1229109 浮点异常            $PY -B -m worldmodel.model.unit criteria $UNIT $OUT > $OUT/logs/criteria.log 2>&1

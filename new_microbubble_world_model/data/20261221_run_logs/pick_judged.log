@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/pick.py", line 195, in <module>
+    dict(offers=offers, score=score, judged=judged)[sys.argv[1]](*sys.argv[2:])
+  File "/workspace/new_microbubble_world_model/worldmodel/planner/pick.py", line 166, in judged
+    row, said = opening[fork["seed"] + data.FORK_STRIDE * (fork["candidate"] + 1)], fork["first_step"]
+                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 88160023

@@ -16,6 +16,8 @@
         一套起点可以是 data_dir + role（大团靶子，另可以用 tier_um 只取一档），也可以是 states_json（别的清单里现成的起点，比如第 48 节
         分叉检验的 96 个；这时存档由 generate forks 重算到这一批自己的 prefix/ 里，清单里不写 prefix_dir）；做法可以写 direction
         （搬运的方向：0 横跨通道的正方向、1 沿竖通道的正方向、2 横跨的反方向、3 沿竖通道的反方向；不写 = 1）。
+        MOVES_JSON 还可以是 configs/two_step_forks.json（2026-12-21 起，“改动清单（第五轮）”改动 3，README 第 53 节）：没有 protocols，
+        做法由它的 two_step 展开（two_step_protocols）：先开一步线形声阱、再开一步点形声阱，每个分叉两步；清单的 what 取配置自己写的。
 CONFIG_JSON = configs/fork_test.json（规则和数都在它的 states、hold 两节，每个数的来历也写在那里）。
 OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 fork）和 planner/fork_test.py：
     hold        steps（每个候选保持几步）、tone_Hz（音调）
@@ -34,7 +36,8 @@ OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 
 候选号的总表（各个配置共用，不重号；每个号的说明在 configs/fork_test.json 的 hold.use）：0–13 分叉检验的 14 种声阱（candidates），
 14 “原样”，15–22 第 50 节搬运分叉的 8 种做法（move_steps），23–26 胜出的搬运做法的四个方向（move_offer），27–62 带参数的两族动作里
 新加的候选（“改动清单（第四轮）”改动 3；parameter_offers，参数表在 configs/closed_loop_expected_params.json 的 parameters）：
-压 27–42 = 一对或三对 × 强弱 0.5、0.7 × 零线的四个方向，搬 43–62 = 提前量 20、40 微米 × 两步的强弱 × 四个搬运方向。
+压 27–42 = 一对或三对 × 强弱 0.5、0.7 × 零线的四个方向，搬 43–62 = 提前量 20、40 微米 × 两步的强弱 × 四个搬运方向；
+63–110 “先压一步、再开点形”的两步分叉（two_step_protocols；只当训练数据，闭环里不出）。
 """
 
 import json
@@ -199,12 +202,25 @@ def offered(zero_pair, axes, offset_um, transport, parameters, turn):
     return numbers, each
 
 
+def two_step_protocols(two, aim_offset_um):
+    """“先压一步、再开点形”的分叉的各种做法（configs/two_step_forks.json 的 two_step）：two.lines 里的每种线形声阱配 two.points 里的每种
+    点形声阱，写的都是原有的候选号（candidates 的次序）。返回一列做法，格式同配置里的 protocols：number 候选号 = two.first_number +
+    点形的种数 × 第几种线形 + 第几种点形，then = [第 1 步的候选号, 第 2 步的候选号]，aim_offset_um = 候选 10–13 的对准点偏多远。"""
+    return [dict(code=f"line {line} then point {point}", number=two["first_number"] + len(two["points"]) * i + j, then=[line, point],
+                 aim_offset_um=aim_offset_um, commanded_um=0.0)
+            for i, line in enumerate(two["lines"]) for j, point in enumerate(two["points"])]
+
+
 def move_steps(protocol, axes, zero_pair, steps):
     """一种搬运的做法（configs/transport_forks.json 的 protocols 里的一项）在一个起点上的候选。whole_hold 的做法：交给 designed.clean_hold 的
-    几个数（整段一种声阱；点形的头一对用 zero_pair，同 candidates）。cycle 的做法：“逐步的一串”，steps 项，每项是一步的那几个数；
+    几个数（整段一种声阱；点形的头一对用 zero_pair，同 candidates）。then 的做法（two_step_protocols）：“逐步的一串”，每一步是 candidates 里
+    那个候选号的声阱。cycle 的做法：“逐步的一串”，steps 项，每项是一步的那几个数；
     横沟第 1、3、5 次开用 pairs.channel_pairs 给的头一对、第 2、4、6 次用另一对，纵沟用和它前一步的横沟垂直的那一对。
     对准点都朝搬运方向偏：protocol 的 direction（0 横跨通道的正方向、1 沿竖通道的正方向、2 横跨的反方向、3 沿竖通道的反方向；
     不写 = 1）。横着搬时“横沟”“纵沟”跟着转过去：line_across_channel 一律是零线垂直于搬运方向的那条线形声阱。"""
+    if "then" in protocol:
+        each = candidates(zero_pair, len(axes), protocol["aim_offset_um"])
+        return [each[number] for number in protocol["then"]]
     line, point = designed.KINDS.index("line"), designed.KINDS.index("point")
     direction = protocol.get("direction", 1)
     ahead = direction * np.pi / 2                                 # designed.command 的 aim_direction_rad：0 = 横跨通道的正方向，π/2 = 沿竖通道的正方向
@@ -230,7 +246,8 @@ def moves(moves_json, start_set, out_json, *codes):
     cfg = json.loads(Path(moves_json).read_text())
     listed = json.loads((HERE / cfg["targets_json"]).read_text())
     chosen, hold = cfg["starts"][start_set], cfg["hold"]
-    protocols = [one for one in cfg["protocols"] if not codes or one["code"] in codes]
+    listed_protocols = two_step_protocols(cfg["two_step"], hold["aim_offset_um"]) if "two_step" in cfg else cfg["protocols"]
+    protocols = [one for one in listed_protocols if not codes or one["code"] in codes]
     states, axes = [], None
     if "states_json" in chosen:                                   # 别的清单里现成的起点：各项照抄，只换候选
         earlier = json.loads((HERE / chosen["states_json"]).read_text())
@@ -256,7 +273,7 @@ def moves(moves_json, start_set, out_json, *codes):
     check = dict(states=len(states), start_set=start_set, seeds=[one["seed"] for one in states], protocols=[one["code"] for one in protocols],
                  forks=len(states) * len(protocols), pairs_for_the_trough_across_the_channel=pairs.channel_pairs(axes, True),
                  pairs_for_the_trough_along_the_channel=pairs.channel_pairs(axes, False))
-    made = dict(what="不带漩涡的搬运声阱的起点和候选（planner/fork_states.py 的 moves 写的；README 第 50 节）", config=cfg,
+    made = dict(what=cfg.get("what", "不带漩涡的搬运声阱的起点和候选（planner/fork_states.py 的 moves 写的；README 第 50 节）"), config=cfg,
                 hold=dict(steps=hold["steps"], tone_Hz=hold["tone_Hz"]), candidate_numbers=[one["number"] for one in protocols],
                 **(dict(prefix_dir=str(Path(chosen["data_dir"]) / "prefix")) if "data_dir" in chosen else {}),
                 candidates=[dict(code=one["code"], number=one["number"], commanded_um=one["commanded_um"]) for one in protocols],

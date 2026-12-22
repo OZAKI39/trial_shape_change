@@ -1,0 +1,21 @@
+START unit=configs/unit.json train=data/20261221_train_runs_with_two_step_forks previous=models/20261220_unit only=all 2026-12-21T22:49:37Z
+prepare exit 0 2026-12-21T22:53:35Z
+seed 0 base exit 0 2026-12-21T23:46:20Z
+seed 0 shape_net exit 0 2026-12-21T23:46:54Z
+seed 0 level_head exit 0 2026-12-21T23:47:19Z
+seed 1 base exit 0 2026-12-21T23:48:12Z
+seed 1 shape_net exit 0 2026-12-21T23:48:46Z
+seed 1 level_head exit 0 2026-12-21T23:49:14Z
+seed 0 check_holds exit 0 2026-12-21T23:50:04Z
+seed 1 check_holds exit 0 2026-12-21T23:51:55Z
+seed 2 base exit 0 2026-12-21T23:59:50Z
+seed 2 shape_net exit 0 2026-12-22T00:01:02Z
+seed 2 level_head exit 0 2026-12-22T00:01:54Z
+seed 2 check_holds exit 0 2026-12-22T00:05:08Z
+all seeds done 2026-12-22T00:05:08Z
+check_levels exit 0 2026-12-22T00:05:08Z
+compare_holds exit 0 2026-12-22T00:05:15Z
+compare_holds with the reference exit 0 2026-12-22T00:05:21Z
+criteria exit 136 2026-12-22T00:05:37Z
+UNIT_DONE 2026-12-22T00:05:37Z
+criteria rerun (python -X faulthandler) exit 0 2026-12-22T00:06:22Z

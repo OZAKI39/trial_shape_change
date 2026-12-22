@@ -1,0 +1,22 @@
+{
+ "how": {
+  "mains": 4,
+  "neighbours": 3,
+  "slots_out": 4,
+  "use": "“主要的团 + 近邻”的取法（generate retake，从跑完的运行重新取，不重跑仿真）：每一步里面积最大的 mains 个团各当一次主要的团；交给模型的是主要的团和离它最近的 neighbours 个团，不论大小（一个团边到边 160 微米以内别的团不超过 3 个的占 96 %）；要答的是主要的团变成的团，最多 slots_out 个（一个团一步以后变成不超过 4 个团的占 99.99 %）。"
+ },
+ "runs": 173,
+ "samples": 1897,
+ "samples_with_split": 155,
+ "samples_with_merge": 180,
+ "samples_with_merge_with_other": 17,
+ "samples_with_main_clump_lost": 138,
+ "samples_by_nodes": [
+  0,
+  609,
+  262,
+  426,
+  600
+ ],
+ "seconds": 1.7628452539938735
+}

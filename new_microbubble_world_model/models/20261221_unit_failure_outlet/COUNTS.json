@@ -1,0 +1,451 @@
+{
+ "unit_json": "configs/unit.json",
+ "previous_dir": "models/20261220_unit",
+ "only": "failure",
+ "failure": {
+  "weight": 1.0,
+  "flung_um": 100.0,
+  "unseen_max": 0.1,
+  "use": "“这一步会不会失败”的出口（只用于“主要的团 + 近邻”的样本；做法同 alive）：消息传完以后，主要的团的笔记交给一个两层的小网络，写出一个把握。标准答案（model/data.py 的 failure_labels）= 这一步里出事（分裂、丢泡、散开，step_flags；丢泡的界线 unseen_max，同分叉检验和闭环），或者团还在而团心一步挪动超过 flung_um 微米（和闭环的 flung_um 同一条界线；大团上这是“被甩”，普通运行里的小团只是挪得远）。训练时和标准答案比（普通的交叉熵），weight 是这一项在总误差里占多大分量；不给正例另外加权，因为这个把握要直接和控制器的界线比（configs/closed_loop_expected.json 的 hazard_max），不能被抬高。别的各项不因为它改：一步挪得远的样本照旧进位置和形状的误差、照旧往下连，形状小网络取样本的规则也不变（清单原来的第 3 条“被甩的那一步只学这一项”不执行，12-20 夜的修订：766 条训练运行里 15 % 的步都挪了 100 微米以上，模型 B 一直在学它们）。size_weight（这里不写；接着训时由 worldmodel/model/unit.py 的 prepare 照 configs/unit.json 的 continue.failure_size_weight 填）：这一项改成按团的大小加权的平均（model/data.py 的 failure_weights）。整块不写就是没有这个出口。"
+ },
+ "large_um": 120.0,
+ "train_data": {
+  "data_dir": "data/20261220_train_runs_with_new_forks",
+  "runs": {
+   "train": 2649,
+   "validation": 64,
+   "test": 88
+  },
+  "train_samples_linked_to_a_next_step": 111665,
+  "train": {
+   "samples": 130418,
+   "failed": 20603,
+   "event": 9900,
+   "far_only": 10703,
+   "far": 14901,
+   "failed_share": 0.15797665966354338,
+   "event_share": 0.07590976705669462,
+   "far_only_share": 0.08206689260684875,
+   "large": {
+    "samples": 1095,
+    "failed": 246,
+    "event": 195,
+    "far_only": 51,
+    "far": 151,
+    "failed_share": 0.22465753424657534,
+    "event_share": 0.1780821917808219,
+    "far_only_share": 0.04657534246575343
+   }
+  },
+  "validation": {
+   "samples": 7486,
+   "failed": 1576,
+   "event": 790,
+   "far_only": 786,
+   "far": 1125,
+   "failed_share": 0.21052631578947367,
+   "event_share": 0.1055303232701042,
+   "far_only_share": 0.10499599251936949,
+   "large": {
+    "samples": 14,
+    "failed": 7,
+    "event": 7,
+    "far_only": 0,
+    "far": 3,
+    "failed_share": 0.5,
+    "event_share": 0.5,
+    "far_only_share": 0.0
+   }
+  },
+  "test": {
+   "samples": 8004,
+   "failed": 1794,
+   "event": 936,
+   "far_only": 858,
+   "far": 1266,
+   "failed_share": 0.22413793103448276,
+   "event_share": 0.11694152923538231,
+   "far_only_share": 0.10719640179910045,
+   "large": {
+    "samples": 6,
+    "failed": 3,
+    "event": 2,
+    "far_only": 1,
+    "far": 2,
+    "failed_share": 0.5,
+    "event_share": 0.3333333333333333,
+    "far_only_share": 0.16666666666666666
+   }
+  },
+  "train_from_runs": {
+   "samples": 88278,
+   "failed": 18739,
+   "event": 9526,
+   "far_only": 9213,
+   "far": 13284,
+   "failed_share": 0.21227259339812865,
+   "event_share": 0.10790910532635538,
+   "far_only_share": 0.10436348807177326,
+   "large": {
+    "samples": 202,
+    "failed": 93,
+    "event": 82,
+    "far_only": 11,
+    "far": 35,
+    "failed_share": 0.4603960396039604,
+    "event_share": 0.40594059405940597,
+    "far_only_share": 0.054455445544554455
+   }
+  },
+  "train_from_forks": {
+   "samples": 42140,
+   "failed": 1864,
+   "event": 374,
+   "far_only": 1490,
+   "far": 1617,
+   "failed_share": 0.044233507356430946,
+   "event_share": 0.008875177978168012,
+   "far_only_share": 0.035358329378262936,
+   "large": {
+    "samples": 893,
+    "failed": 153,
+    "event": 113,
+    "far_only": 40,
+    "far": 116,
+    "failed_share": 0.1713325867861142,
+    "event_share": 0.1265397536394177,
+    "far_only_share": 0.04479283314669653
+   }
+  },
+  "safe_steps_on_large_starts": [
+   {
+    "start": 919,
+    "diameter_um": 126.7934799194336,
+    "steps": 72,
+    "failed": 1,
+    "event": 1,
+    "far_only": 0
+   },
+   {
+    "start": 130023,
+    "diameter_um": 133.12997436523438,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 130031,
+    "diameter_um": 126.504150390625,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 130039,
+    "diameter_um": 139.28907775878906,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 130047,
+    "diameter_um": 127.43071746826172,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 160023,
+    "diameter_um": 175.43138122558594,
+    "steps": 72,
+    "failed": 17,
+    "event": 4,
+    "far_only": 13
+   },
+   {
+    "start": 160031,
+    "diameter_um": 148.69151306152344,
+    "steps": 72,
+    "failed": 7,
+    "event": 2,
+    "far_only": 5
+   },
+   {
+    "start": 160047,
+    "diameter_um": 180.1607208251953,
+    "steps": 72,
+    "failed": 14,
+    "event": 11,
+    "far_only": 3
+   }
+  ]
+ },
+ "watched_samples": {
+  "130 um": {
+   "point_three_pairs": 20,
+   "truly_failed": 20,
+   "truly_fine_line_and_transport": 48
+  },
+  "160 um": {
+   "point_three_pairs": 12,
+   "truly_failed": 12,
+   "truly_fine_line_and_transport": 27
+  }
+ },
+ "check_data": {
+  "data_dir": "data/20261218_check_runs_with_512",
+  "runs": {
+   "train": 384,
+   "validation": 192,
+   "test": 192
+  },
+  "train_samples_linked_to_a_next_step": 39087,
+  "train": {
+   "samples": 44043,
+   "failed": 9136,
+   "event": 4572,
+   "far_only": 4564,
+   "far": 6420,
+   "failed_share": 0.2074336443929796,
+   "event_share": 0.10380764253116273,
+   "far_only_share": 0.10362600186181686,
+   "large": {
+    "samples": 95,
+    "failed": 42,
+    "event": 38,
+    "far_only": 4,
+    "far": 15,
+    "failed_share": 0.4421052631578947,
+    "event_share": 0.4,
+    "far_only_share": 0.042105263157894736
+   }
+  },
+  "validation": {
+   "samples": 22163,
+   "failed": 4654,
+   "event": 2325,
+   "far_only": 2329,
+   "far": 3323,
+   "failed_share": 0.20998962234354554,
+   "event_share": 0.1049045706808645,
+   "far_only_share": 0.10508505166268105,
+   "large": {
+    "samples": 37,
+    "failed": 19,
+    "event": 17,
+    "far_only": 2,
+    "far": 6,
+    "failed_share": 0.5135135135135135,
+    "event_share": 0.4594594594594595,
+    "far_only_share": 0.05405405405405406
+   }
+  },
+  "test": {
+   "samples": 22191,
+   "failed": 4638,
+   "event": 2419,
+   "far_only": 2219,
+   "far": 3211,
+   "failed_share": 0.20900365012843045,
+   "event_share": 0.10900815645982606,
+   "far_only_share": 0.09999549366860438,
+   "large": {
+    "samples": 45,
+    "failed": 23,
+    "event": 21,
+    "far_only": 2,
+    "far": 8,
+    "failed_share": 0.5111111111111111,
+    "event_share": 0.4666666666666667,
+    "far_only_share": 0.044444444444444446
+   }
+  },
+  "train_from_runs": {
+   "samples": 44043,
+   "failed": 9136,
+   "event": 4572,
+   "far_only": 4564,
+   "far": 6420,
+   "failed_share": 0.2074336443929796,
+   "event_share": 0.10380764253116273,
+   "far_only_share": 0.10362600186181686,
+   "large": {
+    "samples": 95,
+    "failed": 42,
+    "event": 38,
+    "far_only": 4,
+    "far": 15,
+    "failed_share": 0.4421052631578947,
+    "event_share": 0.4,
+    "far_only_share": 0.042105263157894736
+   }
+  },
+  "train_from_forks": {
+   "samples": 0,
+   "failed": 0,
+   "event": 0,
+   "far_only": 0,
+   "far": 0,
+   "failed_share": null,
+   "event_share": null,
+   "far_only_share": null,
+   "large": {
+    "samples": 0,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0,
+    "far": 0,
+    "failed_share": null,
+    "event_share": null,
+    "far_only_share": null
+   }
+  }
+ },
+ "large_test_data": {
+  "data_dir": "data/20261220_large_test_starts",
+  "runs": {
+   "train": 0,
+   "validation": 0,
+   "test": 72
+  },
+  "train_samples_linked_to_a_next_step": 0,
+  "train": {
+   "samples": 0,
+   "failed": 0,
+   "event": 0,
+   "far_only": 0,
+   "far": 0,
+   "failed_share": null,
+   "event_share": null,
+   "far_only_share": null,
+   "large": {
+    "samples": 0,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0,
+    "far": 0,
+    "failed_share": null,
+    "event_share": null,
+    "far_only_share": null
+   }
+  },
+  "validation": {
+   "samples": 0,
+   "failed": 0,
+   "event": 0,
+   "far_only": 0,
+   "far": 0,
+   "failed_share": null,
+   "event_share": null,
+   "far_only_share": null,
+   "large": {
+    "samples": 0,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0,
+    "far": 0,
+    "failed_share": null,
+    "event_share": null,
+    "far_only_share": null
+   }
+  },
+  "test": {
+   "samples": 645,
+   "failed": 205,
+   "event": 91,
+   "far_only": 114,
+   "far": 170,
+   "failed_share": 0.3178294573643411,
+   "event_share": 0.14108527131782947,
+   "far_only_share": 0.17674418604651163,
+   "large": {
+    "samples": 372,
+    "failed": 53,
+    "event": 41,
+    "far_only": 12,
+    "far": 47,
+    "failed_share": 0.1424731182795699,
+    "event_share": 0.11021505376344086,
+    "far_only_share": 0.03225806451612903
+   }
+  },
+  "train_from_runs": {
+   "samples": 0,
+   "failed": 0,
+   "event": 0,
+   "far_only": 0,
+   "far": 0,
+   "failed_share": null,
+   "event_share": null,
+   "far_only_share": null,
+   "large": {
+    "samples": 0,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0,
+    "far": 0,
+    "failed_share": null,
+    "event_share": null,
+    "far_only_share": null
+   }
+  },
+  "train_from_forks": {
+   "samples": 0,
+   "failed": 0,
+   "event": 0,
+   "far_only": 0,
+   "far": 0,
+   "failed_share": null,
+   "event_share": null,
+   "far_only_share": null,
+   "large": {
+    "samples": 0,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0,
+    "far": 0,
+    "failed_share": null,
+    "event_share": null,
+    "far_only_share": null
+   }
+  },
+  "safe_steps_on_large_starts": [
+   {
+    "start": 130055,
+    "diameter_um": 138.2327880859375,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 130063,
+    "diameter_um": 137.04176330566406,
+    "steps": 72,
+    "failed": 0,
+    "event": 0,
+    "far_only": 0
+   },
+   {
+    "start": 130071,
+    "diameter_um": 130.2744903564453,
+    "steps": 72,
+    "failed": 1,
+    "event": 1,
+    "far_only": 0
+   },
+   {
+    "start": 130079,
+    "diameter_um": 129.41302490234375,
+    "steps": 72,
+    "failed": 1,
+    "event": 1,
+    "far_only": 0
+   }
+  ]
+ }
+}

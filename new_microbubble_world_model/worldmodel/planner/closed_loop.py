@@ -78,6 +78,9 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
     答不答得出团）。
     清单原来写的是期望代价 =（1 − p）× D + p × 失败的代价（50），取最小的。12-20 夜改成一条界线，原因：那样安全的动作只要有 1 % 的
     失败把握，控制器就会停在离目标约 28 微米处（那里的距离² 是 0.49，抵不过 0.01 × 50 = 0.5），进不了 20 微米的容差。
+    配置里同时写了 candidates.allowed 时（2026-12-21 起，“改动清单（第五轮）”改动 4 里“没过闸”的那一路；README 第 53 节）：不在这几个候选号里的
+    候选不参加（模型照样把它们答一遍、记下来，HISTORY.json 的 not_allowed 标出是哪几个），其余照上面的办法挑。模型对大团上点形声阱的
+    把握不可靠时用它把点形声阱挡在外面。
 配置里另可以有：
     parameters           带参数的两族动作里新加的候选（改动 3；planner/fork_states.py 的 parameter_offers）：press（压）每一行四个候选号 =
                          零线相对长轴的四个方向，开一对或三对，强弱 level；move（搬）每一行四个候选号 = 四个方向，提前量 ahead_um，
@@ -539,9 +542,12 @@ def control(config_json, task_dir):
         scored = weighed(answers, goal, cfg["cost"])
         stay = cost_of(state["ratio_ln"], place, goal, cfg["cost"])
         blocked = [p > cfg["hazard_max"] for p in scored["failure"]]
-        best = min((c for c in range(len(numbers)) if not blocked[c]), key=lambda c: scored["distance"][c], default=None)
+        left_out = [permitted is not None and number not in permitted for number in numbers]   # 不在 candidates.allowed 里的不参加
+        best = min((c for c in range(len(numbers)) if not blocked[c] and not left_out[c]), key=lambda c: scored["distance"][c], default=None)
         pick = best if best is not None and scored["distance"][best] < stay else None
         entry.update(numbers=numbers, **scored, blocked=blocked, distance_of_staying=stay, models={name: value.tolist() for name, value in answers.items()})
+        if permitted is not None:
+            entry["not_allowed"] = left_out
         if pick is not None and answers["answered"][:, pick].any():
             mine = answers["answered"][:, pick]
             entry["said"] = dict(shape_ln=float(answers["ratio_ln"][mine, pick].mean() - state["ratio_ln"]),
@@ -702,7 +708,7 @@ def versus(config_json, with_dir, without_dir, out_json):
     for kind in both[0]["by_controller"]["model"].values():
         for number, count in kind["picked"].items():
             picked[number] = picked.get(number, 0) + count
-    new = {str(number) for family in cfg["parameters"].values() for row in family for number in row["numbers"]}
+    new = {str(number) for family in ("press", "move") for row in cfg["parameters"][family] for number in row["numbers"]}   # parameters 里另有一项说明文字 use
     acted = sum(count for number, count in picked.items() if number != "None")
     share = sum(count for number, count in picked.items() if number in new) / acted if acted else 0.0
     record = dict(

@@ -1,14 +1,14 @@
 {
- "purpose": "模型自己挑下一批分叉用到的全部数（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 4，README 第 52 节；planner/pick.py）。以前每一批算哪些分叉是人定的；这一批让三份模型先把池子里的每一对（起点, 动作）答一遍，挑它们最拿不准的去算，另外随机抽一些当对照。",
+ "purpose": "模型自己挑下一批分叉用到的全部数（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 4，README 第 52 节；实际是第 53 节那一轮跑的；planner/pick.py）。以前每一批算哪些分叉是人定的；这一批让三份模型先把池子里的每一对（起点, 动作）答一遍，挑它们最拿不准的去算，另外随机抽一些当对照。",
  "closed_loop": "configs/closed_loop_expected_params.json",
  "closed_loop_use": "候选表（原有的 14 种、搬运的 4 种、参数表里新加的 36 种，一共 54 个不是全关的动作）、三份模型（model_dirs）、算“散开的程度”用的两个除数（cost），都取自这一份闭环配置。",
  "starts": [
   "data/20261219_large_targets_both_tiers/FORK_STATES.json",
   "data/20261220_large_train_starts/FORK_STATES.json"
  ],
- "starts_use": "池子里的起点 = 进训练的 15 个大团起点：前一份清单是原有的 7 个（130 微米 64 个泡一个粒子的 4 个、160 微米的 3 个），后一份是这一轮新造的 8 个 130 微米起点（configs/large_targets.json 里 role = train_start 的）。4 个检验起点（data/20261220_large_test_starts）不在池子里。",
- "computed_data": "data/20261220_train_runs_with_new_forks",
- "computed_data_use": "已经算过的分叉从这一批训练数据的样本文件里认（分叉的编号 = 起点的种子 + 8000000 ×（候选号 + 1））：池子里去掉它们。原有的 7 个起点各算过 18 种（0–13、23–26）。",
+ "starts_use": "池子里的起点 = 进训练的 15 个大团起点：前一份清单是原有的 7 个（130 微米 64 个泡一个粒子的 4 个、160 微米的 3 个），后一份是第 53 节造的 8 个 130 微米起点（configs/large_targets.json 里 role = train_start 的）。4 个检验起点（data/20261220_large_test_starts）不在池子里。",
+ "computed_data": "data/20261221_train_runs_with_two_step_forks",
+ "computed_data_use": "已经算过的分叉从这一批训练数据的样本文件里认（分叉的编号 = 起点的种子 + 8000000 ×（候选号 + 1））：池子里去掉它们。原有的 7 个起点各算过 18 种（0–13、23–26），第 53 节的台阶二给 8 个新起点各算过搬运的 4 种（23–26）；台阶二“先压一步、再开点形”的分叉（63–110）不是闭环的候选，不在池子里。模型挑出来的 64 个分叉也加在这一批数据上，成为接着训练用的数据。",
  "score": {
   "failure_weight": 4.0,
   "use": "分数 = 三份模型的答案散开的程度 + failure_weight × p ×（1 − p）。p = 一半时第二项正好是 1，相当于三份答案在位置上散开约 40 微米（或者 ln(长 ÷ 宽) 上散开约 0.1）。清单定的，没有调过。"

@@ -1,0 +1,75 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.84 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.53 ms  (cached)
+PRETRAIN run_130127_step_00 PASS 0.10200000000000001 steps 200
+PRETRAIN run_130127_step_01 PASS 0.10200000000000001 steps 200
+PRETRAIN run_130127_step_02 PASS 0.10200000000000001 steps 200
+PRETRAIN run_130127_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_130127_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_130127_step_05 PASS 0.10200000000000001 steps 200
+{
+ "seed": 130127,
+ "step": 6,
+ "run_folder": "data/20261220_large_train_starts/prefix/run_130127",
+ "ended": "all_steps",
+ "resumes": 3,
+ "target": {
+  "seed": 130127,
+  "diameter_um": 130.0,
+  "bubbles": 18500,
+  "long": true,
+  "role": "train_start",
+  "start": {
+   "bubbles_per_group": 64,
+   "group_cap_m": 1.2001e-05,
+   "group_scale_m": 1.2001e-05
+  }
+ },
+ "bubbles": 18500,
+ "particles": 289,
+ "wall_strength": 0.3566742256437877,
+ "start_seconds": 383.5975331370719,
+ "start_peak_memory_GB": 11.204068,
+ "step_seconds": [
+  52.80786606995389,
+  338.5431056789821,
+  349.78671698004473,
+  170.94273826503195,
+  138.03749301703647,
+  132.14360764902085
+ ],
+ "peak_memory_GB": 11.204068,
+ "trap_pairs": [
+  -1,
+  0,
+  4,
+  4,
+  4,
+  4
+ ],
+ "trap_kinds": [
+  -1,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "state": {
+  "area_um2": 15137.890827144838,
+  "diameter_um": 138.83141296192477,
+  "ratio_ln": 0.45911082874000253,
+  "angle_deg": 78.71623763610454,
+  "along_um": -14.383028966495207,
+  "across_um": -6.862620708159204,
+  "at_edge": 0.0
+ },
+ "steps_done": 6,
+ "seconds": 3936.6314472340746
+}

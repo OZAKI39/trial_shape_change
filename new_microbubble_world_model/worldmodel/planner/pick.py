@@ -13,12 +13,13 @@ PICK_JSON = configs/pick_forks.json（每个数的来历写在那里）。OUT_DI
 offers   池子里的每个起点（PICK_JSON 的 starts：几份起点清单）建 OUT_DIR/offers/start_<编号>/，写 TASK.json，照闭环的 simulate 出一份候选
          （SAMPLES.npz、OFFER.npz、OFFER.json）：候选表用 PICK_JSON 的 closed_loop 那份配置的（原有的 14 种、搬运的 4 种、参数表里新加的）。
 score    每个起点上，三份模型（closed_loop 那份配置的 model_dirs）把每个候选连着推完它的几步（closed_loop.rolled，两步的动作推两步）。
-         池子 = 全部（起点, 候选）里去掉已经算过的（computed_data 的样本文件里有这个分叉的）。每一对的分数 =
+         池子 = 全部（起点, 候选）里去掉已经算过的（computed_data 的样本文件里有这个分叉的）；closed_loop 那份配置写了 candidates.allowed 时
+         （2026-12-21 起，“改动清单（第五轮）”改动 4 里“没过闸”的那一路）再去掉不在里面的候选（点形声阱）。每一对的分数 =
              三份答案散开的程度（closed_loop.spread_of：和闭环里的 D 同样的两个除数）+ score.failure_weight × p ×（1 − p）
          p = 这个动作失败的把握（closed_loop.failure_of）；p ×（1 − p）在 p = 一半时最大。答不出团的那一份模型不参加“散开的程度”。
          按分数从高到低取 by_score 个，每个起点最多 per_start_max 个、每个候选号最多 per_action_max 个；剩下的里随机抽 random 个
          （随机数种子 random_seed）。挑中的每一对在算仿真之前把三份模型的回答存下来。写：
-             PICKED.json   pool（池子有几对、几个起点、去掉了几对已经算过的）；picked：每个挑中的分叉一项 —— seed、candidate、
+             PICKED.json   pool（池子有几对、几个起点、去掉了几对已经算过的、几对不在 candidates.allowed 里的）；picked：每个挑中的分叉一项 —— seed、candidate、
                            chosen（score 按分数挑的 / random 随机抽的）、score、spread、failure、failure_by_step、steps（这个动作几步）、
                            start（这一刻团的 ln(长 ÷ 宽)、位置）、first_step（三份模型对第 1 步的回答：failure 把握的平均、failure_by_model、
                            answered、ratio_ln_by_model、place_um_by_model 第 1 步以后的 ln(长 ÷ 宽) 和位置）
@@ -31,7 +32,8 @@ judged   判据 4-1。OUT_DIR 的样本文件（generate collect、retake 以后
          failure_labels），或者真实没失败而位置差了 wrong.position_um 以上、或者 ln(长 ÷ 宽) 的变化差了 wrong.shape_ln 以上（位置和形状用
          答得出团的几份模型的平均；一份都答不出算答错）。真实失败的步不比位置和形状（规矩 2：失败的步只问“会不会失败”）。
          写 JUDGED.json：按分数挑的、随机抽的各自答错几成，差（挑的 − 随机的）和按起点有放回地重抽 bootstraps 次的中间 95 %；
-         挑的那一成比随机的高算通过；每个分叉一行（答错没有、错在哪一项、真实的和模型说的）。
+         挑的那一成比随机的高算通过；每个分叉一行（答错没有、错在哪一项、真实的和模型说的）。仿真在第 1 步就提前结束的分叉没有样本、
+         没有标准答案，不参加判据，记在 no_first_step（哪个起点、哪个候选、怎么挑中的、模型说的把握）；forks 等数的是参加判据的。
 """
 
 import json
@@ -102,7 +104,8 @@ def score(pick_json, out_dir):
     with np.load(Path(cfg["computed_data"]) / "dataset_main_clump.npz") as computed:
         idents = np.unique(computed["seed"][computed["seed"] >= data.FORK_STRIDE])
     already = {(int(ident % data.FORK_STRIDE), int(ident // data.FORK_STRIDE - 1)) for ident in idents}
-    pool, skipped, folders = [], 0, sorted((out_dir / "offers").iterdir())
+    permitted = loop["candidates"].get("allowed")                 # 写了就只在这几个候选号里挑
+    pool, skipped, left_out, folders = [], 0, 0, sorted((out_dir / "offers").iterdir())
     for folder in folders:
         task, offer = json.loads((folder / "TASK.json").read_text()), json.loads((folder / "OFFER.json").read_text())
         rows, made = dict(np.load(folder / "SAMPLES.npz")), dict(np.load(folder / "OFFER.npz"))
@@ -115,6 +118,9 @@ def score(pick_json, out_dir):
         for c, number in enumerate(offer["numbers"]):
             if (task["seed"], number) in already:
                 skipped += 1
+                continue
+            if permitted is not None and number not in permitted:
+                left_out += 1
                 continue
             mine = whole["answered"][:, c]
             spread = float(closed_loop.spread_of(whole["ratio_ln"][mine, c:c + 1], whole["place_um"][mine, c:c + 1], loop["cost"])[0]) if mine.any() else 0.0
@@ -139,7 +145,8 @@ def score(pick_json, out_dir):
     chosen[taken], chosen[drawn] = 1, 2
     np.savez_compressed(out_dir / "POOL.npz", chosen=chosen, **{name: np.array([one[name] for one in pool]) for name in ("seed", "candidate", "score", "spread", "failure")})
     record = dict(what="模型挑的分叉和挑之前三份模型的回答（planner/pick.py；README 第 52 节）", config=cfg, model_dirs=loop["model_dirs"],
-                  pool=dict(pairs=len(pool), starts=len(folders), already_computed=skipped), fork_lists=fork_lists(cfg, loop, picked, out_dir), picked=picked)
+                  pool=dict(pairs=len(pool), starts=len(folders), already_computed=skipped, not_allowed=left_out),
+                  fork_lists=fork_lists(cfg, loop, picked, out_dir), picked=picked)
     (out_dir / "PICKED.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(dict(record["pool"], by_score=len(taken), random=len(drawn), fork_lists=record["fork_lists"],
                           score_of_the_last_taken=pool[taken[-1]]["score"], score_median_of_the_pool=float(np.median([one["score"] for one in pool])))))
@@ -155,9 +162,13 @@ def judged(pick_json, out_dir):
     raw = dict(np.load(out_dir / "dataset_main_clump.npz"))
     failed, _, far = data.failure_labels(raw, load_model(HERE / loop["model_dirs"][0])[1]["failure"])
     opening = {int(raw["seed"][row]): int(row) for row in data.fork_first_rows(raw)}
-    table = []
+    table, missing = [], []
     for fork in picked:
-        row, said = opening[fork["seed"] + data.FORK_STRIDE * (fork["candidate"] + 1)], fork["first_step"]
+        ident = fork["seed"] + data.FORK_STRIDE * (fork["candidate"] + 1)
+        if ident not in opening:                                  # 仿真在第 1 步就提前结束，没有样本：不参加判据，另记
+            missing.append(dict(seed=fork["seed"], candidate=fork["candidate"], chosen=fork["chosen"], said_failure=fork["first_step"]["failure"]))
+            continue
+        row, said = opening[ident], fork["first_step"]
         mine = np.array(said["answered"])
         one = dict(seed=fork["seed"], candidate=fork["candidate"], chosen=fork["chosen"], truly_failed=bool(failed[row]), truly_moved_far=bool(far[row]),
                    said_failure=said["failure"], failure_wrong=bool((said["failure"] > wrong["says_failure_above"]) != failed[row]),
@@ -180,7 +191,7 @@ def judged(pick_json, out_dir):
     made = check.resample(statistic, np.array([one["seed"] for one in table]), np.random.default_rng(0), cfg["bootstraps"])
     record = dict(forks=len(table), by_score=int(by_score.sum()), random=int((~by_score).sum()), wrong=made,
                   wrong_counts=dict(by_score=int(is_wrong[by_score].sum()), random=int(is_wrong[~by_score].sum())),
-                  criterion=dict(passed=bool(made["wrong.by_score"]["value"] > made["wrong.random"]["value"])), table=table)
+                  criterion=dict(passed=bool(made["wrong.by_score"]["value"] > made["wrong.random"]["value"])), no_first_step=missing, table=table)
     (out_dir / "JUDGED.json").write_text(json.dumps(record, indent=1) + "\n")
     print(json.dumps({name: value for name, value in record.items() if name != "table"}, indent=1))
 

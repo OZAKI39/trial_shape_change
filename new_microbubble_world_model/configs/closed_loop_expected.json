@@ -1,11 +1,11 @@
 {
- "purpose": "控制器只用一条界线的闭环（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 2 和 12-20 夜的修订，README 第 52 节；planner/closed_loop.py 开头的“一条界线”；文件名照清单原来起的）。前几轮靠人工清单拿掉会甩团的候选；这一份把候选全部放开，由模型的 failure 出口把危险的动作挡掉（hazard_max），剩下的按三份模型答的离目标的距离挑。原有的几份配置不动，照旧能重算。",
+ "purpose": "控制器只用一条界线的闭环（“改动清单（第四轮）：让模型认得危险，自己挑仿真，算出新动作”改动 2 和 12-20 夜的修订，README 第 52 节；planner/closed_loop.py 开头的“一条界线”；文件名照清单原来起的；实际是第 53 节那一轮跑的）。前几轮靠人工清单拿掉会甩团的候选；这一份把候选全部放开，由模型的 failure 出口把危险的动作挡掉（hazard_max），剩下的按三份模型答的离目标的距离挑。原有的几份配置不动，照旧能重算。",
  "model_dirs": [
-  "models/20261220_unit/seed0/combined",
-  "models/20261220_unit/seed1/combined",
-  "models/20261220_unit/seed2/combined"
+  "models/20261221_unit_continued/seed0/combined",
+  "models/20261221_unit_continued/seed1/combined",
+  "models/20261221_unit_continued/seed2/combined"
  ],
- "model_dirs_use": "改动 1 整体重训的三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）。三份各自回答，不先平均。",
+ "model_dirs_use": "三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）：README 第 53 节最后采纳的那一版 —— “改动清单（第五轮）：让模型在按下之前认出大团上的危险”台阶二过了闸（models/20261221_unit_two_step，判据 2-1、2-2 的那一遍闭环用的是它，配置原样记在 data/20261221_closed_loop_expected/CLOSED_LOOP.json），再加模型自己挑的 64 个分叉接着训、四条判据仍然全过的这一版。四条判据全过，所以候选全部放开。三份各自回答，不先平均。",
  "tiers_um": [
   130.0
  ],

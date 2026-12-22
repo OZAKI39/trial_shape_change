@@ -1,0 +1,25 @@
+PICKED_FORKS_START old=data/20261221_train_runs_with_two_step_forks 2026-12-22T00:10:41Z
+OFFERS exit 0 starts 15 2026-12-22T00:12:49Z
+SCORE exit 0 2026-12-22T00:12:57Z
+FORKS finished 64 errors 0 2026-12-22T00:40:08Z
+DATASET exit 0 2026-12-22T00:40:09Z
+JUDGED exit 1 2026-12-22T00:40:10Z
+LINKED data/20261221_train_runs_with_two_step_forks total 3414
+LINKED data/20261221_picked_forks total 3477
+COLLECT exit 0 2026-12-22T00:40:48Z
+data/20261220_run_scripts/round4/picked_forks.sh: 第 41 行： 1898099 段错误               taskset -c 0-15 $PY -m worldmodel.datagen.generate retake $ALL 16 > $L/train_retake.log 2>&1
+RETAKE exit 139 2026-12-22T00:40:56Z
+dataset.npz rows 26684 plain rows in the new file 26684 fork rows 13162 columns 55 different []
+Traceback (most recent call last):
+  File "/workspace/new_microbubble_world_model/data/20261219_run_scripts/round2/same_old_rows.py", line 11, in <module>
+    old, new = np.load(old_dir / name), np.load(new_dir / name)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/microbubble/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 451, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/20261221_train_runs_with_picked_forks/dataset_main_clump.npz'
+SAME_OLD_ROWS exit 1 2026-12-22T00:40:56Z
+PICKED_FORKS_DONE 2026-12-22T00:40:56Z
+JUDGED rerun exit 0 2026-12-22T00:42:16Z
+RETAKE rerun exit 0 2026-12-22T00:42:25Z
+SAME_OLD_ROWS rerun exit 0 2026-12-22T00:42:26Z

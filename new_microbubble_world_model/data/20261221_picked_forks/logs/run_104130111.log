@@ -1,0 +1,57 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 15.05 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.41 ms  (cached)
+PRETRAIN run_104130111_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_104130111_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_104130111_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_104130111_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_104130111_step_07 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_104130111_step_07_c01 PARTICLES_AT_END 0.0030600000000000002 steps 6
+PRETRAIN run_104130111_step_07_c02 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_104130111_step_07_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c04 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c05 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c07 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_104130111_step_07_c08 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c09 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c10 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c11 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c12 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_104130111_step_07_c13 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c14 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_104130111_step_07_c15 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c16 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_104130111_step_07_c17 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_104130111_step_07_c18 PASS 0.0102 steps 20
+PRETRAIN run_104130111_step_07_c19 PASS 0.0816 steps 160
+PRETRAIN run_104130111_step_08 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130111,
+  "step": 3,
+  "state": 3,
+  "candidate": 12,
+  "id": 104130111
+ },
+ "steps_done": 9,
+ "events": {
+  "merge": 0,
+  "split": 0,
+  "appear": 7,
+  "lost": 7,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 1572.3236900357297,
+  "simulate": 1040.9765050458955,
+  "camera_and_samples": 14.983220659196377
+ }
+}

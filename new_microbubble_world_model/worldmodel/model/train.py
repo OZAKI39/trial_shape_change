@@ -2,7 +2,8 @@
 
 用法（在本工程根目录，用带 PyTorch 的环境，见 README）：
     python -m worldmodel.model.train CONFIG_JSON DATA_DIR OUT_DIR
-读 DATA_DIR 里的样本文件（配置的 data.file，没写就是 dataset.npz），写出 OUT_DIR/model.pt（验证误差最小的那一遍的网络、所用的配置、音调表）
+读 DATA_DIR 里的样本文件（配置的 data.file，没写就是 dataset.npz），写出 OUT_DIR/model.pt（验证误差最小的那一遍的网络、所用的配置、音调表；
+配置的 training.keep 是 "last" 时留的是最后一遍的）
 和 OUT_DIR/TRAINING.json（每一遍的误差、用时、样本数；linked_samples = 每一类运行里第 2 步、第 3 步 … 各还连着多少条样本，
 带形状历史时另有 shape_history_samples = 往回每一步有历史的样本各多少条）。OUT_DIR 必须是新的文件夹，不覆盖已有结果。
 
@@ -49,11 +50,25 @@
     模型多答一个把握"这一步会不会失败"（出事，或者团还在而一步挪得太远；标准答案见 data.py），和标准答案比（普通的交叉熵，
     不给正例另外加权：这个把握要直接和控制器的界线比，不能被抬高）；每一步的总误差里各加 weight × 这一项，挑模型用的数里也加上，
     做法同 alive。别的各项不因为它改：一步挪得远的样本照旧进位置和形状的误差，照旧往下连。
+    failure 里有 size_weight 时（2026-12-21 起，“改动清单（第五轮）”改动 2）这一项改成加权平均：每条样本的权重只看这一步开始时团的
+    大小（data.failure_weights；连着推的第二步用第二步那条样本自己的权重），同样大小的团上失败和没失败的样本权重相同。训练和验证里
+    记的 名字_failure 这时也是加权平均。
 
 配置里有 features.local_field 时不做练习题（配置的 practice 是 null）：团所在位置的声场由公式层算（field.py），没有要练的。
 
 配置的 training.start_from 给了一个模型文件夹（从本工程根目录写起）时（2026-12-20 起，同一轮的改动 4）：不从头训练，网络的参数先取
-    那个文件夹的 model.pt 里的，再照配置的遍数和学习率接着训；留下的仍是这几遍里验证误差最小的那一遍。
+    那个文件夹的 model.pt 里的，再照配置的遍数和学习率接着训；留下哪一遍看 training.keep。
+
+配置的 training 里另有三个开关（2026-12-21 起，“改动清单（第五轮）”改动 1、2；都不写 = 和以前一样）：
+    keep    "last" = 留最后一遍的网络，不按验证误差挑（接着训用：验证样本里大团只有十几条，按它挑会挑中普通运行上最好的那一遍，
+            看不到大团）。TRAINING.json 的 kept_epoch 是留下的那一遍；best_epoch、best 照旧记验证误差最小的那一遍，只供对照。
+    only    一列网络里小块的名字（ResponseModel 的属性名，比如 ["failure"] = 失败出口的两层）：只更新这几块的参数，其余冻住。
+            冻住的参数一位都不变，所以别的出口的答案逐位不变。
+    watch   一个文件（worldmodel/model/unit.py 的 prepare 写的 WATCH.npz）：rows = 训练样本里要盯着看的几条（进了训练的大团起点上各分叉
+            的第 1 步等），point、safe = 其中哪些是点形三对的、哪些是真没事的线形和搬运的，says_failure_above、safe_above = 两条界线。
+            训练前和每一遍结束时把模型对这几条样本的失败把握算一遍（只读模型，照用的时候的算法，不告诉它真实的“混进来了没有”），
+            记进每一遍的 watch（点形三对里把握过 says_failure_above 的几条、真没事的里把握过 safe_above 的几条），
+            全部把握另存在 OUT_DIR/WATCH.npz（confidence：遍数 + 1 行，第 0 行是训练之前）。
 
 样本带"随机步 / 设计步"的标签（step_class，见 datagen/designed.py）时：每一遍的验证误差另外按这两类分开算一遍
     （validation.by_action.random、validation.by_action.designed；设计步含"捞回来的一步"）。标签只用来分开看，不喂给模型，也不参加挑模型。
@@ -99,9 +114,23 @@ def alive_error(out, batch):
 
 
 def failure_error(out, batch):
-    """主要的团这一步"会不会失败"的把握答得对不对（交叉熵）；只算起点里有主要的团的样本。"""
+    """主要的团这一步"会不会失败"的把握答得对不对（交叉熵）；只算起点里有主要的团的样本。这一批里有 failure_weight 时
+    （配置的 failure.size_weight）是按它加权的平均，没有就是普通的平均。"""
     valid = batch["before_mask"][:, 0]
-    return functional.binary_cross_entropy_with_logits(out["failure"][valid], batch["failure_true"][valid])
+    if "failure_weight" not in batch:
+        return functional.binary_cross_entropy_with_logits(out["failure"][valid], batch["failure_true"][valid])
+    each = functional.binary_cross_entropy_with_logits(out["failure"][valid], batch["failure_true"][valid], reduction="none")
+    weight = batch["failure_weight"][valid]
+    return (weight * each).sum() / weight.sum()
+
+
+def watched(model, loaded, watch):
+    """模型对盯着看的那几条样本的失败把握（见本文件开头的 watch）。返回（把握（样本，0–1）, 这一遍要记的几个数）。"""
+    with torch.no_grad():
+        confidence = model(data.take(loaded["x"], torch.as_tensor(watch["rows"])))["failure"].sigmoid().numpy()
+    counts = dict(point_three_pairs=int(watch["point"].sum()), says_failure=int((confidence[watch["point"]] > watch["says_failure_above"]).sum()),
+                  truly_fine_line_and_transport=int(watch["safe"].sum()), confidence_above=int((confidence[watch["safe"]] > watch["safe_above"]).sum()))
+    return confidence, counts
 
 
 def no_change_terms(cfg, x, rows):
@@ -298,14 +327,26 @@ def main(config_json, data_dir, out_dir):
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
     if t.get("start_from"):                      # 接着训：参数先取上一版的
         model.load_state_dict(torch.load(Path(t["start_from"]) / "model.pt", weights_only=True)["state"])
+    if t.get("only"):                            # 只更新点到的几块，其余冻住
+        model.requires_grad_(False)
+        for name in t["only"]:
+            getattr(model, name).requires_grad_(True)
+    trained = [p for p in model.parameters() if p.requires_grad]
+    watch = dict(np.load(t["watch"])) if t.get("watch") else None
+    seen_watch = []                              # 每一遍结束时盯着看的那几条样本的失败把握；第 0 行是训练之前
     started = time.time()
     practice = practise(cfg, model, loaded["practice"]) if cfg.get("practice") else None
-    optimiser = torch.optim.AdamW(model.parameters(), lr=t["learning_rate"], weight_decay=t["weight_decay"])
+    optimiser = torch.optim.AdamW(trained, lr=t["learning_rate"], weight_decay=t["weight_decay"])
     batches = len(rows["train"]) // t["batch"]  # 每一遍凑不满一批的零头留到下一遍（每遍重新打乱）
     updates, warm = t["epochs"] * batches, t["warmup_epochs"] * batches
     schedule = torch.optim.lr_scheduler.LambdaLR(
         optimiser, lambda k: (k + 1) / warm if k < warm else 0.5 * (1.0 + math.cos(math.pi * (k - warm) / (updates - warm))))
     history, best = [], None
+    if watch is not None:
+        model.eval()
+        confidence, counts = watched(model, loaded, watch)
+        seen_watch.append(confidence)
+        print("before training  watch", json.dumps(counts), flush=True)
     for epoch in range(1, t["epochs"] + 1):
         model.train()
         order = rows["train"][torch.randperm(len(rows["train"]))]
@@ -314,7 +355,7 @@ def main(config_json, data_dir, out_dir):
             loss, parts = rollout(cfg, model, loaded, order[k * t["batch"]:(k + 1) * t["batch"]])
             optimiser.zero_grad()
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), t["gradient_clip"])
+            torch.nn.utils.clip_grad_norm_(trained, t["gradient_clip"])
             optimiser.step()
             schedule.step()
             seen.append(parts)
@@ -328,14 +369,23 @@ def main(config_json, data_dir, out_dir):
         if best is None or validation["select"] < best["validation"]["select"]:
             best = history[-1]
             state = {name: value.clone() for name, value in model.state_dict().items()}
+        if watch is not None:
+            confidence, history[-1]["watch"] = watched(model, loaded, watch)
+            seen_watch.append(confidence)
         print(f"epoch {epoch:4d}  train {history[-1]['train']['total']:.4f}  validation {validation['total']:.4f} "
               f"(first {validation['first']:.4f}, second {validation['second']:.4f})  best {best['epoch']}  "
-              f"{history[-1]['seconds']:.0f} s", flush=True)
+              f"{history[-1]['seconds']:.0f} s" + (f"  watch {json.dumps(history[-1]['watch'])}" if watch is not None else ""), flush=True)
+    kept = best
+    if t.get("keep") == "last":                  # 定长：留最后一遍，不按验证误差挑
+        kept, state = history[-1], model.state_dict()
     torch.save(dict(state=state, config=cfg, tones_Hz=loaded["tones_Hz"].tolist()), out_dir / "model.pt")
+    if watch is not None:
+        np.savez_compressed(out_dir / "WATCH.npz", rows=watch["rows"], confidence=np.stack(seen_watch))
     following = loaded["next"].numpy()
     record = dict(
         data_dir=str(Path(data_dir).resolve()), config=cfg, torch=torch.__version__, seconds=time.time() - started,
-        parameters=sum(p.numel() for p in model.parameters()), best_epoch=best["epoch"], best=best,
+        parameters=sum(p.numel() for p in model.parameters()), trained_parameters=sum(p.numel() for p in trained),
+        best_epoch=best["epoch"], best=best, kept_epoch=kept["epoch"],
         samples={name: int(len(r)) for name, r in loaded["rows"].items()},
         runs={name: int(len(np.unique(loaded["data"]["seed"][r]))) for name, r in loaded["rows"].items()},
         linked_samples={name: linked_by_step(following, r, t.get("rollout_steps", 2)) for name, r in loaded["rows"].items()},

@@ -1,0 +1,587 @@
+{
+ "data_dir": "data/20261220_closed_loop_all_candidates_new_actions/cases",
+ "model_dir": "models/20261221_unit_continued/cases/seed0_combined",
+ "test_runs": 75,
+ "frames_per_second": 30,
+ "beats": {
+  "between_two_saved_pictures": 6,
+  "fade_of_the_predictions": 6,
+  "hold_at_the_end": 30
+ },
+ "zoom_glide_share_of_a_step": 0.3,
+ "pressure_colour_top_kPa": 30.0,
+ "zoom_usual_percentile": 75,
+ "selection": {
+  "given": [
+   80130055,
+   88130063,
+   104130071
+  ]
+ },
+ "runs": [
+  {
+   "seed": 80130055,
+   "hold": 0,
+   "origin": 130055,
+   "candidate": 9,
+   "kind": "given",
+   "how": "fork given on the command line; only the steps after the fork are shown",
+   "movie": "fork_case_run_130055_steps_04-09_candidate_09.mp4",
+   "all_test_samples_of_the_run": {
+    "test_samples": 20,
+    "median_position_error_um": {
+     "model": 92.42694091796875,
+     "no_change": 104.83747100830078
+    }
+   },
+   "particles": 289,
+   "steps": 9,
+   "steps_by_type": {
+    "Random": 1,
+    "Line trap": 2,
+    "Point trap": 6
+   },
+   "tones_MHz": [
+    1.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "step_types": [
+    "Random",
+    "Line trap",
+    "Line trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap"
+   ],
+   "zoom": {
+    "usual_half_width_um": 290.0,
+    "steps_with_a_larger_area": [
+     4
+    ],
+    "largest_half_width_um": 378.7197570800781
+   },
+   "followed_cluster": {
+    "steps_with_no_cluster_in_view": [
+     1,
+     2,
+     3
+    ],
+    "steps_after_which_it_is_not_found": [
+     7
+    ],
+    "steps_where_another_cluster_is_picked": [
+     6,
+     7,
+     8,
+     9
+    ],
+    "steps_with_no_prediction": []
+   },
+   "centre_error_um": {
+    "model": [
+     null,
+     null,
+     null,
+     367.92120980510583,
+     321.97926462915973,
+     317.4361879208605,
+     null,
+     67.78007608872858,
+     69.3253510121629
+    ],
+    "no_change": [
+     null,
+     null,
+     null,
+     368.4685014377678,
+     436.3622914633792,
+     388.4897271242304,
+     null,
+     10.449262894198498,
+     104.83748596100571
+    ],
+    "steps_compared": 5,
+    "median_model": 317.4361879208605,
+    "median_no_change": 368.4685014377678,
+    "steps_model_closer": 4
+   },
+   "area_um2": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     9306.303906541714,
+     8291.456312566625,
+     6398.083935747428,
+     null,
+     7337.196634649749,
+     7870.370295962035
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     14181.009765625,
+     8528.4404296875,
+     8872.5654296875,
+     7517.900390625,
+     8067.08349609375,
+     8189.16064453125
+    ]
+   },
+   "length_over_width": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     1.1229447841771947,
+     1.262861185509046,
+     1.6322655299484685,
+     null,
+     1.1306015802392453,
+     1.0588108100559932
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     1.1867753303353805,
+     1.1190207036678288,
+     1.2092288851051054,
+     1.2362662988785296,
+     1.217030055686558,
+     1.3058719046634257
+    ]
+   },
+   "failure": {
+    "truth": [
+     null,
+     null,
+     null,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "model_confidence": [
+     null,
+     null,
+     null,
+     0.9986231327056885,
+     0.8537254333496094,
+     0.5099899768829346,
+     0.8683627247810364,
+     0.0698404535651207,
+     0.04133494198322296
+    ]
+   },
+   "labels": {
+    "largest_distance_of_a_particle_from_the_channel_axis_um": 510.8470153808594,
+    "channel_half_width_um": 517.5,
+    "farthest_reach_of_a_prediction_beyond_a_side_wall_um": 20.08251953125,
+    "steps_with_a_prediction_cut_at_a_side_wall_in_a": [
+     7,
+     8
+    ]
+   }
+  },
+  {
+   "seed": 88130063,
+   "hold": 1,
+   "origin": 130063,
+   "candidate": 10,
+   "kind": "given",
+   "how": "fork given on the command line; only the steps after the fork are shown",
+   "movie": "fork_case_run_130063_steps_04-09_candidate_10.mp4",
+   "all_test_samples_of_the_run": {
+    "test_samples": 12,
+    "median_position_error_um": {
+     "model": 17.236242294311523,
+     "no_change": 72.43309020996094
+    }
+   },
+   "particles": 289,
+   "steps": 9,
+   "steps_by_type": {
+    "Random": 1,
+    "Line trap": 2,
+    "Point trap": 6
+   },
+   "tones_MHz": [
+    2.45,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "step_types": [
+    "Random",
+    "Line trap",
+    "Line trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap"
+   ],
+   "zoom": {
+    "usual_half_width_um": 360.0,
+    "steps_with_a_larger_area": [
+     5
+    ],
+    "largest_half_width_um": 438.9395446777344
+   },
+   "followed_cluster": {
+    "steps_with_no_cluster_in_view": [
+     1,
+     2,
+     3
+    ],
+    "steps_after_which_it_is_not_found": [
+     7
+    ],
+    "steps_where_another_cluster_is_picked": [
+     8
+    ],
+    "steps_with_no_prediction": []
+   },
+   "centre_error_um": {
+    "model": [
+     null,
+     null,
+     null,
+     434.20023599311963,
+     803.4906553346229,
+     305.03062509337633,
+     null,
+     17.236243801613103,
+     6.679427639119996
+    ],
+    "no_change": [
+     null,
+     null,
+     null,
+     472.2113584537033,
+     604.9434349089972,
+     292.5288728850617,
+     null,
+     88.6941175927599,
+     65.8705913526041
+    ],
+    "steps_compared": 5,
+    "median_model": 305.03062509337633,
+    "median_no_change": 292.5288728850617,
+    "steps_model_closer": 3
+   },
+   "area_um2": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     29945.577511772408,
+     20527.185960523,
+     13526.252259996338,
+     null,
+     987.5830317488927,
+     1017.8769897779999
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     14560.7431640625,
+     17304.5078125,
+     19310.521484375,
+     12694.705078125,
+     982.1202392578125,
+     971.443115234375
+    ]
+   },
+   "length_over_width": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     1.3106155567439746,
+     1.1219385160164164,
+     1.2886511764426323,
+     null,
+     1.0986388570555832,
+     1.2246383834004888
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     1.3063179126003257,
+     1.0442124892955222,
+     1.3096353005062809,
+     1.384796783241981,
+     1.2991933967220612,
+     1.1067031301232186
+    ]
+   },
+   "failure": {
+    "truth": [
+     null,
+     null,
+     null,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "model_confidence": [
+     null,
+     null,
+     null,
+     0.998448371887207,
+     1.0,
+     0.625083863735199,
+     0.8146249055862427,
+     0.01642143726348877,
+     0.0009469448705203831
+    ]
+   },
+   "labels": {
+    "largest_distance_of_a_particle_from_the_channel_axis_um": 510.8296203613281,
+    "channel_half_width_um": 517.5,
+    "farthest_reach_of_a_prediction_beyond_a_side_wall_um": 22.076171875,
+    "steps_with_a_prediction_cut_at_a_side_wall_in_a": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  {
+   "seed": 104130071,
+   "hold": 2,
+   "origin": 130071,
+   "candidate": 12,
+   "kind": "given",
+   "how": "fork given on the command line; only the steps after the fork are shown",
+   "movie": "fork_case_run_130071_steps_07-12_candidate_12.mp4",
+   "all_test_samples_of_the_run": {
+    "test_samples": 16,
+    "median_position_error_um": {
+     "model": 59.47311782836914,
+     "no_change": 83.37571716308594
+    }
+   },
+   "particles": 289,
+   "steps": 12,
+   "steps_by_type": {
+    "Random": 1,
+    "Line trap": 5,
+    "Point trap": 6
+   },
+   "tones_MHz": [
+    0.6,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "step_types": [
+    "Random",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap",
+    "Point trap"
+   ],
+   "zoom": {
+    "usual_half_width_um": 310.0,
+    "steps_with_a_larger_area": [
+     7,
+     9
+    ],
+    "largest_half_width_um": 519.8766479492188
+   },
+   "followed_cluster": {
+    "steps_with_no_cluster_in_view": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "steps_after_which_it_is_not_found": [],
+    "steps_where_another_cluster_is_picked": [
+     10,
+     11,
+     12
+    ],
+    "steps_with_no_prediction": []
+   },
+   "centre_error_um": {
+    "model": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     596.3290852163725,
+     49.977310133664496,
+     847.8582473259032,
+     325.08788965703053,
+     15.264589422731193,
+     50.43505149312334
+    ],
+    "no_change": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     632.6399041242229,
+     111.55946245521528,
+     818.1808188670263,
+     280.39869898917675,
+     41.59609025582041,
+     43.56403785291613
+    ],
+    "steps_compared": 6,
+    "median_model": 187.76147057507694,
+    "median_no_change": 195.97908072219602,
+    "steps_model_closer": 3
+   },
+   "area_um2": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     10833.119391208713,
+     13114.25443080048,
+     2708.279847802178,
+     2072.1067291909285,
+     3183.8949888591605,
+     10975.500993945518
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     13018.19140625,
+     11048.5634765625,
+     9737.6298828125,
+     5756.73583984375,
+     2694.737060546875,
+     9237.9462890625
+    ]
+   },
+   "length_over_width": {
+    "camera_at_step_end": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1.3329307252167717,
+     2.377293965893168,
+     1.6544922337629206,
+     1.145148001179038,
+     1.018465409115569,
+     1.8565115975599151
+    ],
+    "model": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1.7917389398571684,
+     1.2974388239083225,
+     1.8520946603737074,
+     1.0930027033900804,
+     1.0824855526482806,
+     1.3459417017443425
+    ]
+   },
+   "failure": {
+    "truth": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "model_confidence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.9998555183410645,
+     0.7568901777267456,
+     0.998932421207428,
+     0.8240297436714172,
+     0.32778045535087585,
+     0.052815068513154984
+    ]
+   },
+   "labels": {
+    "largest_distance_of_a_particle_from_the_channel_axis_um": 511.2013854980469,
+    "channel_half_width_um": 517.5,
+    "farthest_reach_of_a_prediction_beyond_a_side_wall_um": 197.677490234375,
+    "steps_with_a_prediction_cut_at_a_side_wall_in_a": [
+     8,
+     9,
+     10
+    ]
+   }
+  }
+ ]
+}

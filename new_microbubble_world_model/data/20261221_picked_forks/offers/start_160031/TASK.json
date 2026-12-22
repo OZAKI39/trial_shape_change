@@ -1,0 +1,146 @@
+{
+ "seed": 160031,
+ "tier_um": 160.0,
+ "long": false,
+ "run_folder": "data/20261219_large_targets/prefix/run_160031",
+ "fork_step": 3,
+ "tone_Hz": 2500000.0,
+ "aim_offset_um": 40.0,
+ "start": {
+  "ratio_ln": 0.3040086234263304,
+  "along_um": -662.3012419642141,
+  "across_um": 386.89860016665165,
+  "diameter_um": 148.69150589963493
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "use": "\u642c\u8fd0\u7684\u52a8\u4f5c = \u7b2c 50 \u8282\u80dc\u51fa\u7684 B40\uff1a\u5148\u5f00\u4e00\u6b65\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u5782\u76f4\u4e8e\u642c\u8fd0\u65b9\u5411\u3001\u653e\u5728\u56e2\u5fc3\u524d\u65b9 ahead_um\uff1b\u518d\u5f00\u4e00\u6b65\u5782\u76f4\u7684\u7ebf\u5f62\u4e09\u5bf9\uff0c\u96f6\u7ebf\u8fc7\u56e2\u5fc3\u3002\u4e00\u4e2a\u52a8\u4f5c\u4e24\u6b65\uff0c\u63a7\u5236\u5668\u6311\u4e86\u5b83\u5c31\u8fde\u7740\u8d70\u4e24\u6b65\u518d\u91cd\u65b0\u6311\u3002\u6a21\u578b\u4ece\u81ea\u5df1\u5934\u4e00\u6b65\u7684\u7b54\u6848\u51fa\u53d1\u63a5\u7740\u63a8\u7b2c\u4e8c\u6b65\uff0c\u6309\u7b2c\u4e8c\u6b65\u4ee5\u540e\u7684\u72b6\u6001\u7b97\u79bb\u76ee\u6807\u591a\u8fdc\uff1b\u7b2c\u4e8c\u6b65\u7684\u65cb\u94ae\u6309\u56e2\u6b64\u523b\u7684\u4e2d\u5fc3\u7b97\uff0c\u5199\u5728 OFFER.npz \u91cc\u3002"
+ },
+ "parameters": {
+  "press": [
+   {
+    "numbers": [
+     27,
+     28,
+     29,
+     30
+    ],
+    "pairs": 1,
+    "level": 0.5
+   },
+   {
+    "numbers": [
+     31,
+     32,
+     33,
+     34
+    ],
+    "pairs": 3,
+    "level": 0.5
+   },
+   {
+    "numbers": [
+     35,
+     36,
+     37,
+     38
+    ],
+    "pairs": 1,
+    "level": 0.7
+   },
+   {
+    "numbers": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "pairs": 3,
+    "level": 0.7
+   }
+  ],
+  "move": [
+   {
+    "numbers": [
+     43,
+     44,
+     45,
+     46
+    ],
+    "ahead_um": 20.0,
+    "levels": [
+     1.0,
+     1.0
+    ],
+    "pairs": 3
+   },
+   {
+    "numbers": [
+     47,
+     48,
+     49,
+     50
+    ],
+    "ahead_um": 20.0,
+    "levels": [
+     0.7,
+     1.0
+    ],
+    "pairs": 3
+   },
+   {
+    "numbers": [
+     51,
+     52,
+     53,
+     54
+    ],
+    "ahead_um": 20.0,
+    "levels": [
+     1.0,
+     0.7
+    ],
+    "pairs": 3
+   },
+   {
+    "numbers": [
+     55,
+     56,
+     57,
+     58
+    ],
+    "ahead_um": 40.0,
+    "levels": [
+     0.7,
+     1.0
+    ],
+    "pairs": 3
+   },
+   {
+    "numbers": [
+     59,
+     60,
+     61,
+     62
+    ],
+    "ahead_um": 40.0,
+    "levels": [
+     1.0,
+     0.7
+    ],
+    "pairs": 3
+   }
+  ],
+  "use": "\u65b0\u52a0\u7684\u5019\u9009\uff08\u539f\u6765\u5f3a\u5f31 1.0 \u7684\u90a3\u4e00\u6863\u4ecd\u7528\u539f\u6765\u7684\u5019\u9009\u53f7\uff09\u3002press\uff08\u538b\uff1a\u7ebf\u5f62\u58f0\u9631\uff0c\u96f6\u7ebf\u8fc7\u56e2\u5fc3\uff09\uff1a\u6bcf\u4e00\u884c\u7684\u56db\u4e2a\u5019\u9009\u53f7\u4f9d\u6b21\u662f\u96f6\u7ebf\u76f8\u5bf9\u56e2\u7684\u957f\u8f74 0\u00b0\u300145\u00b0\u300190\u00b0\u3001135\u00b0\uff0cpairs \u5f00\u4e00\u5bf9\u8fd8\u662f\u4e09\u5bf9\uff0clevel \u5f3a\u5f31\uff080.5\u30010.7\uff1b\u5f3a\u5f31 1.0 = \u5019\u9009 0\u20133\u30015\u20138\uff09\u3002move\uff08\u642c\uff1a\u4e24\u6b65\uff0c\u540c transport\uff09\uff1a\u6bcf\u4e00\u884c\u7684\u56db\u4e2a\u5019\u9009\u53f7\u4f9d\u6b21\u662f\u56db\u4e2a\u642c\u8fd0\u65b9\u5411\uff0cahead_um \u63d0\u524d\u91cf\uff0clevels \u4e24\u6b65\u5404\u81ea\u7684\u5f3a\u5f31\uff0cpairs \u5f00\u51e0\u5bf9\uff08\u63d0\u524d\u91cf 40 \u5fae\u7c73\u3001\u5f3a\u5f31 (1, 1) = \u5019\u9009 23\u201326\uff09\u3002\u5f3a\u5f31\u7ecf datagen/designed.py \u7684 clean_hold \u7684 level \u8fdb\u65cb\u94ae\u3002level \u662f\u6bcf\u7247\u5587\u53ed\u7684\u5f3a\u5f31\u5728\u8fc7\u58f0\u538b\u4e0a\u9650\u4e4b\u524d\u7684\u503c\uff1a\u53ea\u5f00\u4e00\u5bf9\u65f6\u5f3a\u5f31 1.0 \u4e0d\u78b0\u4e0a\u9650\uff0c0.5\u30010.7 \u5c31\u662f\u5b83\u7684\u4e94\u6210\u3001\u4e03\u6210\uff1b\u4e09\u5bf9\u5408\u6210\u65f6\u5f3a\u5f31 1.0 \u7684\u65cb\u94ae\u88ab\u4e0a\u9650\u538b\u5230\u6bcf\u7247\u7ea6 0.84\uff08\u642c\u8fd0\u7684\u5934\u4e00\u6b65\u7ea6 0.85\uff09\uff0c\u6240\u4ee5\u4e09\u5bf9\u7684 0.7\u30010.5 \u76f8\u5bf9\u539f\u6765\u7684\u5019\u9009\u662f\u7ea6 83 %\u300160 %\uff08\u58f0\u529b\u6309\u5f3a\u5f31\u7684\u5e73\u65b9\u7b97\uff1a\u7ea6 70 %\u300136 %\uff09\u3002\u8fd9\u662f\u5728\u8d77\u70b9 130039 \u7684\u5019\u9009\u4e0a\u91cf\u5230\u7684\u3002\u5019\u9009\u53f7\u7684\u603b\u8868\u89c1 configs/fork_test.json \u7684 hold.use\u3002"
+ },
+ "name": "start_160031",
+ "states_json": "data/20261219_large_targets_both_tiers/FORK_STATES.json"
+}

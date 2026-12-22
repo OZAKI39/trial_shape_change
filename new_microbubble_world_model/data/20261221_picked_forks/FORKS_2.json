@@ -1,0 +1,1046 @@
+{
+ "what": "模型挑的分叉的清单（planner/pick.py；README 第 52 节）",
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0
+ },
+ "prefix_dir": "data/20261220_large_train_starts/prefix",
+ "pair_axes": [
+  [
+   0.9807852804032304,
+   0.19509032201612872
+  ],
+  [
+   0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   0.19509032201612797,
+   0.9807852804032305
+  ],
+  [
+   -0.19509032201612872,
+   0.9807852804032304
+  ],
+  [
+   -0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   -0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   -0.9807852804032304,
+   0.19509032201612872
+  ]
+ ],
+ "states": [
+  {
+   "state": 0,
+   "seed": 130087,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130087",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.33074507945615533,
+   "angle_deg": 169.3509171722695,
+   "area_um2": 12350.846688466982,
+   "zero_pair": 0,
+   "tier_um": 130.0,
+   "diameter_um": 125.4017002066459,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.9559820726987907,
+   "candidate_numbers": [
+    10,
+    13,
+    33,
+    56
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 0,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.5
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ]
+   ]
+  },
+  {
+   "state": 1,
+   "seed": 130095,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130095",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.15730403797785453,
+   "angle_deg": 100.51470622016531,
+   "area_um2": 15022.77378663423,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 138.30252946621584,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.3927281252180526,
+   "candidate_numbers": [
+    9,
+    12,
+    13
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 2,
+   "seed": 130103,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130103",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.18626689873844413,
+   "angle_deg": 123.11193527046541,
+   "area_um2": 15116.685056524462,
+   "zero_pair": 2,
+   "tier_um": 130.0,
+   "diameter_um": 138.73413855022866,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.44086729727592616,
+   "candidate_numbers": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 2,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    }
+   ]
+  },
+  {
+   "state": 3,
+   "seed": 130111,
+   "step": 3,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130111",
+   "row": -1,
+   "long": false,
+   "fallback": false,
+   "ratio_ln": 0.25431868066909613,
+   "angle_deg": 103.6707171254696,
+   "area_um2": 14344.18912678223,
+   "zero_pair": 3,
+   "tier_um": 130.0,
+   "diameter_um": 135.1428460310766,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.4174590497186746,
+   "candidate_numbers": [
+    10,
+    11,
+    12,
+    13,
+    37,
+    38
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 3,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 4.71238898038469
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 7,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.7
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 0,
+     "trap_pair": 1,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.7
+    }
+   ]
+  },
+  {
+   "state": 4,
+   "seed": 130119,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130119",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5312767882397338,
+   "angle_deg": 33.71392450252296,
+   "area_um2": 12753.756330254106,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 127.43071412966317,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.3643392510454966,
+   "candidate_numbers": [
+    4,
+    12,
+    46,
+    54,
+    55,
+    60,
+    62
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 3.141592653589793
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 1.5707963267948966,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  },
+  {
+   "state": 5,
+   "seed": 130127,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130127",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.45911082874000253,
+   "angle_deg": 78.71623763610454,
+   "area_um2": 15137.890827144838,
+   "zero_pair": 4,
+   "tier_um": 130.0,
+   "diameter_um": 138.83141296192477,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 0.3566742256437877,
+   "candidate_numbers": [
+    4,
+    11,
+    31
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 0,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.5
+    }
+   ]
+  },
+  {
+   "state": 6,
+   "seed": 130135,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130135",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.5911061874441245,
+   "angle_deg": 34.69843015898127,
+   "area_um2": 12356.905480072803,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 125.43245476264639,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.4076672395885996,
+   "candidate_numbers": [
+    9,
+    34,
+    55,
+    59
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.5
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  },
+  {
+   "state": 7,
+   "seed": 130143,
+   "step": 6,
+   "run_folder": "data/20261220_large_train_starts/prefix/run_130143",
+   "row": -1,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.4978799099888832,
+   "angle_deg": 34.19401518658697,
+   "area_um2": 13508.075885178874,
+   "zero_pair": 6,
+   "tier_um": 130.0,
+   "diameter_um": 131.14502045557498,
+   "bubbles": 18500,
+   "particles": 289,
+   "wall_strength": 1.2448963884023634,
+   "candidate_numbers": [
+    9,
+    11,
+    34,
+    49,
+    54,
+    55,
+    61
+   ],
+   "candidates": [
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0
+    },
+    {
+     "trap_kind": 2,
+     "trap_fan": 1,
+     "trap_pair": 6,
+     "aim_offset_um": 40.0,
+     "aim_direction_rad": 1.5707963267948966
+    },
+    {
+     "trap_kind": 0,
+     "trap_fan": 1,
+     "trap_pair": 4,
+     "aim_offset_um": 0.0,
+     "aim_direction_rad": 0.0,
+     "level": 0.5
+    },
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 20.0,
+      "aim_direction_rad": 4.71238898038469,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 1.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 7,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 3,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 40.0,
+      "aim_direction_rad": 3.141592653589793,
+      "level": 1.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0,
+      "level": 0.7
+     }
+    ]
+   ]
+  }
+ ]
+}

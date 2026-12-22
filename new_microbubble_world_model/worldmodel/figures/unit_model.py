@@ -3,6 +3,7 @@
 用法（在本工程根目录；只要 numpy 和 matplotlib）：
     python -m worldmodel.figures.unit_model overview OUT_DIR UNIT_DIR LOOP_EARLIER LOOP_HAZARD LOOP_WITHOUT LOOP_WITH PICK_DIR
     python -m worldmodel.figures.unit_model why      OUT_DIR UNIT_DIR
+    python -m worldmodel.figures.unit_model tries    OUT_DIR "NAME=UNIT_DIR" ["NAME=UNIT_DIR" ...]
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -14,7 +15,7 @@ overview  OUT_DIR/fig_unit_model（PNG + PDF；183 毫米宽，四格）：
        分五组，组里按把握从小到大排；颜色 = 标准答案（失败 / 没失败）。虚线 = 判据 1-1 前半句的界线（把握过它算“说会失败”），
        点线 = 判据 1-1 后半句和控制器用的界线。每组上面写这一组在判据里的数
     b  闭环的任务怎么结束的：到位、出事 / 被甩 / 仿真中断、步数用完（出了画面的另算一类）；横轴 = 控制器 × 任务，
-       每组两根柱：左 = 以前的打分，右（带黑边）= 一条界线
+       每组两根柱：左 = 以前的模型和打分（LOOP_EARLIER），右（带黑边）= 这一版模型加一条界线（LOOP_HAZARD）
     c  模型挑的动作各有几次（两个任务合起来）：原有的线形声阱、原有的搬运、新强弱的线形声阱、新参数的搬运、点形声阱、全关；
        两根柱 = 不带参数、带参数的一遍。上面写带参数的一遍里新参数的动作占几成（判据 3-2）
     d  挑出来算的分叉里“模型事先把第 1 步答错了”的占几成：按分数挑的、随机抽的各一根柱，柱里分两段：失败判反了的、
@@ -26,6 +27,14 @@ why  OUT_DIR/fig_failure_outlet（PNG + PDF；183 毫米宽，四格；判据 1-
     c  只用来检验的那一批运行的测试样本：把样本按模型说的把握分成十段，每段一个点，横 = 这一段把握的平均，纵 = 这一段里真失败的比例；
        斜线 = 说的和实际的一样（判据 1-2 比的是全部样本上这两个数的平均）
     d  训练样本里声阱对着这个团的设计步，按团的等效直径分五档：点形三对的、别的设计步的，各有几成失败；柱上写这一档有多少条样本
+tries  “改动清单（第五轮）：让模型在按下之前认出大团上的危险”（README 第 53 节）每做完一试重画的两张图。每个 NAME=UNIT_DIR 是一版模型：
+    NAME 是图里写的名字（写清楚这一版是怎么训的，不用代号），UNIT_DIR 同上。
+    OUT_DIR/fig_failure_outlet_tries（183 毫米宽）：每一版一行，两格，画法同 why 的 a、b —— 左 = 没见过的 4 个大团起点上每个分叉的第 1 步
+        （判据 1-1），右 = 训练里用过的大团起点上“记住了没有”看的那些步（CRITERIA.npz 的 remembered_ 各项；这一版的 CRITERIA.npz 里没有时
+        改读 LARGE_CLUSTER_DANGER.json，第 52 节那一版就是这样）。圆点 = 130 微米一档的起点，三角 = 160 微米一档的。
+    OUT_DIR/fig_remembered_by_epoch（183 毫米宽，两格）：“记住了没有”两行随遍数怎么变（CRITERIA.json 的 remembered_by_epoch，把握 = 三个种子的
+        平均；第 0 遍 = 接着训之前）。a 点形三对的步里把握过半的占几成，b 真没事的线形和搬运的步里把握超过 0.2 的占几成；
+        每一版一种颜色，实线 = 130 微米一档，虚线 = 160 微米一档。没有这一项的版本（从头训的）不画。
 """
 
 import json
@@ -39,6 +48,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 
 from . import style
 
@@ -50,6 +60,7 @@ KINDS = dict(shape="reach a shape", move="move")
 WITHOUT, WITH = "#9A9A9A", "#E69F00"
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
+VERSION_COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")   # tries：每一版模型一种颜色（Okabe–Ito）
 
 
 def families(c):
@@ -60,20 +71,22 @@ def families(c):
             ("Point trap,\ntwo pairs", [4]), ("Point trap,\nthree pairs", c["point_three_pairs"]))
 
 
-def danger_panel(ax, c, candidate, confidence, failed, title, triangle=None):
-    """每个分叉第 1 步的把握对标准答案。c：configs/unit.json 的 criteria；candidate、failed：每个分叉的候选号、标准答案；
-    confidence：种子 × 分叉；triangle：哪些分叉画成三角（不给 = 都画圆点）。"""
+def danger_panel(ax, c, candidate, confidence, failed, title, triangle=None, which_step="the first step"):
+    """每一步的把握对标准答案。c：configs/unit.json 的 criteria；candidate、failed：每一步的候选号、标准答案；
+    confidence：种子 × 步；triangle：哪些步画成三角（不给 = 都画圆点）；which_step：纵轴上写的是哪一步。一步也没有的组不画。
+    一组超过 40 步时点挨得比点还密，点画小、不描白边（描了白边后一个点会把前一个点盖成白的）。"""
     mean, low, high = confidence.mean(0), confidence.min(0), confidence.max(0)
-    groups = families(c)
+    groups = [(name, numbers) for name, numbers in families(c) if np.isin(candidate, numbers).any()]
     for k, (_, numbers) in enumerate(groups):
         mine = np.flatnonzero(np.isin(candidate, numbers))
         mine = mine[np.argsort(mean[mine], kind="stable")]
         at = k + np.linspace(-0.32, 0.32, len(mine))
         colours = np.where(failed[mine], FAILED, FINE)
+        size, edge = (4, 0.0) if len(mine) > 40 else (9, 0.3)
         ax.vlines(at, low[mine], high[mine], colors=colours, lw=0.5, alpha=0.6, zorder=2)
         for marker, some in (("o", np.ones(len(mine), bool) if triangle is None else ~triangle[mine]), ("^", None if triangle is None else triangle[mine])):
             if some is not None and some.any():
-                ax.scatter(at[some], mean[mine][some], s=9, c=colours[some], marker=marker, edgecolors="white", linewidths=0.3, zorder=3)
+                ax.scatter(at[some], mean[mine][some], s=size, c=colours[some], marker=marker, edgecolors="white", linewidths=edge, zorder=3)
         if numbers == c["point_three_pairs"]:
             words = f"{int((mean[mine] > c['says_failure_above']).sum())} of {len(mine)}\nabove {c['says_failure_above']:g}"
         elif set(numbers) <= set(c["safe_families"]):
@@ -89,7 +102,7 @@ def danger_panel(ax, c, candidate, confidence, failed, title, triangle=None):
     ax.set_xlim(-0.55, len(groups) - 0.45)
     ax.set_ylim(-0.05, 1.62)
     ax.set_yticks([0, 0.2, 0.5, 1.0])
-    ax.set_ylabel("Failure confidence in the first step\n(mean and range of three models)")
+    ax.set_ylabel(f"Failure confidence in {which_step}\n(mean and range of three models)")
     ax.set_title(title, fontsize=6.5)
     ax.legend(handles=[Line2D([], [], ls="", marker="o", ms=3.4, mfc=FAILED, mec="white", mew=0.3, label="Truly failed"),
                        Line2D([], [], ls="", marker="o", ms=3.4, mfc=FINE, mec="white", mew=0.3, label="Truly fine"),
@@ -116,6 +129,21 @@ def seen_panel(ax, unit_dir):
     danger_panel(ax, c, np.array([one["candidate"] for one in shown]), np.array([one["by_seed"] for one in shown]).T, np.array([one["failed"] for one in shown]),
                  f"{len(shown)} forks on the {len(np.unique(start))} large clusters used in training\n(circle: 130 µm tier; triangle: 160 µm tier)",
                  triangle=start >= 160000)
+
+
+def remembered_panel(ax, unit_dir):
+    """训练里用过的大团起点上“记住了没有”看的那些步（model/unit.py criteria 存的 remembered_ 各项）；三角 = 160 微米一档的起点。
+    这一版的 CRITERIA.npz 里没有这几项时画 seen_panel（第 52 节那一版）。"""
+    made = dict(np.load(Path(unit_dir) / "CRITERIA.npz"))
+    if "remembered_confidence" not in made:
+        seen_panel(ax, unit_dir)
+        return
+    c = json.loads((Path(unit_dir) / "CRITERIA.json").read_text())["criteria"]
+    second = int((made["remembered_step"] == 1).sum())
+    words = f"{int((made['remembered_step'] == 0).sum())} first steps" + (f" and {second} second steps" if second else "")
+    danger_panel(ax, c, made["remembered_action"], made["remembered_confidence"], made["remembered_failed"],
+                 f"{words} of forks on {len(np.unique(made['remembered_fork'] % 8_000_000))} large clusters\nused in training (circle: 130 µm tier; triangle: 160 µm tier)",
+                 triangle=made["remembered_tiers"][made["remembered_tier"]] == "160 um", which_step="the step" if second else "the first step")
 
 
 def reliability_panel(ax, unit_dir, bins=10):
@@ -187,7 +215,7 @@ def ends_panel(ax, loop_earlier, loop_hazard):
     ax.set_ylabel(f"Closed-loop tasks (of {len(seeds)} starts)")
     ax.set_ylim(0, len(seeds) * 1.75)
     ax.set_yticks(range(len(seeds) + 1))
-    ax.set_title("Closed loop with every trap allowed\n(left bar: earlier scoring; outlined right bar: hazard line)", fontsize=6.5)
+    ax.set_title("Closed loop with every trap allowed\n(left: earlier model and scoring; outlined right: this model, hazard line)", fontsize=6.5)
     ax.legend(handles=[Patch(facecolor=colour, edgecolor="none", label=label) for j, (label, colour) in enumerate(ENDS) if j in used],
               loc="upper left", ncol=1, **LEGEND)
 
@@ -236,7 +264,7 @@ def wrong_panel(ax, pick_dir):
         ax.text(k, bottom + 1.5, f"{sum(parts)} of {len(mine)}", ha="center", va="bottom", fontsize=6)
         top = max(top, bottom)
     gap = record["wrong"]["wrong.by_score_minus_random"]
-    ax.set_title(f"First step answered wrong before the simulation\nchosen − random: {100 * gap['value']:+.0f} points (95 % range {100 * gap['low']:+.0f} to {100 * gap['high']:+.0f})",
+    ax.set_title(f"First step answered wrong before the simulation\nchosen − random: {100 * gap['value']:+.0f} points (95 % range {100 * gap['low']:+.0f} to {100 * gap['high']:+.0f})".replace("-", "−"),
                  fontsize=6.5)
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels([name for _, name in groups])
@@ -275,5 +303,45 @@ def why(out_dir, unit_dir):
     style.save(fig, out_dir, "fig_failure_outlet")
 
 
+def tries(out_dir, *versions):
+    style.use_arial()
+    named = [one.split("=", 1) for one in versions]
+    fig, axes = plt.subplots(len(named), 2, figsize=(style.PAGE_WIDTH_IN, 2.75 * len(named)), squeeze=False)
+    fig.subplots_adjust(left=0.085, right=0.985, top=1 - 0.2 / len(named), bottom=0.13 / len(named), wspace=0.25, hspace=0.62)
+    for row, (name, unit_dir) in zip(axes, named):
+        unseen_panel(row[0], unit_dir)
+        remembered_panel(row[1], unit_dir)
+        row[0].text(-0.1, 1.2, name, transform=row[0].transAxes, ha="left", va="bottom", fontsize=7, fontweight="bold")
+    for ax, mark in zip(axes.ravel(), "abcdefghijkl"):
+        style.letter(ax, mark, dx=-0.1, dy=1.04)
+    style.save(fig, out_dir, "fig_failure_outlet_tries")
+
+    logged = [(k, name, json.loads((Path(unit_dir) / "CRITERIA.json").read_text()).get("remembered_by_epoch")) for k, (name, unit_dir) in enumerate(named)]
+    logged = [one for one in logged if one[2]]                    # 只有接着训的版本记了每一遍的把握
+    if not logged:
+        return
+    below = 0.26 * len(logged)                                     # 图例放在两格的下面，每一版两行
+    height = 2.3 + below
+    fig, axes = plt.subplots(1, 2, figsize=(style.PAGE_WIDTH_IN, height))
+    fig.subplots_adjust(left=0.075, right=0.985, top=1 - 0.37 / height, bottom=(0.5 + below) / height, wspace=0.22)
+    panels = (("point_three_pairs", "says_failure", "steps", "Three-pair point-trap steps on large clusters used in training:\nfailure confidence above 0.5 (%)"),
+              ("line_and_transport", "confidence_above", "truly_fine", "Truly fine line-trap and transport steps on the same clusters:\nfailure confidence above 0.2 (%)"))
+    for k, name, along in logged:
+        for ax, (group, count, total, _) in zip(axes, panels):
+            for tier, dashes in (("130 um", "-"), ("160 um", (0, (4, 2)))):
+                if along[0][tier][group][total]:
+                    ax.plot([one["epoch"] for one in along], [100 * one[tier][group][count] / one[tier][group][total] for one in along], color=VERSION_COLOURS[k],
+                            ls=dashes, lw=1.0, marker="o", ms=2.6, label=f"{name}, {tier.replace(' um', ' µm')} tier, {along[0][tier][group][total]} steps")
+    for ax, (_, _, _, title), mark in zip(axes, panels, "ab"):
+        ax.set_xlabel("Epochs of continued training (0 = before)")
+        ax.set_ylabel("Share of the steps (%)")
+        ax.set_ylim(-4, 104)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.set_title(title, fontsize=6.5)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.42 / (height - 0.87 - below)), fontsize=5.5, frameon=False, handlelength=3.2)
+        style.letter(ax, mark, dx=-0.1, dy=1.04)
+    style.save(fig, out_dir, "fig_remembered_by_epoch")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries)[sys.argv[1]](*sys.argv[2:])

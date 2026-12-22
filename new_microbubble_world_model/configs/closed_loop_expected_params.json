@@ -1,11 +1,11 @@
 {
- "purpose": "带参数的动作的闭环（“改动清单（第四轮）”改动 3，README 第 52 节）：和 configs/closed_loop_expected.json 逐项相同，只多一张参数表 parameters，压、搬两族各从 8、4 个候选加到 24 个，一共 55 个候选（压 24 + 搬 24 + 点形 6 + 全关 1）。两份配置在同一批模型、同样的 16 条任务上各跑一遍，成对比较（closed_loop 的 versus）。",
+ "purpose": "带参数的动作的闭环（“改动清单（第四轮）”改动 3，README 第 52 节；实际是第 53 节那一轮跑的）：和 configs/closed_loop_expected.json 逐项相同，只多一张参数表 parameters，压、搬两族各从 8、4 个候选加到 24 个，一共 55 个候选（压 24 + 搬 24 + 点形 6 + 全关 1）。两份配置在同一批模型、同样的 16 条任务上各跑一遍，成对比较（closed_loop 的 versus）。",
  "model_dirs": [
-  "models/20261220_unit/seed0/combined",
-  "models/20261220_unit/seed1/combined",
-  "models/20261220_unit/seed2/combined"
+  "models/20261221_unit_continued/seed0/combined",
+  "models/20261221_unit_continued/seed1/combined",
+  "models/20261221_unit_continued/seed2/combined"
  ],
- "model_dirs_use": "改动 1 整体重训的三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）。三份各自回答，不先平均。",
+ "model_dirs_use": "三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）：README 第 53 节最后采纳的那一版 —— “改动清单（第五轮）：让模型在按下之前认出大团上的危险”台阶二过了闸（models/20261221_unit_two_step，判据 2-1、2-2 的那一遍闭环用的是它，配置原样记在 data/20261221_closed_loop_expected/CLOSED_LOOP.json），再加模型自己挑的 64 个分叉接着训、四条判据仍然全过的这一版。四条判据全过，所以候选全部放开。三份各自回答，不先平均。",
  "tiers_um": [
   130.0
  ],
