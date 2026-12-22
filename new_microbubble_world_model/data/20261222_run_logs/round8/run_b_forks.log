@@ -1,0 +1,152 @@
+REPLAY_START 2026-12-22T17:18:39Z
+{
+ "config_json": "data/20261222_closed_loop_two_stage/config.json",
+ "loop_dir": "data/20261222_closed_loop_two_stage",
+ "decisions": 31,
+ "same": 31,
+ "all_same": true,
+ "different": [],
+ "by_task": {
+  "shape_130055_model": {
+   "decisions": 3,
+   "same": 3,
+   "waypoints": [
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0
+   ]
+  },
+  "move_130055_model": {
+   "decisions": 4,
+   "same": 4,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130063_model": {
+   "decisions": 5,
+   "same": 5,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "move_130063_model": {
+   "decisions": 3,
+   "same": 3,
+   "waypoints": [
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130071_model": {
+   "decisions": 1,
+   "same": 1,
+   "waypoints": [
+    0
+   ],
+   "pointers": [
+    0
+   ]
+  },
+  "move_130071_model": {
+   "decisions": 6,
+   "same": 6,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130079_model": {
+   "decisions": 2,
+   "same": 2,
+   "waypoints": [
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0
+   ]
+  },
+  "move_130079_model": {
+   "decisions": 7,
+   "same": 7,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}
+REPLAY exit 0 2026-12-22T17:18:39Z
+CLOSED_LOOP_START depth=2 ahead_min_um=fixed data/20261222_closed_loop_running 2026-12-22T17:18:39Z
+16 tasks
+BATCH exit 0 finished 16 2026-12-22T17:24:42Z
+COLLECT exit 0 2026-12-22T17:24:43Z
+CLOSED_LOOP_DONE data/20261222_closed_loop_running 2026-12-22T17:24:43Z
+LEAD_FORKS_START 2026-12-22T17:24:43Z
+{"states": 4, "start_set": "large_130", "seeds": [130023, 130031, 130039, 130047], "protocols": ["across +, lead 10", "along +, lead 10", "across -, lead 10", "along -, lead 10", "across +, lead 20", "along +, lead 20", "across -, lead 20", "along -, lead 20", "across +, lead 30", "along +, lead 30", "across -, lead 30", "along -, lead 30"], "forks": 48, "pairs_for_the_trough_across_the_channel": [3, 4], "pairs_for_the_trough_along_the_channel": [0, 7]}
+{"states": 8, "start_set": "train_130", "seeds": [130087, 130095, 130103, 130111, 130119, 130127, 130135, 130143], "protocols": ["across +, lead 10", "along +, lead 10", "across -, lead 10", "along -, lead 10", "across +, lead 20", "along +, lead 20", "across -, lead 20", "along -, lead 20", "across +, lead 30", "along +, lead 30", "across -, lead 30", "along -, lead 30"], "forks": 96, "pairs_for_the_trough_across_the_channel": [3, 4], "pairs_for_the_trough_along_the_channel": [0, 7]}
+FORKS data/20261222_lead_forks/FORKS_large_130.json finished 48 errors 0 2026-12-22T17:36:24Z
+FORKS data/20261222_lead_forks/FORKS_train_130.json finished 144 errors 0 2026-12-22T17:59:25Z
+DATASET exit 0 2026-12-22T17:59:26Z
+CAPABILITY exit 0 2026-12-22T17:59:30Z
+LEAD_FORKS_DONE 2026-12-22T17:59:30Z
+ALL_DONE 2026-12-22T17:59:30Z

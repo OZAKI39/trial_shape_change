@@ -7,7 +7,7 @@
     python -m worldmodel.planner.closed_loop tasks    CONFIG_JSON STATES_JSON OUT_DIR       列任务（仿真器的环境或带 PyTorch 的环境都行）
     python -m worldmodel.planner.closed_loop batch    SITE_JSON CONFIG_JSON OUT_DIR WORKERS  把没做完的任务做完，同时做 WORKERS 条
     python -m worldmodel.planner.closed_loop run      SITE_JSON CONFIG_JSON TASK_DIR         做一条任务（batch 调它）
-    python -m worldmodel.planner.closed_loop simulate SITE_JSON TASK_DIR                     仿真器的环境：走一步，出下一步的候选
+    python -m worldmodel.planner.closed_loop simulate SITE_JSON TASK_DIR [CONFIG_JSON]       仿真器的环境：走一步，出下一步的候选
     python -m worldmodel.planner.closed_loop ahead    SITE_JSON TASK_DIR                     仿真器的环境：算第二个动作的旋钮（多看一个动作时）
     python -m worldmodel.planner.closed_loop knobs    SITE_JSON TASK_DIR                     仿真器的环境：规划器搜索时给它算旋钮（control 启动它）
     python -m worldmodel.planner.closed_loop control  CONFIG_JSON TASK_DIR [SITE_JSON]       带 PyTorch 的环境：看结果，挑下一步
@@ -142,8 +142,9 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
             从 0 数；along_um、across_um、ratio_ln，没有的是 null）、plan（它属于第几份规划，从 0 数）、replanned（这份规划是不是这一次
             决策排的）、replan_reason（排的原因的一列，没排是 null）；RESULT.json 另记 plans（这条任务一共排了几份规划）。
     plan.global = two_stage   第一版规划器。搬运任务两个路标：先到位置（目标的位置，不管形状；位置进到 tasks.move.tolerance_um 算到了）、
-            再修形状（任务的目标）。当前路标 = 每次决策时从头数第一个还没到的，不记“到过”：修形状时位置又偏出去了，下一次决策回到
-            第一个路标。变形状任务只有一个路标（任务的目标），和不规划一样。规划只在任务开始时排一份，不重新规划。
+            再修形状（任务的目标）。修形状时位置又偏出去了，下一次决策回到第一个路标。变形状任务只有一个路标（任务的目标），和不规划
+            一样。规划只在任务开始时排一份，不重新规划。2026-12-22 第八轮起这两个路标不再写死在程序里：它们是默认的路标表，当前路标
+            照走表的规则定（见本文件末尾“规划只出状态”），每个决策点的当前路标和原来的写法相同。
     plan.global = search      第二版规划器：用模型做图搜索（searched）。从团此刻的状态出发，把 18 个候选各接一次得到新的状态：模型从
             自己的回答出发接着推，三份各推各的（rolled_on，和搬运第二步的连推相同）；候选的旋钮按那个状态预测的团心（三份的平均）和模型
             答的朝向重算（仿真器那一侧的 knobs；朝向 = 三份模型答的那两个方向数各自平均以后读出的角度，团越圆这两个数越接近 0，所以
@@ -179,6 +180,48 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
     和不规划的那一遍是不是完全相同；每次决策用了多少秒；第二版每条任务排了几份规划、每份的原因、展开了几个状态、几秒、规划的步数，
     和这条任务实际用的步数；路标准不准 —— 按“规划里的第 k 个路标”分组，路标和那次动作做完以后实际到达的状态差多少（位置、形状各取
     中位数），和那次决策挑的是不是规划里的那个动作；每次决策各自的数也存着（position_error_um、shape_error_ln、task_kind 三列）。
+
+规划只出状态，连推放进控制（2026-12-22，“改动清单（第八轮）：规划只出状态，连推放进控制”；README 第 56 节）。两层的分工：规划层只回答
+“团要到哪、变成什么样”，交出一张路标表，不排动作、不连推模型；控制层回答“现在按哪个声阱”，对着当前路标挑，模型的连推都在这一层。
+第二版规划器（plan.global = search）不再往下做，程序和第 55 节的记录留着。
+    路标表    按次序的一列路标，最后一个总是任务的目标（任务算不算到位的规则不变）。每个路标写三样：管哪几个量和它们的目标值（位置
+              along_um、across_um，形状 ratio_ln，可以只管一样）；容差（tolerance_um、tolerance_ln；不写 = 任务的容差：位置是
+              tasks.move.tolerance_um，形状是这种任务的形状容差）；保持不保持（hold）。配置的 plan.waypoints 可以按任务的种类直接写一张表
+              （{"move": […], "shape": […]}，只写任务目标以前的各个路标；数写 "goal" = 任务目标的那个数），哪一种任务没写就用默认的表
+              （WAYPOINTS）：搬运任务先到位置（只管位置，保持），再是任务的目标；变形状任务只有任务的目标。plan.global = two_stage
+              就是照表走。
+    走表      每次决策：指针从第一个路标起；指针指的路标到了（它管的量都在容差里）就往下挪到第一个还没到的，没有就指最后一个；指针只
+              往下，不往回。当前路标 = 指针前面带保持、此刻不满足的头一个路标；没有这样的就是指针指的那个。不带保持的路标过了就不再看。
+              HISTORY.json 的每一项另记 pointer（这次决策以后的指针，从 0 数；下一次决策从它接着走）。
+    plan.score  看两个动作（plan.depth = 2）时怎么算分。end（不写也是它）= 只看终点，第六轮的算法，结果和以前逐位相同。running = 每个
+              动作之后都算分：D0 = 此刻离当前路标的距离²，D1(a) = 做完 a 以后的，D2(a, b) = 再做完 b 以后的；V(a) 同第六轮（D1(a) 和留下的
+              各串的 D2 里最小的）；a 的分 = D1(a) + V(a)，“全关”的分 = D0 +（D0 和各个参加的 a 的 D1 里最小的）；取分最小的 a，它的分
+              不比“全关”的小就全关；只执行 a，下一步照相机看到的重新挑。留下的串：a 的 p、这一串的 p 都不超过 hazard_max（同第六轮），
+              并且 a 和 b 的步数加起来不超过任务剩下的步数（装不下的 b 不参加；只有 running 查这一条）。一串之内路标不换。HISTORY.json
+              的每一项另记 score（每个候选的分；不参加的是 null）、score_of_staying（“全关”的分），ahead 里另记每一串两个动作以后的
+              预测位置 place_um 和 ln(长 ÷ 宽) ratio_ln（留下的各个 a × 每个 b；答得出团的几份模型的平均）。
+    transport.ahead_min_um   搬运的提前量按剩余距离自动调（写了这一项才起作用；只有 model 这种控制器在不规划或者照路标表走时用，手工
+              规则和第二版规划器仍是 transport.ahead_um）。每次出候选时四个搬运候选各算各的（leads_to）：d =（当前路标的位置 − 相机看到
+              的团心）在这个候选的搬运方向上的分量；d 大于 0 时提前量 = d，限制在 ahead_min_um 到 ahead_um 之间；d 不大于 0、或者当前
+              路标不管位置时提前量 = ahead_um。候选仍是那 18 个，编号不变。出候选的是 simulate，所以这时它要读闭环的配置（run 把
+              CONFIG_JSON 交给它），照同一条走表的规则定当前路标；OFFER.json 和 HISTORY.json 的每一项另记 ahead_um（四个搬运候选这一步
+              各自的提前量）。看两个动作时第二个动作的提前量按 a 做完以后预测的团心算：control 把它们写进 steps/ahead_XX.json 的
+              ahead_um（留下的各个 a × 四个搬运候选），ahead 照着算旋钮；HISTORY.json 的 ahead 里也记着。
+改动 1 的核对（replay；不算仿真）：
+    python -m worldmodel.planner.closed_loop replay CONFIG_JSON LOOP_DIR OUT_JSON
+    LOOP_DIR = 第 55 节第一版规划器的那一遍。把 model 的每条任务每个决策点的状态依次交给走表的规则（表照 CONFIG_JSON 定），当前路标
+    （排第几个、位置、形状）和记录的 waypoint 都相同才算过；有不同时退出码是 1。
+几遍闭环和基线比（compared；判据 8-1、8-2、8-3）：
+    python -m worldmodel.planner.closed_loop compared CONFIG_JSON BASE_DIR OUT_JSON NAME=DIR [NAME=DIR ...]
+    BASE_DIR = 基线（看一个动作、提前量固定）；后面各遍按“简单的在前”的次序写（都 collect 过）；界线在 CONFIG_JSON 的 criteria。每一遍
+    单独判，只看 model 的任务：
+    8-1  因为出事、被甩或仿真提前结束而结束的不多于 usable_ended_badly_max 条；
+    8-2  基线里到位的任务仍然都到位；
+    8-3  到位的不少于 usable_reached_min 条。
+    三条全过算“可用”。default = 照清单定的默认：没有一遍可用就是基线（base）；有可用的取到位条数最多的，一样多取写在前面的。另报
+    （不作判据）：每条任务怎么结束、几步、离目标位置多远、形状差多少、每一步挑了什么；long_move_tasks 点的搬运任务位置第一次进到容差
+    里是走了几步以后、之后又走了几步；每种动作挑了几次；每次搬运用的提前量；每次决策用了多少秒；看两个动作的各遍里模型说的“两个
+    动作以后”和实际比（只算挑中的那一串、并且下一次决策真的做了 b 的），和同一遍里一个动作的预测并排。
 """
 
 import copy
@@ -199,6 +242,7 @@ SILENT = ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa")   #
 CARRIED = ("before_inside", "before_mask", "before_move", "before_has_move", "last_tone", "last_knobs", "has_history", "wall",
            "held_steps")                                          # 模型接着往下推要带着的几项输入（下一步的旋钮以外的全部）
 KNOBS_DONE = "KNOBS_DONE"                                         # knobs 算完一批以后往标准输出写的那一行
+WAYPOINTS = dict(move=[dict(along_um="goal", across_um="goal", hold=True)], shape=[])   # 默认的路标表里任务目标以前的各个路标（见本文件末尾）
 
 
 def tasks(config_json, states_json, out_dir):
@@ -246,8 +290,9 @@ def choices_of(task_dir):
     return chosen, sum(1 + len(one.get("follow") or []) for one in chosen)
 
 
-def simulate(site_json, task_dir):
-    """仿真器的环境：有新的选择就照它走一步（见本文件开头），然后写 SAMPLES.npz 和下一步的候选 OFFER.npz、OFFER.json。"""
+def simulate(site_json, task_dir, config_json=None):
+    """仿真器的环境：有新的选择就照它走一步（见本文件开头），然后写 SAMPLES.npz 和下一步的候选 OFFER.npz、OFFER.json。
+    config_json：闭环的配置；只有搬运的提前量自动调时（任务的 transport 里有 ahead_min_um，见本文件末尾“规划只出状态”）才读它。"""
     from ..datagen import chip, designed, generate
     from . import fork_states, pairs
 
@@ -306,7 +351,15 @@ def simulate(site_json, task_dir):
         axes = pairs.pair_axes(discs)[1]
         zero_pair = zero_pair_at(axes, rows["after"][last[0], 0, 5])
         turn = transports_done(task, choices)[1]
-        numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn)
+        ahead_um = None                                           # 搬运的四个候选各自的提前量；None = 都是 transport.ahead_um
+        if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") == "model":   # 提前量自动调（见本文件末尾）
+            loop = json.loads(Path(config_json).read_text())
+            if loop.get("plan", {}).get("global", "none") != "search":
+                seen = rows["after"][last[0] if choices else largest_now(rows, step), 0].astype(float)   # 控制器这一次决策看到的团（同 control；双精度，和它算的一致）
+                history = json.loads((task_dir / "HISTORY.json").read_text()) if choices else []
+                ahead_um = leads_to(task["transport"], waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0], seen[:2])
+                offer["ahead_um"] = ahead_um
+        numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um)
         offers, follow = [steps[0] for steps in each], [steps[1:] for steps in each]
         made = knobs_at(saved["plan"], step, task["tone_Hz"], each, centre_m, discs, stem, cfg, unit_sounds(discs, stem, cfg, site))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
@@ -376,8 +429,9 @@ def zero_pair_at(axes, angle_deg):
 def knob_maker(site_json, task_dir):
     """仿真器的环境：备好“给这条任务此刻的候选换一个团心重算旋钮”要用的东西（芯片、单位声音、存档里的动作表）。返回
     (task, offer, choices, axes, at)：TASK.json、OFFER.json、已经写下的各个选择、各对喇叭连线的方向，和函数
-    at(move_um, zero_pair, turn) = 全部候选按“团此刻的中心 + move_um（沿、横，微米）”算的旋钮（knobs_at 的各项）；zero_pair：0° 的那一对
-    喇叭；turn：到那时为止做过几次搬运的动作。ahead 和 knobs 用。"""
+    at(move_um, zero_pair, turn, ahead_um) = 全部候选按“团此刻的中心 + move_um（沿、横，微米）”算的旋钮（knobs_at 的各项）；zero_pair：
+    0° 的那一对喇叭；turn：到那时为止做过几次搬运的动作；ahead_um：搬运的四个候选各自的提前量，不给 = 都是 transport.ahead_um。
+    ahead 和 knobs 用。"""
     from ..datagen import chip, generate
     from . import fork_states, pairs
 
@@ -391,9 +445,9 @@ def knob_maker(site_json, task_dir):
     with open((task_dir / "run" if choices else Path(task["run_folder"])) / generate.CHECKPOINT, "rb") as handle:
         plan = pickle.load(handle)["plan"]
 
-    def at(move_um, zero_pair, turn):
+    def at(move_um, zero_pair, turn, ahead_um=None):
         centre_m = np.array(offer["centre_m"]) + 1e-6 * np.array([move_um[1], move_um[0], 0.0])   # 芯片上 x 横跨通道、y 沿竖通道
-        each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn)[1]
+        each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um)[1]
         return knobs_at(plan, offer["step"], task["tone_Hz"], each, centre_m, discs, stem, cfg, unit)
 
     return task, offer, choices, axes, at
@@ -401,13 +455,15 @@ def knob_maker(site_json, task_dir):
 
 def ahead(site_json, task_dir):
     """仿真器的环境：控制器多看一个动作时（见本文件末尾 plan.depth），按它给的团心算第二个动作的旋钮。读 steps/ahead_XX.json
-    （first：留下的各个第一个动作在这份候选里的位置；move_um：模型说的它做完以后团心的位移，沿、横），写 steps/ahead_XX.npz：
-    first，和 knobs_at 的各项前面多一维（第一个动作）——第二个动作的全部候选按“团此刻的中心 + 这个位移”算的旋钮。"""
+    （first：留下的各个第一个动作在这份候选里的位置；move_um：模型说的它做完以后团心的位移，沿、横；提前量自动调时另有 ahead_um：
+    每个第一个动作以后搬运的四个候选各自的提前量），写 steps/ahead_XX.npz：first，和 knobs_at 的各项前面多一维（第一个动作）——
+    第二个动作的全部候选按“团此刻的中心 + 这个位移”算的旋钮。"""
     task, offer, choices, _, at = knob_maker(site_json, task_dir)
     asked = Path(task_dir) / "steps" / f"ahead_{offer['step']:02d}.json"
     ask = json.loads(asked.read_text())
     moving, turn = transports_done(task, choices)
-    made = [at(move_um, offer["zero_pair"], turn + (offer["numbers"][first] in moving)) for first, move_um in zip(ask["first"], ask["move_um"])]
+    made = [at(move_um, offer["zero_pair"], turn + (offer["numbers"][first] in moving), ahead_um)
+            for first, move_um, ahead_um in zip(ask["first"], ask["move_um"], ask.get("ahead_um") or [None] * len(ask["first"]))]
     np.savez_compressed(asked.with_suffix(".npz"), first=np.array(ask["first"]), **{name: np.array([one[name] for one in made]) for name in made[0]})
 
 
@@ -631,14 +687,15 @@ def weighed(answers, goal, cost):
     return dict(failure=p.tolist(), failure_by_step=by_step.tolist(), distance=distance)
 
 
-def looked_ahead(cfg, rows, last, made, now, steps, first, later, goal, left_out):
+def looked_ahead(cfg, rows, last, made, now, steps, first, later, goal, left_out, room=None):
     """多看一个动作（见本文件末尾 plan.depth）：first 里的每个候选 a 后面接上每个候选 b，每份模型把这一串连着推完（rolled）。
     made：OFFER.npz（各个候选按团此刻的中心算的旋钮；a 用它）；steps（候选）：各个候选一共几步；first：留下的各个 a 在候选里的位置；
     later：steps/ahead_XX.npz（b 的旋钮，按 a 做完以后预测的团心算的，第一维是 first 里的第几个）；left_out（候选）：不参加的候选，
-    也不当第二个动作。返回 dict，第一维都是 first 里的各个 a：
+    也不当第二个动作；room：任务还剩几步，给了数时 a 和 b 的步数加起来超过它的串不留（plan.score = running 时给），不给 = 不查。
+    返回 dict，第一维都是 first 里的各个 a：
     distance   （a × b）每一串的 D（同 weighed：答得出团的几份模型各自的距离²的平均），没有一份答得出的是 None
     failure    （a × b）每一串的 p = 1 −（1 − 各步的把握）连乘
-    best       （a）留下的串（p 不超过 hazard_max、b 参加、有 D）里 D 最小的那个 b 在候选里的位置；一串也没留下是 None
+    best       （a）留下的串（p 不超过 hazard_max、b 参加、有 D、装得下）里 D 最小的那个 b 在候选里的位置；一串也没留下是 None
     ratio_ln、place_um   （a × b）两个动作以后的 ln(长 ÷ 宽)、位置：答得出团的几份模型的平均（没有一份答得出的是 None）"""
     steps = np.asarray(steps)
     count, plates = len(steps), made["strength"].shape[1]
@@ -660,7 +717,8 @@ def looked_ahead(cfg, rows, last, made, now, steps, first, later, goal, left_out
     distance, failure = square(scored["distance"]), square(scored["failure"])
     best = []
     for k in range(len(first)):
-        kept = [c for c in range(count) if not left_out[c] and failure[k][c] <= cfg["hazard_max"] and distance[k][c] is not None]
+        kept = [c for c in range(count) if not left_out[c] and failure[k][c] <= cfg["hazard_max"] and distance[k][c] is not None
+                and (room is None or steps[first[k]] + steps[c] <= room)]
         best.append(min(kept, key=lambda c: distance[k][c], default=None))
     mean = lambda values: square([values[answers["answered"][:, n], n].mean(0).tolist() if answers["answered"][:, n].any() else None for n in range(len(a))])
     return dict(distance=distance, failure=failure, best=best, ratio_ln=mean(answers["ratio_ln"]), place_um=mean(answers["place_um"]))
@@ -674,14 +732,55 @@ def reached_by(kind, kinds, goal, ratio_ln, place_um):
     return away <= kinds["tolerance_um"] and abs(ratio_ln - goal["ratio_ln"]) <= kinds["shape_tolerance_ln"]
 
 
-def two_stage(kinds, goal, place_um):
-    """第一版规划器（见本文件末尾“先全局规划”）此刻的当前路标：返回（路标, 它排第几个（从 0 数））。搬运任务：位置还没进到
-    kinds.tolerance_um 时是“先到位置”（只有位置），进了是任务的目标 goal；变形状任务只有任务的目标。"""
-    if "along_um" not in goal:
-        return goal, 0
-    if float(np.hypot(place_um[0] - goal["along_um"], place_um[1] - goal["across_um"])) > kinds["tolerance_um"]:
-        return dict(along_um=goal["along_um"], across_um=goal["across_um"]), 0
-    return goal, 1
+def waypoints_of(cfg, task):
+    """这条任务的路标表（见本文件末尾“规划只出状态”）：按次序的一列路标，最后一个总是任务的目标。每个路标是 dict：管位置时有 along_um、
+    across_um，管形状时有 ratio_ln；另有两个容差 tolerance_um、tolerance_ln 和 hold（保持）。任务目标以前的各个路标取配置的
+    plan.waypoints 里这种任务的那一列，没写就是默认的 WAYPOINTS；数写 "goal" = 任务目标的那个数，容差不写 = 任务的容差。"""
+    goal, kinds = task["goal"], cfg["tasks"][task["kind"]]
+    slack = dict(tolerance_um=cfg["tasks"]["move"]["tolerance_um"], tolerance_ln=kinds["tolerance_ln" if task["kind"] == "shape" else "shape_tolerance_ln"])
+    final = dict({name: "goal" for name in ("along_um", "across_um", "ratio_ln") if name in goal}, hold=False)
+    table = []
+    for one in [*cfg["plan"].get("waypoints", {}).get(task["kind"], WAYPOINTS[task["kind"]]), final]:
+        aimed = {name: goal[name] if one[name] == "goal" else one[name] for name in ("along_um", "across_um", "ratio_ln") if name in one}
+        table.append(dict(aimed, **{name: one.get(name, slack[name]) for name in slack}, hold=one["hold"]))
+    return table
+
+
+def at_waypoint(one, ratio_ln, place_um):
+    """一个状态算不算到了路标 one：它管的量都在容差里。"""
+    near = "along_um" not in one or float(np.hypot(place_um[0] - one["along_um"], place_um[1] - one["across_um"])) <= one["tolerance_um"]
+    return bool(near and ("ratio_ln" not in one or abs(ratio_ln - one["ratio_ln"]) <= one["tolerance_ln"]))
+
+
+def walked_to(table, pointer, ratio_ln, place_um):
+    """走表（见本文件末尾“规划只出状态”）：团此刻的状态下，返回（指针, 当前路标在表里排第几个），都从 0 数。pointer：上一次决策定下的
+    指针（任务开始时是 0）。指针指的路标到了就往下挪到第一个还没到的，没有就指最后一个，只往下不往回；当前路标 = 指针前面带保持、
+    此刻不满足的头一个路标，没有这样的就是指针指的那个。"""
+    while pointer < len(table) - 1 and at_waypoint(table[pointer], ratio_ln, place_um):
+        pointer += 1
+    broken = [k for k in range(pointer) if table[k]["hold"] and not at_waypoint(table[k], ratio_ln, place_um)]
+    return pointer, broken[0] if broken else pointer
+
+
+def waypoint_at(cfg, task, history, ratio_ln, place_um):
+    """model 这种控制器此刻的当前路标（不规划，或者照路标表走：plan.global = two_stage）：返回（当前路标, 它在表里排第几个, 指针）。
+    不规划时当前路标就是任务的目标，后两样是 None。history：已经做过的各次决策（HISTORY.json 的各项，指针记在每一项的 pointer）。
+    control 挑动作、simulate 定搬运的提前量都用它。"""
+    if cfg.get("plan", {}).get("global", "none") == "none":
+        return task["goal"], None, None
+    table = waypoints_of(cfg, task)
+    pointer, which = walked_to(table, history[-1]["pointer"] if history else 0, ratio_ln, place_um)
+    return table[which], which, pointer
+
+
+def leads_to(transport, aim, place_um):
+    """搬运的四个候选各自的提前量（微米；见本文件末尾“规划只出状态”的 transport.ahead_min_um）。aim：当前路标；place_um：团心（沿、横）。
+    路标管位置时，d =（路标的位置 − 团心）在这个候选的搬运方向上的分量：d 大于 0，提前量 = d，限制在 transport.ahead_min_um 到
+    transport.ahead_um 之间；d 不大于 0、或者路标不管位置，提前量 = transport.ahead_um。"""
+    if "along_um" not in aim:
+        return [transport["ahead_um"]] * len(AIMS)
+    left = AIMS @ np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
+    return [float(np.clip(d, transport["ahead_min_um"], transport["ahead_um"])) if d > 0 else transport["ahead_um"] for d in left]
 
 
 def followed(task_dir, step, history, state, tolerance_um, tolerance_ln):
@@ -954,9 +1053,9 @@ def control(config_json, task_dir, site_json=None):
         left_out = [permitted is not None and number not in permitted for number in numbers]   # 不在 candidates.allowed 里的不参加
         unfit = [out or length > goal["steps"] - walked for out, length in zip(left_out, lengths)]   # 再加上任务剩下的步数装不下的：都不参加挑选
         aim, led = goal, {}                                       # 当前路标（没有全局规划时就是任务的目标）；HISTORY.json 里多记的几项
-        if mode == "two_stage":
-            aim, which = two_stage(kinds, goal, place)
-            led = dict(waypoint=which, plan=0, replanned=False, replan_reason=None)
+        if mode == "two_stage":                                   # 照路标表走（见本文件末尾“规划只出状态”）
+            aim, which, pointer = waypoint_at(cfg, task, history, state["ratio_ln"], place)
+            led = dict(waypoint=which, pointer=pointer, plan=0, replanned=False, replan_reason=None)
         elif mode == "search":
             spot = lambda one: {name: one[name] for name in ("along_um", "across_um", "ratio_ln")}
             route, which, why = followed(task_dir, step, history, state, cfg["tasks"]["move"]["tolerance_um"],
@@ -980,29 +1079,45 @@ def control(config_json, task_dir, site_json=None):
         stay = cost_of(state["ratio_ln"], place, aim, cfg["cost"])
         blocked = [p > cfg["hazard_max"] for p in scored["failure"]]
         open_ = [c for c in range(len(numbers)) if not blocked[c] and not unfit[c]]
-        worth, looked = scored["distance"], None                  # 每个候选按什么数比：只看一个动作时是它的 D
-        if cfg.get("plan", {}).get("depth", 1) > 1 and open_:     # 看两个动作（见本文件末尾）：比 V
+        score, rest, looked = scored["distance"], stay, None      # 每个候选、“全关”各按什么数比：只看一个动作时是各自的 D
+        if cfg.get("plan", {}).get("depth", 1) > 1 and open_:     # 看两个动作（见本文件末尾）
+            running = cfg["plan"].get("score", "end") == "running"
             asked = task_dir / "steps" / f"ahead_{step:02d}.json"
             if not asked.with_suffix(".npz").is_file():           # 先请仿真器那一侧按预测的团心算第二个动作的旋钮，run 算完再回到这里
                 move = [(answers["place_um"][answers["answered"][:, c], c].mean(0) - now[:2]).tolist() for c in open_]
-                asked.write_text(json.dumps(dict(step=step, first=open_, move_um=move), indent=1) + "\n")
+                ask = dict(step=step, first=open_, move_um=move)
+                if "ahead_um" in offer:                           # 提前量自动调：第二个动作的提前量按预测的团心算
+                    ask["ahead_um"] = [leads_to(task["transport"], aim, (place[0] + one[0], place[1] + one[1])) for one in move]
+                asked.write_text(json.dumps(ask, indent=1) + "\n")
                 return
-            looked = looked_ahead(cfg, rows, last, made, now, lengths, open_, dict(np.load(asked.with_suffix(".npz"))), aim, left_out)
+            looked = looked_ahead(cfg, rows, last, made, now, lengths, open_, dict(np.load(asked.with_suffix(".npz"))), aim, left_out,
+                                  goal["steps"] - walked if running else None)
             worth, then, chance = [None] * len(numbers), [None] * len(numbers), [None] * len(numbers)
             for k, c in enumerate(open_):
                 b = looked["best"][k]
                 further = b is not None and looked["distance"][k][b] < scored["distance"][c]   # 接上 b 比做完 a 就停更近
                 worth[c], then[c] = (looked["distance"][k][b], numbers[b]) if further else (scored["distance"][c], None)
                 chance[c] = looked["failure"][k][b] if further else scored["failure"][c]
-        best = min(open_, key=lambda c: worth[c], default=None)
-        pick = best if best is not None and worth[best] < stay else None
+            score = worth                                         # 只看终点：比 V
+            if running:                                           # 每个动作之后都算分：a 的分 = D1 + V，“全关”的分 = D0 +（D0 和各个 D1 里最小的）
+                score = [None if worth[c] is None else scored["distance"][c] + worth[c] for c in range(len(numbers))]
+                rest = stay + min([stay] + [scored["distance"][c] for c in open_])
+        best = min(open_, key=lambda c: score[c], default=None)
+        pick = best if best is not None and score[best] < rest else None
         entry.update(numbers=numbers, **scored, blocked=blocked, distance_of_staying=stay, models={name: value.tolist() for name, value in answers.items()},
                      **led)
         if permitted is not None:
             entry["not_allowed"] = left_out
+        if "ahead_um" in offer:
+            entry["ahead_um"] = offer["ahead_um"]
         if looked is not None:
             entry.update(distance_ahead=worth, follow_up=then, failure_ahead=chance,
                          ahead=dict(first=[numbers[c] for c in open_], distance=looked["distance"], failure=looked["failure"]))
+            if running:
+                entry.update(score=score, score_of_staying=rest)
+                entry["ahead"].update(place_um=looked["place_um"], ratio_ln=looked["ratio_ln"])
+            if "ahead_um" in offer:
+                entry["ahead"]["ahead_um"] = json.loads(asked.read_text())["ahead_um"]
         if pick is not None and answers["answered"][:, pick].any():
             mine = answers["answered"][:, pick]
             entry["said"] = dict(shape_ln=float(answers["ratio_ln"][mine, pick].mean() - state["ratio_ln"]),
@@ -1051,7 +1166,7 @@ def run(site_json, config_json, task_dir):
             offered = json.loads((task_dir / "OFFER.json").read_text())["step"] if (task_dir / "OFFER.json").is_file() else -1
             asked = task_dir / "steps" / f"ahead_{offered:02d}.json"
             if offered < task["fork_step"] + taken:               # 最新的选择还没走，或者还没有第一份候选
-                words = [python["simulator"], "-B", "-m", "worldmodel.planner.closed_loop", "simulate", site_json, str(task_dir)]
+                words = [python["simulator"], "-B", "-m", "worldmodel.planner.closed_loop", "simulate", site_json, str(task_dir), config_json]
             elif asked.is_file() and not asked.with_suffix(".npz").is_file():   # 控制器要第二个动作的旋钮（多看一个动作）
                 words = [python["simulator"], "-B", "-m", "worldmodel.planner.closed_loop", "ahead", site_json, str(task_dir)]
             else:
@@ -1215,6 +1330,28 @@ def away(one):
     return float(np.hypot(one["state"]["along_um"] - one["goal"]["along_um"], one["state"]["across_um"] - one["goal"]["across_um"]))
 
 
+def prediction_errors(table):
+    """一遍看两个动作的闭环里模型的预测准不准。table：{任务名: RESULT.json 的内容}，只看 model 的任务。返回 dict：two_actions = 下一次决策
+    真的挑了 follow_up 的那些决策上，said_ahead 和实际看到的两个动作以后的变化差多少；one_action = 同一遍里一个动作的预测（said 对 seen）。
+    各有 predictions（几次）、position_error_um_median、shape_error_ln_median（位置、形状各取中位数，一次也没有是 None）。"""
+    two, single = [], []
+    for one in table.values():
+        if one["controller"] != "model":
+            continue
+        states = [step["state"] for step in one["history"]] + [one["state"]]
+        for k, step in enumerate(one["history"]):
+            if "said" in step and "seen" in step:
+                single.append((float(np.hypot(*(np.array(step["said"]["move_um"]) - step["seen"]["move_um"]))), abs(step["said"]["shape_ln"] - step["seen"]["shape_ln"])))
+            wanted = step.get("said_ahead", {}).get("follow_up")
+            if wanted is not None and k + 1 < len(one["history"]) and one["history"][k + 1]["candidate"] == wanted and states[k + 2] is not None:
+                seen_move = np.array([states[k + 2]["along_um"] - states[k]["along_um"], states[k + 2]["across_um"] - states[k]["across_um"]])
+                seen_shape = states[k + 2]["ratio_ln"] - states[k]["ratio_ln"]
+                two.append((float(np.hypot(*(np.array(step["said_ahead"]["move_um"]) - seen_move))), abs(step["said_ahead"]["shape_ln"] - seen_shape)))
+    errors = lambda some: dict(predictions=len(some), position_error_um_median=float(np.median([p for p, _ in some])) if some else None,
+                               shape_error_ln_median=float(np.median([s for _, s in some])) if some else None)
+    return dict(two_actions=errors(two), one_action=errors(single))
+
+
 def deeper(config_json, deep_dir, shallow_dir, out_json):
     """看两个动作、看一个动作两遍闭环成对比较（判据 5-1、5-2 和几样只报告的数；见本文件末尾）：写 OUT_JSON。"""
     c = json.loads(Path(config_json).read_text())["criteria"]
@@ -1236,27 +1373,11 @@ def deeper(config_json, deep_dir, shallow_dir, out_json):
                        one_action_position_error_um=away(tables["one_action"][name])) for name in c["long_move_tasks"]]
     within = [one["position_error_um"] is not None and one["position_error_um"] <= c["long_move_position_um"] for one in long_moves]
 
-    # 两个动作的预测准不准：下一次决策真的挑了 follow_up 的那些决策；并排的是同一遍里一个动作的预测
-    two, single = [], []
-    for one in tables["two_actions"].values():
-        if one["controller"] != "model":
-            continue
-        states = [step["state"] for step in one["history"]] + [one["state"]]
-        for k, step in enumerate(one["history"]):
-            if "said" in step and "seen" in step:
-                single.append((float(np.hypot(*(np.array(step["said"]["move_um"]) - step["seen"]["move_um"]))), abs(step["said"]["shape_ln"] - step["seen"]["shape_ln"])))
-            wanted = step.get("said_ahead", {}).get("follow_up")
-            if wanted is not None and k + 1 < len(one["history"]) and one["history"][k + 1]["candidate"] == wanted and states[k + 2] is not None:
-                seen_move = np.array([states[k + 2]["along_um"] - states[k]["along_um"], states[k + 2]["across_um"] - states[k]["across_um"]])
-                seen_shape = states[k + 2]["ratio_ln"] - states[k]["ratio_ln"]
-                two.append((float(np.hypot(*(np.array(step["said_ahead"]["move_um"]) - seen_move))), abs(step["said_ahead"]["shape_ln"] - seen_shape)))
-    errors = lambda some: dict(predictions=len(some), position_error_um_median=float(np.median([p for p, _ in some])) if some else None,
-                               shape_error_ln_median=float(np.median([s for _, s in some])) if some else None)
     deep = both["two_actions"]["criteria"]
     record = dict(
         deep_dir=str(deep_dir), shallow_dir=str(shallow_dir), model_tasks=rows, reached=reached, events=events,
         ended_by_event_flung_or_simulation_end=badly, decision_seconds={depth: made.get("decision_seconds") for depth, made in both.items()},
-        prediction_errors=dict(two_actions=errors(two), one_action=errors(single)),
+        prediction_errors=prediction_errors(tables["two_actions"]),
         criteria={"5-1": dict(tasks=long_moves, allowed_um=c["long_move_position_um"], passed=bool(all(within))),
                   "5-2": dict(reached=reached, events=events, passed=bool(reached["two_actions"] >= reached["one_action"] and events["two_actions"] <= events["one_action"])),
                   "2-1": deep["model_not_failing"], "2-2": deep["model_moves"]})
@@ -1334,6 +1455,99 @@ def planners(config_json, none_dir, two_stage_dir, search_dir, out_json):
     print(json.dumps({name: value for name, value in brief.items() if name not in ("model_tasks", "search_plans")}, indent=1))
 
 
+def replay(config_json, loop_dir, out_json):
+    """改动 1 的核对（见本文件末尾“规划只出状态”）：不算仿真，把一遍闭环里 model 的每条任务每个决策点的状态依次交给走表的规则，看当前
+    路标和记录的是不是相同。写 OUT_JSON；有不同时退出码是 1。"""
+    cfg, loop_dir = json.loads(Path(config_json).read_text()), Path(loop_dir)
+    rows = []
+    for name in json.loads((loop_dir / "TASKS.json").read_text()):
+        task, made = (json.loads((loop_dir / "tasks" / name / file).read_text()) for file in ("TASK.json", "RESULT.json"))
+        if task["controller"] != "model":
+            continue
+        table, pointer = waypoints_of(cfg, task), 0
+        for step in made["history"]:
+            state = step["state"]
+            pointer, which = walked_to(table, pointer, state["ratio_ln"], (state["along_um"], state["across_um"]))
+            mine = dict(index=which, **{key: table[which].get(key) for key in ("along_um", "across_um", "ratio_ln")})
+            rows.append(dict(task=name, step=step["step"], pointer=pointer, replayed=mine, recorded=step["waypoint"], same=mine == step["waypoint"]))
+    by_task = {name: dict(decisions=sum(row["task"] == name for row in rows), same=sum(row["same"] for row in rows if row["task"] == name),
+                          waypoints=[row["replayed"]["index"] for row in rows if row["task"] == name],
+                          pointers=[row["pointer"] for row in rows if row["task"] == name]) for name in dict.fromkeys(row["task"] for row in rows)}
+    record = dict(config_json=str(config_json), loop_dir=str(loop_dir), decisions=len(rows), same=sum(row["same"] for row in rows),
+                  all_same=bool(all(row["same"] for row in rows)), different=[row for row in rows if not row["same"]], by_task=by_task)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+    if not record["all_same"]:
+        raise SystemExit("走表的规则定的当前路标和记录的不全相同，见 " + str(out_json))
+
+
+def compared(config_json, base_dir, out_json, *named):
+    """几遍闭环和基线比（判据 8-1、8-2、8-3，默认用哪一遍，和只报告的几样数；见本文件末尾“规划只出状态”）：写 OUT_JSON。
+    named：NAME=DIR 的一列，简单的在前。"""
+    cfg = json.loads(Path(config_json).read_text())
+    c, moving = cfg["criteria"], cfg["transport"]["numbers"]
+    folders = dict(base=Path(base_dir), **{word.split("=")[0]: Path(word.split("=")[1]) for word in named})
+    tables = {run: {name: json.loads((folder / "tasks" / name / "RESULT.json").read_text()) for name in json.loads((folder / "TASKS.json").read_text())}
+              for run, folder in folders.items()}
+    badly_ended = lambda one: one["ended"].startswith(("event", "simulation ended")) or one["ended"] == "flung"
+
+    def entered(one):
+        """搬运任务：位置第一次进到容差里是走了几步以后、之后又走了几步；没进过是 None。"""
+        states, walked = [step["state"] for step in one["history"]] + [one["state"]], 0
+        for k, state in enumerate(states):
+            if state is not None and np.hypot(state["along_um"] - one["goal"]["along_um"], state["across_um"] - one["goal"]["across_um"]) <= cfg["tasks"]["move"]["tolerance_um"]:
+                return dict(steps_before=walked, steps_after=one["steps"] - walked)
+            walked += one["history"][k]["steps"] if k < len(one["history"]) else 0
+        return None
+
+    rows = {run: [dict(name=one["name"], ended=one["ended"], success=one["success"], steps=one["steps"], cost=one["cost"], position_error_um=away(one),
+                       ratio_error_ln=None if one["state"] is None else one["state"]["ratio_ln"] - one["goal"]["ratio_ln"],
+                       split_cumulative=one.get("split_cumulative"), picked=[step["candidate"] for step in one["history"]],
+                       waypoints=[step["waypoint"]["index"] for step in one["history"] if "waypoint" in step],
+                       transport_ahead_um=[step["ahead_um"][moving.index(step["candidate"])] if "ahead_um" in step else cfg["transport"]["ahead_um"]
+                                           for step in one["history"] if step["candidate"] in moving],
+                       path_um=[[state["along_um"] - one["goal"]["along_um"], state["across_um"] - one["goal"]["across_um"]]
+                                for state in [step["state"] for step in one["history"]] + [one["state"]] if state is not None] if one["kind"] == "move" else None,
+                       position_first_within_tolerance=entered(one) if one["kind"] == "move" else None)
+                  for one in table.values() if one["controller"] == "model"] for run, table in tables.items()}
+    summary = {}
+    for run, some in rows.items():
+        picked = [number for one in some for number in one["picked"]]
+        summary[run] = dict(model_tasks=len(some), reached=[one["name"] for one in some if one["success"]], reached_count=sum(one["success"] for one in some),
+                            ended_by_event=[one["name"] for one in some if one["ended"].startswith("event")],
+                            ended_by_event_flung_or_simulation_end=[one["name"] for one in some if badly_ended(one)],
+                            steps_used_up=sum(one["ended"] == "steps used up" for one in some),
+                            picked={str(number): picked.count(number) for number in sorted(set(picked), key=str)},
+                            transports=sum(number in moving for number in picked))
+    judged = {}
+    for run in folders:
+        if run == "base":
+            continue
+        mine, kept = summary[run], [name for name in summary["base"]["reached"] if name not in summary[run]["reached"]]
+        made = {"8-1": dict(ended_by_event_flung_or_simulation_end=mine["ended_by_event_flung_or_simulation_end"], allowed=c["usable_ended_badly_max"],
+                            passed=bool(len(mine["ended_by_event_flung_or_simulation_end"]) <= c["usable_ended_badly_max"])),
+                "8-2": dict(reached_in_the_base_run=summary["base"]["reached"], no_longer_reached=kept, passed=not kept),
+                "8-3": dict(reached=mine["reached_count"], needed=c["usable_reached_min"], passed=bool(mine["reached_count"] >= c["usable_reached_min"]))}
+        made["usable"] = bool(all(one["passed"] for one in made.values()))
+        judged[run] = made
+    usable = [run for run in judged if judged[run]["usable"]]
+    default = max(usable, key=lambda run: summary[run]["reached_count"], default="base")   # 一样多：max 取写在前面的
+    spread = lambda some: dict(decisions=len(some), median=float(np.median(some)), largest=float(max(some))) if some else None
+    seconds = {run: spread([one for row in rows[run] for one in decision_seconds(folders[run] / "tasks" / row["name"])]) for run in folders}
+    same_hand = {run: bool(all(tables[run][name] == one for name, one in tables["base"].items() if one["controller"] == "hand")) for run in judged}
+    record = dict(base_dir=str(base_dir), runs={run: str(folder) for run, folder in folders.items()}, model_tasks=rows, summary=summary,
+                  hand_tasks_same_as_in_the_base_run=same_hand, criteria=judged, usable=usable, default=default,
+                  long_moves={run: {one["name"]: dict(position_error_um=one["position_error_um"], ratio_error_ln=one["ratio_error_ln"], steps=one["steps"],
+                                                      ended=one["ended"], **(one["position_first_within_tolerance"] or dict(steps_before=None, steps_after=None)))
+                                    for one in rows[run] if one["name"] in c["long_move_tasks"]} for run in folders},
+                  decision_seconds=seconds,
+                  prediction_errors={run: prediction_errors(tables[run]) for run in folders})
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps({name: value for name, value in record.items() if name != "model_tasks"}, indent=1))
+
+
 if __name__ == "__main__":
     dict(tasks=tasks, simulate=simulate, ahead=ahead, knobs=knobs, control=control, run=run, batch=batch, collect=collect, versus=versus,
-         deeper=deeper, planners=planners)[sys.argv[1]](*sys.argv[2:])
+         deeper=deeper, planners=planners, replay=replay, compared=compared)[sys.argv[1]](*sys.argv[2:])

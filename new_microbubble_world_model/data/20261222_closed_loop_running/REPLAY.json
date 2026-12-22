@@ -1,0 +1,136 @@
+{
+ "config_json": "data/20261222_closed_loop_two_stage/config.json",
+ "loop_dir": "data/20261222_closed_loop_two_stage",
+ "decisions": 31,
+ "same": 31,
+ "all_same": true,
+ "different": [],
+ "by_task": {
+  "shape_130055_model": {
+   "decisions": 3,
+   "same": 3,
+   "waypoints": [
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0
+   ]
+  },
+  "move_130055_model": {
+   "decisions": 4,
+   "same": 4,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130063_model": {
+   "decisions": 5,
+   "same": 5,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "move_130063_model": {
+   "decisions": 3,
+   "same": 3,
+   "waypoints": [
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130071_model": {
+   "decisions": 1,
+   "same": 1,
+   "waypoints": [
+    0
+   ],
+   "pointers": [
+    0
+   ]
+  },
+  "move_130071_model": {
+   "decisions": 6,
+   "same": 6,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "shape_130079_model": {
+   "decisions": 2,
+   "same": 2,
+   "waypoints": [
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0
+   ]
+  },
+  "move_130079_model": {
+   "decisions": 7,
+   "same": 7,
+   "waypoints": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pointers": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

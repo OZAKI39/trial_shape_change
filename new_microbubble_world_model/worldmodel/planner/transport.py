@@ -6,7 +6,9 @@
 用法（在本工程根目录，用带 PyTorch 的环境；PYTHONPATH 同画图的程序）：
     python -m worldmodel.planner.transport score MOVES_JSON STATES_JSON DATA_DIR OUT_DIR [MODEL_DIR ...]
     python -m worldmodel.planner.transport first_step OUT_JSON DATA_DIR NAME=MODEL_DIR,MODEL_DIR,…[@SHAPE_NET_CONFIG] [NAME=…]
-        几组模型在一批分叉的第 1 步上并排比（README 第 51 节）：见最后一段
+        几组模型在一批分叉的第 1 步上并排比（README 第 51 节）：见 first_step 那一段
+    python -m worldmodel.planner.transport capability LEADS_JSON OUT_DIR
+        搬运的提前量从 40 微米往下调时各档的能力表（README 第 56 节）：见最后一段
 MOVES_JSON = configs/transport_forks.json（判据的数在它的 criteria）；STATES_JSON = planner/fork_states.py moves 写的清单；DATA_DIR = 分叉的
 那一批（generate forks 算的 runs/，和 collect、retake 写的 dataset_main_clump.npz）。写 OUT_DIR/TRANSPORT.json（每种做法的数、判据、
 胜出的做法）和 OUT_DIR/TRANSPORT.npz（每个起点 × 每种做法 × 每一步的数，画图用）。给了 MODEL_DIR（一个种子一个文件夹）时另算
@@ -33,6 +35,30 @@ first_step（2026-12-20，README 第 51 节）：DATA_DIR 里每个分叉的第 
     true_um、said_um 真实的、模型说的位移长度的中位数，cosine 夹角余弦的中位数，length_ratio 长度之比（说的 ÷ 真实的）的中位数；
     另把真实位移超过 FLUNG_UM 的分叉（被甩的）单列：flung_forks、flung_said_um（模型说的长度的中位数）、
     flung_said_at_least_half（模型说的长度不少于 FLUNG_UM 的一半的占几成）。
+
+capability（2026-12-22，“改动清单（第八轮）：规划只出状态，连推放进控制”改动 3；README 第 56 节）：LEADS_JSON = configs/lead_forks.json。
+    闭环里搬运的提前量（头一步的零线放在团心前方多远）一直固定是 40 微米，一次搬运挪 28–62 微米，最后一段就补不进 20 微米的容差。这里量
+    提前量 10、20、30 微米的搬运在 12 个进训练的 130 微米起点上、四个方向各连做三次（每个分叉 6 步）的结果，和同样 12 个起点上已有的
+    提前量 40 微米的分叉并排。一次搬运（两步）一个样本，只算头一步真的走了的；位移 = 第二步以后的团心 − 头一步开始时的团心
+    （相机看到的），两步以后团都还在才有。每档提前量一行（写 OUT_DIR/CAPABILITY.json 的 leads，每次搬运各自的数在 CAPABILITY.npz）：
+        transports、complete      几次搬运、其中两步以后团都还在的
+        events                    出事的次数（两步里有一步出事；model/data.py 的 step_flags，分裂带闭环配置的容差 split_max）；
+                                  flung、out_of_view 另报：有一步相机看到的团心挪动超过闭环配置的 flung_um、有一步以后出了画面
+        stride_um                 步长 = 位移在指令方向上的分量：median、q25、q75，share = 中位数 ÷ 提前量
+        sideways_abs_median_um    横向偏 = 位移垂直于指令方向的分量的绝对值的中位数
+        landing_deviation_um      落点偏差 = 这一次的位移（指令方向、垂直方向两个分量）离这一档全部搬运的中位位移多远：median、q75
+        shape_change_ln_median    Δ ln(长 ÷ 宽) 的中位数，圆的起点（round）、长的起点（long）分开
+        model                     默认模型（闭环配置的 model_dirs，三份）从搬运前的状态出发把两步连着推完，和闭环里给搬运候选打分的做法
+                                  相同（transport_answers）：position_error_um_median = 三份平均的落点和实际落点相距的中位数；
+                                  uneventful、blocked、blocked_share = 没出事的搬运里失败把握 p 超过闭环配置的 hazard_max 的占几成
+        by_turn                   三连搬的第 1、2、3 次分开的同样几样数
+        criteria、usable          这一档“可用”要过的四条（界线在 LEADS_JSON 的 capability.criteria，清单在跑之前定的；基线那一档不判）：
+                                  T1 出事的次数不多于基线那一档（提前量 40）；T2 步长的中位数在提前量的 stride_share 倍之间；
+                                  T3 落点偏差的 75 % 分位不超过 landing_q75_max_um；T4 模型位置误差的中位数不超过 model_error_max_um，
+                                  并且没出事的搬运里被界线挡掉的不超过 blocked_share_max。
+    另写 ahead_min_um = 提前量的下限：从检验过的最大一档（30 微米）往下数，连续可用的各档里最小的那一个，最大一档不可用时是 None；
+    auto_lead = 清单定的结论：holds 自动调成立（最大一档可用）、needs training 最大一档只差 T4（下一轮把这批分叉加进训练再说）、
+    does not hold 最大一档 T1、T2、T3 里有不过的。
 """
 
 import json
@@ -47,7 +73,8 @@ from ..model import data
 from ..model.data import step_flags
 from ..model.field import LocalField
 from ..model.unit import main_answers
-from . import rotation
+from ..model.shape_net import load_model
+from . import closed_loop, rotation
 
 HERE = Path(__file__).resolve().parents[2]
 EVENTS = ("split", "bubbles", "scattered")
@@ -238,5 +265,131 @@ def first_step(out_json, data_dir, *named):
     Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
 
 
+def transport_answers(model_dirs, raw, first, second):
+    """几份模型各自从每次搬运头一步开始时的状态出发，把它的两步连着推完，做法同闭环里控制器给搬运候选打分（planner/closed_loop.py 的
+    first_inputs、rolled_on）：只有主要的团、没有近邻，“上一步”的旋钮和位移取样本里记的，头一步以后模型从自己的答案接着推；两步的旋钮
+    是分叉里实际用的。raw：样本文件的内容；first、second：每次搬运两步的样本序号。返回 closed_loop.rolled 那样的 dict
+    （ratio_ln、place_um、failure、answered；第一维是模型，第二维是搬运）。"""
+    earlier = dict(before=raw["before"][:, :, :8].copy(), tone_Hz=raw["last_tone_Hz"], duration_s=raw["last_duration_s"], strength=raw["last_strength"],
+                   timing_rad=raw["last_timing_rad"], wall_strength=raw["wall_strength"])
+    earlier["before"][:, 0, :2] -= raw["before"][:, 0, 8:]         # 上一步开始时的位置 = 这一步开始时的位置 − 上一步挪了多少
+    names = ("tone_Hz", "duration_s", "strength", "timing_rad")
+    later = {"follow_" + name: raw[name][second][:, None] for name in names}
+    made_all = dict(ratio_ln=[], place_um=[], failure=[], answered=[])
+    for model_dir in model_dirs:
+        model, model_cfg, tones_Hz = load_model(HERE / model_dir)
+        torch.set_num_threads(model_cfg["training"]["threads"])
+        tones_Hz = np.asarray(tones_Hz, float)
+        each = [closed_loop.first_inputs(model_cfg, tones_Hz, earlier, row, {name: raw[name][[row]] for name in names}, raw["before"][row, 0, :8])
+                for row in first]
+        x = {name: torch.cat([one[name] for one in each]) for name in each[0]}
+        one = closed_loop.rolled_on(model, model_cfg, tones_Hz, x, later, np.full(len(first), 2))
+        for name, value in zip(made_all, one):
+            made_all[name].append(value)
+    return {name: np.array(value) for name, value in made_all.items()}
+
+
+def capability(leads_json, out_dir):
+    """各档提前量的能力表（见本文件开头最后一段）：写 OUT_DIR/CAPABILITY.json、CAPABILITY.npz。"""
+    cfg, out_dir = json.loads(Path(leads_json).read_text()), Path(out_dir)
+    cap = cfg["capability"]
+    c, loop = cap["criteria"], json.loads((HERE / cap["loop_config"]).read_text())
+    long = {one["seed"]: one["long"] for one in json.loads((HERE / cfg["targets_json"]).read_text())["targets"]}
+    cols = {name: [] for name in ("ahead_um", "direction", "seed", "long", "turn", "complete", "event", "flung", "out", "forward_um", "lateral_um",
+                                  "shape_change_ln", "model_error_um", "model_failure")}
+    for group in cap["leads"]:
+        for data_dir in group["data_dirs"]:
+            raw = dict(np.load(HERE / data_dir / "dataset_main_clump.npz"))
+            flags = step_flags(raw, loop["unseen_max"], loop["split_max"])
+            first, second, at = [], [], []                        # 两步的样本都在的搬运：两步的样本序号、它在 cols 里的位置
+            for seed in cap["starts"]:
+                for direction, number in enumerate(group["numbers"]):
+                    mine = np.flatnonzero((raw["seed"] == seed + FORK_STRIDE * (number + 1)) & (raw["clump"] == 0))
+                    row_at = {int(raw["step"][row]): int(row) for row in mine}
+                    for turn in range(len(mine) and cfg["hold"]["steps"] // 2):
+                        a, b = (row_at.get(min(row_at) + 2 * turn + k) for k in (0, 1))
+                        if a is None:                             # 头一步没走：这次搬运没做
+                            continue
+                        steps = [a] if b is None else [a, b]
+                        done = b is not None and bool(flags["still_there"][a] and flags["still_there"][b])
+                        move = raw["after"][b, 0, :2] - raw["before"][a, 0, :2] if done else np.full(2, np.nan)
+                        jump = max(float(np.hypot(*(raw["after"][row, 0, :2] - raw["before"][row, 0, :2]))) for row in steps if flags["still_there"][row]) \
+                            if any(flags["still_there"][row] for row in steps) else 0.0
+                        for name, value in (("ahead_um", group["ahead_um"]), ("direction", direction), ("seed", seed), ("long", long[seed]), ("turn", turn),
+                                            ("complete", done), ("event", any(flags[name][row] for name in EVENTS for row in steps)),
+                                            ("flung", jump > loop["flung_um"]), ("out", any(flags["out"][row] for row in steps)),
+                                            ("forward_um", float(closed_loop.AIMS[direction] @ move)),
+                                            ("lateral_um", float(closed_loop.AIMS[(direction + 1) % 4] @ move)),
+                                            ("shape_change_ln", float(ratio_of(raw["after"][b, 0]) - ratio_of(raw["before"][a, 0])) if done else np.nan),
+                                            ("model_error_um", np.nan), ("model_failure", np.nan)):
+                            cols[name].append(value)
+                        if b is not None:
+                            first.append(a), second.append(b), at.append(len(cols["seed"]) - 1)
+            answers = transport_answers(loop["model_dirs"], raw, first, second)
+            p = closed_loop.failure_of(answers)[0]
+            for k, where in enumerate(at):
+                good = answers["answered"][:, k]
+                cols["model_failure"][where] = float(p[k])
+                if good.any() and flags["still_there"][second[k]]:
+                    cols["model_error_um"][where] = float(np.hypot(*(answers["place_um"][good, k].mean(0) - raw["after"][second[k], 0, :2])))
+    cols = {name: np.array(values) for name, values in cols.items()}
+    centre = {lead: np.nanmedian(np.stack([cols["forward_um"], cols["lateral_um"]], 1)[cols["ahead_um"] == lead], axis=0) for lead in np.unique(cols["ahead_um"])}
+    cols["landing_deviation_um"] = np.array([float(np.hypot(f - centre[lead][0], s - centre[lead][1]))
+                                             for lead, f, s in zip(cols["ahead_um"], cols["forward_um"], cols["lateral_um"])])
+    median = lambda values: None if np.isnan(values).all() else float(np.nanmedian(values))
+
+    def numbers(keep, lead):
+        quiet = keep & ~cols["event"] & ~np.isnan(cols["model_failure"])
+        blocked = int((cols["model_failure"][quiet] > loop["hazard_max"]).sum())
+        low, high = (None, None) if np.isnan(cols["forward_um"][keep]).all() else np.nanpercentile(cols["forward_um"][keep], [25, 75]).tolist()
+        return dict(transports=int(keep.sum()), complete=int(cols["complete"][keep].sum()), events=int(cols["event"][keep].sum()),
+                    flung=int(cols["flung"][keep].sum()), out_of_view=int(cols["out"][keep].sum()),
+                    stride_um=dict(median=median(cols["forward_um"][keep]), q25=low, q75=high,
+                                   share=None if median(cols["forward_um"][keep]) is None else median(cols["forward_um"][keep]) / lead),
+                    sideways_abs_median_um=median(np.abs(cols["lateral_um"][keep])),
+                    landing_deviation_um=dict(median=median(cols["landing_deviation_um"][keep]),
+                                              q75=None if np.isnan(cols["landing_deviation_um"][keep]).all() else float(np.nanpercentile(cols["landing_deviation_um"][keep], 75))),
+                    shape_change_ln_median=dict(round=median(cols["shape_change_ln"][keep & ~cols["long"]]), long=median(cols["shape_change_ln"][keep & cols["long"]])),
+                    model=dict(position_error_um_median=median(cols["model_error_um"][keep]), uneventful=int(quiet.sum()), blocked=blocked,
+                               blocked_share=blocked / int(quiet.sum()) if quiet.any() else None))
+
+    leads = []
+    for group in cap["leads"]:
+        here = cols["ahead_um"] == group["ahead_um"]
+        leads.append(dict(ahead_um=group["ahead_um"], numbers=group["numbers"], data_dirs=group["data_dirs"], **numbers(here, group["ahead_um"]),
+                          by_turn=[numbers(here & (cols["turn"] == turn), group["ahead_um"]) for turn in range(cfg["hold"]["steps"] // 2)]))
+    base = next(one for one in leads if one["ahead_um"] == cap["baseline_um"])
+    checked = sorted((one for one in leads if one is not base), key=lambda one: -one["ahead_um"])
+    for one in checked:
+        m = one["model"]
+        one["criteria"] = dict(
+            T1=dict(events=one["events"], events_at_the_baseline=base["events"], passed=bool(one["events"] <= base["events"])),
+            T2=dict(stride_share=one["stride_um"]["share"], allowed=c["stride_share"], passed=bool(c["stride_share"][0] <= one["stride_um"]["share"] <= c["stride_share"][1])),
+            T3=dict(landing_q75_um=one["landing_deviation_um"]["q75"], allowed_um=c["landing_q75_max_um"],
+                    passed=bool(one["landing_deviation_um"]["q75"] <= c["landing_q75_max_um"])),
+            T4=dict(position_error_um_median=m["position_error_um_median"], allowed_um=c["model_error_max_um"], blocked_share=m["blocked_share"],
+                    allowed_share=c["blocked_share_max"],
+                    passed=bool(m["position_error_um_median"] <= c["model_error_max_um"] and m["blocked_share"] <= c["blocked_share_max"])))
+        one["usable"] = bool(all(test["passed"] for test in one["criteria"].values()))
+    low = None                                                    # 从最大一档往下，连续可用的各档里最小的
+    for one in checked:
+        if not one["usable"]:
+            break
+        low = one["ahead_um"]
+    top = checked[0]
+    physical = all(top["criteria"][name]["passed"] for name in ("T1", "T2", "T3"))
+    made = dict(what="搬运的提前量各档的能力表（planner/transport.py 的 capability；README 第 56 节）", config=cfg, loop_config=cap["loop_config"],
+                model_dirs=loop["model_dirs"], hazard_max=loop["hazard_max"], split_max=loop["split_max"], starts=cap["starts"], leads=leads,
+                usable=[one["ahead_um"] for one in checked if one["usable"]], ahead_min_um=low,
+                auto_lead="holds" if top["usable"] else "needs training" if physical else "does not hold")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "CAPABILITY.json").write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+    np.savez_compressed(out_dir / "CAPABILITY.npz", **cols)
+    for one in leads:
+        print(one["ahead_um"], {name: one[name] for name in ("transports", "complete", "events", "flung", "stride_um", "sideways_abs_median_um",
+                                                             "landing_deviation_um", "shape_change_ln_median", "model")}, one.get("criteria"), one.get("usable"))
+    print("usable", made["usable"], "ahead_min_um", low, "auto_lead", made["auto_lead"])
+
+
 if __name__ == "__main__":
-    dict(score=score, first_step=first_step)[sys.argv[1]](*sys.argv[2:])
+    dict(score=score, first_step=first_step, capability=capability)[sys.argv[1]](*sys.argv[2:])

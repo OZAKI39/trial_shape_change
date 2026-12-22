@@ -37,7 +37,8 @@ OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 
 14 “原样”，15–22 第 50 节搬运分叉的 8 种做法（move_steps），23–26 胜出的搬运做法的四个方向（move_offer），27–62 带参数的两族动作里
 新加的候选（“改动清单（第四轮）”改动 3；parameter_offers，参数表在 configs/closed_loop_expected_params.json 的 parameters）：
 压 27–42 = 一对或三对 × 强弱 0.5、0.7 × 零线的四个方向，搬 43–62 = 提前量 20、40 微米 × 两步的强弱 × 四个搬运方向；
-63–110 “先压一步、再开点形”的两步分叉（two_step_protocols；只当训练数据，闭环里不出）。
+63–110 “先压一步、再开点形”的两步分叉（two_step_protocols；只当训练数据，闭环里不出）；111–122 搬运的提前量 10、20、30 微米
+× 四个搬运方向（configs/lead_forks.json 的 protocols；“改动清单（第八轮）”改动 3 的分叉，只用来算能力表，闭环里不出）。
 """
 
 import json
@@ -183,16 +184,17 @@ def parameter_offers(parameters, zero_pair, axes, turn):
     return made
 
 
-def offered(zero_pair, axes, offset_um, transport, parameters, turn):
+def offered(zero_pair, axes, offset_um, transport, parameters, turn, ahead_um=None):
     """一个状态上能挑的全部候选（不含“全关”）：返回（候选号的一列, 每个候选的各步的一列：[头一步, 接着走的几步 …]，每一步是交给
     designed.clean_hold 的几个数）。依次是 candidates 的 14 种（各一步）、transport 的搬运候选（配置的 transport，没有就是 None；
-    then_cross_trough 为真时两步）、parameters 的参数表里新加的候选（没有就是 None）。turn：已经做过几次搬运的动作。
+    then_cross_trough 为真时两步）、parameters 的参数表里新加的候选（没有就是 None）。turn：已经做过几次搬运的动作；ahead_um：
+    搬运的四个候选各自的提前量（闭环里提前量自动调时给，planner/closed_loop.py 的 leads_to），不给 = 都是 transport.ahead_um。
     闭环出候选（planner/closed_loop.py 的 simulate）和模型挑分叉（planner/pick.py）都用它。"""
     each = [[one] for one in candidates(zero_pair, len(axes), offset_um)]
     numbers = list(range(len(each)))
     if transport:
         for direction, number in enumerate(transport["numbers"]):
-            first, second = move_offer(axes, direction, transport["ahead_um"], transport["pairs"], turn)
+            first, second = move_offer(axes, direction, transport["ahead_um"] if ahead_um is None else ahead_um[direction], transport["pairs"], turn)
             numbers.append(number)
             each.append([first, second] if transport["then_cross_trough"] else [first])
     if parameters:

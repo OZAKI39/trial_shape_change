@@ -1,0 +1,320 @@
+{
+ "purpose": "搬运的提前量从 40 微米往下调时各档的分叉和能力表用到的全部数（“改动清单（第八轮）：规划只出状态，连推放进控制”改动 3，README 第 56 节）。闭环里搬运的提前量（头一步线形声阱的零线放在团心前方多远）一直固定是 40 微米，一次搬运挪 28–62 微米，长的团最后一段就补不进 20 微米的容差。这里把提前量 10、20、30 微米的搬运在 12 个进训练的 130 微米起点上、四个方向各连做三次，量出每一档的步长、落点偏差、形状变化、出事的次数和模型答得怎样（能力表），再照清单在跑之前定的四条判断哪一档可用、提前量的下限取多少。清单由 planner/fork_states.py 的 moves 写，分叉由 datagen/generate.py 的 forks 跑，能力表由 planner/transport.py 的 capability 算。这批分叉这一轮不进训练。",
+ "what": "搬运的提前量 10、20、30 微米的分叉的起点和候选（planner/fork_states.py 的 moves 写的；README 第 56 节）",
+ "targets_json": "configs/large_targets.json",
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0,
+  "use": "每个分叉 6 步 = 同一个方向连做三次两步的搬运，音调固定，同 configs/new_action_forks.json。"
+ },
+ "starts": {
+  "large_130": {
+   "data_dir": "data/20261219_large_targets_coarse_check",
+   "role": "coarse_check",
+   "tier_um": 130.0
+  },
+  "train_130": {
+   "data_dir": "data/20261220_large_train_starts",
+   "role": "train_start"
+  },
+  "use": "两套起点合起来是 130 微米一档进训练的 12 个起点（圆的 6 个、长的 6 个；存档都留着）：large_130 = 第 49 节造的 4 个（130023、130031、130039、130047），train_130 = 第 53 节造的 8 个（130087–130143）。4 个只用来检验的起点（130055–130079）不在里面：闭环在它们上面跑，这里一个分叉都不算。提前量 40 微米的搬运在这 12 个起点上已经有 48 个分叉（configs/new_action_forks.json 的同名两套起点，data/20261220_new_action_forks_large_130 和 data/20261221_two_step_forks），不重算。"
+ },
+ "protocols": [
+  {
+   "code": "across +, lead 10",
+   "number": 111,
+   "direction": 0,
+   "commanded_um": 30.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 10.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along +, lead 10",
+   "number": 112,
+   "direction": 1,
+   "commanded_um": 30.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 10.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across -, lead 10",
+   "number": 113,
+   "direction": 2,
+   "commanded_um": 30.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 10.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along -, lead 10",
+   "number": 114,
+   "direction": 3,
+   "commanded_um": 30.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 10.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across +, lead 20",
+   "number": 115,
+   "direction": 0,
+   "commanded_um": 60.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 20.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along +, lead 20",
+   "number": 116,
+   "direction": 1,
+   "commanded_um": 60.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 20.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across -, lead 20",
+   "number": 117,
+   "direction": 2,
+   "commanded_um": 60.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 20.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along -, lead 20",
+   "number": 118,
+   "direction": 3,
+   "commanded_um": 60.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 20.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across +, lead 30",
+   "number": 119,
+   "direction": 0,
+   "commanded_um": 90.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 30.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along +, lead 30",
+   "number": 120,
+   "direction": 1,
+   "commanded_um": 90.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 30.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "across -, lead 30",
+   "number": 121,
+   "direction": 2,
+   "commanded_um": 90.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 30.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  },
+  {
+   "code": "along -, lead 30",
+   "number": 122,
+   "direction": 3,
+   "commanded_um": 90.0,
+   "cycle": [
+    {
+     "trap": "line_across_channel",
+     "pairs": 3,
+     "ahead_um": 30.0
+    },
+    {
+     "trap": "line_along_channel",
+     "pairs": 3,
+     "ahead_um": 0.0
+    }
+   ]
+  }
+ ],
+ "protocols_use": "提前量 10、20、30 微米 × 搬运的四个方向（横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向）共 12 种做法，候选号 111–122。做法同 configs/new_action_forks.json 的标准搬运分叉（候选 23–26，提前量 40 微米），只改提前量：头一步线形三对，零线垂直于搬运方向、放在团心前方 ahead_um；第二步开垂直的线形三对，零线过团心；轮流三次。候选号只是这批分叉在样本文件里的编号（分叉的编号 = 起点的编号 + 8 000 000 ×（候选号 + 1），不能和已有的分叉重号）；闭环里的搬运候选仍是 23–26 那四个，不多出候选。12 个起点 × 12 种做法 = 144 个分叉，864 步，432 次搬运（每档 144 次）。",
+ "capability": {
+  "loop_config": "configs/closed_loop_expected.json",
+  "starts": [
+   130023,
+   130031,
+   130039,
+   130047,
+   130087,
+   130095,
+   130103,
+   130111,
+   130119,
+   130127,
+   130135,
+   130143
+  ],
+  "leads": [
+   {
+    "ahead_um": 10.0,
+    "numbers": [
+     111,
+     112,
+     113,
+     114
+    ],
+    "data_dirs": [
+     "data/20261222_lead_forks"
+    ]
+   },
+   {
+    "ahead_um": 20.0,
+    "numbers": [
+     115,
+     116,
+     117,
+     118
+    ],
+    "data_dirs": [
+     "data/20261222_lead_forks"
+    ]
+   },
+   {
+    "ahead_um": 30.0,
+    "numbers": [
+     119,
+     120,
+     121,
+     122
+    ],
+    "data_dirs": [
+     "data/20261222_lead_forks"
+    ]
+   },
+   {
+    "ahead_um": 40.0,
+    "numbers": [
+     23,
+     24,
+     25,
+     26
+    ],
+    "data_dirs": [
+     "data/20261220_new_action_forks_large_130",
+     "data/20261221_two_step_forks"
+    ]
+   }
+  ],
+  "baseline_um": 40.0,
+  "criteria": {
+   "stride_share": [
+    0.7,
+    1.5
+   ],
+   "landing_q75_max_um": 10.0,
+   "model_error_max_um": 10.0,
+   "blocked_share_max": 0.1
+  },
+  "use": "能力表（planner/transport.py 的 capability；每一项的含义写在那个文件开头最后一段）。leads = 每档提前量的分叉在哪几批数据里、候选号是哪四个（依次是四个方向）；baseline_um = 拿来当对照的那一档（40 微米，已有的 48 个分叉）。出事的定义、失败把握的界线和模型取 loop_config 那份闭环配置的（unseen_max、split_max、hazard_max、flung_um、model_dirs）。criteria = 一档提前量“可用”要过的四条，都是清单在跑之前定的，没有调过：T1 这一档 144 次搬运里出事的次数不多于提前量 40 的 144 次里的；T2 步长的中位数在提前量的 0.7 到 1.5 倍之间（stride_share）；T3 落点偏差的 75 % 分位不超过 landing_q75_max_um 微米（位置容差 20 微米的一半）；T4 模型在这一档上位置误差的中位数不超过 model_error_max_um 微米，并且没出事的搬运里被界线挡掉的不超过 blocked_share_max。提前量的下限 = 从 30 微米往下数，连续可用的各档里最小的那一个；30 微米可用，自动调提前量才成立。量出来的结果（data/20261222_lead_forks 的 CAPABILITY.json）：T1、T2、T4 三档都过；T3 只有 10 微米一档过（落点偏差的 75 % 分位 8.2、12.4、15.5 微米，40 微米一档自己是 16.9 微米）。30 微米一档不算可用，所以下限没有定，自动调提前量照清单不成立。"
+ }
+}

@@ -58,6 +58,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          第 55 节也没有新的仿真数据，两遍闭环（data/20261222_closed_loop_two_stage、data/20261222_closed_loop_search，
                          各 16 条任务）和单独量的一份规划（data/20261222_search_first_plan）照同样的规则，每条任务的各份规划
                          （plans/）都带，例子动画画的闭环任务（LOOP_SHOWN）别的文件也带，…/cases 的 runs/ 是链接、不带；
+                         第 56 节提前量 10、20、30 微米的 144 个搬运分叉（data/20261222_lead_forks）和看两个动作、每个动作之后都算分的
+                         一遍闭环（data/20261222_closed_loop_running，16 条任务）照同样的规则，例子动画画的两条闭环任务（LOOP_SHOWN）
+                         别的文件也带，…/cases 的 runs/ 是链接、不带；
                          和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
                          的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
@@ -91,7 +94,7 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261219_large_targets", "20261219_closed_loop", "20261220_transport_forks", "20261220_closed_loop",
                         "20261220_new_action_forks", "20261220_large_test_starts", "20261220_large_train_starts",
                         "20261221_two_step_forks", "20261221_picked_forks",
-                        "20261221_closed_loop", "20261222_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
@@ -118,7 +121,8 @@ LOOP_SHOWN = {"20261219_closed_loop": ("shape_130039_model_gain", "shape_130023_
               "20261222_closed_loop_tolerance": ("move_130071_model", "move_130079_model"),
               "20261222_closed_loop_ahead": ("move_130055_model", "move_130063_model", "move_130071_model", "move_130079_model"),
               "20261222_closed_loop_two_stage": ("move_130071_model", "move_130079_model"),
-              "20261222_closed_loop_search": ("move_130071_model", "move_130079_model")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
+              "20261222_closed_loop_search": ("move_130071_model", "move_130079_model"),
+              "20261222_closed_loop_running": ("move_130055_model", "move_130079_model")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 FIGURE_KINDS = {".png", ".json", ".mp4"}

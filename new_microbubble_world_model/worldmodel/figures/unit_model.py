@@ -6,6 +6,8 @@
     python -m worldmodel.figures.unit_model tries    OUT_DIR "NAME=UNIT_DIR" ["NAME=UNIT_DIR" ...]
     python -m worldmodel.figures.unit_model ahead    OUT_DIR LOOP_BEFORE LOOP_ONE LOOP_TWO TASK [TASK ...]
     python -m worldmodel.figures.unit_model planners OUT_DIR LOOP_NONE LOOP_TWO_STAGE LOOP_SEARCH PLANNERS_JSON TASK [TASK ...]
+    python -m worldmodel.figures.unit_model capability OUT_DIR CAPABILITY_DIR
+    python -m worldmodel.figures.unit_model paths    OUT_DIR COMPARED_JSON CONFIG_JSON TASK [TASK ...]
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -52,6 +54,14 @@ planners  “改动清单（第七轮）：先全局规划，再局部修正”�
     c  第二版规划器的路标准不准：横轴 = 规划里的第 k 个路标，纵轴 = 路标和那次动作做完以后实际到达的状态差多少（左一小格位置，
        右一小格 ln(长 ÷ 宽)）；每次决策一个点（圆 = 搬运任务，三角 = 变形状任务），线 = 中位数；点线 = 差得超过它就重新规划的界线
        （位置 tasks.move.tolerance_um；形状两条：搬运任务的 shape_tolerance_ln、变形状任务的 tolerance_ln）
+capability  “改动清单（第八轮）：规划只出状态，连推放进控制”（README 第 56 节）的能力图。CAPABILITY_DIR：planner/transport.py capability 写过的
+    文件夹（CAPABILITY.json、CAPABILITY.npz）。OUT_DIR/fig_lead_capability（PNG + PDF；183 毫米宽，两格）：
+    a  步长对提前量：每次搬运一个点（圆的起点、长的起点两种颜色，出事的那一次画叉），短横 = 这一档的中位数，斜线 = 步长等于提前量
+    b  落点偏差对提前量：每次搬运一个点，短横 = 中位数，三角 = 75 % 分位；点线 = 判据 T3 的界线
+paths  同一轮的闭环图。COMPARED_JSON：planner/closed_loop.py compared 写的比较（各遍的名字取 RUNS 里有的：base、lead、running、
+    running_lead）；CONFIG_JSON：闭环的配置（取位置的容差）；TASK：画哪几条搬运任务（一条一行）。OUT_DIR/fig_state_waypoints
+    （PNG + PDF；183 毫米宽）：每条任务两格，左 = 整条路径，右 = 目标附近放大；坐标 = 相对目标位置（横 = 沿竖通道，纵 = 横跨通道），
+    每次决策一个点，每遍闭环一条线，线的末端按这条任务怎么结束的上色；圆 = 离目标位置等于容差的那一圈。
 """
 
 import json
@@ -81,6 +91,10 @@ LOOPS = (("One action ahead, any split ends the task", "One action,\nno toleranc
 PLANS = (("No global plan", "No global\nplan", "#E69F00", 3.4),
          ("Two-stage plan: position first, then shape", "Two-stage\nplan", "#0072B2", 2.0),
          ("Graph-search plan made with the model", "Graph-search\nplan", "#CC79A7", 0.9))    # planners：三遍闭环（同 LOOPS 的四样）
+RUNS = dict(base=("One action ahead, lead fixed at 40 µm", "#0072B2", 2.6), lead=("One action ahead, lead set by the remaining distance", "#CC79A7", 1.2),
+            running=("Two actions ahead, scored after each action, lead fixed at 40 µm", "#E69F00", 1.6),
+            running_lead=("Two actions ahead, scored after each action, lead set by the remaining distance", "#000000", 0.8))   # paths：各遍闭环在图例里的名字、颜色、线多粗
+STARTS = (("Round starts", "#0072B2"), ("Long starts", "#E69F00"))    # capability：圆的起点、长的起点
 GOAL_ZONE = "#D9F0E8"            # ahead、planners：离目标位置不超过任务容差的那一带
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
@@ -500,5 +514,92 @@ def planners(out_dir, loop_none, loop_two_stage, loop_search, planners_json, *ta
     style.save(fig, out_dir, "fig_global_plan")
 
 
+def capability(out_dir, capability_dir):
+    """第八轮的能力图（见本文件开头）：步长、落点偏差对搬运的提前量。"""
+    style.use_arial()
+    made = json.loads((Path(capability_dir) / "CAPABILITY.json").read_text())
+    cols = np.load(Path(capability_dir) / "CAPABILITY.npz")
+    leads = [one["ahead_um"] for one in made["leads"]]
+    edge = made["config"]["capability"]["criteria"]["landing_q75_max_um"]
+    rng = np.random.default_rng(0)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(style.PAGE_WIDTH_IN, 3.2), gridspec_kw=dict(left=0.07, right=0.99, top=0.82, bottom=0.13, wspace=0.2))
+    for ax, name in ((left, "forward_um"), (right, "landing_deviation_um")):
+        for one in made["leads"]:
+            here = (cols["ahead_um"] == one["ahead_um"]) & cols["complete"]
+            shift = rng.uniform(-3.2, 3.2, int(here.sum()))
+            for k, (_, colour) in enumerate(STARTS):
+                for event, marker, size in ((False, "o", 2.4), (True, "x", 3.6)):
+                    mine = (cols["long"][here] == bool(k)) & (cols["event"][here] == event)
+                    ax.plot(one["ahead_um"] + shift[mine], cols[name][here][mine], ls="none", marker=marker, ms=size, mfc="none", mec=colour, mew=0.5, alpha=0.75, zorder=2)
+            middle = one["stride_um"]["median"] if name == "forward_um" else one["landing_deviation_um"]["median"]
+            ax.plot([one["ahead_um"] - 4.2, one["ahead_um"] + 4.2], [middle, middle], color="black", lw=1.4, solid_capstyle="butt", zorder=3)
+            if name == "landing_deviation_um":
+                ax.plot(one["ahead_um"], one["landing_deviation_um"]["q75"], ls="none", marker="v", ms=5.0, mfc="white", mec="black", mew=0.9, zorder=4)
+        ax.set_xticks(leads)
+        ax.set_xlim(min(leads) - 6, max(leads) + 6)
+        ax.set_xlabel("Lead of the first trap ahead of the cluster centre (µm)")
+    left.plot([0, max(leads) + 6], [0, max(leads) + 6], color="black", lw=0.6, ls=(0, (4, 2)), zorder=1)
+    left.axhline(0, color="#B0B0B0", lw=0.5, zorder=0)
+    left.set_ylabel("Stride of one transport (µm)")
+    right.axhline(edge, color="black", lw=0.6, ls=(0, (1, 2)), zorder=1)
+    right.set_ylabel("Landing deviation (µm)")
+    right.set_ylim(0, None)
+    left.legend(handles=[Line2D([], [], ls="none", marker="o", ms=2.8, mfc="none", mec=colour, mew=0.6, label=label) for label, colour in STARTS]
+                + [Line2D([], [], ls="none", marker="x", ms=3.6, color="#555555", mew=0.6, label="Transport with an event")] * bool(cols["event"].any())
+                + [Line2D([], [], color="black", lw=1.4, label="Median"), Line2D([], [], color="black", lw=0.6, ls=(0, (4, 2)), label="Stride = lead")],
+                loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=3, fontsize=6, frameon=False, columnspacing=1.2, handlelength=2.0)
+    right.legend(handles=[Line2D([], [], color="black", lw=1.4, label="Median"),
+                          Line2D([], [], ls="none", marker="v", ms=5.0, mfc="white", mec="black", mew=0.9, label="75th percentile"),
+                          Line2D([], [], color="black", lw=0.6, ls=(0, (1, 2)), label=f"Limit set for the 75th percentile ({edge:g} µm)")],
+                 loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=2, fontsize=6, frameon=False, columnspacing=1.2, handlelength=2.0)
+    style.letter(left, "a", dx=-0.09, dy=1.12)
+    style.letter(right, "b", dx=-0.09, dy=1.12)
+    style.save(fig, out_dir, "fig_lead_capability")
+
+
+def paths(out_dir, compared_json, config_json, *tasks):
+    """第八轮的闭环图（见本文件开头）：几条搬运任务在各遍闭环里的路径，相对目标位置。"""
+    style.use_arial()
+    made = json.loads(Path(compared_json).read_text())
+    close = json.loads(Path(config_json).read_text())["tasks"]["move"]["tolerance_um"]
+    runs = [run for run in RUNS if run in made["model_tasks"]]
+    near = 48.0                                                   # 右边放大的那一格画目标周围多远（微米）
+    height = 2.5 * len(tasks) + 0.75
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, height))
+    grid = fig.add_gridspec(len(tasks), 2, width_ratios=[2.5, 1.0], left=0.075, right=0.99, top=1 - 0.22 / height, bottom=0.98 / height, wspace=0.14, hspace=0.36)
+    shapes, used = [], set()
+    for row, task in enumerate(tasks):
+        whole, zoom = fig.add_subplot(grid[row, 0]), fig.add_subplot(grid[row, 1])
+        for run in runs:
+            one = next(item for item in made["model_tasks"][run] if item["name"] == task)
+            path = np.array(one["path_um"])
+            _, colour, thick = RUNS[run]
+            end = ending(dict(one, state=True))
+            used.add(end)
+            for ax in (whole, zoom):
+                ax.plot(path[:, 0], path[:, 1], color=colour, lw=thick, marker="o", ms=thick + 1.4, zorder=3)
+                ax.plot(path[-1, 0], path[-1, 1], ls="none", marker="o", ms=5.0 + thick, mfc=ENDS[end][1], mec=colour, mew=1.1, zorder=4)
+        for ax in (whole, zoom):
+            ax.add_patch(plt.Circle((0, 0), close, facecolor=GOAL_ZONE, edgecolor="#009E73", lw=0.7, zorder=0))
+            ax.plot(0, 0, marker="+", ms=6, color="black", mew=0.7, zorder=1)
+            ax.set_aspect("equal", adjustable="datalim")           # 格子不动，坐标范围自己放大到两个方向一样的比例
+            ax.set_xlabel("Along the channel, relative to the goal position (µm)" if ax is whole else "Along the channel (µm)")
+        whole.set_ylabel("Across the channel,\nrelative to the goal position (µm)")
+        zoom.set_xlim(-near, near)
+        zoom.set_ylim(-near, near)
+        long = task in made["long_moves"]["base"]
+        shapes.append("Long" if long else "Round")
+        whole.set_title(f"{shapes[-1]} cluster, start {shapes.count(shapes[-1])}: whole path", fontsize=6.5)
+        zoom.set_title("Near the goal", fontsize=6.5)
+        style.letter(whole, "ab"[row] if len(tasks) <= 2 else chr(97 + row), dx=-0.07, dy=1.03)
+    fig.legend(handles=[Line2D([], [], color=RUNS[run][1], lw=RUNS[run][2], marker="o", ms=RUNS[run][2] + 1.4, label=RUNS[run][0]) for run in runs],
+               loc="lower left", bbox_to_anchor=(0.07, 0.0), ncol=1, fontsize=6, frameon=False, handlelength=2.4, labelspacing=0.3)
+    fig.legend(handles=[Patch(facecolor=GOAL_ZONE, edgecolor="#009E73", lw=0.7, label=f"Within {close:g} µm of the goal position"),
+                        Line2D([], [], ls="none", marker="+", ms=6, color="black", mew=0.7, label="Goal position")]
+               + [Line2D([], [], ls="none", marker="o", ms=6.0, mfc=ENDS[j][1], mec="#555555", mew=1.0, label="End of the task: " + ENDS[j][0].lower()) for j in sorted(used)],
+               loc="lower left", bbox_to_anchor=(0.62, 0.0), ncol=1, fontsize=6, frameon=False, labelspacing=0.3)
+    style.save(fig, out_dir, "fig_state_waypoints")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners, capability=capability, paths=paths)[sys.argv[1]](*sys.argv[2:])
