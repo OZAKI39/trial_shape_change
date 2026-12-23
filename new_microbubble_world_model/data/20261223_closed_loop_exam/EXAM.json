@@ -1,0 +1,1317 @@
+{
+ "what": "第十一轮确认考试的汇总（data/20261223_run_scripts/round11/report.py 写的；README 第 60 节）",
+ "groups_in_order": [
+  "back",
+  "far",
+  "across",
+  "rounder",
+  "move_reshape"
+ ],
+ "criteria": {
+  "model_ended_badly_max": 0,
+  "model_move_successes_min": 0,
+  "total_model_tasks": 18,
+  "total_model_ended_badly_max": 0,
+  "total_model_reached_min": 15
+ },
+ "tasks": [
+  {
+   "group": "back",
+   "name": "move_130055_hand",
+   "seed": 130055,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 8,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 16.995476649510117,
+   "shape_error_ln": 0.026892047617341625,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    23
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130055_model",
+   "seed": 130055,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 8,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 16.995476649510117,
+   "shape_error_ln": 0.026892047617341625,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    23
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130063_hand",
+   "seed": 130063,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 16,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 14.872258060063869,
+   "shape_error_ln": -0.03425657723472919,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    23,
+    23,
+    25,
+    23,
+    24
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130063_model",
+   "seed": 130063,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 10,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 13.356319896493442,
+   "shape_error_ln": -0.02558377359436359,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    23,
+    23
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130071_hand",
+   "seed": 130071,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 11,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 11.802881687486627,
+   "shape_error_ln": -0.12336261633213152,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    26,
+    24,
+    5
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130071_model",
+   "seed": 130071,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 9,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 17.682958441624944,
+   "shape_error_ln": -0.12361426714237322,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    26,
+    5
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130079_hand",
+   "seed": 130079,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 19,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 17.13684211164827,
+   "shape_error_ln": -0.10801812558599566,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    26,
+    24,
+    25,
+    23,
+    25,
+    26,
+    5
+   ]
+  },
+  {
+   "group": "back",
+   "name": "move_130079_model",
+   "seed": 130079,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 9,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 14.860182789083161,
+   "shape_error_ln": -0.12487265019842242,
+   "split_cumulative": 0.0,
+   "picked": [
+    26,
+    26,
+    26,
+    26,
+    5
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130055_hand",
+   "seed": 130055,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 14,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 19.53213156605037,
+   "shape_error_ln": 0.0319679493640915,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130055_model",
+   "seed": 130055,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 14,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 8.66784238939148,
+   "shape_error_ln": 0.0537124539350525,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130063_hand",
+   "seed": 130063,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 14,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 13.64550535694884,
+   "shape_error_ln": -0.014612883072360416,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130063_model",
+   "seed": 130063,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 14,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 10.45080000097176,
+   "shape_error_ln": -0.10337914500759449,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130071_hand",
+   "seed": 130071,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 17,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 18.74316168733708,
+   "shape_error_ln": -0.1429399705248653,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130071_model",
+   "seed": 130071,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 15,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 18.12285656769638,
+   "shape_error_ln": -0.06339339974697222,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    5
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130079_hand",
+   "seed": 130079,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 19,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 17.517675435242733,
+   "shape_error_ln": -0.14530029445119952,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "far",
+   "name": "move_130079_model",
+   "seed": 130079,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 17,
+   "steps_allowed": 40,
+   "ended": "reached",
+   "position_error_um": 18.696857227606177,
+   "shape_error_ln": -0.07978581934400653,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    23,
+    5
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130055_hand",
+   "seed": 130055,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 6,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 7.522876961058362,
+   "shape_error_ln": 0.05476140627613221,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130055_model",
+   "seed": 130055,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 6,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 12.367108200597293,
+   "shape_error_ln": 0.0008099491333023179,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130063_hand",
+   "seed": 130063,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 8,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 7.778676132665362,
+   "shape_error_ln": -0.06262330685184803,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    24
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130063_model",
+   "seed": 130063,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 8,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 3.0289163699262778,
+   "shape_error_ln": -0.043211877089007755,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    24
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130071_hand",
+   "seed": 130071,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 10,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 19.70012522400885,
+   "shape_error_ln": -0.14201800587947955,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130071_model",
+   "seed": 130071,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 7,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 12.018204547617234,
+   "shape_error_ln": -0.1113457835036098,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    5
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130079_hand",
+   "seed": 130079,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 16,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 19.5686613350534,
+   "shape_error_ln": -0.1380175307316408,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    26,
+    25,
+    24,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "across",
+   "name": "move_130079_model",
+   "seed": 130079,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 11,
+   "steps_allowed": 20,
+   "ended": "reached",
+   "position_error_um": 12.680883615019551,
+   "shape_error_ln": -0.1088184967560396,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    23,
+    23,
+    26,
+    25,
+    5
+   ]
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130071_hand",
+   "seed": 130071,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 2,
+   "steps_allowed": 10,
+   "ended": "reached",
+   "position_error_um": null,
+   "shape_error_ln": 0.07326261338416945,
+   "split_cumulative": 0.0,
+   "picked": [
+    7,
+    2
+   ]
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130071_model",
+   "seed": 130071,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 7,
+   "steps_allowed": 10,
+   "ended": "reached",
+   "position_error_um": null,
+   "shape_error_ln": 0.057004582254332414,
+   "split_cumulative": 0.0,
+   "picked": [
+    23,
+    24,
+    26,
+    2
+   ]
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130079_hand",
+   "seed": 130079,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 2,
+   "steps_allowed": 10,
+   "ended": "reached",
+   "position_error_um": null,
+   "shape_error_ln": 0.08423729390672591,
+   "split_cumulative": 0.0,
+   "picked": [
+    7,
+    2
+   ]
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130079_model",
+   "seed": 130079,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 2,
+   "steps_allowed": 10,
+   "ended": "reached",
+   "position_error_um": null,
+   "shape_error_ln": 0.08423729390672591,
+   "split_cumulative": 0.0,
+   "picked": [
+    7,
+    2
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130055_hand",
+   "seed": 130055,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 20,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 9.394834955829845,
+   "shape_error_ln": -0.08896749964008177,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    26,
+    23,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130055_model",
+   "seed": 130055,
+   "long": false,
+   "controller": "model",
+   "reached": true,
+   "steps": 19,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 11.573370350870665,
+   "shape_error_ln": -0.09262329092273558,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    5,
+    26,
+    5,
+    5,
+    5,
+    26,
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130063_hand",
+   "seed": 130063,
+   "long": false,
+   "controller": "hand",
+   "reached": true,
+   "steps": 23,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 16.784977334027353,
+   "shape_error_ln": -0.09125400457905142,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    5,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130063_model",
+   "seed": 130063,
+   "long": false,
+   "controller": "model",
+   "reached": false,
+   "steps": 30,
+   "steps_allowed": 30,
+   "ended": "steps used up",
+   "position_error_um": 13.741179079442485,
+   "shape_error_ln": -0.4541841236166796,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    5,
+    5,
+    5,
+    5,
+    25,
+    26,
+    23,
+    23,
+    23,
+    23,
+    23,
+    26,
+    23,
+    26
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130071_hand",
+   "seed": 130071,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 18,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 6.450391716422797,
+   "shape_error_ln": 0.03579288956348309,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    23,
+    26,
+    25,
+    24,
+    23
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130071_model",
+   "seed": 130071,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 12,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 4.265802511364422,
+   "shape_error_ln": 0.07503226634685406,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    23,
+    26
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130079_hand",
+   "seed": 130079,
+   "long": true,
+   "controller": "hand",
+   "reached": true,
+   "steps": 23,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 16.1189347155169,
+   "shape_error_ln": 0.07206725329927349,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24,
+    23,
+    2,
+    26,
+    25,
+    24,
+    23,
+    26,
+    26
+   ]
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130079_model",
+   "seed": 130079,
+   "long": true,
+   "controller": "model",
+   "reached": true,
+   "steps": 8,
+   "steps_allowed": 30,
+   "ended": "reached",
+   "position_error_um": 12.82606039729621,
+   "shape_error_ln": 0.08626746387056256,
+   "split_cumulative": 0.0,
+   "picked": [
+    24,
+    24,
+    24,
+    24
+   ]
+  }
+ ],
+ "groups": {
+  "back": {
+   "hand": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     8,
+     16,
+     11,
+     19
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   },
+   "model": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     8,
+     10,
+     9,
+     9
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   }
+  },
+  "far": {
+   "hand": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     14,
+     14,
+     17,
+     19
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   },
+   "model": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     14,
+     14,
+     15,
+     17
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   }
+  },
+  "across": {
+   "hand": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     6,
+     8,
+     10,
+     16
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   },
+   "model": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     6,
+     8,
+     7,
+     11
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   }
+  },
+  "rounder": {
+   "hand": {
+    "tasks": 2,
+    "reached": 2,
+    "steps_of_reached": [
+     2,
+     2
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   },
+   "model": {
+    "tasks": 2,
+    "reached": 2,
+    "steps_of_reached": [
+     7,
+     2
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   }
+  },
+  "move_reshape": {
+   "hand": {
+    "tasks": 4,
+    "reached": 4,
+    "steps_of_reached": [
+     20,
+     23,
+     18,
+     23
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [],
+    "other_ends": []
+   },
+   "model": {
+    "tasks": 4,
+    "reached": 3,
+    "steps_of_reached": [
+     19,
+     12,
+     8
+    ],
+    "ended_by_event_flung_or_simulation_end": [],
+    "out_of_view": [],
+    "steps_used_up": [
+     "move_130063_model"
+    ],
+    "other_ends": []
+   }
+  }
+ },
+ "model_total": {
+  "tasks": 18,
+  "tasks_expected": 18,
+  "reached": 17,
+  "reached_needed": 15,
+  "ended_by_event_flung_or_simulation_end": [],
+  "ended_badly_allowed": 0,
+  "out_of_view": [],
+  "passed": {
+   "all_tasks_finished": true,
+   "not_failing": true,
+   "reached": true
+  }
+ },
+ "first_decisions": {
+  "back/move_130055_model": {
+   "candidate": 26,
+   "before_the_run": 26,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "back/move_130063_model": {
+   "candidate": 26,
+   "before_the_run": 26,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "back/move_130071_model": {
+   "candidate": 26,
+   "before_the_run": 26,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "back/move_130079_model": {
+   "candidate": 26,
+   "before_the_run": 26,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "far/move_130055_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "far/move_130063_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "far/move_130071_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "far/move_130079_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "across/move_130055_model": {
+   "candidate": 23,
+   "before_the_run": 23,
+   "same": true,
+   "no_archived_answer_before_the_run": [
+    26
+   ]
+  },
+  "across/move_130063_model": {
+   "candidate": 23,
+   "before_the_run": 23,
+   "same": true,
+   "no_archived_answer_before_the_run": [
+    24
+   ]
+  },
+  "across/move_130071_model": {
+   "candidate": 23,
+   "before_the_run": 23,
+   "same": true,
+   "no_archived_answer_before_the_run": [
+    26
+   ]
+  },
+  "across/move_130079_model": {
+   "candidate": 23,
+   "before_the_run": 23,
+   "same": true,
+   "no_archived_answer_before_the_run": [
+    26
+   ]
+  },
+  "rounder/shape_130071_model": {
+   "candidate": 23,
+   "before_the_run": 23,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "rounder/shape_130079_model": {
+   "candidate": 7,
+   "before_the_run": 7,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "move_reshape/move_130055_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "move_reshape/move_130063_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "move_reshape/move_130071_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  },
+  "move_reshape/move_130079_model": {
+   "candidate": 24,
+   "before_the_run": 24,
+   "same": true,
+   "no_archived_answer_before_the_run": []
+  }
+ },
+ "candidate_4": {
+  "decisions": {
+   "shape_130071_model": [
+    {
+     "step": 6,
+     "candidate": 23,
+     "failure_of_4": 0.005780452474330899,
+     "blocked_4": false,
+     "distance_of_4": 16.36725218520378,
+     "distance_of_staying": 20.25000664903952
+    },
+    {
+     "step": 8,
+     "candidate": 24,
+     "failure_of_4": 0.0028804352041333914,
+     "blocked_4": false,
+     "distance_of_4": 3.648155006110057,
+     "distance_of_staying": 6.353036371028209
+    },
+    {
+     "step": 10,
+     "candidate": 26,
+     "failure_of_4": 0.0016739149189864966,
+     "blocked_4": false,
+     "distance_of_4": 3.338257617200864,
+     "distance_of_staying": 4.041721185036389
+    },
+    {
+     "step": 12,
+     "candidate": 2,
+     "failure_of_4": 0.0036498060605177907,
+     "blocked_4": false,
+     "distance_of_4": 2.2013409912381765,
+     "distance_of_staying": 3.502109487817344
+    }
+   ],
+   "shape_130079_model": [
+    {
+     "step": 6,
+     "candidate": 7,
+     "failure_of_4": 0.002851047165071008,
+     "blocked_4": false,
+     "distance_of_4": 17.735942476819403,
+     "distance_of_staying": 20.249997720812395
+    },
+    {
+     "step": 7,
+     "candidate": 2,
+     "failure_of_4": 0.0006500953653206798,
+     "blocked_4": false,
+     "distance_of_4": 4.298041284497914,
+     "distance_of_staying": 5.32744131038935
+    }
+   ]
+  },
+  "summary": {
+   "shape_130071_model": {
+    "decisions": 4,
+    "picked_4": 0,
+    "longest_run_of_4": 0,
+    "blocked_4": 0
+   },
+   "shape_130079_model": {
+    "decisions": 2,
+    "picked_4": 0,
+    "longest_run_of_4": 0,
+    "blocked_4": 0
+   }
+  }
+ },
+ "error_range": {
+  "ranges": {
+   "transport": {
+    "position_um": 22.53373765475344,
+    "shape_ln": 0.11724675695101419
+   },
+   "other": {
+    "position_um": 7.889311983240308,
+    "shape_ln": 0.06086851159731549
+   }
+  },
+  "all": {
+   "samples": {
+    "decisions": 113,
+    "left_out": {
+     "all_off": 0,
+     "not_every_model_answered": 0,
+     "last_action_of_a_task_not_ended_normally": 0
+    },
+    "counted": 113,
+    "repeats": 12,
+    "largest_difference_between_repeats": {
+     "predictions": 0.0,
+     "results": 0.0
+    },
+    "kept": 101,
+    "transport": 81,
+    "other": 20,
+    "by_start": {
+     "130055": {
+      "transport": 17,
+      "other": 7
+     },
+     "130063": {
+      "transport": 26,
+      "other": 4
+     },
+     "130071": {
+      "transport": 20,
+      "other": 4
+     },
+     "130079": {
+      "transport": 18,
+      "other": 5
+     }
+    },
+    "model_dirs": [
+     [
+      "models/20261222_unit_tolerance/seed0/combined",
+      "models/20261222_unit_tolerance/seed1/combined",
+      "models/20261222_unit_tolerance/seed2/combined"
+     ]
+    ]
+   },
+   "inside": {
+    "transport": {
+     "position_um": {
+      "samples": 81,
+      "inside": 68,
+      "share": 0.8395061728395061
+     },
+     "shape_ln": {
+      "samples": 81,
+      "inside": 77,
+      "share": 0.9506172839506173
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 20,
+      "inside": 19,
+      "share": 0.95
+     },
+     "shape_ln": {
+      "samples": 20,
+      "inside": 20,
+      "share": 1.0
+     }
+    }
+   }
+  },
+  "new": {
+   "kept": 81,
+   "repeats_of_calibration_decisions": 20,
+   "inside": {
+    "transport": {
+     "position_um": {
+      "samples": 62,
+      "inside": 50,
+      "share": 0.8064516129032258
+     },
+     "shape_ln": {
+      "samples": 62,
+      "inside": 60,
+      "share": 0.967741935483871
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 19,
+      "inside": 18,
+      "share": 0.9473684210526315
+     },
+     "shape_ln": {
+      "samples": 19,
+      "inside": 19,
+      "share": 1.0
+     }
+    }
+   }
+  }
+ }
+}

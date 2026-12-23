@@ -9,6 +9,7 @@
     python -m worldmodel.figures.unit_model capability OUT_DIR CAPABILITY_DIR
     python -m worldmodel.figures.unit_model paths    OUT_DIR COMPARED_JSON CONFIG_JSON TASK [TASK ...]
     python -m worldmodel.figures.unit_model errors   OUT_DIR RANGE_JSON
+    python -m worldmodel.figures.unit_model exam     OUT_DIR EXAM_DIR
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -67,6 +68,12 @@ errors  “第十轮（小改动）”（README 第 59 节）的图。RANGE_JSON
     现取）。OUT_DIR/fig_error_range（PNG + PDF；89 毫米宽，两行共用横轴）：上 = 搬运，下 = 其余一步的动作；一个点 = 控制器执行过的一个动作，
     横坐标 = 这个动作做完以后的位置偏差（量到的团心到三份模型预测的平均的距离），挤在一起的点往上摞（高低没有含义）；
     竖的虚线 = 这一类动作的范围，旁边写着它的大小。
+exam  “第十一轮：冻结配置的确认考试”（README 第 60 节）的图。EXAM_DIR：五组闭环的结果文件夹（每组在 EXAM_DIR/<组名>，都 collect 过）。
+    OUT_DIR/fig_confirmation_exam（PNG + PDF；183 毫米宽，每组一格）：
+    a、b、c、e  四组搬运任务走过的路：坐标 = 团心相对目标位置（横 = 沿竖通道，纵 = 横跨通道；四格的比例尺相同，两个方向也相同），
+       每条任务一条线、每次决策一个点；线的颜色 = 控制器（手工规则的画粗、垫在下面），点的形状 = 起点，线的末端按这条任务怎么结束的上色；
+       圆 = 离目标位置等于容差的那一圈，十字 = 目标位置，方框里的字 = 起点（四个起点相对各自的目标在同一处）。右上角写每种控制器到位几条
+    d  长团变圆那一组：ln(长 ÷ 宽) 相对目标随走过的步数怎么变；浅绿的一带 = 目标 ± 形状容差
 """
 
 import json
@@ -105,6 +112,11 @@ GOAL_ZONE = "#D9F0E8"            # ahead、planners：离目标位置不超过�
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
 VERSION_COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")   # tries：每一版模型一种颜色（Okabe–Ito）
+EXAM_GROUPS = (("back", "Move 150 µm back along the channel"), ("far", "Move 300 µm along the channel"),
+               ("across", "Move 100 µm across the channel"), ("rounder", "Make a long cluster rounder: ln(length/width) −0.45"),
+               ("move_reshape", "Move 150 µm along the channel, then change the shape"))   # exam：五组在结果文件夹里的名字、图里的标题
+EXAM_CONTROLLERS = (("hand", "#CC79A7", 2.6), ("model", "#0072B2", 1.1))   # exam：两种控制器的颜色、线多粗（手工规则画粗垫在下面）
+START_MARKERS = dict(round="os", long="^D")                           # exam：圆的两个起点、长的两个起点各用什么形状的点
 ACTION_KINDS = (("transport", "Transport", "#0072B2"), ("other", "Other actions", "#E69F00"))   # errors：两类动作在结果文件里、图里的名字和颜色
 
 
@@ -640,5 +652,115 @@ def errors(out_dir, range_json):
     style.save(fig, out_dir, "fig_error_range")
 
 
+
+def exam_path(one):
+    """一条闭环任务走过的各个状态（每次决策时的，再加上结束时的）：一行一个状态 = (走过的步数, 沿, 横, ln(长 ÷ 宽))。"""
+    states = [step["state"] for step in one["history"]] + ([one["state"]] if one["state"] is not None else [])
+    walked = np.cumsum([0] + [step["steps"] for step in one["history"]])
+    return np.array([[steps, state["along_um"], state["across_um"], state["ratio_ln"]] for steps, state in zip(walked, states)])
+
+
+def exam(out_dir, exam_dir):
+    """第十一轮的图（见本文件开头）：五组新目标各一格，四组搬运画走过的路，长团变圆那一组画形状随步数。"""
+    style.use_arial()
+    groups = {}
+    for name, _ in EXAM_GROUPS:
+        loop = json.loads((Path(exam_dir) / name / "CLOSED_LOOP.json").read_text())
+        groups[name] = dict(tasks=loop["config"]["tasks"], results=[json.loads((Path(exam_dir) / name / "tasks" / one["name"] / "RESULT.json").read_text())
+                                                                    for one in loop["results"]])
+    starts = {}                                                   # 起点的种子 → (图例里的名字, 点的形状)
+    for one in sorted((one for made in groups.values() for one in made["results"]), key=lambda one: one["seed"]):
+        if one["seed"] not in starts:
+            shape = "long" if one["long"] else "round"
+            count = sum(label.startswith(shape.capitalize()) for label, _ in starts.values())
+            starts[one["seed"]] = (f"{shape.capitalize()} start {count + 1}", START_MARKERS[shape][count])
+
+    def draw(ax, one, x, y):
+        """画一条任务：x、y = exam_path 的哪两列（已经减掉目标）。"""
+        colour, thick = next((colour, thick) for key, colour, thick in EXAM_CONTROLLERS if key == one["controller"])
+        ax.plot(x, y, color=colour, lw=thick, marker=starts[one["seed"]][1], ms=0.5 * thick + 2.1, mec=colour, mfc=colour, zorder=3 if thick > 2 else 4)
+        ax.plot(x[-1], y[-1], ls="none", marker=starts[one["seed"]][1], ms=6.2, mfc=ENDS[ending(one)][1], mec=colour, mew=1.1, zorder=5)
+
+    def tally(ax, made, narrow):
+        """写每种控制器到位几条：右上角一行；窄的一格（narrow）写在左下角、分三行。"""
+        count = lambda key: f"{sum(one['success'] for one in made['results'] if one['controller'] == key)} of {sum(one['controller'] == key for one in made['results'])}"
+        ax.text(0.03 if narrow else 0.99, 0.02 if narrow else 0.97, f"Reached:{chr(10) if narrow else ' '}model {count('model')},{chr(10) if narrow else ' '}fixed rule {count('hand')}",
+                transform=ax.transAxes, ha="left" if narrow else "right", va="bottom" if narrow else "top", fontsize=7, linespacing=1.15,
+                bbox=dict(facecolor="white", edgecolor="none", alpha=LEGEND_ALPHA, pad=1.0), zorder=6)
+
+    def head(ax, text, title):
+        """一格的字母和标题：从这一格纵轴的字的左边写起。"""
+        spot = ax.get_position()
+        w_in, h_in = spot.width * style.PAGE_WIDTH_IN, spot.height * height
+        ax.text(-0.52 / w_in, 1 + 0.07 / h_in, text, transform=ax.transAxes, fontsize=8, fontweight="bold", ha="left", va="bottom")
+        ax.text(-0.36 / w_in, 1 + 0.07 / h_in, title, transform=ax.transAxes, fontsize=7, ha="left", va="bottom")
+
+    paths = {name: [(one, exam_path(one)) for one in made["results"]] for name, made in groups.items()}
+    relative = {name: [(one, path[:, 1] - one["goal"]["along_um"], path[:, 2] - one["goal"]["across_um"]) for one, path in some]
+                for name, some in paths.items() if name != "rounder"}
+    pad = 12.0                                                    # 每一格在路的两头各留多少（微米）
+    reach = lambda values, low, high: (min(low, np.floor((min(values) - pad) / 10) * 10), max(high, np.ceil((max(values) + pad) / 10) * 10))
+    close = groups["back"]["tasks"]["move"]["tolerance_um"]
+    spans = {name: (reach(np.concatenate([x for _, x, _ in some]), -close - pad, close + pad), reach(np.concatenate([y for _, _, y in some]), -close - pad, close + pad))
+             for name, some in relative.items()}
+    spans["across"] = ((spans["across"][0][0] - 40.0, spans["across"][0][1]), spans["across"][1])   # 窄的这一格在左边多留一段，左下角写到位几条
+    left, right, label_in, title_in, gap_in, between = 0.62, 0.10, 0.36, 0.22, 0.12, 1.0   # 英寸：左右留白、横轴的字占多高、标题占多高、两行之间的缝、c 和右边两格之间
+    wide = lambda name: spans[name][0][1] - spans[name][0][0]
+    room = style.PAGE_WIDTH_IN - left - right
+    inch_per_um = min(room / wide("far"), (room - between) / (wide("across") + wide("move_reshape")))   # 四格用同一个比例尺：最长的一格不超出整行，c 和 e 并排放得下
+    size = {name: (inch_per_um * (xs[1] - xs[0]), inch_per_um * (ys[1] - ys[0])) for name, (xs, ys) in spans.items()}
+    lower = max(size["across"][1], size["move_reshape"][1] + label_in + title_in + gap_in + 1.05)   # 下面一段多高：左边横着挪的一格，右边两格上下摞
+    height = title_in + size["back"][1] + label_in + gap_in + title_in + size["far"][1] + label_in + gap_in + title_in + lower + label_in + 0.05
+    fig = plt.figure(figsize=(style.PAGE_WIDTH_IN, height))
+    box = lambda x_in, top_in, w_in, h_in: fig.add_axes([x_in / style.PAGE_WIDTH_IN, 1 - (top_in + h_in) / height, w_in / style.PAGE_WIDTH_IN, h_in / height])
+    top_b = title_in + size["back"][1] + label_in + gap_in + title_in
+    top_c = top_b + size["far"][1] + label_in + gap_in + title_in
+    left_d = left + size["across"][0] + between
+    axes = dict(back=box(left, title_in, *size["back"]), far=box(left, top_b, *size["far"]), across=box(left, top_c, *size["across"]),
+                rounder=box(left_d, top_c, style.PAGE_WIDTH_IN - right - left_d, lower - size["move_reshape"][1] - label_in - title_in - gap_in),
+                move_reshape=box(left_d, top_c + lower - size["move_reshape"][1], *size["move_reshape"]))
+    used = set()
+    for k, (name, title) in enumerate(EXAM_GROUPS):
+        ax, made = axes[name], groups[name]
+        used |= {ending(one) for one in made["results"]}
+        if name == "rounder":
+            slack = made["tasks"]["shape"]["tolerance_ln"]
+            ax.axhspan(-slack, slack, facecolor=GOAL_ZONE, edgecolor="none", zorder=0)
+            ax.axhline(0.0, color="#009E73", lw=0.7, zorder=1)
+            for one, path in paths[name]:
+                draw(ax, one, path[:, 0], path[:, 3] - one["goal"]["ratio_ln"])
+            ax.set_xlim(-0.4, made["tasks"]["shape"]["steps"] + 0.4)
+            ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            ax.set_xlabel("Steps used")
+            ax.set_ylabel("ln(length/width),\nrelative to the goal")
+        else:
+            ax.add_patch(plt.Circle((0, 0), close, facecolor=GOAL_ZONE, edgecolor="#009E73", lw=0.7, zorder=0))
+            ax.plot(0, 0, marker="+", ms=6, color="black", mew=0.7, zorder=1)
+            for one, x, y in relative[name]:
+                draw(ax, one, x, y)
+            x0, y0 = relative[name][0][1][0], relative[name][0][2][0]
+            ax.annotate("Start", (x0, y0), xytext=(0, 9 if name != "across" else -9), textcoords="offset points", ha="center", va="center", fontsize=7,
+                        bbox=dict(facecolor="white", edgecolor="#555555", lw=0.5, pad=1.2), zorder=6)
+            ax.set_xlim(*spans[name][0])
+            ax.set_ylim(*spans[name][1])
+            ax.set_aspect("equal")
+            ax.set_xlabel("Along the channel, relative to the goal position (µm)")
+            ax.set_ylabel("Across the channel (µm)" if name != "across" else "Across the channel,\nrelative to the goal position (µm)")
+        tally(ax, made, name == "across")
+        head(ax, chr(97 + k), title)
+    key_x = (left + size["back"][0] + 0.30) / style.PAGE_WIDTH_IN
+    key_top = 1 - (title_in - 0.05) / height
+    fig.legend(handles=[Line2D([], [], color=colour, lw=thick, label=CONTROLLERS[key]) for key, colour, thick in EXAM_CONTROLLERS[::-1]]
+               + [Line2D([], [], ls="none", marker=mark, ms=4.2, mfc="#555555", mec="#555555", label=label) for label, mark in starts.values()],
+               loc="upper left", bbox_to_anchor=(key_x, key_top), ncol=1, fontsize=7, frameon=False, labelspacing=0.35, title="Controller and start", title_fontsize=7,
+               alignment="left", handlelength=1.6)
+    fig.legend(handles=[Patch(facecolor=GOAL_ZONE, edgecolor="#009E73", lw=0.7, label="Within the tolerance\nof the goal"),
+                        Line2D([], [], ls="none", marker="+", ms=6, color="black", mew=0.7, label="Goal position")]
+               + [Line2D([], [], ls="none", marker="o", ms=6.0, mfc=ENDS[j][1], mec="#555555", mew=1.0, label=ENDS[j][0].replace(" or ", " or\n")) for j in sorted(used)],
+               loc="upper left", bbox_to_anchor=(key_x + 1.22 / style.PAGE_WIDTH_IN, key_top), ncol=1, fontsize=7, frameon=False, labelspacing=0.35,
+               title="Goal and end of the task", title_fontsize=7, alignment="left", handlelength=1.6)
+    style.save(fig, out_dir, "fig_confirmation_exam")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners, capability=capability, paths=paths, errors=errors)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners, capability=capability, paths=paths, errors=errors, exam=exam)[sys.argv[1]](*sys.argv[2:])

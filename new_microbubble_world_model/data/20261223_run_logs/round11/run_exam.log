@@ -1,0 +1,30 @@
+d64f3f52d512cf25e522a92667a4e26f  worldmodel/planner/closed_loop.py
+9250567f786c312d35d781ba81bddbab  worldmodel/datagen/generate.py
+2175491dc902029b4c1fca954edd9e54  configs/closed_loop_expected.json
+d49c2f1572b1ffe5eb2fef800a3e5a2f  configs/closed_loop_exam_across.json
+04c76ca5b3caecbefaaa5aaf02dd4071  configs/closed_loop_exam_back.json
+fca73902b1339ea8d9a34615a344ae19  configs/closed_loop_exam_far.json
+f2e2c57b7bc4703d88bcfb9a8a27a431  configs/closed_loop_exam_move_reshape.json
+663946ef8c6ebe27906a873bf891d3a4  configs/closed_loop_exam_rounder.json
+EXAM_START workers=12 2026-12-23T19:17:19Z
+GROUP_START back 2026-12-23T19:17:19Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-23T19:23:13Z
+COLLECT exit 0 2026-12-23T19:23:14Z
+GROUP_START far 2026-12-23T19:23:14Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-23T19:29:23Z
+COLLECT exit 0 2026-12-23T19:29:24Z
+GROUP_START across 2026-12-23T19:29:24Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-23T19:34:08Z
+COLLECT exit 0 2026-12-23T19:34:09Z
+GROUP_START rounder 2026-12-23T19:34:09Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-23T19:36:21Z
+COLLECT exit 0 2026-12-23T19:36:22Z
+GROUP_START move_reshape 2026-12-23T19:36:22Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-23T19:47:22Z
+COLLECT exit 0 2026-12-23T19:47:23Z
+EXAM_DONE 2026-12-23T19:47:23Z

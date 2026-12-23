@@ -41,6 +41,10 @@ SITE_JSON 里另要有 python（simulator、torch 两个解释器的路径）：
 两个任务（数在配置的 tasks）：shape = 变到指定的形状（圆的起点 ln(长 ÷ 宽) 加 round_change_ln，长的起点加 long_change_ln；进到
     ± tolerance_ln 算成功，位置不要求）；move = 沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln（位置进到
     ± tolerance_um 并且形状合格算成功）。
+    tasks 里另有几项可以不写，只管 tasks 怎么写任务的目标，不写时列出来的任务和以前逐字相同（2026-12-23，“第十一轮：冻结配置的
+    确认考试”，README 第 60 节）：move.across_um = 搬运任务的目标位置横跨通道比起点偏多少（不写 = 0）；move.round_change_ln、
+    move.long_change_ln = 搬运任务的目标形状比起点的 ln(长 ÷ 宽) 多多少（圆的起点、长的起点；不写 = 0，目标形状就是起点的形状）；
+    kinds = 只列这几种任务（不写 = 两种都列）；seeds = 只列这几个起点的任务（不写 = 这几档的全部起点）。
 手工规则（配置的 hand）：形状离目标还差 strong_gap_ln 以上用三对的那一种（变长 longer[0]，变圆 rounder[0]），不到用弱的（longer[1]、
     rounder[1]）；过头了就是反方向的弱的。搬运：没到位时用对准点偏向目标的那一个搬运候选，到位以后照形状的规则把形状修回来。
 汇总（collect；CLOSED_LOOP.json）：每条任务的结果；每种控制器成功几条、用了几步、结束时的位置差和形状差、出事和出画面的条数、结束时的
@@ -247,18 +251,23 @@ WAYPOINTS = dict(move=[dict(along_um="goal", across_um="goal", hold=True)], shap
 
 def tasks(config_json, states_json, out_dir):
     """列任务：清单里 cfg.tiers_um 那几档的每个起点 × 两个任务 × 每种控制器，各建一个文件夹、写 TASK.json；全部任务的名字写进
-    OUT_DIR/TASKS.json。已经有的文件夹不动。"""
+    OUT_DIR/TASKS.json。已经有的文件夹不动。配置的 tasks 里那几项可以不写的（见本文件开头的两个任务）在这里起作用：只列哪几个起点、
+    哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。"""
     cfg, listed = json.loads(Path(config_json).read_text()), json.loads(Path(states_json).read_text())
     out_dir, names = Path(out_dir), []
+    shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
     for one in listed["states"]:
-        if one["tier_um"] not in cfg["tiers_um"]:
+        if one["tier_um"] not in cfg["tiers_um"] or one["seed"] not in cfg["tasks"].get("seeds", [one["seed"]]):
             continue
         common = start_task(cfg, listed, one)
         start = common["start"]
-        shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
+        reshape = move.get("long_change_ln" if one["long"] else "round_change_ln", 0.0)   # 搬运任务的目标形状比起点变多少
         goals = dict(shape=dict(ratio_ln=start["ratio_ln"] + (shape["long_change_ln"] if one["long"] else shape["round_change_ln"]), steps=shape["steps"]),
-                     move=dict(ratio_ln=start["ratio_ln"], along_um=start["along_um"] + move["along_um"], across_um=start["across_um"], steps=move["steps"]))
+                     move=dict(ratio_ln=start["ratio_ln"] + reshape, along_um=start["along_um"] + move["along_um"],
+                               across_um=start["across_um"] + move.get("across_um", 0.0), steps=move["steps"]))
         for kind, goal in goals.items():
+            if kind not in cfg["tasks"].get("kinds", goals):
+                continue
             for controller in cfg["controllers"]:
                 name = f"{kind}_{one['seed']}_{controller}"
                 names.append(name)
