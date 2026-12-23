@@ -8,6 +8,7 @@
     python -m worldmodel.figures.unit_model planners OUT_DIR LOOP_NONE LOOP_TWO_STAGE LOOP_SEARCH PLANNERS_JSON TASK [TASK ...]
     python -m worldmodel.figures.unit_model capability OUT_DIR CAPABILITY_DIR
     python -m worldmodel.figures.unit_model paths    OUT_DIR COMPARED_JSON CONFIG_JSON TASK [TASK ...]
+    python -m worldmodel.figures.unit_model errors   OUT_DIR RANGE_JSON
 UNIT_DIR：model/unit.py criteria 写过的模型文件夹（CRITERIA.json、CRITERIA.npz）；
 LOOP_EARLIER：以前那种打分、全部候选都放开的闭环（第 51 节的 OUT_DIR，只取“手工规则”和“模型”两种控制器的任务）；
 LOOP_HAZARD：这一轮“一条界线”打分的闭环（同样几个起点、同样两个任务）；
@@ -62,6 +63,10 @@ paths  同一轮的闭环图。COMPARED_JSON：planner/closed_loop.py compared �
     running_lead）；CONFIG_JSON：闭环的配置（取位置的容差）；TASK：画哪几条搬运任务（一条一行）。OUT_DIR/fig_state_waypoints
     （PNG + PDF；183 毫米宽）：每条任务两格，左 = 整条路径，右 = 目标附近放大；坐标 = 相对目标位置（横 = 沿竖通道，纵 = 横跨通道），
     每次决策一个点，每遍闭环一条线，线的末端按这条任务怎么结束的上色；圆 = 离目标位置等于容差的那一圈。
+errors  “第十轮（小改动）”（README 第 59 节）的图。RANGE_JSON：planner/error_range.py calibrate 写的 ERROR_RANGE.json（样本照它记的那几遍闭环
+    现取）。OUT_DIR/fig_error_range（PNG + PDF；89 毫米宽，两行共用横轴）：上 = 搬运，下 = 其余一步的动作；一个点 = 控制器执行过的一个动作，
+    横坐标 = 这个动作做完以后的位置偏差（量到的团心到三份模型预测的平均的距离），挤在一起的点往上摞（高低没有含义）；
+    竖的虚线 = 这一类动作的范围，旁边写着它的大小。
 """
 
 import json
@@ -77,6 +82,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 
+from ..planner.error_range import samples
 from . import style
 
 LEGEND_ALPHA = 0.65
@@ -99,6 +105,7 @@ GOAL_ZONE = "#D9F0E8"            # ahead、planners：离目标位置不超过�
 WRONG_PARTS = (("Failure judged the wrong way", "#D55E00"), ("Failure judged right, position or shape off", "#E69F00"))
 LEGEND = dict(frameon=True, framealpha=LEGEND_ALPHA, facecolor="white", edgecolor="none")
 VERSION_COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")   # tries：每一版模型一种颜色（Okabe–Ito）
+ACTION_KINDS = (("transport", "Transport", "#0072B2"), ("other", "Other actions", "#E69F00"))   # errors：两类动作在结果文件里、图里的名字和颜色
 
 
 def families(c):
@@ -601,5 +608,37 @@ def paths(out_dir, compared_json, config_json, *tasks):
     style.save(fig, out_dir, "fig_state_waypoints")
 
 
+def errors(out_dir, range_json):
+    """第十轮的图（见本文件开头）：两类动作的位置偏差，一个动作一个点，各画出范围线。"""
+    style.use_arial()
+    made = json.loads(Path(range_json).read_text())
+    some, _ = samples(made["config"]["loops"], made["config"]["controller"])
+    width_in, height_in, dot_pt = 89 / 25.4, 2.5, 3.4
+    fig, rows = plt.subplots(2, 1, figsize=(width_in, height_in), sharex=True,
+                             gridspec_kw=dict(left=0.16, right=0.97, top=0.97, bottom=0.17, hspace=0.12, height_ratios=(1.0, 1.7)))
+    reach = 2.0 * np.ceil(max(one["error"]["position_um"] for one in some) / 2.0 + 0.5)                # 横轴画到哪里（微米）
+    pitch_in = dot_pt / 72 * 1.1                                                                        # 一个点连同留的缝占多宽（英寸）
+    dot_um = pitch_in / (width_in * rows[0].get_position().width) * reach                               # 换成横轴上的微米
+    for ax, (key, name, colour) in zip(rows, ACTION_KINDS):
+        levels = height_in * ax.get_position().height / pitch_in                                        # 这一行里能摞几层点
+        values = np.sort([one["error"]["position_um"] for one in some if one["action"] == key])
+        level = []                                                # 每个点摞在第几层：最低的、同一层里左边的点已经让开的那一层
+        for k, value in enumerate(values):
+            taken = {level[j] for j in range(k) if value - values[j] < dot_um}
+            level.append(next(n for n in range(len(values)) if n not in taken))
+        ax.plot(values, level, ls="none", marker="o", ms=dot_pt, mfc=colour, mec="white", mew=0.3, clip_on=False, zorder=3)
+        limit = made["ranges"][key]["position_um"]
+        ax.axvline(limit["range"], color="black", lw=0.7, ls=(0, (4, 2)), zorder=2)
+        ax.text(limit["range"] + 0.6, levels - 1.0, f"{100 * made['config']['coverage']:g} % range\n{limit['range']:.1f} µm", ha="left", va="top", fontsize=7, linespacing=1.15)
+        ax.set_ylim(-0.8, levels - 0.8)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.set_ylabel(f"{name}\n(n = {len(values)})", fontsize=7)
+    rows[0].tick_params(axis="x", length=0)
+    rows[1].set_xlim(0, reach)
+    rows[1].set_xlabel("Position error of one executed action (µm)")
+    style.save(fig, out_dir, "fig_error_range")
+
+
 if __name__ == "__main__":
-    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners, capability=capability, paths=paths)[sys.argv[1]](*sys.argv[2:])
+    dict(overview=overview, why=why, tries=tries, ahead=ahead, planners=planners, capability=capability, paths=paths, errors=errors)[sys.argv[1]](*sys.argv[2:])

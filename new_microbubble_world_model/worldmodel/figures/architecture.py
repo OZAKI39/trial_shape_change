@@ -1,26 +1,37 @@
-"""现在这个响应模型（"主要的团 + 近邻" + "会不会混进来"的出口）的架构图，论文里流程图的画法。
+"""现在这个模型的架构图（三个种子合起来用的一套；每个种子 = 响应模型 + 形状小网络 + 档次头），论文里流程图的画法。
 
-用法（在本工程根目录，PYTHONPATH 同造样本时一样，用仿真器的环境；不需要 PyTorch）：
-    python -m worldmodel.figures.architecture SITE_JSON DATA_DIR MODEL_DIR OUT_DIR
-MODEL_DIR：带出口的模型的一次训练，里面要有 TRAINING.json（网络各段的大小从它记的配置里读）和 worldmodel.model.check 写的
-PREDICTIONS.npz（图上的把握、答的团都是这次训练在这条样本上真实答的）。
+用法（在本工程根目录，PYTHONPATH 同造样本时一样，用带 PyTorch 的环境，见 README）：
+    python -m worldmodel.figures.architecture SITE_JSON DATA_DIR UNIT_DIR OUT_DIR
+UNIT_DIR：一套模型的文件夹（现在的默认是 models/20261222_unit_tolerance），里面 seed0、seed1、seed2 各有 combined
+（形状小网络 + 档次头；BASE.json 指着同一个种子的 base = 响应模型）。DATA_DIR：一批带相机数据的样本（检验用的那一批）。
+图上的把握、答的团、长宽比变化的分布，都是这几个种子在图上那条样本上现算一步得到的，不读 PREDICTIONS.npz。读模型、取样本、
+算这一步都在 model_example.py 里（只在 main 里才读进来：别的画图程序在没有 PyTorch 的仿真器环境里读本文件的常量和小工具）。
 写出 OUT_DIR/fig_model_architecture（PNG + PDF）和 MODEL_ARCHITECTURE.json（图上用的是哪条样本、哪些数）。
 
-图上的画面、旋钮、把握、答的团都来自同一条测试样本。样本按规则取（pick_example）：主要的团是画面里最大的团，三个近邻都在
-而且都在 NEAR_UM 以内，只有最近的近邻混进来，主要的团一步以后还是一个团；这样的样本里取"最远的近邻最近"的一条。
+图上的画面、旋钮、把握、答的团都来自同一条测试样本，按规则取（规则见 model_example.py 的开头）。
 
-    a  整个模型从左到右。主线在下半边：这一步开始时的相机画面（蓝 = 主要的团 0，浅蓝 = 近邻 1–3）→ 每个团的一串数 →
+    a  一个种子的模型从左到右（图上的数是种子 0 的）。
+       下半边是响应模型，主线在最下面：这一步开始时的相机画面（蓝 = 主要的团 0，浅蓝 = 近邻 1–3）→ 每个团的一串数 →
        每个团的笔记 → 图网络（只有主要的团和每个近邻之间有连线，传 message_rounds 轮；框里四个点的方位是这条样本里真实的方位，
        远近压缩过）→ 格子读笔记（readout_layers 遍）→ 改动量加上主要的团原样 → 一步以后的画面（绿 = 仿真器，橙色椭圆 =
-       模型答的、把握过半的格子）。上半边：旋钮（这一步的进"听声音"的小网络和旋钮编码，上一步的只进旋钮编码）；一条连线上带的数
-       用到的东西（主要的团和最近的近邻，位置和大小照这条样本，从主要的团的中心指到近邻中心的箭头和各自的等效半径）；
-       "会不会混进来"的出口和三个近邻的把握（三条横条）；每个格子"有没有团"的把握（四条横条）
-    b  训练：连着算两步，第二步从模型自己的答案出发，两步的误差相加。虚线框（只在训练时用），没有引线
+       模型答的格子）。主线上面：旋钮（这一步的整套旋钮进声场公式层，由公式算出每个团所在位置的声场数；"读旋钮"那一小块只读
+       这一步和上一步的音调、时长、驱动强度，和通道壁修正的强弱）；一条连线上带的数用到的东西；三个出口和它们的把握
+       （近邻会不会混进来：三条横条；主要的团一步以后还在不在画面里、这一步会不会失败：各一条，读的都是主要的团的笔记）；
+       每个格子"有没有团"的把握（四条横条）。
+       上面一条是形状这一支：形状小网络读主要的团的形状数、音调和驱动强度、通道壁修正的强弱、主要的团所在位置的声场数，
+       答这一步形状的 5 个变化；加到现在的形状上（两个朝向数的变化顺着声场"松"的方向和垂直于它的方向给）；响应模型正好答了
+       一个格子时，这个格子的形状换成它。档次头读小网络第二层的数，给出这一步长宽比变化的分布（图上是这条样本的，
+       竖的灰虚线 = 五档的界线，绿线 = 仿真器里真实的变化）。
+    b  三个种子各自在这条样本上答的：一步以后的画面放大（绿 = 仿真器，三个橙色椭圆 = 三个种子各自答的团），和三个种子
+       "这一步会不会失败"的把握；控制器用的是三个种子的平均。没有引线
     c  图网络传一轮消息：a 里"Message passing"那个框的局部放大
     d  格子读一遍笔记：a 里"Attention block"那个框的局部放大
-图例在最上面，a 在它下面；b、c、d 排在 a 的下面，白底。c、d 的框是黑色实线，各有两条黑色虚线的引线，从 a 里那个框的两个下角连到小图的框的两个上角，
-两头都接在框线上（见 zoom）；c 正对着 a 里它那个框的下面。
-虚线框 = 只在训练时用。各部分的名字用 Arial，公式和变量用 Times New Roman；颜色取自用户给的参考配色。
+图例在最上面，a 在它下面；b、c、d 排在 a 的下面，白底，黑色实线的框。c、d 各有两条黑色虚线的引线，从 a 里那个框的两个下角连到
+小图的框的两个上角，两头都接在框线上（见 zoom）；c 正对着 a 里它那个框的下面。
+图上没画的：每个团的一串数进网络前减去多少、除以多少；"有没有上一步"的标记；笔记上加的"第几个团"的一串数（rank）；
+格子读完笔记以后的 LayerNorm；一个格子的把握都没过半、而"还在不在"的出口过半时，把握最高的格子也算答案（net.answered）。
+各部分的名字用 Arial，公式和变量用 Times New Roman；颜色取自用户给的参考配色（声场的金色同形状小网络的结构图，
+出口的深蓝是和其余颜色分得最开的一个，色盲的两种看法下也是）。
 """
 
 import json
@@ -35,20 +46,18 @@ import numpy as np
 from matplotlib import patheffects
 from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 
-from ..datagen import helmet
 from . import style
 from .batch import draw_window
-from .runs import Run, walled_stem_um
 
-HERE = Path(__file__).resolve().parents[2]
-NEAR_UM = 150.0     # 例子里三个近邻和主要的团边到边都在这么多微米以内（一小块画面装得下）
 MARGIN_UM = 45.0    # 画面比装下这几个团的最小方框每边多留这么多微米
-WIDTH_IN, HEIGHT_IN = 7.2, 4.50
-LANE = 2.44         # a 图主线的高度（英寸）；主线在 a 图的下半边，挨着下面一排小图
+SEEDS_MARGIN_UM = 22.0  # b 图的画面比主要的团变成的那个团的长轴每边多留这么多微米
+WIDTH_IN, HEIGHT_IN = 7.2, 6.52
+LANE = 2.44         # a 图主线的高度（英寸）；主线在 a 图的最下面，挨着下面一排小图
 ROW = (0.06, 1.51)  # 下面一排小图（b、c、d）的下边、上边
 MAIN, NEIGHBOUR, KNOB, SLOT, MIX, TRUTH = "#4489CA", "#89AFD6", "#DB5F5F", "#F2AB7D", "#A38CC0", "#35A483"
+FIELD, HEAD, SHAPE = "#E3B23C", "#3B4F7A", MIX  # 声场公式层给的数；三个出口；形状这一支（和形状小网络的结构图同色）
 INK, PANEL, EDGE_GREY, NORM = "#2B2B2B", "#FDF4F1", "#9A9A9A", "#D6D6D6"
 TINT = dict(plain="#FFFFFF", knob="#FBD5D4", graph="#CAE0EE", mix="#E3DBEC", slot="#F9D6AE")
 DIAL_HAND = "#D55E00"  # style.dial_ring 画指针用的颜色；这张图上换成 KNOB
@@ -58,15 +67,6 @@ ROUND, CORNER = 0.045, 0.07  # 圆角的大小（英寸）：a 图里的方框�
 DASH = (2.2, 1.6)            # 虚线：实的一小段、空的一小段各有几个线宽那么长
 FRAME = 0.7                  # 下面一排小图的框线和引线的粗细（磅）
 MERGE = 2.5                  # 引线贴着圆角接进小图框线的最后一小段（画成实的）有几个线宽那么长
-
-
-def pick_example(data, predictions):
-    """按规则取一条测试样本（规则见本文件开头）。返回（它在 PREDICTIONS.npz 里是第几条, 这样的样本有几条）。"""
-    rows = predictions["rows"]
-    gap, mixed = data["before_gap_um"][rows], predictions["mixed_true"]
-    fit = np.flatnonzero(data["before_mask"][rows].all(axis=1) & (data["clump"][rows] == 0) & (gap[:, 1:].max(axis=1) < NEAR_UM)
-                         & (mixed[:, 0] == 1) & (mixed[:, 1:].sum(axis=1) == 0) & (data["after_mask"][rows].sum(axis=1) == 1))
-    return int(fit[gap[fit, 1:].max(axis=1).argmin()]), int(len(fit))
 
 
 def mixed_colour(colour, amount):
@@ -225,6 +225,17 @@ def slot_mark(ax, x, y, row):
     squares(ax, x, y, [SLOT], side=0.085, fills=["white"])
 
 
+def main_mark(ax, x, y, row):
+    """一组横条里一行开头的记号：主要的团。"""
+    ax.add_patch(Circle((x, y), 0.055, facecolor=MAIN, edgecolor="none", zorder=4))
+    ax.text(x, y, "0", ha="center", va="center_baseline", fontsize=5, fontweight="bold", color="white", zorder=5)
+
+
+def seed_mark(ax, x, y, row):
+    """一组横条里一行开头的记号：第几个种子（0 起）。"""
+    ax.text(x, y, str(row), ha="center", va="center_baseline", fontsize=6, fontweight="bold", color=INK, zorder=5)
+
+
 def meters(ax, x, y, sure, colour, marks, pitch, targets=None):
     """一组横条（每条 = 一个把握，旁边写数），外面套一个框；(x, y) 是框上边的正中。marks(ax, x, y, row) 画每一行开头的记号。
     targets 给了（每条的标准答案，0 或 1）就在横条的那一头画一道绿色的短竖线。返回框的（左, 右, 下, 上）。"""
@@ -245,14 +256,16 @@ def meters(ax, x, y, sure, colour, marks, pitch, targets=None):
 
 
 def overview(fig, ax, example, network):
-    """a 图。example：这条样本的全部内容（main 里取的）。主线（画面 → 团的数 → 笔记 → 格子 → 画面）在下半边，旋钮和两个出口的把握在上半边。
-    返回两个框的（左, 右, 下），给"局部放大"的引线用：message = 传消息那个框，attention = 格子读笔记那个框。"""
+    """a 图的下半边：响应模型。example：这条样本的全部内容（model_example.answers 给的）。主线（画面 → 团的数 → 笔记 → 格子 → 画面）在最下面，
+    旋钮、声场公式层、三个出口和各自的把握在它上面。返回几个位置：message = 传消息那个框的（左, 右, 下），attention = 格子读笔记
+    那个框的（左, 右, 下），给"局部放大"的引线用；replace = "正好答了一个格子时换形状"那个框上边的正中，形状那一支的线接到这里。"""
     run, stem, discs, d, n = (example[key] for key in ("run", "stem", "discs", "data", "row"))
     before, after, step = d["before"][n], d["after"][n], int(d["step"][n])
     points = np.vstack([before[:, :2], after[d["after_mask"][n], :2]])
     centre, half = (points.min(axis=0) + points.max(axis=0)) / 2, np.ptp(points, axis=0).max() / 2 + MARGIN_UM
-    crop, bottom, top, field, act = 0.94, 1.96, 4.04, 3.00, 3.76
+    crop, bottom, top, field, act = 0.94, 1.96, 4.78, 2.98, 3.86
     left = WIDTH_IN - 0.06 - crop
+    head_tint = mixed_colour(HEAD, 0.2)
 
     # 输入：这一步开始时的画面（在主线上），上一步和这一步的旋钮（在它上面）
     view = inset(fig, 0.06, LANE - crop / 2, crop, crop)
@@ -273,7 +286,7 @@ def overview(fig, ax, example, network):
     ax.text(0.47, act + 0.08, "$a^{t-1}$", ha="right", va="center", fontsize=7)
     ax.text(0.33, 3.32, "$a^{t}$", ha="right", va="center", fontsize=7)
 
-    # 编码
+    # 编码：声场公式层读这一步的整套旋钮和每个团的位置、朝向；"读旋钮"只读两步的音调、时长、驱动强度，和通道壁修正的强弱
     stage(ax, 1.12, 2.78, bottom, top, "Encoder")
     arrow(ax, (0.06 + crop + 0.03, LANE), (1.38, LANE))
     squares(ax, 1.66, LANE, NODES)
@@ -281,25 +294,26 @@ def overview(fig, ax, example, network):
     arrow(ax, (1.94, LANE), (2.11, LANE))
     box(ax, 2.42, LANE, 0.62, 0.42, "Node\nMLP")
     arrow(ax, (1.66, LANE + 0.075), (1.66, field - 0.17))
-    ax.text(1.71, 2.67, "$x_i$", ha="left", va="center", fontsize=6.5)
-    box(ax, 1.66, field, 0.66, 0.34, "Field\nencoder", fill=TINT["knob"])
+    ax.text(1.71, 2.66, r"$x_i,\ q_i$", ha="left", va="center", fontsize=6.5)
+    box(ax, 1.66, field, 0.66, 0.34, "Analytic\nfield layer", fill=mixed_colour(FIELD, 0.3))
     box(ax, 1.66, act, 0.66, 0.34, "Actuation\nencoder", fill=TINT["knob"])
-    arrow(ax, (0.84, act + 0.08), (1.33, act + 0.08), colour=KNOB)                        # 上一步的旋钮：只进旋钮编码
-    arrow(ax, (0.98, 3.32), (1.22, 3.32), (1.22, field), (1.33, field), colour=KNOB)      # 这一步的旋钮：进"听声音"的小网络
-    arrow(ax, (1.22, 3.32), (1.22, act - 0.08), (1.33, act - 0.08), colour=KNOB)          # 也进旋钮编码
+    arrow(ax, (0.84, act + 0.08), (1.33, act + 0.08), colour=KNOB)                        # 上一步的旋钮：只进"读旋钮"
+    ax.text(1.085, act + 0.11, r"$\nu,\ \tau,\ D$", ha="center", va="bottom", fontsize=6.5)
+    arrow(ax, (0.98, 3.32), (1.22, 3.32), (1.22, field), (1.33, field), colour=KNOB)      # 这一步的旋钮：整套进声场公式层
+    ax.text(1.27, 3.245, r"$\nu,\ A_n e^{i\varphi_n}$", ha="left", va="center", fontsize=6.5)
+    arrow(ax, (1.22, 3.32), (1.22, act - 0.08), (1.33, act - 0.08), colour=KNOB)          # 也进"读旋钮"（音调、时长、驱动强度）
+    ax.text(1.27, 3.55, r"$\nu,\ \tau,\ D=\log_{10}\Sigma_n A_n^{2}$", ha="left", va="center", fontsize=6.5)
     ax.add_patch(Circle((1.22, 3.32), 0.017, color=KNOB, zorder=5))
+    squares(ax, 1.66, act + 0.42, [EDGE_GREY])                                            # 通道壁修正的强弱
+    ax.text(1.75, act + 0.42, r"$\kappa$", ha="left", va="center", fontsize=6.5)
+    arrow(ax, (1.66, act + 0.365), (1.66, act + 0.17))
     arrow(ax, (1.99, field), (2.31, field), (2.31, LANE + 0.21))
-    ax.text(2.27, field - 0.04, "$e_i$", ha="right", va="top", fontsize=6.5)
+    ax.text(2.27, field - 0.04, "$f_i$", ha="right", va="top", fontsize=6.5)
     arrow(ax, (1.99, act), (2.54, act), (2.54, LANE + 0.21))
     ax.text(2.48, act + 0.03, "$u$", ha="right", va="bottom", fontsize=6.5)
-    ax.add_patch(Circle((2.14, field), 0.017, color=INK, zorder=5))
-    arrow(ax, (2.14, field), (2.14, 3.28), dashed=True)
-    box(ax, 2.14, 3.38, 0.40, 0.20, dashed=True)
-    ax.text(2.055, 3.38, "Δ", rotation=180, family="Times New Roman", ha="center", va="center", fontsize=6.5 + MATH_BIGGER, zorder=4)  # 这个字体里没有 ∇，把 Δ 倒过来写
-    ax.text(2.10, 3.38, "$|p|^{2}$", ha="left", va="center", fontsize=6.5, zorder=4)
 
-    # 图网络和"会不会混进来"的出口
-    stage(ax, 2.86, 4.68, bottom, top, "Star-graph processor")
+    # 图网络和三个出口（近邻会不会混进来；主要的团还在不在画面里、这一步会不会失败：读主要的团的笔记）
+    stage(ax, 2.86, 4.76, bottom, top, "Star-graph processor")
     arrow(ax, (2.73, LANE), (2.92, LANE))
     box(ax, 3.34, 2.505, 0.84, 0.89, fill=TINT["graph"])
     ax.text(3.34, 2.86, "Message passing", ha="center", va="center", fontsize=6.5)
@@ -314,24 +328,33 @@ def overview(fig, ax, example, network):
     arrow(ax, (4.39, LANE), (4.488, LANE))
     plus(ax, 4.55, LANE)
     arrow(ax, (4.12, LANE + 0.075), (4.12, field - 0.17))
-    box(ax, 4.12, field, 0.62, 0.34, "Mix-in\nhead", fill=TINT["mix"])
-    arrow(ax, (4.43, field), (4.55, field), (4.55, LANE + 0.062), colour=MIX)
-    ax.text(4.51, 2.72, "$z_j m$", ha="right", va="center", fontsize=6.5)
-    arrow(ax, (4.12, field + 0.17), (4.12, 3.34), colour=MIX)
-    ax.text(4.17, 3.255, "$p_j$", ha="left", va="center", fontsize=6.5)
-
-    meters(ax, 4.21, 3.92, example["mix_sure"], MIX, neighbour_mark, 0.17)  # 三个近邻各自"会不会混进来"的把握
+    box(ax, 4.12, field, 0.62, 0.34, "Mix-in\nhead", fill=head_tint)
+    arrow(ax, (4.43, field), (4.55, field), (4.55, LANE + 0.062), colour=HEAD)
+    ax.text(4.51, 2.71, "$z_j m$", ha="right", va="center", fontsize=6.5)
+    arrow(ax, (4.12, field + 0.17), (4.12, 3.34), colour=HEAD)
+    ax.text(4.17, 3.245, "$p_j$", ha="left", va="center", fontsize=6.5)
+    meters(ax, 4.21, 3.92, example["mix_sure"], HEAD, neighbour_mark, 0.17)  # 三个近邻各自"会不会混进来"的把握
+    ax.add_patch(Circle((4.70, LANE), 0.017, color=INK, zorder=5))
+    arrow(ax, (4.70, LANE), (4.70, 4.54), (4.56, 4.54))                      # 主要的团的笔记：进两个出口
+    arrow(ax, (4.70, 4.16), (4.56, 4.16))
+    ax.add_patch(Circle((4.70, 4.16), 0.017, color=INK, zorder=5))
+    ax.text(4.63, 4.57, r"$\tilde{h}_0$", ha="center", va="bottom", fontsize=6.5)
+    for y, name, symbol, sure in ((4.54, "Failure\nhead", r"$p_{\mathrm{fail}}$", example["fail"][0]), (4.16, "In-view\nhead", r"$p_{\mathrm{view}}$", example["view"][0])):
+        box(ax, 4.33, y, 0.46, 0.32, name, fill=head_tint)
+        arrow(ax, (4.10, y), (3.80, y), colour=HEAD)
+        ax.text(3.95, y + 0.03, symbol, ha="center", va="bottom", fontsize=6.5)
+        meters(ax, 3.39, y + 0.12, [sure], HEAD, main_mark, 0.17)
 
     # 格子读笔记，作答
-    stage(ax, 4.76, 6.10, bottom, top, "Slot decoder")
-    arrow(ax, (4.612, LANE), (4.84, LANE))
-    ax.text(4.72, LANE + 0.05, r"$\tilde{h}_i$", ha="center", va="bottom", fontsize=6.5)
-    box(ax, 5.13, LANE, 0.58, 0.56, "Attention\nblock", fill=TINT["slot"])
-    badge(ax, 5.42, LANE + 0.28, f"×{network['readout_layers']}")
-    squares(ax, 5.10, 2.94, [SLOT] * example["slots"], side=0.095, gap=0.02, fills=["white"] * example["slots"])
-    ax.text(5.36, 2.94, "$q_k$", ha="left", va="center", fontsize=6.5)
-    arrow(ax, (5.10, 2.89), (5.10, LANE + 0.28))
-    arrow(ax, (5.42, LANE), (5.51, LANE))
+    stage(ax, 4.82, 6.10, bottom, top, "Slot decoder")
+    arrow(ax, (4.612, LANE), (4.86, LANE))
+    ax.text(4.78, LANE - 0.05, r"$\tilde{h}_i$", ha="center", va="top", fontsize=6.5)
+    box(ax, 5.15, LANE, 0.58, 0.56, "Attention\nblock", fill=TINT["slot"])
+    badge(ax, 5.44, LANE + 0.28, f"×{network['readout_layers']}")
+    squares(ax, 5.12, 2.94, [SLOT] * example["slots"], side=0.095, gap=0.02, fills=["white"] * example["slots"])
+    ax.text(5.38, 2.94, "$q_k$", ha="left", va="center", fontsize=6.5)
+    arrow(ax, (5.12, 2.89), (5.12, LANE + 0.28))
+    arrow(ax, (5.44, LANE), (5.51, LANE))
     box(ax, 5.66, LANE, 0.30, 0.30, "Linear", size=6)
     arrow(ax, (5.81, LANE), (5.908, LANE))
     plus(ax, 5.97, LANE)
@@ -341,12 +364,14 @@ def overview(fig, ax, example, network):
     arrow(ax, (5.97, 2.825), (5.97, LANE + 0.062))
     arrow(ax, (5.66, LANE + 0.15), (5.66, 3.30))
     ax.text(5.61, 3.15, r"$\hat{o}_k$", ha="right", va="center", fontsize=6.5)
-
     _, right, low, high = meters(ax, 5.60, 3.97, example["sure"], SLOT, slot_mark, 0.15)  # 四个格子各自"有没有团"的把握
-    arrow(ax, (right, (low + high) / 2), (left + crop / 2, (low + high) / 2), (left + crop / 2, LANE + crop / 2 + 0.03))
-    ax.text(left + crop / 2 - 0.05, 3.28, r"$\hat{o}_k>0.5$", ha="right", va="center", fontsize=6.5)
 
-    # 输出：一步以后的画面，模型答的团（把握过半的格子）
+    # 正好答了一个格子时，这个格子的形状换成形状那一支的；输出：一步以后的画面，模型答的团
+    middle, level = left + crop / 2, (low + high) / 2
+    box(ax, middle, level, 0.90, 0.30, "If one slot answers,\nreplace its shape", size=6)
+    arrow(ax, (right, level), (middle - 0.45, level))
+    arrow(ax, (middle, level - 0.15), (middle, LANE + crop / 2 + 0.03))
+    ax.text(middle - 0.05, 3.21, r"$\hat{o}_k>0.5$", ha="right", va="center", fontsize=6.5)
     arrow(ax, (6.032, LANE), (left - 0.03, LANE))
     view = inset(fig, left, LANE - crop / 2, crop, crop)
     draw_window(view, run, (step + 1) * run.frames_per_step, stem, {int(i): TRUTH for i in d["after_id"][n][d["after_mask"][n]]}, centre, half, note=" ",
@@ -354,10 +379,79 @@ def overview(fig, ax, example, network):
     for line in view.lines:
         if line.get_color() == TRUTH:
             halo(line)
-    for slot in np.flatnonzero(example["sure"] > 0.5):
-        answer = example["numbers"][slot]
+    for answer in example["numbers"][example["present"]]:
         halo(view.add_patch(Ellipse(answer[:2], answer[3], answer[4], angle=answer[5], fill=False, edgecolor=SLOT, lw=1.1)))
-    return dict(message=(2.92, 3.76, 2.06), attention=(4.84, 5.42, LANE - 0.28))
+    return dict(message=(2.92, 3.76, 2.06), attention=(4.86, 5.44, LANE - 0.28), replace=(middle, level + 0.15))
+
+
+def shape_branch(fig, ax, example, replace):
+    """a 图上面那一条：形状这一支（形状小网络、档次头、把变化加到现在的形状上）。replace：响应模型那边"换形状"的框上边的正中，
+    这一支的输出接到那里。档次头给的分布画成一小张直方图（这条样本的；灰虚线 = 五档的界线，绿线 = 仿真器里真实的变化）。"""
+    bottom, top, row, upper = 5.06, 6.12, 5.42, 5.88
+    stage(ax, 0.06, WIDTH_IN - 0.06, bottom, top, "Shape branch")
+    spots = squares(ax, 0.75, row, [MAIN, KNOB, EDGE_GREY, FIELD])        # 小网络的输入：主要的团的形状数、音调和驱动强度、通道壁、声场数
+    for spot, name, above in zip(spots, ("$s_0^{t}$", r"$D,\ \nu$", r"$\kappa$", "$f_0$"), (True, False, True, False)):
+        ax.text(spot, row + (0.085 if above else -0.085), name, ha="center", va="bottom" if above else "top", fontsize=6.5)
+    arrow(ax, (1.03, row), (1.30, row))
+    box(ax, 1.74, row, 0.88, 0.36, "Shape network", fill=TINT["mix"])
+    arrow(ax, (2.18, row), (3.74, row))
+    squares(ax, 3.83, row, [SHAPE])
+    ax.text(3.83, row - 0.085, r"$\Delta\ln L,\ \Delta\ln W,\ \Delta\ln A,\ \Delta q_{\parallel},\ \Delta q_{\perp}$", ha="center", va="top", fontsize=6.5)
+    arrow(ax, (3.92, row), (4.95, row))
+    box(ax, 5.30, row, 0.70, 0.36, "Shape\nupdate")
+    for x, colour, name in ((5.16, MAIN, "$s_0^{t}$"), (5.44, FIELD, "$n$")):  # 现在的形状；声场"松"的方向
+        squares(ax, x, row + 0.38, [colour])
+        ax.text(x, row + 0.465, name, ha="center", va="bottom", fontsize=6.5)
+        arrow(ax, (x, row + 0.325), (x, row + 0.18))
+    arrow(ax, (5.65, row), (replace[0], row), replace, colour=SHAPE)
+    ax.text((5.65 + replace[0]) / 2, row + 0.04, r"$\ln L',\ \ln W',\ \ln A',\ q'$", ha="center", va="bottom", fontsize=6.5)
+
+    # 档次头：读小网络第二层的数，给出这一步长宽比变化的分布
+    arrow(ax, (1.74, row + 0.18), (1.74, upper - 0.13))
+    ax.text(1.79, (row + 0.18 + upper - 0.13) / 2, "hidden layer", ha="left", va="center", fontsize=5.5)
+    box(ax, 1.74, upper, 0.70, 0.26, "Level head", fill=TINT["mix"])
+    arrow(ax, (2.09, upper), (2.50, upper), colour=SHAPE)
+    ax.text(2.295, upper + 0.03, r"$P(\Delta a)$", ha="center", va="bottom", fontsize=6.5)
+    chart = inset(fig, 2.62, upper - 0.12, 1.40, 0.30)
+    edges = example["edges"]
+    chart.bar((edges[:-1] + edges[1:]) / 2, example["bins"], width=np.diff(edges), color=SHAPE, edgecolor="none")
+    for edge in example["levels"]:
+        for sign in (-1.0, 1.0):
+            chart.axvline(sign * edge, color=EDGE_GREY, lw=0.5, ls=(0, DASH))
+    chart.axvline(example["true_aspect"], color=TRUTH, lw=1.0)
+    chart.set_xlim(edges[0], edges[-1])
+    chart.set_ylim(0.0, 1.15 * example["bins"].max())
+    chart.set_xticks([sign * edge for edge in example["levels"] for sign in (-1.0, 1.0)])
+    chart.set_xticklabels([f"{sign * edge:+.1f}".replace("-", "−") for edge in example["levels"] for sign in (-1.0, 1.0)], fontsize=5)
+    chart.tick_params(axis="x", length=1.5, pad=1.0)
+    chart.set_yticks([])
+    chart.spines["left"].set_visible(False)
+    chart.patch.set_alpha(0.0)
+    ax.text(4.06, upper - 0.12, r"$\Delta a$", ha="left", va="center", fontsize=6.5)
+    ax.text(4.06, upper + 0.10, r"$a=\ln(L/W)$", ha="left", va="center", fontsize=6.5)
+
+
+def seeds_panel(fig, ax, left, right, bottom, top, example):
+    """b 图：三个种子各自在这条样本上答的。左：一步以后的画面放大到主要的团变成的那个团（绿 = 仿真器，橙色椭圆 = 每个种子答的团）；
+    右：每个种子"这一步会不会失败"的把握（一个种子一条横条）和它们的平均。"""
+    panel(ax, left, right, bottom, top)
+    run, stem, d, n = (example[key] for key in ("run", "stem", "data", "row"))
+    grown, side = d["after"][n, 0], top - bottom - 0.42                   # 主要的团变成的最大的那个团；画面的边长（英寸）
+    view = inset(fig, left + 0.08, bottom + 0.08, side, side)
+    draw_window(view, run, (int(d["step"][n]) + 1) * run.frames_per_step, stem, {int(i): TRUTH for i in d["after_id"][n][d["after_mask"][n]]}, grown[:2],
+                grown[3] / 2 + SEEDS_MARGIN_UM, note=" ", others=False)
+    for line in view.lines:
+        if line.get_color() == TRUTH:
+            halo(line)
+    for numbers in example["seed_numbers"]:
+        for answer in numbers:
+            halo(view.add_patch(Ellipse(answer[:2], answer[3], answer[4], angle=answer[5], fill=False, edgecolor=SLOT, lw=0.9)))
+    x = (left + 0.08 + side + right) / 2                                  # 右半边的正中
+    ax.text(x, bottom + side + 0.03, r"$p_{\mathrm{fail}}$", ha="center", va="bottom", fontsize=6.5)
+    ax.text(x - 0.31, bottom + side - 0.06, "seed", ha="center", va="bottom", fontsize=5.5)
+    meters(ax, x, bottom + side - 0.07, example["fail"], HEAD, seed_mark, 0.17)
+    ax.text(x, bottom + 0.27, f"mean {np.mean(example['fail']):.3f}", ha="center", va="center", fontsize=6)
+    ax.text(x, bottom + 0.13, "the controller uses the mean", ha="center", va="center", fontsize=5.5)
 
 
 def message_layer(ax, left, right, bottom, top):
@@ -415,31 +509,6 @@ def decoder_layer(ax, left, right, bottom, top, slots):
     ax.text(left + 0.19, bottom + 0.14, "LayerNorm", ha="left", va="center", fontsize=6)
 
 
-def training(ax, left, right, bottom, top, slots):
-    """b 图：连着算两步（第二步从模型自己的答案出发），两步的误差相加。框是虚线：只在训练时用。"""
-    panel(ax, left, right, bottom, top, dashed=True)
-    y, x = bottom + 0.76, left
-    small = dict(side=0.07, gap=0.014)
-    squares(ax, x + 0.24, y, NODES, **small)
-    ax.text(x + 0.24, y - 0.07, "$s^{t}$", ha="center", va="top", fontsize=6.5)
-    at = x + 0.44
-    for step in (1, 2):
-        arrow(ax, (at - 0.02, y), (at + 0.09, y))
-        box(ax, at + 0.23, y, 0.28, 0.30, r"$f_\theta$", size=7)
-        squares(ax, at + 0.23, y - 0.31, [KNOB], **small)
-        arrow(ax, (at + 0.23, y - 0.27), (at + 0.23, y - 0.15), colour=KNOB)
-        ax.text(at + 0.29, y - 0.31, "$a^{t}$" if step == 1 else "$a^{t+1}$", ha="left", va="center", fontsize=6.5)
-        arrow(ax, (at + 0.37, y), (at + 0.46, y))
-        spots = squares(ax, at + 0.63, y, [SLOT] * slots, fills=[SLOT] + ["white"] * (slots - 1), **small)
-        squares(ax, spots[0], y + 0.36, [TRUTH], **small)
-        ax.text(spots[0] + 0.07, y + 0.36, f"$s^{{t+{step}}}$", ha="left", va="center", fontsize=6.5)
-        arrow(ax, (spots[0], y + 0.315), (spots[0], y + 0.05), colour=TRUTH, both=True)
-        ax.text(spots[0] + 0.05, y + 0.18, f"$L^{{({step})}}$", ha="left", va="center", fontsize=6.5)
-        at += 0.81
-    ax.text((left + right) / 2, bottom + 0.07, r"$L=L^{(1)}+L^{(2)}+L_{\mathrm{field}}$" + "\n" + r"$L^{(\tau)}=L_{\mathrm{set}}+L_{\mathrm{presence}}+L_{\mathrm{mix}}$",
-            ha="center", va="bottom", fontsize=6.5, linespacing=1.3)
-
-
 def figure(example, network, out_dir):
     fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN))
     ax = fig.add_axes([0, 0, 1, 1])
@@ -447,24 +516,25 @@ def figure(example, network, out_dir):
     ax.set_ylim(0, HEIGHT_IN)
     ax.axis("off")
     boxes = overview(fig, ax, example, network)
+    shape_branch(fig, ax, example, boxes["replace"])
     key = [Line2D([], [], ls="none", marker="s", ms=4.2, mfc=colour, mec=colour, label=label) for label, colour in
-           (("main clump", MAIN), ("neighbour", NEIGHBOUR), ("actuation", KNOB), ("mix-in", MIX), ("slot", SLOT))]
-    key += [Line2D([], [], color=SLOT, lw=1.1, label="prediction"), Line2D([], [], color=TRUTH, lw=1.0, label="simulator"),
-            Patch(facecolor="white", edgecolor=INK, lw=0.6, ls=(0, DASH), label="training only")]
+           (("main cluster", MAIN), ("neighbour", NEIGHBOUR), ("actuation", KNOB), ("analytic field", FIELD), ("head", HEAD), ("slot", SLOT),
+            ("shape branch", SHAPE))]
+    key += [Line2D([], [], color=SLOT, lw=1.1, label="prediction"), Line2D([], [], color=TRUTH, lw=1.0, label="simulator")]
     ax.legend(handles=key, loc="center", bbox_to_anchor=(WIDTH_IN / 2, HEIGHT_IN - 0.10), bbox_transform=ax.transData, ncol=len(key), handletextpad=0.35, handlelength=1.2,
               columnspacing=1.5, borderaxespad=0.0, fontsize=6)
-    # 下面一排：b 是训练（没有引线）；c、d 各是 a 里一个框的"局部放大"，c 正对着它那个框的下面
+    # 下面一排：b 是三个种子（没有引线）；c、d 各是 a 里一个框的"局部放大"，c 正对着它那个框的下面
     low, high = ROW
     lefts = (0.04, 2.29, 4.45)
-    training(ax, lefts[0], 2.23, low, high, example["slots"])
+    seeds_panel(fig, ax, lefts[0], 2.23, low, high, example)
     message_layer(ax, lefts[1], 4.39, low, high)
     decoder_layer(ax, lefts[2], WIDTH_IN - 0.04, low, high, example["slots"])
     zoom(ax, boxes["message"], (lefts[1], 4.39, high))
     zoom(ax, boxes["attention"], (lefts[2], WIDTH_IN - 0.04, high))
-    for name, title, left in zip("bcd", ("Two-step training", "Message-passing layer", "Attention block"), lefts):
+    for name, title, left in zip("bcd", ("Three seeds", "Message-passing layer", "Attention block"), lefts):
         ax.text(left + 0.07, high - 0.14, name, fontsize=8, fontweight="bold", ha="left", va="center")
         ax.text(left + 0.25, high - 0.14, title, fontsize=7, fontweight="bold", ha="left", va="center")
-    ax.text(0.06, 4.19, "a", fontsize=8, fontweight="bold", ha="left", va="center")
+    ax.text(0.06, HEIGHT_IN - 0.31, "a", fontsize=8, fontweight="bold", ha="left", va="center")
     for text in ax.texts:
         if text.get_text().startswith("$"):
             text.set_fontsize(text.get_fontsize() + MATH_BIGGER)
@@ -472,27 +542,32 @@ def figure(example, network, out_dir):
     plt.close(fig)
 
 
-def main(site_json, data_dir, model_dir, out_dir):
+def main(site_json, data_dir, unit_dir, out_dir):
     style.use_arial()
     style.times_for_math()
-    site, data_dir, model_dir, out_dir = json.loads(Path(site_json).read_text()), Path(data_dir), Path(model_dir), Path(out_dir)
-    record = json.loads((model_dir / "TRAINING.json").read_text())
-    data, predictions = np.load(data_dir / record["config"]["data"]["file"]), np.load(model_dir / "PREDICTIONS.npz")
-    k, candidates = pick_example(data, predictions)
-    n = int(predictions["rows"][k])
-    run = Run(data_dir / "runs" / f"run_{data['seed'][n]:06d}")
-    example = dict(run=run, stem=walled_stem_um(site, run.cfg), discs=helmet.load_discs(HERE / run.cfg["helmet"]["file"]), data=data, row=n,
-                   mix_sure=predictions["mix_sure"][k], sure=predictions["sure"][k], numbers=predictions["numbers"][k],
-                   slots=record["config"]["data"]["slots_out"])
-    figure(example, record["config"]["network"], out_dir)
-    shown = dict(model_dir=str(model_dir), parameters=record["parameters"], network={key: value for key, value in record["config"]["network"].items() if key != "use"},
-                 example=dict(dataset_row=n, seed=int(data["seed"][n]), step=int(data["step"][n]) + 1, candidates=candidates, tone_MHz=float(data["tone_Hz"][n] / 1e6),
-                              last_tone_MHz=float(data["last_tone_Hz"][n] / 1e6), stem_peak_kPa=float(data["stem_peak_Pa"][n] / 1e3),
-                              neighbour_gap_um=[float(v) for v in data["before_gap_um"][n, 1:]],
-                              mix_in_confidence=[float(v) for v in example["mix_sure"]], mixed_in_simulator=[bool(v) for v in predictions["mixed_true"][k]],
-                              slot_confidence=[float(v) for v in example["sure"]], main_clump_area_um2=float(data["before"][n, 0, 2]),
-                              simulator_area_um2=float(data["after"][n, 0, 2]),
-                              answered_area_um2=[float(v) for v in example["numbers"][example["sure"] > 0.5][:, 2]]))
+    from . import model_example     # 要 PyTorch；见本文件开头
+    site, out_dir = json.loads(Path(site_json).read_text()), Path(out_dir)
+    models, cfg, _, loaded, n, candidates = model_example.prepare(data_dir, unit_dir)
+    example = model_example.answers(site, data_dir, loaded, models, cfg, n)
+    figure(example, cfg["network"], out_dir)
+    raw = loaded["data"]
+    shown = dict(unit_dir=str(unit_dir), seeds=len(models), parameters=model_example.parameters(models[0]),
+                 network={key: value for key, value in cfg["network"].items() if key != "use"},
+                 example=dict(dataset_row=n, seed=int(raw["seed"][n]), step=int(raw["step"][n]) + 1, candidates=candidates, tone_MHz=float(raw["tone_Hz"][n] / 1e6),
+                              last_tone_MHz=float(raw["last_tone_Hz"][n] / 1e6), stem_peak_kPa=float(raw["stem_peak_Pa"][n] / 1e3),
+                              wall_strength=float(raw["wall_strength"][n]), trap_held_steps=int(loaded["x"]["held_steps"][n]),
+                              neighbour_gap_um=[float(v) for v in raw["before_gap_um"][n, 1:]],
+                              main_cluster_area_um2=float(raw["before"][n, 0, 2]), simulator_area_um2=float(raw["after"][n, 0, 2]),
+                              mixed_in_simulator=[bool(v) for v in loaded["x"]["mixed_true"][n]]),
+                 seed_0=dict(mix_in_confidence=[float(v) for v in example["mix_sure"]], slot_confidence=[float(v) for v in example["sure"]],
+                             answered_area_um2=[float(v) for v in example["numbers"][example["present"]][:, 2]],
+                             aspect_change_shape_network=example["said_aspect"], aspect_change_simulator=example["true_aspect"],
+                             aspect_change_probability=dict(first=float(example["edges"][0]), width=float(example["edges"][1] - example["edges"][0]),
+                                                            bins=[float(v) for v in example["bins"]])),
+                 each_seed=dict(failure_confidence=example["fail"], in_view_confidence=example["view"],
+                                answered_area_um2=[[float(v) for v in numbers[:, 2]] for numbers in example["seed_numbers"]]),
+                 mean_failure_confidence=float(np.mean(example["fail"])))
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "MODEL_ARCHITECTURE.json").write_text(json.dumps(shown, indent=1) + "\n")
     print("saved", out_dir / "MODEL_ARCHITECTURE.json")
 

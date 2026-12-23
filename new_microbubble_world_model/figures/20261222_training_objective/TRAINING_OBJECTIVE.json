@@ -1,0 +1,360 @@
+{
+ "unit_dir": "models/20261222_unit_tolerance",
+ "seeds": 3,
+ "weights": {
+  "later_step": 1.0,
+  "mix_in": 1.0,
+  "in_view": 1.0,
+  "failure": 1.0,
+  "failure_size_weight": {
+   "below_um": 100.0,
+   "above_um": 120.0,
+   "factor": 20.0
+  },
+  "seven_terms": {
+   "position": 1.0,
+   "area": 1.0,
+   "length": 1.0,
+   "width": 1.0,
+   "orientation": 1.0,
+   "waist": 1.0,
+   "solidity": 1.0
+  },
+  "move_floor_um": 1.0
+ },
+ "stages": [
+  {
+   "folders": [
+    "/home/lzy/projects/new_microbubble_world_model/models/20261220_unit/seed0/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261220_unit/seed1/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261220_unit/seed2/base"
+   ],
+   "trained": "from scratch, best validation epoch kept",
+   "epochs": 60,
+   "learning_rate": 0.0005,
+   "train_samples": 130418,
+   "trained_parameters": 859885,
+   "kept_epochs": [
+    24,
+    23,
+    27
+   ]
+  },
+  {
+   "folders": [
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_two_step/seed0/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_two_step/seed1/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_two_step/seed2/base"
+   ],
+   "trained": "all weights continued, last epoch kept",
+   "epochs": 12,
+   "learning_rate": 0.00016666666666666666,
+   "train_samples": 131760,
+   "trained_parameters": 859885,
+   "kept_epochs": [
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "folders": [
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_continued/seed0/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_continued/seed1/base",
+    "/home/lzy/projects/new_microbubble_world_model/models/20261221_unit_continued/seed2/base"
+   ],
+   "trained": "all weights continued, last epoch kept",
+   "epochs": 12,
+   "learning_rate": 0.00016666666666666666,
+   "train_samples": 132551,
+   "trained_parameters": 859885,
+   "kept_epochs": [
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "folders": [
+    "models/20261222_unit_tolerance/seed0/base",
+    "models/20261222_unit_tolerance/seed1/base",
+    "models/20261222_unit_tolerance/seed2/base"
+   ],
+   "trained": "failure head only, last epoch kept",
+   "epochs": 12,
+   "learning_rate": 0.00016666666666666666,
+   "train_samples": 132551,
+   "trained_parameters": 16641,
+   "kept_epochs": [
+    12,
+    12,
+    12
+   ]
+  }
+ ],
+ "example": {
+  "dataset_rows": [
+   67943,
+   67947
+  ],
+  "candidates": 3,
+  "seed": 831,
+  "steps": [
+   23,
+   24
+  ],
+  "tones_MHz": [
+   2.5,
+   1.75
+  ],
+  "slot_confidence": [
+   0.0012379928957670927,
+   0.0019942845683544874,
+   0.9988892674446106,
+   0.0026308957021683455
+  ],
+  "matched_slot": 3,
+  "seven_terms": {
+   "position": 0.06450773775577545,
+   "area": 0.05657482147216797,
+   "length": 0.01556396484375,
+   "width": 0.07848787307739258,
+   "orientation": 0.19204692542552948,
+   "waist": 0.17216971516609192,
+   "solidity": 0.017194509506225586
+  },
+  "true_move_um": 20.60271644592285,
+  "model_move_um": 18.181581497192383,
+  "position_error_um": 4.0836896896362305,
+  "mix_in_confidence": [
+   0.7676646709442139,
+   0.06311910599470139,
+   0.06407372653484344
+  ],
+  "mixed_in_simulator": [
+   true,
+   false,
+   false
+  ],
+  "in_view_confidence": 0.9999756813049316,
+  "in_view_simulator": true,
+  "failure_confidence": 0.005394163075834513,
+  "failed_simulator": false,
+  "failure_weight": 1.0,
+  "shape_changes": {
+   "order": [
+    "ln_length",
+    "ln_width",
+    "along_loose",
+    "across_loose",
+    "ln_area"
+   ],
+   "shape_network": [
+    -0.15863758325576782,
+    -0.04618893563747406,
+    0.19382667541503906,
+    -0.0418960377573967,
+    -0.10267464071512222
+   ],
+   "simulator": [
+    0.6643321514129639,
+    -0.5560778379440308,
+    -0.2708843946456909,
+    1.7030986547470093,
+    0.104050412774086
+   ],
+   "unit": "each divided by its standard deviation over the training samples"
+  },
+  "aspect_change": {
+   "simulator": 0.24981307983398438,
+   "first_bin": -0.675000011920929,
+   "bin_width": 0.025000035762786865,
+   "level_head": [
+    2.3917142243590206e-05,
+    1.5626701497239992e-05,
+    1.3231599041318987e-05,
+    9.55262021307135e-06,
+    1.1492874364193995e-05,
+    2.1089801521156915e-05,
+    1.687497933744453e-05,
+    1.3321088772499934e-05,
+    1.6114814570755698e-05,
+    2.8995160391787067e-05,
+    4.8685455112718046e-05,
+    7.676218228880316e-05,
+    8.17931504570879e-05,
+    0.00010296975233359262,
+    0.00013366118946578354,
+    0.00020127436437178403,
+    0.000434696237789467,
+    0.0010016218293458223,
+    0.0018797136144712567,
+    0.003034082939848304,
+    0.006443310994654894,
+    0.014107486233115196,
+    0.030861003324389458,
+    0.07135818898677826,
+    0.1378934383392334,
+    0.22060029208660126,
+    0.2511774003505707,
+    0.14528128504753113,
+    0.04689544439315796,
+    0.015551691874861717,
+    0.007591963745653629,
+    0.0044574192725121975,
+    0.0029696666169911623,
+    0.002541556488722563,
+    0.0023088911548256874,
+    0.0022583026438951492,
+    0.002370466710999608,
+    0.0022321620490401983,
+    0.002018737606704235,
+    0.002400418044999242,
+    0.002236549276858568,
+    0.0017542400164529681,
+    0.0014161710860207677,
+    0.001290439860895276,
+    0.001324134529568255,
+    0.0014735627919435501,
+    0.0015698489733040333,
+    0.0013593873009085655,
+    0.0012890449725091457,
+    0.0010552270105108619,
+    0.0009071753011085093,
+    0.0008205148042179644,
+    0.0006979981553740799,
+    0.0004929073620587587,
+    0.0004335738194640726,
+    0.003394542960450053
+   ],
+   "soft_label": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.661338147750939e-16,
+    1.4001744208513855e-11,
+    5.091882471219833e-08,
+    3.2981384720187634e-05,
+    0.003912479151040316,
+    0.08891157060861588,
+    0.4111199378967285,
+    0.4064359962940216,
+    0.0858687236905098,
+    0.0036879011895507574,
+    3.031779851880856e-05,
+    4.562200928148741e-08,
+    1.2223888568030361e-11,
+    5.551115123125783e-16,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "terms": {
+   "step_1": {
+    "pair": 0.5965455174446106,
+    "move": 0.18903597258031368,
+    "pres": 0.001745203509926796,
+    "mix": 0.13194000720977783,
+    "view": 2.4356240828637965e-05,
+    "fail": 0.005408763885498047
+   },
+   "step_2": {
+    "pair": 1.0145028829574585,
+    "move": 0.13445604965090752,
+    "pres": 0.03395425155758858,
+    "mix": 0.9975507855415344,
+    "view": 0.0005745728267356753,
+    "fail": 0.14503109455108643
+   },
+   "shape": 0.7498579025268555,
+   "level": 6.087259769439697
+  }
+ },
+ "kept_epoch_parts": {
+  "validation": {
+   "pair_1": 2.5022003650665283,
+   "pair_2": 3.0296124617258706,
+   "pres": 0.34014225999514264,
+   "mix": 0.2500387231508891,
+   "view": 0.19768735021352768,
+   "fail": 0.5448961953322092,
+   "move": 1.1957501744230588,
+   "objective": 8.060327529907227,
+   "selection": 6.864577355484168
+  },
+  "train": {
+   "pair_1": 1.1192767527368332,
+   "pair_2": 1.2964356399388706,
+   "pres": 0.22369636470952856,
+   "mix": 0.10806099629260586,
+   "view": 0.08461023241561956,
+   "fail": 0.20231766237332913,
+   "move": 0.7587504735436207,
+   "objective": 3.7931481220104075,
+   "selection": 3.0343976484667867
+  }
+ },
+ "shape_network": {
+  "kept_epochs": [
+   33,
+   35,
+   50
+  ],
+  "validation": [
+   0.45138126611709595,
+   0.45159247517585754,
+   0.4522114098072052
+  ],
+  "train_samples": 123037
+ },
+ "level_head": {
+  "kept_epochs": [
+   15,
+   23,
+   20
+  ],
+  "validation": [
+   2.7277579307556152,
+   2.719160318374634,
+   2.732706308364868
+  ],
+  "train_samples": 123037
+ }
+}

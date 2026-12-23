@@ -1,0 +1,23 @@
+{
+ "purpose": "给模型的预测标一个“实测的误差范围”（“第十轮（小改动）”，README 第 59 节；planner/error_range.py）。模型每次只说“团会落在这里”，不说“可能差多少”；三份模型之间的分歧又远小于实际的偏差，不能当误差估计。所以从已有的闭环记录里量出预测和实际差多少，按动作的类别各取一个分位数当范围。只做统计：不跑仿真、不跑闭环、不训练，控制器和它的默认配置都不用这个范围。",
+ "model_dir": "models/20261222_unit_tolerance",
+ "model_dir_use": "范围是这一版模型的属性，写在它的文件夹里（ERROR_RANGE.json）；换了模型要重标。loops 里每一遍闭环用的三份模型都得是这个文件夹里的，不然 calibrate 报错。",
+ "loops": [
+  "data/20261222_closed_loop_ahead",
+  "data/20261222_closed_loop_lead",
+  "data/20261222_closed_loop_lead_20_steps",
+  "data/20261222_closed_loop_lead_20_steps_lengthened",
+  "data/20261222_closed_loop_running",
+  "data/20261222_closed_loop_running_lead",
+  "data/20261222_closed_loop_search",
+  "data/20261222_closed_loop_tolerance",
+  "data/20261222_closed_loop_two_stage"
+ ],
+ "loops_use": "用哪几遍闭环的记录：2026-12-22 用这一版模型跑的九遍（README 第 54–57 节），四个大团检验起点（data/20261220_large_test_starts）、变形状和搬运两种任务。九遍之间有很多重复的决策，起点、任务种类、动作前的状态、挑的候选、提前量都相同的只留一条。",
+ "controller": "model",
+ "controller_use": "只用这种控制器实际执行的动作（模型照一条界线挑的）；手工规则的任务里没有三份模型对挑中候选的预测。",
+ "coverage": 0.9,
+ "coverage_use": "范围要盖住的比例。一类动作、一个量的 n 个偏差从小到大排好，取第 ceil((n + 1) × coverage) 个当范围；这个序号超过 n 就不出范围（样本不够）。",
+ "position_within_um": [20.0, 10.0],
+ "position_within_um_use": "顺带报告：搬运的位置偏差不超过这几个数（微米）的各有几条。20 微米 = 搬运任务的位置容差（configs/closed_loop_expected.json 的 tasks.move.tolerance_um）。"
+}
