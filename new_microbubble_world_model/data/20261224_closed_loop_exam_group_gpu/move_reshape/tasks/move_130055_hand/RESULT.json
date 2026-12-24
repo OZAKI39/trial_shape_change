@@ -1,0 +1,384 @@
+{
+ "name": "move_130055_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130055,
+ "tier_um": 130.0,
+ "long": false,
+ "success": true,
+ "ended": "reached",
+ "steps": 16,
+ "state": {
+  "ratio_ln": 0.5012868642807007,
+  "along_um": 151.90066528320312,
+  "across_um": -39.816123962402344,
+  "area_um2": 22081.265625
+ },
+ "goal": {
+  "ratio_ln": 0.5963299845720276,
+  "along_um": 142.84505298720413,
+  "across_um": -23.975484365342382,
+  "steps": 30
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 1.1114007070332834,
+ "split_cumulative": 0.0,
+ "split_exceeded_by": null,
+ "history": [
+  {
+   "step": 3,
+   "state": {
+    "ratio_ln": 0.19632995128631592,
+    "along_um": -7.154946804046631,
+    "across_um": -23.97548484802246,
+    "area_um2": 15007.626953125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.03911876678466797,
+    "move_um": [
+     46.75196075439453,
+     -6.635490417480469
+    ],
+    "area_ratio": 0.945700466632843
+   }
+  },
+  {
+   "step": 5,
+   "state": {
+    "ratio_ln": 0.2354487180709839,
+    "along_um": 39.597015380859375,
+    "across_um": -30.61097526550293,
+    "area_um2": 14192.7197265625
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.006420224905014038,
+    "move_um": [
+     41.04838562011719,
+     -14.244832992553711
+    ],
+    "area_ratio": 0.995090663433075
+   }
+  },
+  {
+   "step": 7,
+   "state": {
+    "ratio_ln": 0.22902849316596985,
+    "along_um": 80.64540100097656,
+    "across_um": -44.85580825805664,
+    "area_um2": 14123.04296875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.012195155024528503,
+    "move_um": [
+     56.421844482421875,
+     5.650943756103516
+    ],
+    "area_ratio": 0.9839125275611877
+   }
+  },
+  {
+   "step": 9,
+   "state": {
+    "ratio_ln": 0.21683333814144135,
+    "along_um": 137.06724548339844,
+    "across_um": -39.204864501953125,
+    "area_um2": 13895.8388671875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 5,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.13028182089328766,
+    "move_um": [
+     10.051849365234375,
+     0.06416702270507812
+    ],
+    "area_ratio": 1.0342271327972412
+   }
+  },
+  {
+   "step": 10,
+   "state": {
+    "ratio_ln": 0.347115159034729,
+    "along_um": 147.1190948486328,
+    "across_um": -39.14069747924805,
+    "area_um2": 14371.4541015625
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.021108567714691162,
+    "move_um": [
+     0.239501953125,
+     -0.173248291015625
+    ],
+    "area_ratio": 1.081365942955017
+   }
+  },
+  {
+   "step": 11,
+   "state": {
+    "ratio_ln": 0.36822372674942017,
+    "along_um": 147.3585968017578,
+    "across_um": -39.31394577026367,
+    "area_um2": 15540.80078125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.02270108461380005,
+    "move_um": [
+     0.2257080078125,
+     -0.3949775695800781
+    ],
+    "area_ratio": 1.0842105150222778
+   }
+  },
+  {
+   "step": 12,
+   "state": {
+    "ratio_ln": 0.3909248113632202,
+    "along_um": 147.5843048095703,
+    "across_um": -39.70892333984375,
+    "area_um2": 16849.5
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.013712376356124878,
+    "move_um": [
+     1.0059661865234375,
+     -0.25115203857421875
+    ],
+    "area_ratio": 1.0722761154174805
+   }
+  },
+  {
+   "step": 13,
+   "state": {
+    "ratio_ln": 0.4046371877193451,
+    "along_um": 148.59027099609375,
+    "across_um": -39.96007537841797,
+    "area_um2": 18067.31640625
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.029814720153808594,
+    "move_um": [
+     0.7300567626953125,
+     0.18131256103515625
+    ],
+    "area_ratio": 1.0469483137130737
+   }
+  },
+  {
+   "step": 14,
+   "state": {
+    "ratio_ln": 0.4344519078731537,
+    "along_um": 149.32032775878906,
+    "across_um": -39.77876281738281,
+    "area_um2": 18915.546875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.00840333104133606,
+    "move_um": [
+     0.5514068603515625,
+     -0.15410232543945312
+    ],
+    "area_ratio": 1.047405481338501
+   }
+  },
+  {
+   "step": 15,
+   "state": {
+    "ratio_ln": 0.44285523891448975,
+    "along_um": 149.87173461914062,
+    "across_um": -39.932865142822266,
+    "area_um2": 19812.248046875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.017342835664749146,
+    "move_um": [
+     0.5304718017578125,
+     0.0454864501953125
+    ],
+    "area_ratio": 1.040672779083252
+   }
+  },
+  {
+   "step": 16,
+   "state": {
+    "ratio_ln": 0.4601980745792389,
+    "along_um": 150.40220642089844,
+    "across_um": -39.88737869262695,
+    "area_um2": 20618.068359375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.010084092617034912,
+    "move_um": [
+     0.5762481689453125,
+     -0.028156280517578125
+    ],
+    "area_ratio": 1.0287981033325195
+   }
+  },
+  {
+   "step": 17,
+   "state": {
+    "ratio_ln": 0.4702821671962738,
+    "along_um": 150.97845458984375,
+    "across_um": -39.91553497314453,
+    "area_um2": 21211.830078125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.014599114656448364,
+    "move_um": [
+     0.4881591796875,
+     -0.04296875
+    ],
+    "area_ratio": 1.0215651988983154
+   }
+  },
+  {
+   "step": 18,
+   "state": {
+    "ratio_ln": 0.48488128185272217,
+    "along_um": 151.46661376953125,
+    "across_um": -39.95850372314453,
+    "area_um2": 21669.267578125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.016405582427978516,
+    "move_um": [
+     0.434051513671875,
+     0.1423797607421875
+    ],
+    "area_ratio": 1.0190130472183228
+   }
+  }
+ ]
+}

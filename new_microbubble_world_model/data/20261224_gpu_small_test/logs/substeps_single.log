@@ -1,0 +1,37 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 0.45 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.39 ms  (cached)
+PRETRAIN warm_up_reuse_on PASS 0.00255 steps 5
+PRETRAIN warm_up_reuse_off PASS 0.00255 steps 5
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 365.02 ms  (compiled)
+PRETRAIN warm_up_group_gpu PASS 0.00255 steps 5
+PRETRAIN run_130087_c05_reuse_on PASS 0.10200000000000001 steps 200
+130087 5 reuse_on PASS 200 substeps; ms per substep: 71.35 call: 73.11
+PRETRAIN run_130087_c05_reuse_off PASS 0.10200000000000001 steps 200
+130087 5 reuse_off PASS 200 substeps; ms per substep: 76.34 call: 78.09
+PRETRAIN run_130087_c05_group_gpu PASS 0.10200000000000001 steps 200
+130087 5 group_gpu PASS 200 substeps; ms per substep: 34.8 call: 36.44
+PRETRAIN run_130087_c24_reuse_on PASS 0.10200000000000001 steps 200
+130087 24 reuse_on PASS 200 substeps; ms per substep: 78.3 call: 80.07
+PRETRAIN run_130087_c24_reuse_off PASS 0.10200000000000001 steps 200
+130087 24 reuse_off PASS 200 substeps; ms per substep: 81.69 call: 83.52
+PRETRAIN run_130087_c24_group_gpu PASS 0.10200000000000001 steps 200
+130087 24 group_gpu PASS 200 substeps; ms per substep: 41.48 call: 43.17
+PRETRAIN run_130119_c05_reuse_on PASS 0.10200000000000001 steps 200
+130119 5 reuse_on PASS 200 substeps; ms per substep: 72.99 call: 74.82
+PRETRAIN run_130119_c05_reuse_off PASS 0.10200000000000001 steps 200
+130119 5 reuse_off PASS 200 substeps; ms per substep: 76.8 call: 78.73
+PRETRAIN run_130119_c05_group_gpu PASS 0.10200000000000001 steps 200
+130119 5 group_gpu PASS 200 substeps; ms per substep: 34.05 call: 35.81
+PRETRAIN run_130119_c24_reuse_on PASS 0.10200000000000001 steps 200
+130119 24 reuse_on PASS 200 substeps; ms per substep: 79.49 call: 81.39
+PRETRAIN run_130119_c24_reuse_off PASS 0.10200000000000001 steps 200
+130119 24 reuse_off PASS 200 substeps; ms per substep: 83.94 call: 85.86
+PRETRAIN run_130119_c24_group_gpu PASS 0.10200000000000001 steps 200
+130119 24 group_gpu PASS 200 substeps; ms per substep: 40.52 call: 42.3

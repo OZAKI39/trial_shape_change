@@ -1,0 +1,273 @@
+{
+ "settings": {
+  "purpose": "\u5c0f\u6d4b\u8bd5\uff082026-12-24\uff0c\u201c\u91cf\u4e00\u91cf\u628a\u4eff\u771f\u5668\u7684\u8ba1\u7b97\u642c\u5230\u663e\u5361\u4e0a\u503c\u4e0d\u503c\u5f97\u201d\u7b2c 1 \u6b65\uff0cREADME \u7b2c 61 \u8282\uff09\uff1a\u5927\u56e2\u4e0a\u4e00\u4e2a\u4eff\u771f\u5c0f\u6b65\u5404\u90e8\u5206\u7528\u591a\u4e45\u3002\u53ea\u8ba1\u65f6\uff0c\u4e0d\u6539\u4eff\u771f\u5668\u3001\u751f\u6210\u5668\u548c\u5b83\u4eec\u7684\u9ed8\u8ba4\u8bbe\u7f6e\u3002\u811a\u672c\u5728 data/20261224_run_scripts/gpu_small_test/time_substeps.py\u3002",
+  "states_json": "data/20261220_large_train_starts/FORK_STATES.json",
+  "loop_config": "configs/closed_loop_expected.json",
+  "seeds": [
+   130087,
+   130119
+  ],
+  "candidates": [
+   5,
+   24
+  ],
+  "substeps": 200,
+  "warm_up_substeps": 5,
+  "variant_sets": {
+   "single": {
+    "reuse_on": {},
+    "reuse_off": {
+     "coupling_reuse": null
+    },
+    "group_gpu": {
+     "group_solve": "gpu"
+    }
+   },
+   "together": {
+    "reuse_on": {}
+   },
+   "together_gpu": {
+    "group_gpu": {
+     "group_solve": "gpu"
+    }
+   }
+  },
+  "use": "states_json\uff1a\u8d77\u70b9\u7684\u6e05\u5355\uff08130 \u5fae\u7c73\u4e00\u6863\u8fdb\u8bad\u7ec3\u7684 8 \u4e2a\u5927\u56e2\u8d77\u70b9\uff1a289 \u4e2a\u7c92\u5b50\u300164 \u4e2a\u6ce1\u4e00\u7ec4\u300118,500 \u4e2a\u6ce1\uff09\uff1bseeds\uff1a\u7528\u5176\u4e2d\u54ea\u51e0\u4e2a\uff08130087 \u5706\u7684\u3001130119 \u957f\u7684\uff09\uff0c\u90fd\u4ece\u6e05\u5355\u91cc\u8bb0\u7684\u5206\u53c9\u90a3\u4e00\u6b65\u51fa\u53d1\uff08\u8bfb\u8d77\u70b9\u7684\u5b58\u6863 resume.pkl\uff0c\u4f4d\u7f6e\u662f\u53cc\u7cbe\u5ea6\u7684\uff09\u3002loop_config\uff1a\u95ed\u73af\u7684\u914d\u7f6e\uff0c\u53ea\u8bfb\u5b83\u7684 transport\uff08\u642c\u8fd0\u5019\u9009\u7684\u505a\u6cd5\uff09\u3002candidates\uff1a\u7b97\u54ea\u51e0\u4e2a\u5019\u9009\u52a8\u4f5c\u7684\u5934\u4e00\u6b65\uff085 = \u7ebf\u5f62\u4e09\u5bf9\u3001\u96f6\u7ebf\u987a\u7740\u957f\u8f74\uff1b24 = \u6cbf\u7ad6\u901a\u9053\u6b63\u65b9\u5411\u7684\u642c\u8fd0\uff0c\u63d0\u524d\u91cf\u53d6 transport.ahead_um\uff0c\u4e0d\u81ea\u52a8\u8c03\uff09\u3002substeps\uff1a\u6bcf\u4e00\u683c\u7b97\u51e0\u4e2a\u4eff\u771f\u5c0f\u6b65\uff08200 \u4e2a = \u4e00\u6b65\u65cb\u94ae\uff09\uff1bwarm_up_substeps\uff1a\u6bcf\u4e2a\u8fdb\u7a0b\u5148\u7a7a\u7b97\u51e0\u4e2a\u5c0f\u6b65\uff08\u8f7d\u5165\u7f16\u8bd1\u597d\u7684\u5e93\u3001\u663e\u5361\u4e0a\u7684\u58f0\u573a\u6838\uff09\u3002variant_sets\uff1a\u542f\u52a8\u65f6\u6309\u540d\u5b57\u53d6\u4e00\u5957\uff0c\u4e00\u5957\u91cc\u662f \u540d\u5b57 \u2192 \u76d6\u5728\u8d77\u70b9\u8bb0\u5f55\u7684 simulation \u4e0a\u7684\u8bbe\u7f6e\uff1asingle \u5355\u72ec\u8dd1\u4e00\u4efd\u65f6\u7528\uff0creuse_on = \u539f\u6837\uff08\u8d77\u70b9\u8bb0\u5f55\u7684 simulation \u548c configs/generator.json \u7684 simulation \u53ea\u5dee\u8fd9\u4e2a\u8d77\u70b9\u81ea\u5df1\u7684 wall_strength\uff1bcoupling_reuse \u4ece 2026-12-15 \u8d77\u9ed8\u8ba4\u5c31\u5f00\u7740\uff09\uff0creuse_off = \u53ea\u628a coupling_reuse \u5173\u6389\uff08\u6bcf\u4e2a\u5c0f\u6b65\u90fd\u91cd\u65b0\u5206\u89e3\uff09\uff0cgroup_gpu = \u539f\u6837\u518d\u6253\u5f00 group_solve = gpu\uff08\u6bcf\u7ec4\u6ce1\u7ec4\u5185\u8054\u7acb\u653e\u5230\u663e\u5361\u4e0a\u7b97\uff0c\u7b2c 2 \u6b65\u52a0\u7684\u9ed8\u8ba4\u5173\u7740\u7684\u5f00\u5173\uff09\uff1b\u540e\u4e24\u79cd\u5404\u548c\u539f\u6837\u6bd4\u6574\u4e2a\u5c0f\u6b65\u7684\u7528\u65f6\u548c 200 \u4e2a\u5c0f\u6b65\u4ee5\u540e\u7c92\u5b50\u4f4d\u7f6e\u6700\u591a\u5dee\u591a\u5c11\u3002together\u3001together_gpu \u540c\u65f6\u8dd1 12 \u4efd\u65f6\u7528\uff0c\u5404\u53ea\u7b97\u4e00\u79cd\uff08\u539f\u6837\uff1bgroup_gpu\uff09\uff0c\u5206\u4e24\u8f6e\u8dd1\uff0c\u8fd9\u6837\u540c\u4e00\u8f6e\u91cc 12 \u4efd\u7b97\u7684\u662f\u540c\u4e00\u79cd\u3002\u6bcf\u4e2a\u5c0f\u6b65\u7684\u8bb0\u5f55\u9760 simulation.keep_step_records \u7559\u7740\uff08\u811a\u672c\u81ea\u5df1\u52a0\u7684\uff0c\u4e0d\u5f71\u54cd\u7b97\u51fa\u6765\u7684\u6570\uff09\u3002"
+ },
+ "variant_set": "together",
+ "site": {
+  "simulator_root": "/workspace/new_microbubble_aggregation",
+  "table_dir": "/workspace/new_microbubble_world_model/data/vibration_table",
+  "field": "direct_gpu",
+  "device": "cuda:0",
+  "daqp_dir": "/workspace/third_party/daqp",
+  "qpalm_dir": "/workspace/third_party/qpalm-install",
+  "apecss_dir": "/workspace/third_party/apecss",
+  "apecss_threads": 12,
+  "python": {
+   "simulator": "/workspace/envs/microbubble/bin/python",
+   "torch": "/workspace/envs/worldmodel_torch/bin/python"
+  }
+ },
+ "threads": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "seconds": 93.80035627796315,
+ "rows": [
+  {
+   "seed": 130087,
+   "long": false,
+   "candidate": 5,
+   "variant": "reuse_on",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "particles": 289,
+   "bubbles": 18500,
+   "ms": {
+    "field": 1.085068237152882,
+    "response": 72.62396657315549,
+    "distances": 0.1537222956540063,
+    "assembly": 0.7465472869807854,
+    "lu": 0.08665796660352498,
+    "solve": 2.326111910515465,
+    "check": 0.49002650892362,
+    "coupling": 3.678397777257487,
+    "pair_forces": 2.639774046256207,
+    "primary": 0.026585624436847866,
+    "qp_build": 0.14270209999999997,
+    "qp_setup": 0.11076893,
+    "qp_update": 0.0,
+    "qp_solve": 13.740153724999999,
+    "forces": 82.076341859065,
+    "contact": 16.405321978381835,
+    "lookup": 14.152218829214906,
+    "group": 58.47174774394058,
+    "flow": 1.868827305152081,
+    "loop": 98.48166383744683,
+    "call": 101.62365556461737
+   },
+   "total_median": 98.48293400136754,
+   "wall_s": 19.849492153036408,
+   "call_s": 20.324731112923473,
+   "coupling_reuse": {
+    "solves": 186,
+    "iterations": 1436,
+    "factorisations": 14
+   },
+   "contact_rows": {
+    "candidates": 1072.455,
+    "solver": 1013.885,
+    "active": 556.655,
+    "refill_rounds": 0
+   },
+   "largest_move_um": 16.068635774919613,
+   "simulation_differs_from_generator_json": [
+    "wall_strength"
+   ],
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "seed": 130087,
+   "long": false,
+   "candidate": 24,
+   "variant": "reuse_on",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "particles": 289,
+   "bubbles": 18500,
+   "ms": {
+    "field": 1.0265582823194563,
+    "response": 69.86138267966453,
+    "distances": 0.15006129222456366,
+    "assembly": 0.7320447301026434,
+    "lu": 0.14705460518598557,
+    "solve": 2.7362732106121257,
+    "check": 0.8117533620679751,
+    "coupling": 4.454924112651497,
+    "pair_forces": 2.6489380589919165,
+    "primary": 0.028977427864447236,
+    "qp_build": 0.155953875,
+    "qp_setup": 0.117074755,
+    "qp_update": 0.0,
+    "qp_solve": 20.500945599999998,
+    "forces": 80.1037285575876,
+    "contact": 23.29531590512488,
+    "lookup": 13.1804220753708,
+    "group": 56.68096060429373,
+    "flow": 1.9328867038711905,
+    "loop": 103.39904446271248,
+    "call": 106.4442277199123
+   },
+   "total_median": 101.38758848188445,
+   "wall_s": 20.880435878993012,
+   "call_s": 21.28884554398246,
+   "coupling_reuse": {
+    "solves": 176,
+    "iterations": 2044,
+    "factorisations": 24
+   },
+   "contact_rows": {
+    "candidates": 3010.84,
+    "solver": 1056.625,
+    "active": 546.545,
+    "refill_rounds": 0
+   },
+   "largest_move_um": 72.08006750544008,
+   "simulation_differs_from_generator_json": [
+    "wall_strength"
+   ],
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "seed": 130119,
+   "long": true,
+   "candidate": 5,
+   "variant": "reuse_on",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "particles": 289,
+   "bubbles": 18500,
+   "ms": {
+    "field": 1.2065336550585926,
+    "response": 99.81126571423374,
+    "distances": 0.200310216168873,
+    "assembly": 0.9144767845282331,
+    "lu": 0.09755015547852963,
+    "solve": 2.6045784674352035,
+    "check": 0.4667861753841862,
+    "coupling": 4.114443606231362,
+    "pair_forces": 3.1660541280871257,
+    "primary": 0.03642126452177763,
+    "qp_build": 0.18670578000000002,
+    "qp_setup": 0.142308245,
+    "qp_update": 8.3765e-05,
+    "qp_solve": 15.10458353,
+    "forces": 110.98365754529368,
+    "contact": 18.25517281133216,
+    "lookup": 17.26354104385651,
+    "group": 82.54772467037724,
+    "flow": 2.4486289609922096,
+    "loop": 129.23883035662584,
+    "call": 132.27021532482468
+   },
+   "total_median": 101.6548674670048,
+   "wall_s": 26.047483133035712,
+   "call_s": 26.454043064964935,
+   "coupling_reuse": {
+    "solves": 189,
+    "iterations": 1213,
+    "factorisations": 11
+   },
+   "contact_rows": {
+    "candidates": 1050.26,
+    "solver": 1013.12,
+    "active": 624.01,
+    "refill_rounds": 0
+   },
+   "largest_move_um": 12.860218285720048,
+   "simulation_differs_from_generator_json": [
+    "wall_strength"
+   ],
+   "largest_difference_from_first_variant_nm": 0.0
+  },
+  {
+   "seed": 130119,
+   "long": true,
+   "candidate": 24,
+   "variant": "reuse_on",
+   "changes": {},
+   "status": "PASS",
+   "substeps": 200,
+   "particles": 289,
+   "bubbles": 18500,
+   "ms": {
+    "field": 1.0601927986135706,
+    "response": 74.76559179427568,
+    "distances": 0.1491984399035573,
+    "assembly": 0.7303917122771963,
+    "lu": 0.12916266976390034,
+    "solve": 2.4995616264641285,
+    "check": 0.7960364234168082,
+    "coupling": 4.181132005760446,
+    "pair_forces": 2.6536166749428958,
+    "primary": 0.028056944720447063,
+    "qp_build": 0.151794305,
+    "qp_setup": 0.11496534499999998,
+    "qp_update": 0.0,
+    "qp_solve": 19.08914349,
+    "forces": 84.74812057625968,
+    "contact": 21.84754925314337,
+    "lookup": 13.52638297364468,
+    "group": 61.239208820631,
+    "flow": 1.9103319180430844,
+    "loop": 106.59566982940305,
+    "call": 109.67694973514881
+   },
+   "total_median": 105.33887392375618,
+   "wall_s": 21.539783757994883,
+   "call_s": 21.935389947029762,
+   "coupling_reuse": {
+    "solves": 179,
+    "iterations": 1912,
+    "factorisations": 21
+   },
+   "contact_rows": {
+    "candidates": 2822.28,
+    "solver": 1046.68,
+    "active": 548.615,
+    "refill_rounds": 0
+   },
+   "largest_move_um": 65.94525726047097,
+   "simulation_differs_from_generator_json": [
+    "wall_strength"
+   ],
+   "largest_difference_from_first_variant_nm": 0.0
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+d64f3f52d512cf25e522a92667a4e26f  worldmodel/planner/closed_loop.py
+9250567f786c312d35d781ba81bddbab  worldmodel/datagen/generate.py
+12bb04360f6e10dd21c3cc0b7c7fe456  worldmodel/datagen/simulate.py
+d49c2f1572b1ffe5eb2fef800a3e5a2f  configs/closed_loop_exam_across.json
+04c76ca5b3caecbefaaa5aaf02dd4071  configs/closed_loop_exam_back.json
+fca73902b1339ea8d9a34615a344ae19  configs/closed_loop_exam_far.json
+f2e2c57b7bc4703d88bcfb9a8a27a431  configs/closed_loop_exam_move_reshape.json
+663946ef8c6ebe27906a873bf891d3a4  configs/closed_loop_exam_rounder.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261224_closed_loop_exam_group_gpu/site.json
+242878099d97def560dd4aa5633948b4  /workspace/new_microbubble_aggregation/microbubble/bubble_response.py
+35d81aa157766c4f276aca3cd33e1b0a  /workspace/new_microbubble_aggregation/microbubble/gpu.py
+4d650ad67fe053f09345befce73dc5a0  /workspace/new_microbubble_aggregation/microbubble/_warp_groups.py
+EXAM_START workers=12 2026-12-24T16:50:08Z load 0.11 0.18 0.17
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+GROUP_START back 2026-12-24T16:50:09Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-24T16:52:53Z
+COLLECT exit 0 2026-12-24T16:52:54Z
+GROUP_START far 2026-12-24T16:52:54Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-24T16:57:46Z
+COLLECT exit 0 2026-12-24T16:57:47Z
+GROUP_START across 2026-12-24T16:57:47Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-24T17:01:12Z
+COLLECT exit 0 2026-12-24T17:01:12Z
+GROUP_START rounder 2026-12-24T17:01:12Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-24T17:02:06Z
+COLLECT exit 0 2026-12-24T17:02:07Z
+GROUP_START move_reshape 2026-12-24T17:02:07Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-24T17:07:59Z
+COLLECT exit 0 2026-12-24T17:08:00Z
+EXAM_DONE 2026-12-24T17:08:00Z

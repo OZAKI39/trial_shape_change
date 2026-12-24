@@ -1,0 +1,1491 @@
+{
+ "what": "确认考试的 36 条闭环任务：原来的一遍和打开“组内联立放到显卡上算”的一遍（compare_exam.py 写的；README 第 61 节）",
+ "default_dir": "data/20261223_closed_loop_exam",
+ "group_gpu_dir": "data/20261224_closed_loop_exam_group_gpu",
+ "tasks": [
+  {
+   "group": "back",
+   "name": "move_130055_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 16.995476649510117,
+    "shape_error_ln": 0.026892047617341625,
+    "picked": [
+     26,
+     26,
+     26,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 13.260268994821892,
+    "shape_error_ln": -0.015259656813238515,
+    "picked": [
+     26,
+     26,
+     26,
+     23,
+     26,
+     24,
+     23
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "back",
+   "name": "move_130055_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 16.995476649510117,
+    "shape_error_ln": 0.026892047617341625,
+    "picked": [
+     26,
+     26,
+     26,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 11.554083181085074,
+    "shape_error_ln": 0.013510700557138072,
+    "picked": [
+     26,
+     26,
+     26,
+     23,
+     26
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "back",
+   "name": "move_130063_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 16,
+    "position_error_um": 14.872258060063869,
+    "shape_error_ln": -0.03425657723472919,
+    "picked": [
+     26,
+     26,
+     26,
+     23,
+     23,
+     25,
+     23,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 16.86911914037632,
+    "shape_error_ln": -0.0878284570984682,
+    "picked": [
+     26,
+     26,
+     26,
+     23
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "back",
+   "name": "move_130063_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 13.356319896493442,
+    "shape_error_ln": -0.02558377359436359,
+    "picked": [
+     26,
+     26,
+     26,
+     23,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 16.86911914037632,
+    "shape_error_ln": -0.0878284570984682,
+    "picked": [
+     26,
+     26,
+     26,
+     23
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "back",
+   "name": "move_130071_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 11,
+    "position_error_um": 11.802881687486627,
+    "shape_error_ln": -0.12336261633213152,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     24,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 12,
+    "position_error_um": 11.467474247195504,
+    "shape_error_ln": -0.13147859338100543,
+    "picked": [
+     26,
+     26,
+     26,
+     5,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "back",
+   "name": "move_130071_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 9,
+    "position_error_um": 17.682958441624944,
+    "shape_error_ln": -0.12361426714237322,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 8.52589409924304,
+    "shape_error_ln": -0.11062856081302752,
+    "picked": [
+     26,
+     26,
+     26,
+     5,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "back",
+   "name": "move_130079_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 19,
+    "position_error_um": 17.13684211164827,
+    "shape_error_ln": -0.10801812558599566,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     24,
+     25,
+     23,
+     25,
+     26,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 12,
+    "position_error_um": 13.698620979823218,
+    "shape_error_ln": -0.14886304288335894,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     24,
+     0,
+     0
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 5
+  },
+  {
+   "group": "back",
+   "name": "move_130079_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 9,
+    "position_error_um": 14.860182789083161,
+    "shape_error_ln": -0.12487265019842242,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 9,
+    "position_error_um": 6.873551510855542,
+    "shape_error_ln": -0.06256189494558428,
+    "picked": [
+     26,
+     26,
+     26,
+     26,
+     5
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "far",
+   "name": "move_130055_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 19.53213156605037,
+    "shape_error_ln": 0.0319679493640915,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 11.87761801741427,
+    "shape_error_ln": 0.0145886803602234,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "far",
+   "name": "move_130055_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 8.66784238939148,
+    "shape_error_ln": 0.0537124539350525,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 11.87761801741427,
+    "shape_error_ln": 0.0145886803602234,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "far",
+   "name": "move_130063_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 13.64550535694884,
+    "shape_error_ln": -0.014612883072360416,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 24,
+    "position_error_um": 9.661598156362922,
+    "shape_error_ln": -0.023067205887301823,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     25,
+     26,
+     23,
+     26
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 7
+  },
+  {
+   "group": "far",
+   "name": "move_130063_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 14,
+    "position_error_um": 10.45080000097176,
+    "shape_error_ln": -0.10337914500759449,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 18,
+    "position_error_um": 15.162647118343783,
+    "shape_error_ln": -0.07872232769058551,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     26
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 7
+  },
+  {
+   "group": "far",
+   "name": "move_130071_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 17,
+    "position_error_um": 18.74316168733708,
+    "shape_error_ln": -0.1429399705248653,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 23,
+    "position_error_um": 11.318093583989217,
+    "shape_error_ln": -0.1048787093478023,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     24,
+     23,
+     26,
+     25,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 7
+  },
+  {
+   "group": "far",
+   "name": "move_130071_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 15,
+    "position_error_um": 18.12285656769638,
+    "shape_error_ln": -0.06339339974697222,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 17,
+    "position_error_um": 14.71758663009704,
+    "shape_error_ln": -0.12799640062625994,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     24,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 7
+  },
+  {
+   "group": "far",
+   "name": "move_130079_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 19,
+    "position_error_um": 17.517675435242733,
+    "shape_error_ln": -0.14530029445119952,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 19,
+    "position_error_um": 10.72035841715233,
+    "shape_error_ln": -0.07475080638357257,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     25,
+     24,
+     26,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 6
+  },
+  {
+   "group": "far",
+   "name": "move_130079_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 17,
+    "position_error_um": 18.696857227606177,
+    "shape_error_ln": -0.07978581934400653,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     23,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 17,
+    "position_error_um": 12.78167678462098,
+    "shape_error_ln": -0.08702054171987628,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     25,
+     24,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 6
+  },
+  {
+   "group": "across",
+   "name": "move_130055_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 6,
+    "position_error_um": 7.522876961058362,
+    "shape_error_ln": 0.05476140627613221,
+    "picked": [
+     23,
+     23,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 6,
+    "position_error_um": 8.747795368718792,
+    "shape_error_ln": 0.09296577820530091,
+    "picked": [
+     23,
+     23,
+     23
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "across",
+   "name": "move_130055_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 6,
+    "position_error_um": 12.367108200597293,
+    "shape_error_ln": 0.0008099491333023179,
+    "picked": [
+     23,
+     23,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 6,
+    "position_error_um": 5.30193083609201,
+    "shape_error_ln": 0.06841605553379213,
+    "picked": [
+     23,
+     23,
+     23
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "across",
+   "name": "move_130063_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 7.778676132665362,
+    "shape_error_ln": -0.06262330685184803,
+    "picked": [
+     23,
+     23,
+     23,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 18,
+    "position_error_um": 10.679092070958603,
+    "shape_error_ln": -0.03760313962028827,
+    "picked": [
+     23,
+     23,
+     23,
+     24,
+     25,
+     24,
+     23,
+     26,
+     24
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "across",
+   "name": "move_130063_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 3.0289163699262778,
+    "shape_error_ln": -0.043211877089007755,
+    "picked": [
+     23,
+     23,
+     23,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 15.188136107997554,
+    "shape_error_ln": -0.06603050206230487,
+    "picked": [
+     23,
+     23,
+     23,
+     24,
+     24
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 4
+  },
+  {
+   "group": "across",
+   "name": "move_130071_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 19.70012522400885,
+    "shape_error_ln": -0.14201800587947955,
+    "picked": [
+     23,
+     23,
+     23,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 9,
+    "position_error_um": 9.215929060235574,
+    "shape_error_ln": -0.14859624269779315,
+    "picked": [
+     23,
+     23,
+     23,
+     25,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "across",
+   "name": "move_130071_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 7,
+    "position_error_um": 12.018204547617234,
+    "shape_error_ln": -0.1113457835036098,
+    "picked": [
+     23,
+     23,
+     23,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 7,
+    "position_error_um": 6.988981537853045,
+    "shape_error_ln": -0.13472767237003436,
+    "picked": [
+     23,
+     23,
+     23,
+     5
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "across",
+   "name": "move_130079_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 16,
+    "position_error_um": 19.5686613350534,
+    "shape_error_ln": -0.1380175307316408,
+    "picked": [
+     23,
+     23,
+     23,
+     26,
+     25,
+     24,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 13,
+    "position_error_um": 13.585766285447665,
+    "shape_error_ln": -0.1414236679596529,
+    "picked": [
+     23,
+     23,
+     23,
+     25,
+     26,
+     0,
+     0,
+     0
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "across",
+   "name": "move_130079_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 11,
+    "position_error_um": 12.680883615019551,
+    "shape_error_ln": -0.1088184967560396,
+    "picked": [
+     23,
+     23,
+     23,
+     26,
+     25,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 11,
+    "position_error_um": 4.1400534463329715,
+    "shape_error_ln": -0.1140767291111574,
+    "picked": [
+     23,
+     23,
+     23,
+     26,
+     25,
+     5
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130071_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.07326261338416945,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.07326261338416945,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130071_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 7,
+    "position_error_um": null,
+    "shape_error_ln": 0.057004582254332414,
+    "picked": [
+     23,
+     24,
+     26,
+     2
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 5,
+    "position_error_um": null,
+    "shape_error_ln": 0.059244882432860246,
+    "picked": [
+     23,
+     24,
+     2
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 2
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130079_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.08423729390672591,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.08423729390672591,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "rounder",
+   "name": "shape_130079_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.08423729390672591,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 2,
+    "position_error_um": null,
+    "shape_error_ln": 0.08423729390672591,
+    "picked": [
+     7,
+     2
+    ]
+   },
+   "same_picks": true,
+   "first_different_decision": null
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130055_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 20,
+    "position_error_um": 9.394834955829845,
+    "shape_error_ln": -0.08896749964008177,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     26,
+     23,
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 16,
+    "position_error_um": 18.246368868884357,
+    "shape_error_ln": -0.09504312029132689,
+    "picked": [
+     24,
+     24,
+     24,
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130055_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 19,
+    "position_error_um": 11.573370350870665,
+    "shape_error_ln": -0.09262329092273558,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     5,
+     26,
+     5,
+     5,
+     5,
+     26,
+     5,
+     5,
+     5
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 22,
+    "position_error_um": 17.17488200606341,
+    "shape_error_ln": -0.0775306200052246,
+    "picked": [
+     24,
+     24,
+     24,
+     5,
+     5,
+     5,
+     26,
+     23,
+     24,
+     23,
+     24,
+     5,
+     5,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130063_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 23,
+    "position_error_um": 16.784977334027353,
+    "shape_error_ln": -0.09125400457905142,
+    "picked": [
+     24,
+     24,
+     24,
+     5,
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "group_gpu": {
+    "reached": false,
+    "ended": "steps used up",
+    "steps": 30,
+    "position_error_um": 6.445159910219015,
+    "shape_error_ln": -0.19598592196033804,
+    "picked": [
+     24,
+     24,
+     24,
+     25,
+     23,
+     5,
+     5,
+     5,
+     25,
+     5,
+     23,
+     25,
+     26,
+     23,
+     5,
+     5,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130063_model",
+   "controller": "model",
+   "default": {
+    "reached": false,
+    "ended": "steps used up",
+    "steps": 30,
+    "position_error_um": 13.741179079442485,
+    "shape_error_ln": -0.4541841236166796,
+    "picked": [
+     24,
+     24,
+     24,
+     5,
+     5,
+     5,
+     5,
+     25,
+     26,
+     23,
+     23,
+     23,
+     23,
+     23,
+     26,
+     23,
+     26
+    ]
+   },
+   "group_gpu": {
+    "reached": false,
+    "ended": "steps used up",
+    "steps": 30,
+    "position_error_um": 14.757591380035155,
+    "shape_error_ln": -0.17663512502239553,
+    "picked": [
+     24,
+     24,
+     24,
+     25,
+     5,
+     23,
+     5,
+     5,
+     5,
+     26,
+     5,
+     26,
+     26,
+     23,
+     26,
+     5,
+     5,
+     5,
+     5,
+     5
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130071_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 18,
+    "position_error_um": 6.450391716422797,
+    "shape_error_ln": 0.03579288956348309,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     23,
+     26,
+     25,
+     24,
+     23
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 15.494998700923416,
+    "shape_error_ln": 0.03622696038905987,
+    "picked": [
+     24,
+     24,
+     24,
+     23,
+     24
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130071_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 12,
+    "position_error_um": 4.265802511364422,
+    "shape_error_ln": 0.07503226634685406,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     23,
+     26
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 10,
+    "position_error_um": 15.494998700923416,
+    "shape_error_ln": 0.03622696038905987,
+    "picked": [
+     24,
+     24,
+     24,
+     23,
+     24
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130079_hand",
+   "controller": "hand",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 23,
+    "position_error_um": 16.1189347155169,
+    "shape_error_ln": 0.07206725329927349,
+    "picked": [
+     24,
+     24,
+     24,
+     24,
+     23,
+     2,
+     26,
+     25,
+     24,
+     23,
+     26,
+     26
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 10.28380046713673,
+    "shape_error_ln": 0.0994708165603056,
+    "picked": [
+     24,
+     24,
+     24,
+     25
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  },
+  {
+   "group": "move_reshape",
+   "name": "move_130079_model",
+   "controller": "model",
+   "default": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 12.82606039729621,
+    "shape_error_ln": 0.08626746387056256,
+    "picked": [
+     24,
+     24,
+     24,
+     24
+    ]
+   },
+   "group_gpu": {
+    "reached": true,
+    "ended": "reached",
+    "steps": 8,
+    "position_error_um": 8.720695463780832,
+    "shape_error_ln": -0.014901481561146734,
+    "picked": [
+     24,
+     24,
+     24,
+     25
+    ]
+   },
+   "same_picks": false,
+   "first_different_decision": 3
+  }
+ ],
+ "counts": {
+  "hand": {
+   "tasks": 18,
+   "reached": {
+    "default": 18,
+    "group_gpu": 17
+   },
+   "ended_by_event_flung_or_simulation_end": {
+    "default": 0,
+    "group_gpu": 0
+   },
+   "same_reached": 17,
+   "same_steps": 5,
+   "same_picks": 4
+  },
+  "model": {
+   "tasks": 18,
+   "reached": {
+    "default": 17,
+    "group_gpu": 17
+   },
+   "ended_by_event_flung_or_simulation_end": {
+    "default": 0,
+    "group_gpu": 0
+   },
+   "same_reached": 18,
+   "same_steps": 9,
+   "same_picks": 6
+  }
+ },
+ "seconds": {
+  "default": {
+   "batch_s": {
+    "back": 354.0,
+    "far": 369.0,
+    "across": 284.0,
+    "rounder": 132.0,
+    "move_reshape": 660.0
+   },
+   "batch_total_s": 1799.0,
+   "simulate_s": 9147.740796037484,
+   "knob_steps": 452,
+   "simulate_s_per_knob_step": 20.238364593003283,
+   "inside_simulator_ms_per_substep": 93.3712529345772,
+   "control_s": 340.39868493331596
+  },
+  "group_gpu": {
+   "batch_s": {
+    "back": 164.0,
+    "far": 293.0,
+    "across": 204.0,
+    "rounder": 54.0,
+    "move_reshape": 351.0
+   },
+   "batch_total_s": 1066.0,
+   "simulate_s": 5248.897607431747,
+   "knob_steps": 452,
+   "simulate_s_per_knob_step": 11.612605326176432,
+   "inside_simulator_ms_per_substep": 50.5079513555985,
+   "control_s": 311.79531985125504
+  },
+  "faster": {
+   "batch_total_s": 1.6876172607879925,
+   "simulate_s_per_knob_step": 1.742792769111268,
+   "inside_simulator_ms_per_substep": 1.848644627797353
+  }
+ }
+}

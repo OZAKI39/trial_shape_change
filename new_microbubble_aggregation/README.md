@@ -90,6 +90,7 @@ main.py run
 | `workflows/validation.py` | `check`：导入和输入校验 |
 | `microbubble/integration.py` | 预训练档时间推进 `integrate_pretrain` |
 | `microbubble/acoustics.py` / `gpu.py` / `_warp_discs.py` / `_warp_squares.py` | 圆片和方片 FNM 声场：CPU 版 / GPU 版及其 Warp 内核 |
+| `microbubble/_warp_groups.py`（`gpu.GPUGroupSolve` 用） | 2026-12-24 起：“每组泡组内联立解一次”的 GPU 版内核；`GroupedResponse` 构造时给 `device` 才用，默认不用（`docs/MODEL_AND_CALLFLOW.md`“组内联立放到显卡上算”） |
 | `microbubble/bubble_response.py` | APECSS 驱动的编译和运行；携带状态响应 `CarriedApecssResponse` |
 | `native/apecss_harmonics.c` | APECSS 稳定响应驱动；同一源码的库版本保留每个泡的状态 |
 | `microbubble/forces.py` | F1、F2（成对 / 全体耦合、传播延迟）、粘附，`CPUForces` |

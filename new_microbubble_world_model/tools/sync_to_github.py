@@ -67,6 +67,11 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          两条闭环任务（LOOP_SHOWN）别的文件也带；
                          第 60 节确认考试的五组闭环（data/20261223_closed_loop_exam/<组名>，一共 36 条任务）照同样的规则：每条运行只带
                          这三个小文件，每条任务的决策记录全带；这一轮没有做例子动画；
+                         第 61 节小测试的计时结果（data/20261224_gpu_small_test）带汇总和每一格的数（REPORT.json、substeps/*.json、
+                         group_solve/*.json）和日志；每一格仿真器的原始输出（substeps/sim/，约 47 MB，能重算）照上面的规则不带，
+                         只有单独一份那一批的粒子位置（substeps/sim/single/<格>/sim/trajectory.h5：12 格和 3 次热身，一共 0.8 MB）带着：那一节
+                         “每 40 个小步位置差多少”的表是从它们量的（TIMING_SHOWN）；打开显卡开关重跑的五组闭环
+                         （data/20261224_closed_loop_exam_group_gpu/<组名>，36 条任务）照第 60 节同样的规则；
                          和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
                          的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
@@ -100,7 +105,8 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261219_large_targets", "20261219_closed_loop", "20261220_transport_forks", "20261220_closed_loop",
                         "20261220_new_action_forks", "20261220_large_test_starts", "20261220_large_train_starts",
                         "20261221_two_step_forks", "20261221_picked_forks",
-                        "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop",
+                        "20261224_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
@@ -134,6 +140,7 @@ LOOP_SHOWN = {"20261219_closed_loop": ("shape_130039_model_gain", "shape_130023_
               "20261222_closed_loop_lead_20_steps_lengthened": ("move_130071_model", "move_130071_hand")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
+TIMING_FOLDER, TIMING_SHOWN = "20261224_gpu_small_test", ("substeps", "sim", "single")   # 第 61 节的计时：仿真器的原始输出里只带这个文件夹下面的粒子位置（trajectory.h5）
 FIGURE_KINDS = {".png", ".json", ".mp4"}
 MODEL_KINDS = {".pt", ".json", ".log", ".txt", ".sh", ".py", ""}
 NOT_FOR_RUNNING = ("SERVER_CLEANUP_", "TASK_DEFINITION", "TECHNICAL_ROUTE")   # 仿真器 docs/ 里不带的：服务器清理记录（写着服务器地址）、两份规划草稿
@@ -152,6 +159,8 @@ def key_data(path):
     """data/ 里的一个文件带不带。"""
     parts = Path(path).parts[2:]                    # data/ 后面的各段
     name = parts[-1]
+    if parts[0] == TIMING_FOLDER and parts[1:4] == TIMING_SHOWN and name == "trajectory.h5":
+        return True
     if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith(RAW_STARTS):
         return False
     if parts[0] == SUBSTEP_FOLDER and name == "result.npz":

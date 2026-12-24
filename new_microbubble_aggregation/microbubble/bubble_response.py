@@ -576,9 +576,11 @@ class GroupedResponse:
 
     近似所在：别的组对本组每个成员的影响，按组中心之间的距离算（各成员看到的外来声压相同）；组的内部形状不变。
     sound_speed_m_s：泡间耦合的传播时延用的声速；None 表示不考虑时延（k = 0）。
+    device（2026-12-24 起的运行开关，默认 None = 在处理器上算，和以前逐位相同）：给了显卡（如 "cuda:0"）时，第 2、3 步放到
+    显卡上算（gpu.GPUGroupSolve：各组按自己的组员数列主元消元）；和处理器上算的只差舍入（实测相对差约 1e-15）。
     """
 
-    def __init__(self, response, member_group, member_source, member_positions_m, density_kg_m3, sound_speed_m_s):
+    def __init__(self, response, member_group, member_source, member_positions_m, density_kg_m3, sound_speed_m_s, device=None):
         self.response = response
         self.knots = response.knots
         self.density_kg_m3 = float(density_kg_m3)
@@ -607,6 +609,13 @@ class GroupedResponse:
         self.distance_m = np.where(pair, distance, np.inf)
         self.kernel = self._kernel(response.frequency_Hz)
 
+        # 组内联立放到显卡上算（运行开关；不开时不载入 Warp）
+        self.on_gpu = None
+        if device is not None:
+            from .gpu import GPUGroupSolve
+
+            self.on_gpu = GPUGroupSolve(self.member_source[self.slots], counts, self.kernel, response.n, device)
+
     def _kernel(self, frequency_Hz):
         """组内耦合核 K（组数 × 组员 × 组员）：ρω² e^(−ik d) / (4π d)，k = ω / 声速（不考虑时延时为 0）。"""
         omega = 2 * np.pi * frequency_Hz
@@ -618,6 +627,8 @@ class GroupedResponse:
 
     def _per_group(self, source_harmonics, P):
         """由每个 APECSS 泡的谐波（泡数 × 8）和每组的声压 P（组数）得到每组的谐波（组数 × 8）。"""
+        if self.on_gpu is not None:
+            return self.on_gpu(source_harmonics, P)
         members = source_harmonics[self.member_source][self.slots] * self.filled[:, :, None]  # 组 × 组员 × 8
         driven = np.abs(P) > 0
         chi = members[:, :, 0] / np.where(driven, P, 1)[:, None]  # 每个成员每 Pa 的基频体积振动；P = 0 的组为 0
@@ -641,6 +652,8 @@ class GroupedResponse:
         """换驱动频率：APECSS 泡带着状态换频率，组内耦合核按新频率重算。"""
         self.response.set_frequency(frequency_Hz)
         self.kernel = self._kernel(float(frequency_Hz))
+        if self.on_gpu is not None:
+            self.on_gpu.set_coupling(self.kernel)
 
     def stats(self):
         """APECSS 泡的统计（CarriedApecssResponse.stats），外加组数、成员数和实际计算的 APECSS 泡数。"""

@@ -5,12 +5,15 @@ GPUWaterDiscs: the direct FNM disc field of acoustics.WaterDiscs.evaluate on the
 forces.CPUForces as discs=). The frozen HF/LF GPU force path (FieldForces with the cached
 field, response-table and wall kernels) was removed on 2026-11-06 (user decision; last in
 commit 03e0701).
+
+GPUGroupSolve (2026-12-24, run switch): the in-group coupled solve of
+bubble_response.GroupedResponse._per_group on the GPU (_warp_groups).
 """
 
 import numpy as np
 import warp as wp
 from numpy.polynomial.legendre import leggauss
-from . import _warp_discs
+from . import _warp_discs, _warp_groups
 
 # GPUWaterDiscs.evaluate：一次调用的点数不超过此值时用 _warp_discs.fnm_discs_node_threads
 # （每个求积节点一个线程），更多时用 fnm_discs。RTX 4060 Laptop 实测两者在约 700 点交叉
@@ -215,3 +218,70 @@ class GPUWaterSquares:
         p = pressure.numpy()
         gradient = gradient_real.numpy() + 1j * gradient_imag.numpy()
         return p[..., 0] + 1j * p[..., 1], gradient
+
+
+def complex_pairs(values):
+    """复数数组 → 末尾多一维（实部, 虚部）的双精度数组（不复制），可以直接当 vec2d 的数组传到显卡上。"""
+    values = np.ascontiguousarray(values, dtype=complex)
+    return values.view(np.float64).reshape(values.shape + (2,))
+
+
+class GPUGroupSolve:
+    """
+    bubble_response.GroupedResponse._per_group 的显卡版（2026-12-24，运行开关；不开时没有这个对象）。
+
+    每一组各解一个 (I + χK) u = χp（组员数 × 组员数的复数方程，列主元消元），基频取 u 之和，2–8 次谐波把组员的直接相加；
+    输入、输出同 _per_group。各组按自己的组员数算（处理器版把全部组补成最大那一组的大小）。核和线程的分法见 _warp_groups。
+    一次求解要启动 2 × 最大组员数 + 3 个核，开头录成一张图（wp.ScopedCapture），每次调用只启动这张图。
+    每次调用把两样输入（每个泡的谐波、每组的声压）传到显卡上、把结果传回来；组员表、组内耦合核 K、工作区留在显卡上。
+
+    slot_source：组 × 最大组员数，这一格的组员用的是第几个 APECSS 泡；counts：每组的组员数（排在各行前面的几格）；
+    coupling：组内耦合核 K（组 × 组员 × 组员，复数）；sources：APECSS 泡的个数（每次传上来的谐波的行数）。
+    实测（RTX 4060 Laptop，289 组、18,500 个泡、最大的组 104 个）：一次调用 11 ms，处理器版 81 ms；结果相对差约 1e-15。
+    """
+
+    def __init__(self, slot_source, counts, coupling, sources, device="cuda:0"):
+        wp.init()
+        self.device = wp.get_device(device)
+        if not self.device.is_cuda:
+            raise ValueError("GPUGroupSolve requires a CUDA device")
+        groups, most = np.shape(slot_source)
+
+        def placed(values, dtype):
+            return wp.array(values, dtype=dtype, device=self.device)
+
+        def blank(shape, dtype):
+            return wp.zeros(shape, dtype=dtype, device=self.device)
+
+        slot_source = placed(np.asarray(slot_source, dtype=np.int32), wp.int32)
+        counts = placed(np.asarray(counts, dtype=np.int32), wp.int32)
+        self.coupling = placed(complex_pairs(coupling), wp.vec2d)
+        self.source, self.pressure = blank((int(sources), 8), wp.vec2d), blank(groups, wp.vec2d)   # 每次调用传上来的两样输入
+        matrix, right, unknown = blank((groups, most, most), wp.vec2d), blank((groups, most), wp.vec2d), blank((groups, most), wp.vec2d)
+        used, pivot_row = blank((groups, most), wp.int32), blank((groups, most), wp.int32)
+        self.out = blank((groups, 8), wp.vec2d)
+        # 录下的图里只记着这些数组在显卡上的地址：这里一直拿着它们，不然显存被收回另作他用，图读写到的就是别的东西
+        self.held = [slot_source, counts, matrix, right, unknown, used, pivot_row]
+        wp.load_module(_warp_groups, device=self.device)           # 核在录图之前载入好
+        with wp.ScopedCapture(self.device) as capture:
+            wp.launch(_warp_groups.assemble, dim=(groups, most), device=self.device,
+                      inputs=[self.source, slot_source, counts, self.coupling, self.pressure, matrix, right, used])
+            for k in range(most):
+                wp.launch(_warp_groups.pick, dim=groups, device=self.device, inputs=[k, counts, matrix, used, pivot_row])
+                wp.launch(_warp_groups.eliminate, dim=(groups, most), device=self.device,
+                          inputs=[k, counts, matrix, right, used, pivot_row])
+            wp.launch(_warp_groups.back_substitute, dim=groups, device=self.device,
+                      inputs=[counts, matrix, right, pivot_row, unknown, self.out])
+            wp.launch(_warp_groups.add_harmonics, dim=(groups, 8), device=self.device, inputs=[self.source, slot_source, counts, self.out])
+        self.graph = capture.graph
+
+    def set_coupling(self, coupling):
+        """换驱动频率以后换成新的组内耦合核 K（形状不变，写进显卡上原来那个数组）。"""
+        self.coupling.assign(complex_pairs(coupling))
+
+    def __call__(self, source_harmonics, P):
+        """每个 APECSS 泡的谐波（泡 × 8，复数）、每组的声压（组，复数）→ 每组的谐波（组 × 8，复数）。"""
+        self.source.assign(complex_pairs(source_harmonics))
+        self.pressure.assign(complex_pairs(P))
+        wp.capture_launch(self.graph)
+        return self.out.numpy().view(complex)[..., 0]

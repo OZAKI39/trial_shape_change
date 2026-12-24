@@ -1,0 +1,206 @@
+{
+ "settings": {
+  "purpose": "\u5c0f\u6d4b\u8bd5\uff082026-12-24\uff0c\u201c\u91cf\u4e00\u91cf\u628a\u4eff\u771f\u5668\u7684\u8ba1\u7b97\u642c\u5230\u663e\u5361\u4e0a\u503c\u4e0d\u503c\u5f97\u201d\u7b2c 2 \u6b65\uff0cREADME \u7b2c 61 \u8282\uff09\uff1a\u4e00\u4e2a\u5c0f\u6b65\u91cc\u5360\u65f6\u6700\u591a\u7684\u90a3\u4e00\u5757\u2014\u2014\u6bcf\u7ec4\u6ce1\u7ec4\u5185\u8054\u7acb\u89e3\u4e00\u6b21\uff08\u4eff\u771f\u5668 bubble_response.GroupedResponse \u7684 _per_group\uff09\u2014\u2014\u5904\u7406\u5668\u4e0a\u73b0\u5728\u7684\u5199\u6cd5\u5bf9\u663e\u5361\u4e0a\u7684 Warp \u6838\uff0c\u5404\u7528\u591a\u4e45\u3001\u7ed3\u679c\u5dee\u591a\u5c11\u3002\u53ea\u8ba1\u65f6\uff0c\u4e0d\u6539\u4eff\u771f\u5668\u3002\u811a\u672c\u5728 data/20261224_run_scripts/gpu_small_test/time_group_solve.py\u3002",
+  "states_json": "data/20261220_large_train_starts/FORK_STATES.json",
+  "loop_config": "configs/closed_loop_expected.json",
+  "seed": 130087,
+  "candidate": 5,
+  "bubbles": [
+   4000,
+   10000,
+   18500,
+   40000
+  ],
+  "gpu_versions": [
+   "rows",
+   "one_thread"
+  ],
+  "phase_s": 6.0,
+  "gap_s": 2.0,
+  "use": "\u8f93\u5165\u662f\u771f\u7684\uff1astates_json \u91cc\u7f16\u53f7 seed \u7684\u8d77\u70b9\u5728\u5206\u53c9\u90a3\u4e00\u523b\u7684\u7c92\u5b50\u4f4d\u7f6e\uff0c\u5019\u9009 candidate \u7684\u5934\u4e00\u6b65\u7684\u65cb\u94ae\uff0c\u7167\u4eff\u771f\u5668\u81ea\u5df1\u7684\u7b97\u6cd5\u5f97\u5230\u6bcf\u4e2a\u7c92\u5b50\u5904\u7684\u58f0\u538b\uff0c\u518d\u67e5\u8868\u5f97\u5230\u6bcf\u4e2a\u6ce1\u7684\u632f\u52a8\u2014\u2014\u8fd9\u4e24\u6837\u5c31\u662f\u8fd9\u4e00\u5757\u7684\u8f93\u5165\u3002bubbles\uff1a\u6ce1\u6570\u53d6\u54ea\u51e0\u6863\u3002\u8d77\u70b9\u6709 18,500 \u4e2a\u6ce1\u3001289 \u7ec4\uff08\u6bcf\u7ec4 29\u2013106 \u4e2a\uff0c\u5e73\u5747 64 \u4e2a\uff09\uff1b\u5c11\u7684\u51e0\u6863\u6309\u7ec4\u7684\u6b21\u5e8f\u53d6\u524d\u9762\u82e5\u5e72\u7ec4\uff08\u6ce1\u6570\u521a\u591f\u4e3a\u6b62\uff09\uff0c\u591a\u7684\u4e00\u6863\u628a\u8fd9\u4e9b\u7ec4\u5faa\u73af\u7740\u518d\u53d6\u4e00\u904d\uff0c\u7ec4\u5185\u5404\u6ce1\u7684\u76f8\u5bf9\u4f4d\u7f6e\u3001\u632f\u52a8\u3001\u7ec4\u7684\u58f0\u538b\u90fd\u662f\u539f\u6765\u7684\uff0c\u6240\u4ee5\u6bcf\u4e00\u6863\u7684\u6ce1\u6570\u662f\u201c\u521a\u591f\u201d\u7684\u5b9e\u9645\u6570\uff0c\u8bb0\u5728\u7ed3\u679c\u91cc\u3002gpu_versions\uff1a\u663e\u5361\u7248\u7684\u54ea\u51e0\u79cd\u5199\u6cd5\uff08rows = \u6d88\u5143\u7684\u6bcf\u4e00\u6b65\u91cc\u4e00\u4e2a\u7ec4\u7684\u5404\u884c\u540c\u65f6\u7b97\uff1bone_thread = \u6700\u76f4\u63a5\u7684\u5199\u6cd5\uff0c\u4e00\u7ec4\u4e00\u4e2a\u7ebf\u7a0b\uff0c\u5f53\u5bf9\u7167\uff1b\u89c1\u811a\u672c\u5f00\u5934\uff09\u3002\u8ba1\u65f6\u6309\u949f\u8868\u5206\u6bb5\uff1a\u6bcf\u4e00\u6863\u5148\u5904\u7406\u5668\u3001\u540e\u663e\u5361\u7684\u5404\u79cd\u5199\u6cd5\uff0c\u5404\u7b97 phase_s \u79d2\uff0c\u6bb5\u4e0e\u6bb5\u4e4b\u95f4\u9694 gap_s \u79d2\uff1b\u4e00\u6bb5\u91cc\u4e00\u904d\u63a5\u4e00\u904d\u5730\u7b97\uff0c\u8bb0\u6bcf\u4e00\u904d\u7684\u7528\u65f6\u3002\u540c\u65f6\u8dd1 12 \u4efd\u65f6\uff0c12 \u4efd\u6309\u540c\u4e00\u4e2a\u5f00\u59cb\u65f6\u523b\u8d70\u540c\u4e00\u5f20\u65f6\u95f4\u8868\uff0c\u6240\u4ee5\u540c\u4e00\u6bb5\u91cc 12 \u4efd\u7b97\u7684\u662f\u540c\u4e00\u6837\u4e1c\u897f\uff08\u5904\u7406\u5668\u90a3\u4e00\u6bb5 = 12 \u4e2a\u8fdb\u7a0b\u5404\u7528\u4e00\u4e2a\u6838\uff0c\u663e\u5361\u90a3\u4e00\u6bb5 = 12 \u4e2a\u8fdb\u7a0b\u5171\u7528\u4e00\u5757\u663e\u5361\uff09\u3002\u663e\u5361\u90a3\u4e00\u904d\u7684\u7528\u65f6\u542b\u628a\u8f93\u5165\u4f20\u4e0a\u53bb\u3001\u628a\u7ed3\u679c\u4f20\u56de\u6765\u3002"
+ },
+ "site": {
+  "simulator_root": "/workspace/new_microbubble_aggregation",
+  "table_dir": "/workspace/new_microbubble_world_model/data/vibration_table",
+  "field": "direct_gpu",
+  "device": "cuda:0",
+  "daqp_dir": "/workspace/third_party/daqp",
+  "qpalm_dir": "/workspace/third_party/qpalm-install",
+  "apecss_dir": "/workspace/third_party/apecss",
+  "apecss_threads": 12,
+  "python": {
+   "simulator": "/workspace/envs/microbubble/bin/python",
+   "torch": "/workspace/envs/worldmodel_torch/bin/python"
+  }
+ },
+ "device": "cuda:0 (NVIDIA GeForce RTX 4090)",
+ "threads": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "start_at": 1798125572.0,
+ "rows": [
+  {
+   "bubbles_asked": 4000,
+   "bubbles": 4043,
+   "groups": 64,
+   "largest_group": 90,
+   "gpu_rows_difference": {
+    "fundamental": 7.58956887279859e-16,
+    "all_harmonics": 6.008779612334819e-16
+   },
+   "gpu_one_thread_difference": {
+    "fundamental": 7.58956887279859e-16,
+    "all_harmonics": 6.008779612334819e-16
+   },
+   "cpu": {
+    "calls": 266,
+    "mean_ms": 22.584630440328887,
+    "median_ms": 22.732529032509774,
+    "shortest_ms": 19.40364297479391
+   },
+   "gpu_rows": {
+    "calls": 137,
+    "mean_ms": 43.81767245872884,
+    "median_ms": 43.47660893108696,
+    "shortest_ms": 43.36438491009176
+   },
+   "gpu_one_thread": {
+    "calls": 10,
+    "mean_ms": 612.1045874198899,
+    "median_ms": 611.9686830788851,
+    "shortest_ms": 610.3090330725536
+   },
+   "gpu_rows_difference_after": {
+    "fundamental": 7.295935326716061e-16,
+    "all_harmonics": 4.721654981198214e-16
+   },
+   "gpu_one_thread_difference_after": {
+    "fundamental": 7.295935326716061e-16,
+    "all_harmonics": 4.721654981198214e-16
+   }
+  },
+  {
+   "bubbles_asked": 10000,
+   "bubbles": 10014,
+   "groups": 157,
+   "largest_group": 90,
+   "gpu_rows_difference": {
+    "fundamental": 7.58956887279859e-16,
+    "all_harmonics": 5.683163872302005e-16
+   },
+   "gpu_one_thread_difference": {
+    "fundamental": 7.58956887279859e-16,
+    "all_harmonics": 5.683163872302005e-16
+   },
+   "cpu": {
+    "calls": 108,
+    "mean_ms": 55.84499512527449,
+    "median_ms": 55.66160153830424,
+    "shortest_ms": 45.533876051194966
+   },
+   "gpu_rows": {
+    "calls": 125,
+    "mean_ms": 48.19801435433328,
+    "median_ms": 48.20125596597791,
+    "shortest_ms": 41.86171491164714
+   },
+   "gpu_one_thread": {
+    "calls": 8,
+    "mean_ms": 801.7773626197595,
+    "median_ms": 802.6237224694341,
+    "shortest_ms": 793.3084029937163
+   },
+   "gpu_rows_difference_after": {
+    "fundamental": 8.766189635037728e-16,
+    "all_harmonics": 4.466158378474784e-16
+   },
+   "gpu_one_thread_difference_after": {
+    "fundamental": 8.766189635037728e-16,
+    "all_harmonics": 4.466158378474784e-16
+   }
+  },
+  {
+   "bubbles_asked": 18500,
+   "bubbles": 18500,
+   "groups": 289,
+   "largest_group": 100,
+   "gpu_rows_difference": {
+    "fundamental": 9.526332575616474e-16,
+    "all_harmonics": 6.338388779480709e-16
+   },
+   "gpu_one_thread_difference": {
+    "fundamental": 9.526332575616474e-16,
+    "all_harmonics": 6.338388779480709e-16
+   },
+   "cpu": {
+    "calls": 89,
+    "mean_ms": 67.58429098408669,
+    "median_ms": 67.08515202626586,
+    "shortest_ms": 60.243240906856954
+   },
+   "gpu_rows": {
+    "calls": 92,
+    "mean_ms": 65.42915920473878,
+    "median_ms": 65.3990504797548,
+    "shortest_ms": 63.016496947966516
+   },
+   "gpu_one_thread": {
+    "calls": 6,
+    "mean_ms": 1148.8746336932916,
+    "median_ms": 1148.1186645105481,
+    "shortest_ms": 1143.3974290266633
+   },
+   "gpu_rows_difference_after": {
+    "fundamental": 7.783880300635104e-16,
+    "all_harmonics": 4.529191746278463e-16
+   },
+   "gpu_one_thread_difference_after": {
+    "fundamental": 7.783880300635104e-16,
+    "all_harmonics": 4.529191746278463e-16
+   }
+  },
+  {
+   "bubbles_asked": 40000,
+   "bubbles": 40025,
+   "groups": 626,
+   "largest_group": 100,
+   "gpu_rows_difference": {
+    "fundamental": 9.526332575616474e-16,
+    "all_harmonics": 6.338388779480709e-16
+   },
+   "gpu_one_thread_difference": {
+    "fundamental": 9.526332575616474e-16,
+    "all_harmonics": 6.338388779480709e-16
+   },
+   "cpu": {
+    "calls": 40,
+    "mean_ms": 150.85278627520893,
+    "median_ms": 148.3858535066247,
+    "shortest_ms": 141.90110797062516
+   },
+   "gpu_rows": {
+    "calls": 65,
+    "mean_ms": 93.5102983413694,
+    "median_ms": 93.47972099203616,
+    "shortest_ms": 90.19660495687276
+   },
+   "gpu_one_thread": {
+    "calls": 5,
+    "mean_ms": 1252.3648995906115,
+    "median_ms": 1249.9554379610345,
+    "shortest_ms": 1247.8449949994683
+   },
+   "gpu_rows_difference_after": {
+    "fundamental": 7.783880300635104e-16,
+    "all_harmonics": 4.529191746278463e-16
+   },
+   "gpu_one_thread_difference_after": {
+    "fundamental": 7.783880300635104e-16,
+    "all_harmonics": 4.529191746278463e-16
+   }
+  }
+ ]
+}

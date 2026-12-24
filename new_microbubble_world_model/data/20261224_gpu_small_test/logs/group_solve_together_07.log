@@ -1,0 +1,19 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.13 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.08 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 1.08 ms  (cached)
+Module __main__ 627537f load on device 'cuda:0' took 0.78 ms  (cached)
+ready {'bubbles_asked': 4000, 'bubbles': 4043, 'groups': 64, 'largest_group': 90, 'gpu_rows_difference': {'fundamental': 7.58956887279859e-16, 'all_harmonics': 6.008779612334819e-16}, 'gpu_one_thread_difference': {'fundamental': 7.58956887279859e-16, 'all_harmonics': 6.008779612334819e-16}}
+ready {'bubbles_asked': 10000, 'bubbles': 10014, 'groups': 157, 'largest_group': 90, 'gpu_rows_difference': {'fundamental': 7.58956887279859e-16, 'all_harmonics': 5.683163872302005e-16}, 'gpu_one_thread_difference': {'fundamental': 7.58956887279859e-16, 'all_harmonics': 5.683163872302005e-16}}
+ready {'bubbles_asked': 18500, 'bubbles': 18500, 'groups': 289, 'largest_group': 100, 'gpu_rows_difference': {'fundamental': 9.526332575616474e-16, 'all_harmonics': 6.338388779480709e-16}, 'gpu_one_thread_difference': {'fundamental': 9.526332575616474e-16, 'all_harmonics': 6.338388779480709e-16}}
+ready {'bubbles_asked': 40000, 'bubbles': 40025, 'groups': 626, 'largest_group': 100, 'gpu_rows_difference': {'fundamental': 9.526332575616474e-16, 'all_harmonics': 6.338388779480709e-16}, 'gpu_one_thread_difference': {'fundamental': 9.526332575616474e-16, 'all_harmonics': 6.338388779480709e-16}}
+4043 {'cpu': 11.249, 'gpu_rows': 43.477, 'gpu_one_thread': 611.982}
+10014 {'cpu': 27.109, 'gpu_rows': 48.201, 'gpu_one_thread': 802.614}
+18500 {'cpu': 72.268, 'gpu_rows': 65.399, 'gpu_one_thread': 1147.058}
+40025 {'cpu': 148.182, 'gpu_rows': 93.486, 'gpu_one_thread': 1249.91}

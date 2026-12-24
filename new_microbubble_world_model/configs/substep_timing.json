@@ -1,0 +1,35 @@
+{
+ "purpose": "小测试（2026-12-24，“量一量把仿真器的计算搬到显卡上值不值得”第 1 步，README 第 61 节）：大团上一个仿真小步各部分用多久。只计时，不改仿真器、生成器和它们的默认设置。脚本在 data/20261224_run_scripts/gpu_small_test/time_substeps.py。",
+ "states_json": "data/20261220_large_train_starts/FORK_STATES.json",
+ "loop_config": "configs/closed_loop_expected.json",
+ "seeds": [
+  130087,
+  130119
+ ],
+ "candidates": [
+  5,
+  24
+ ],
+ "substeps": 200,
+ "warm_up_substeps": 5,
+ "variant_sets": {
+  "single": {
+   "reuse_on": {},
+   "reuse_off": {
+    "coupling_reuse": null
+   },
+   "group_gpu": {
+    "group_solve": "gpu"
+   }
+  },
+  "together": {
+   "reuse_on": {}
+  },
+  "together_gpu": {
+   "group_gpu": {
+    "group_solve": "gpu"
+   }
+  }
+ },
+ "use": "states_json：起点的清单（130 微米一档进训练的 8 个大团起点：289 个粒子、64 个泡一组、18,500 个泡）；seeds：用其中哪几个（130087 圆的、130119 长的），都从清单里记的分叉那一步出发（读起点的存档 resume.pkl，位置是双精度的）。loop_config：闭环的配置，只读它的 transport（搬运候选的做法）。candidates：算哪几个候选动作的头一步（5 = 线形三对、零线顺着长轴；24 = 沿竖通道正方向的搬运，提前量取 transport.ahead_um，不自动调）。substeps：每一格算几个仿真小步（200 个 = 一步旋钮）；warm_up_substeps：每个进程先空算几个小步（载入编译好的库、显卡上的声场核）。variant_sets：启动时按名字取一套，一套里是 名字 → 盖在起点记录的 simulation 上的设置：single 单独跑一份时用，reuse_on = 原样（起点记录的 simulation 和 configs/generator.json 的 simulation 只差这个起点自己的 wall_strength；coupling_reuse 从 2026-12-15 起默认就开着），reuse_off = 只把 coupling_reuse 关掉（每个小步都重新分解），group_gpu = 原样再打开 group_solve = gpu（每组泡组内联立放到显卡上算，第 2 步加的默认关着的开关）；后两种各和原样比整个小步的用时和 200 个小步以后粒子位置最多差多少。together、together_gpu 同时跑 12 份时用，各只算一种（原样；group_gpu），分两轮跑，这样同一轮里 12 份算的是同一种。每个小步的记录靠 simulation.keep_step_records 留着（脚本自己加的，不影响算出来的数）。"
+}

@@ -1,0 +1,19 @@
+52dad1a3311bbb7141350f9340e69952  data/20261224_run_scripts/gpu_small_test/time_substeps.py
+61453b895b447092d41553754a1cf71a  data/20261224_run_scripts/gpu_small_test/time_group_solve.py
+efbc747b0356152fc31f59a86712796d  configs/substep_timing.json
+b3eab5fbdc3ff3c46e5bbc621c599a56  configs/group_solve_timing.json
+34e1b3039546240220b7909a6f41ca0c  worldmodel/datagen/simulate.py
+242878099d97def560dd4aa5633948b4  /workspace/new_microbubble_aggregation/microbubble/bubble_response.py
+35d81aa157766c4f276aca3cd33e1b0a  /workspace/new_microbubble_aggregation/microbubble/gpu.py
+4d650ad67fe053f09345befce73dc5a0  /workspace/new_microbubble_aggregation/microbubble/_warp_groups.py
+TEST_START 2026-12-24T15:10:08Z load 0.21 0.21 0.18
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+1 SUBSTEPS_SINGLE exit 0 2026-12-24T15:12:50Z
+SUBSTEPS_together finished 12 of 12 2026-12-24T15:14:45Z
+353 MiB
+SUBSTEPS_together_gpu finished 12 of 12 2026-12-24T15:15:53Z
+353 MiB
+4 GROUP_SOLVE_SINGLE exit 0 2026-12-24T15:17:32Z
+13598 MiB, 0 %
+5 GROUP_SOLVE_TOGETHER finished 12 of 12 2026-12-24T15:21:10Z
+TEST_DONE 2026-12-24T15:21:10Z

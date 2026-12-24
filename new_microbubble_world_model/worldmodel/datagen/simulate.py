@@ -31,6 +31,10 @@ cfg["simulation"] 里写了 contact_candidates 时原样交给仿真器（2026-1
                          没交出去的对查一遍，有被压进去的就补进名单重解（仿真器 native/contact_step.cpp）；每个小步的记录里多两个数：
                          solver_candidate_count（最后一次求解交给求解器的对数）、candidate_refill_rounds（补了几轮）
 cfg["simulation"] 里写了 keep_step_records: true 时，仿真器每个小步的记录（sim/STEP_RECORDS.json）留着不删（对照用；平时只留平均用时）。
+cfg["simulation"] 里或者站点设置 site 里写了 group_solve: "gpu" 时（2026-12-24 起的运行开关，README 第 61 节的小测试；都不写 = 在处理器上算，
+和以前逐位相同）：每组泡组内联立解的那一步放到这台机器的显卡（site["device"]）上算（仿真器 gpu.GPUGroupSolve），和处理器上算的只差舍入。
+写在站点设置里 = 用这份站点设置的运行都这样算，运行自己的配置不变——从已有的存档接着算的运行（读档分叉、闭环）要用这一种写法：
+存档只认配置没变的运行（generate.identity），而“在哪里算”和声场一样（site["field"]）不算进配置。两处都写了时用运行自己配置里的。
 
 force_model 不推进时间：交出仿真器在一条运行里算力用的那个对象（设置同 run），给它粒子位置就得到这一刻每个粒子受的力。
 """
@@ -65,11 +69,12 @@ def libraries(site):
 
 def particle_response(site, sim, start, source, physics):
     """每个粒子（一组泡）的振动：成员泡各查共用的大表，组内的泡互相影响，合成一个粒子的振动（仿真器的 GroupedResponse）。
-    source：这个音调下的声源（acoustics.WaterDiscs），只用它的音调和波数。"""
+    source：这个音调下的声源（acoustics.WaterDiscs），只用它的音调和波数。sim 或 site 里写了 group_solve: "gpu" 时组内联立在显卡上算。"""
     members = SharedTableResponse(site["table_dir"], start["member_radii_m"], source.frequency)
     sound_speed_m_s = 2 * np.pi * source.frequency / source.k if sim["propagation_delay"] else None
     return GroupedResponse(members, start["member_group"], np.arange(len(start["member_radii_m"])),
-                           start["member_positions_m"], physics.density_kg_m3, sound_speed_m_s)
+                           start["member_positions_m"], physics.density_kg_m3, sound_speed_m_s,
+                           device=site["device"] if sim.get("group_solve", site.get("group_solve")) == "gpu" else None)
 
 
 def force_model(site, cfg, discs, start, adhesion_force_N, tone_Hz):
@@ -140,6 +145,8 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name,
         task["coupling_reuse"] = sim["coupling_reuse"]
     if "contact_candidates" in sim:  # 接触步交给求解器的候选对怎么取（仿真器 2026-12-15 起的运行开关；不写 = 和以前逐位相同）
         task["contact_candidates"] = sim["contact_candidates"]
+    if "group_solve" in sim or "group_solve" in site:  # 组内联立在哪里算（2026-12-24 起的运行开关；只是记进任务，仿真器的积分循环不读它）
+        task["group_solve"] = sim.get("group_solve", site.get("group_solve"))
     context.response = particle_response(site, sim, start, source, context.physics)
     second = {}
     if "second_tone_Hz" in knobs:  # 有的段同时出第二个音调（仿真器 2026-12-14 起的运行开关；旋钮里没有它 = 和以前逐位相同）
