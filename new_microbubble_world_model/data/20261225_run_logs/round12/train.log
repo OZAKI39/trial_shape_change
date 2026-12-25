@@ -1,0 +1,59 @@
+TRAIN_START 2026-12-25T13:47:31Z load 0.66 6.98 11.09
+2ae20a86e8dce427c41d9815d47fa61b  configs/unit.json
+b9523e242b157dd303865dd50166efff  configs/model_field_unit.json
+7ae3f713d272ba53a2fb72436cb1f84c  configs/shape_net.json
+093a6cfb23e07374fc063cc7d318e2f4  configs/level_head.json
+a6e32d3e4399b6d44af0344a38d960df  tools/retrain_unit.sh
+42b6555e6b03bdf929660fa788b36ef9  worldmodel/model/unit.py
+dd0ed245ee6b6f58af572b6c978baecc  worldmodel/model/data.py
+b46aa96c32bcb5fb7ca4700b4affbd7c  worldmodel/planner/closed_loop.py
+474 runs, 6511 steps
+AS_FORKS exit 0 2026-12-25T13:47:31Z
+LINKED data/20261221_train_runs_with_picked_forks total 3951
+COLLECT exit 0 2026-12-25T13:48:10Z
+RETAKE exit 0 2026-12-25T13:48:21Z
+dataset.npz rows 39846 earlier rows in the new file 39846 added rows 6511 by start {130087: 896, 130095: 734, 130103: 736, 130111: 907, 130119: 831, 130127: 860, 130135: 957, 130143: 590} rows from the exam starts 0 columns 57 different []
+dataset_main_clump.npz rows 148041 earlier rows in the new file 148041 added rows 6511 by start {130087: 896, 130095: 734, 130103: 736, 130111: 907, 130119: 831, 130127: 860, 130135: 957, 130143: 590} rows from the exam starts 0 columns 59 different []
+SAME_EARLIER_ROWS exit 0 2026-12-25T13:48:22Z
+RETRAIN_START 2026-12-25T13:48:22Z
+tools/retrain_unit.sh: 第 84 行： 3231095 浮点异常            $PY -B -m worldmodel.model.unit criteria $UNIT $OUT > $OUT/logs/criteria.log 2>&1
+RETRAIN exit 0 2026-12-25T15:09:03Z
+data/20261225_run_scripts/round12/train.sh: 第 45 行： 3231263 浮点异常            $TORCH -B -m worldmodel.model.unit criteria configs/unit.json $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 1 exit 136 2026-12-25T15:09:15Z
+data/20261225_run_scripts/round12/train.sh: 第 45 行： 3231418 浮点异常            $TORCH -B -m worldmodel.model.unit criteria configs/unit.json $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 2 exit 136 2026-12-25T15:09:17Z
+data/20261225_run_scripts/round12/train.sh: 第 45 行： 3231543 浮点异常            $TORCH -B -m worldmodel.model.unit criteria configs/unit.json $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 3 exit 136 2026-12-25T15:09:18Z
+START unit=configs/unit.json train=data/20261225_train_runs_with_closed_loop previous=models/20261222_unit_tolerance only=all 2026-12-25T13:48:22Z
+prepare exit 0 2026-12-25T13:52:18Z
+seed 0 base exit 0 2026-12-25T14:49:36Z
+seed 1 base exit 0 2026-12-25T14:49:52Z
+seed 0 shape_net exit 0 2026-12-25T14:50:12Z
+seed 1 shape_net exit 0 2026-12-25T14:50:27Z
+seed 0 level_head exit 0 2026-12-25T14:50:38Z
+seed 1 level_head exit 0 2026-12-25T14:50:54Z
+seed 0 check_holds exit 0 2026-12-25T14:53:34Z
+seed 1 check_holds exit 0 2026-12-25T14:53:49Z
+seed 2 base exit 0 2026-12-25T15:03:13Z
+seed 2 shape_net exit 0 2026-12-25T15:04:29Z
+seed 2 level_head exit 0 2026-12-25T15:05:24Z
+seed 2 check_holds exit 0 2026-12-25T15:08:37Z
+all seeds done 2026-12-25T15:08:37Z
+check_levels exit 0 2026-12-25T15:08:38Z
+compare_holds exit 0 2026-12-25T15:08:44Z
+compare_holds with the reference exit 0 2026-12-25T15:08:51Z
+criteria exit 136 2026-12-25T15:09:03Z
+UNIT_DONE 2026-12-25T15:09:03Z
+8 tasks, 47 actions retold
+8 tasks, 66 actions retold
+8 tasks, 41 actions retold
+4 tasks, 10 actions retold
+8 tasks, 95 actions retold
+RETOLD off_centre exit 0 2026-12-25T15:09:33Z
+8 tasks, 47 actions retold
+8 tasks, 66 actions retold
+8 tasks, 41 actions retold
+4 tasks, 10 actions retold
+8 tasks, 95 actions retold
+RETOLD default exit 0 2026-12-25T15:09:44Z
+TRAIN_DONE 2026-12-25T15:09:44Z

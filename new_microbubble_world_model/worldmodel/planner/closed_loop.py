@@ -5,13 +5,16 @@
 
 用法（在本工程根目录；PYTHONPATH 里要有本工程、仿真器工程根目录、跟踪程序所在目录）：
     python -m worldmodel.planner.closed_loop tasks    CONFIG_JSON STATES_JSON OUT_DIR       列任务（仿真器的环境或带 PyTorch 的环境都行）
-    python -m worldmodel.planner.closed_loop batch    SITE_JSON CONFIG_JSON OUT_DIR WORKERS  把没做完的任务做完，同时做 WORKERS 条
+    python -m worldmodel.planner.closed_loop batch    SITE_JSON CONFIG_JSON OUT_DIR WORKERS [ONLY_JSON]   把没做完的任务做完，同时做 WORKERS 条
+                                                                                             （ONLY_JSON：一列任务名，给了就只做这几条）
     python -m worldmodel.planner.closed_loop run      SITE_JSON CONFIG_JSON TASK_DIR         做一条任务（batch 调它）
     python -m worldmodel.planner.closed_loop simulate SITE_JSON TASK_DIR [CONFIG_JSON]       仿真器的环境：走一步，出下一步的候选
     python -m worldmodel.planner.closed_loop ahead    SITE_JSON TASK_DIR                     仿真器的环境：算第二个动作的旋钮（多看一个动作时）
     python -m worldmodel.planner.closed_loop knobs    SITE_JSON TASK_DIR                     仿真器的环境：规划器搜索时给它算旋钮（control 启动它）
     python -m worldmodel.planner.closed_loop control  CONFIG_JSON TASK_DIR [SITE_JSON]       带 PyTorch 的环境：看结果，挑下一步
     python -m worldmodel.planner.closed_loop collect  CONFIG_JSON OUT_DIR                    汇总、判据（带 PyTorch 的环境）
+    python -m worldmodel.planner.closed_loop as_forks OUT_DIR DATA_DIR FIRST_NUMBER          把做完的任务当成读档分叉挂进一个样本文件夹（见本文件末尾）
+    python -m worldmodel.planner.closed_loop retold   CONFIG_JSON OUT_DIR OUT_JSON           带 PyTorch 的环境：执行过的动作交给另一版模型重答一遍（见本文件末尾）
 CONFIG_JSON = configs/closed_loop.json（每个数的来历写在那里）；STATES_JSON = planner/fork_states.py targets 写的大团靶子的清单；
 SITE_JSON 里另要有 python（simulator、torch 两个解释器的路径）：run 轮流用它们启动 simulate 和 control，两个环境之间只用文件交接。
 
@@ -226,6 +229,41 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
     （不作判据）：每条任务怎么结束、几步、离目标位置多远、形状差多少、每一步挑了什么；long_move_tasks 点的搬运任务位置第一次进到容差
     里是走了几步以后、之后又走了几步；每种动作挑了几次；每次搬运用的提前量；每次决策用了多少秒；看两个动作的各遍里模型说的“两个
     动作以后”和实际比（只算挑中的那一串、并且下一次决策真的做了 b 的），和同一遍里一个动作的预测并排。
+
+补偏离中心的闭环数据（2026-12-25，“第 12 轮改动清单：补偏离中心的闭环数据（固定显卡开关，成绩只看总数）”改动点 1–3；README 第 62 节）。
+确认考试里，团离开芯片中心以后用强的线形声阱拉长会沿通道往外漂，模型不知道（训练数据里的变形几乎都在中心附近）。这一轮让几种控制器
+在进训练的大团起点上朝随机的远近目标各跑一遍，把每一步都当训练样本。下面四样都是配置里写了、或者命令点到了才起作用，不写 = 和以前
+逐位相同。
+    tasks.goals   目标清单：by_start = {起点的编号: 一列目标}，每个目标三个数 —— along_um、across_um 目标位置相对起点沿通道、横着偏多少
+                  （微米），ratio_ln 目标形状 ln(长 ÷ 宽)（这一个是数本身，不是相对起点的变化）。写了它，tasks 对每个起点照清单列搬运任务，
+                  一个目标一条（步数上限、容差仍是 tasks.move 的；kinds 和 move 里说目标的那几项不再看），任务名 = move_<起点>_<第几个
+                  目标，两位>_<控制器>，TASK.json 另记 goal_index。清单里别的项（seed、per_start 和三个范围）是抽这些目标用的设置，
+                  只作记录（抽的程序在 data/20261225_run_scripts/round12/make_config.py）。这样列的一遍不要用 collect：它按“起点 × 任务
+                  种类 × 控制器”认任务，一个起点有许多条搬运任务时认不开；成绩由那一轮的脚本直接读各条的 RESULT.json 数。
+    model_explore 第三种控制器，只用来收数据，成绩不和另外两种比：每次决策照 model 原样算完（当前路标、p、D、挡掉谁、提前量自动调都相同），
+                  再以 explore.probability 的概率改成从“没有被挡掉的候选”（p 不超过 hazard_max、任务剩下的步数装得下、不在
+                  candidates.allowed 以外）里均匀随机挑一个，“全关”不在里面；一个都没有时照原样。每次决策的随机数发生器 =
+                  numpy.random.default_rng([explore.seed, 起点的编号, 这个起点的第几条任务, 步号])，头三个数由 tasks 写进 TASK.json 的
+                  explore.seed，所以断了重挑得到的还是同一个。HISTORY.json 的每一项另记 explored（这一步是不是随机挑的）；是的时候
+                  另记 model_candidate（model 原样会挑的候选号，全关是 null），said 是模型对随机挑中的那个候选的回答。
+    as_forks      把一遍闭环里做完的任务挂进样本文件夹 DATA_DIR/runs/，每条任务当成一个读档分叉（它本来就是从起点的存档分出来、每一步
+                  换一个动作的一条运行，和“逐步的一串”的分叉相同）：run_<编号>/ 里 start.npz、knobs.npz、samples.npz、objects.npz、
+                  trajectory.npz 是指向任务的 run/ 的链接，RUN.json 是它的一份拷贝、多一项 fork（seed 起点的编号、step 任务开始的那
+                  一步、state 这一遍里第几个起点、candidate、id）。于是 generate collect、retake 只留任务开始以后的各步（前面压实的
+                  几步是起点那条运行的重复），seed 一列是 id。candidate = FIRST_NUMBER + 这条任务是它的起点的第几条（照 TASKS.json 的
+                  次序，没做完的也占一个号）；id = 起点的编号 + generate.FORK_STRIDE ×（candidate + 1），同分叉的编号规则。候选号的
+                  总表（planner/fork_states.py 开头）给闭环任务留的是 123–182，模型的配置 data.fork_training.candidates 里要点到它们，
+                  这些样本才进训练。一步都没走的任务（没有 run/）和没做完的不挂。挂了哪些写在 DATA_DIR/CLOSED_LOOP_RUNS.json；任务的
+                  文件夹一个字都不改。
+    retold        不算仿真：把 OUT_DIR 这一遍闭环里每条任务执行过的每个动作（全关的除外），照当时的状态交给 CONFIG_JSON 的 model_dirs
+                  那几份模型各答一遍，写 OUT_JSON。输入和 control 当时给模型的相同（此刻的团、上一步挪了多少、上一步的旋钮都取自任务的
+                  SAMPLES.npz），只有这个动作的旋钮取自运行实际用的那一份（run/knobs.npz 里这一步和它接着走的几步）：各个候选的旋钮
+                  OFFER.npz 每一步都被下一步的盖掉，留不下来。一步的动作两者是同一份数，重答和当时的回答相同（确认考试两组里默认模型的
+                  13 个一步的动作：最多差 0.00001）；搬运的第二步在 OFFER.npz 里是按第一步之前的团心算的，实际用的是按第一步之后的
+                  团心算的，所以搬运的重答和当时的回答对不上（同两组的 58 次搬运：位置、形状里差得最多的那个数，中位数 6.5、最大 29），
+                  只有一步的动作才能拿重答和当时比。每个动作记 step、candidate、steps、
+                  state（动作之前）、measured（动作之后量到的；任务不是正常结束时最后一个动作没有）、told（每份模型答的 along_um、
+                  across_um、ratio_ln、每一步的失败把握 failure、答不答得出团 answered）。
 """
 
 import copy
@@ -247,12 +285,15 @@ CARRIED = ("before_inside", "before_mask", "before_move", "before_has_move", "la
            "held_steps")                                          # 模型接着往下推要带着的几项输入（下一步的旋钮以外的全部）
 KNOBS_DONE = "KNOBS_DONE"                                         # knobs 算完一批以后往标准输出写的那一行
 WAYPOINTS = dict(move=[dict(along_um="goal", across_um="goal", hold=True)], shape=[])   # 默认的路标表里任务目标以前的各个路标（见本文件末尾）
+LIKE_MODEL = ("model", "model_explore")                           # 照模型挑的两种控制器：路标表、提前量自动调对它们都一样（见本文件末尾）
+RUN_FILES = ("start.npz", "knobs.npz", "samples.npz", "objects.npz", "trajectory.npz")   # 一条运行里 generate collect、retake 要读的文件（RUN.json 以外）
 
 
 def tasks(config_json, states_json, out_dir):
     """列任务：清单里 cfg.tiers_um 那几档的每个起点 × 两个任务 × 每种控制器，各建一个文件夹、写 TASK.json；全部任务的名字写进
     OUT_DIR/TASKS.json。已经有的文件夹不动。配置的 tasks 里那几项可以不写的（见本文件开头的两个任务）在这里起作用：只列哪几个起点、
-    哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。"""
+    哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。配置的 tasks 里有 goals 时每个起点改成照它的目标清单列搬运任务，
+    一个目标一条；controllers 里有 model_explore 时把它的随机数种子写进 TASK.json（都见本文件末尾“补偏离中心的闭环数据”）。"""
     cfg, listed = json.loads(Path(config_json).read_text()), json.loads(Path(states_json).read_text())
     out_dir, names = Path(out_dir), []
     shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
@@ -265,16 +306,22 @@ def tasks(config_json, states_json, out_dir):
         goals = dict(shape=dict(ratio_ln=start["ratio_ln"] + (shape["long_change_ln"] if one["long"] else shape["round_change_ln"]), steps=shape["steps"]),
                      move=dict(ratio_ln=start["ratio_ln"] + reshape, along_um=start["along_um"] + move["along_um"],
                                across_um=start["across_um"] + move.get("across_um", 0.0), steps=move["steps"]))
-        for kind, goal in goals.items():
-            if kind not in cfg["tasks"].get("kinds", goals):
-                continue
+        wanted = [(kind, f"{kind}_{one['seed']}", goal, {}) for kind, goal in goals.items() if kind in cfg["tasks"].get("kinds", goals)]
+        if "goals" in cfg["tasks"]:                               # 照目标清单列：一个目标一条搬运任务，位置相对起点，形状是数本身
+            wanted = [("move", f"move_{one['seed']}_{index:02d}",
+                       dict(ratio_ln=aim["ratio_ln"], along_um=start["along_um"] + aim["along_um"], across_um=start["across_um"] + aim["across_um"],
+                            steps=move["steps"]), dict(goal_index=index))
+                      for index, aim in enumerate(cfg["tasks"]["goals"]["by_start"][str(one["seed"])])]
+        for count, (kind, stem, goal, more) in enumerate(wanted):
             for controller in cfg["controllers"]:
-                name = f"{kind}_{one['seed']}_{controller}"
+                name = f"{stem}_{controller}"
                 names.append(name)
                 folder = out_dir / "tasks" / name
                 if not (folder / "TASK.json").is_file():
                     (folder / "steps").mkdir(parents=True)
-                    task = dict(name=name, kind=kind, controller=controller, **common, goal=goal)
+                    task = dict(name=name, kind=kind, controller=controller, **common, goal=goal, **more)
+                    if controller == "model_explore":             # 随机数种子按任务固定：配置的种子、起点的编号、这个起点的第几条任务
+                        task["explore"] = dict(probability=cfg["explore"]["probability"], seed=[cfg["explore"]["seed"], one["seed"], count])
                     (folder / "TASK.json").write_text(json.dumps(task, indent=1) + "\n")
     (out_dir / "TASKS.json").write_text(json.dumps(names, indent=1) + "\n")
     print(len(names), "tasks")
@@ -362,7 +409,7 @@ def simulate(site_json, task_dir, config_json=None):
         zero_pair = zero_pair_at(axes, rows["after"][last[0], 0, 5])
         turn = transports_done(task, choices)[1]
         ahead_um = None                                           # 搬运的四个候选各自的提前量；None = 都是 transport.ahead_um
-        if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") == "model":   # 提前量自动调（见本文件末尾）
+        if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") in LIKE_MODEL:   # 提前量自动调（见本文件末尾）
             loop = json.loads(Path(config_json).read_text())
             if loop.get("plan", {}).get("global", "none") != "search":
                 seen = rows["after"][last[0] if choices else largest_now(rows, step), 0].astype(float)   # 控制器这一次决策看到的团（同 control；双精度，和它算的一致）
@@ -973,7 +1020,7 @@ def control(config_json, task_dir, site_json=None):
     rows, made = dict(np.load(task_dir / "SAMPLES.npz")), dict(np.load(task_dir / "OFFER.npz"))
     history = json.loads((task_dir / "HISTORY.json").read_text()) if (task_dir / "HISTORY.json").is_file() else []
     step, goal, kinds = offer["step"], task["goal"], cfg["tasks"][task["kind"]]
-    mode = cfg.get("plan", {}).get("global", "none") if task["controller"] == "model" else "none"   # 用哪一版全局规划（见本文件末尾）
+    mode = cfg.get("plan", {}).get("global", "none") if task["controller"] in LIKE_MODEL else "none"   # 用哪一版全局规划（见本文件末尾）
     planned = {}                                                  # 有全局规划时 RESULT.json 里多记的一项：一共排了几份规划
     if mode != "none":
         planned = dict(plans=1 if mode == "two_stage" else len(list((task_dir / "plans").glob("plan_*.json"))))
@@ -1114,6 +1161,12 @@ def control(config_json, task_dir, site_json=None):
                 rest = stay + min([stay] + [scored["distance"][c] for c in open_])
         best = min(open_, key=lambda c: score[c], default=None)
         pick = best if best is not None and score[best] < rest else None
+        if task["controller"] == "model_explore":                 # 只用来收数据：偶尔改成从没有被挡掉的候选里随机挑一个（见本文件末尾）
+            draw = np.random.default_rng([*task["explore"]["seed"], step])
+            entry["explored"] = bool(open_) and bool(draw.random() < task["explore"]["probability"])
+            if entry["explored"]:
+                entry["model_candidate"] = None if pick is None else numbers[pick]
+                pick = open_[int(draw.integers(len(open_)))]
         entry.update(numbers=numbers, **scored, blocked=blocked, distance_of_staying=stay, models={name: value.tolist() for name, value in answers.items()},
                      **led)
         if permitted is not None:
@@ -1188,10 +1241,14 @@ def run(site_json, config_json, task_dir):
     return task["name"]
 
 
-def batch(site_json, config_json, out_dir, workers):
-    """把 OUT_DIR/TASKS.json 里没做完的任务做完，同时做 workers 条；每条做完打印一行。"""
+def batch(site_json, config_json, out_dir, workers, only_json=None):
+    """把 OUT_DIR/TASKS.json 里没做完的任务做完，同时做 workers 条；每条做完打印一行。only_json：给了就只做这个文件（一列任务名）点到的，
+    先试跑一小部分时用。"""
     out_dir = Path(out_dir)
     names = [name for name in json.loads((out_dir / "TASKS.json").read_text()) if not (out_dir / "tasks" / name / "RESULT.json").is_file()]
+    if only_json is not None:
+        chosen = set(json.loads(Path(only_json).read_text()))
+        names = [name for name in names if name in chosen]
     print(len(names), "tasks to do,", workers, "at a time", flush=True)
     begin = time.perf_counter()
 
@@ -1206,6 +1263,75 @@ def batch(site_json, config_json, out_dir, workers):
     with ThreadPoolExecutor(int(workers)) as pool:
         for count, words in enumerate(pool.map(one, names), start=1):
             print(f"{count}/{len(names)} {words}; {time.perf_counter() - begin:.0f} s", flush=True)
+
+
+def as_forks(out_dir, data_dir, first_number):
+    """把一遍闭环（OUT_DIR）里做完的任务当成读档分叉挂进样本文件夹 DATA_DIR/runs/（见本文件末尾“补偏离中心的闭环数据”），写
+    DATA_DIR/CLOSED_LOOP_RUNS.json（挂了哪些：任务名、运行的文件夹、编号、候选号、起点、任务里走了几步）。任务的文件夹不改。"""
+    from ..datagen import generate
+
+    out_dir, data_dir = Path(out_dir), Path(data_dir)
+    listed, counts = [], {}                                       # 挂上的运行；每个起点已经数到第几条任务
+    for name in json.loads((out_dir / "TASKS.json").read_text()):
+        folder = out_dir / "tasks" / name
+        task = json.loads((folder / "TASK.json").read_text())
+        number = int(first_number) + counts.get(task["seed"], 0)
+        counts[task["seed"]] = counts.get(task["seed"], 0) + 1
+        if not ((folder / "RESULT.json").is_file() and (folder / "run" / "RUN.json").is_file()):   # 没做完，或者一步都没走
+            continue
+        record = json.loads((folder / "run" / "RUN.json").read_text())
+        ident = task["seed"] + generate.FORK_STRIDE * (number + 1)
+        run = data_dir / "runs" / f"run_{ident:06d}"
+        run.mkdir(parents=True)
+        for file in RUN_FILES:
+            (run / file).symlink_to((folder / "run" / file).resolve())
+        record["fork"] = dict(seed=task["seed"], step=task["fork_step"], state=list(counts).index(task["seed"]), candidate=number, id=ident)
+        (run / "RUN.json").write_text(json.dumps(record, indent=1) + "\n")
+        listed.append(dict(task=name, run=run.name, id=ident, candidate=number, start=task["seed"], steps=record["steps_done"] - task["fork_step"]))
+    (data_dir / "CLOSED_LOOP_RUNS.json").write_text(json.dumps(dict(closed_loop=str(out_dir), first_number=int(first_number), runs=listed), indent=1) + "\n")
+    print(len(listed), "runs,", sum(one["steps"] for one in listed), "steps")
+
+
+def retold(config_json, out_dir, out_json):
+    """带 PyTorch 的环境，不算仿真：一遍闭环（OUT_DIR）里执行过的每个动作，照当时的状态交给 CONFIG_JSON 的 model_dirs 那几份模型各答
+    一遍，写 OUT_JSON（见本文件末尾“补偏离中心的闭环数据”）。"""
+    import torch
+
+    from ..model.shape_net import load_model
+
+    cfg, out_dir = json.loads(Path(config_json).read_text()), Path(out_dir)
+    loaded = [load_model(HERE / model_dir) for model_dir in cfg["model_dirs"]]
+    torch.set_num_threads(loaded[0][1]["training"]["threads"])
+    record = dict(model_dirs=cfg["model_dirs"], closed_loop=str(out_dir), tasks=[])
+    for name in json.loads((out_dir / "TASKS.json").read_text()):
+        folder = out_dir / "tasks" / name
+        one = json.loads((folder / "RESULT.json").read_text())
+        acted = []
+        if one["history"] and (folder / "run" / "knobs.npz").is_file():
+            rows, knobs = dict(np.load(folder / "SAMPLES.npz")), np.load(folder / "run" / "knobs.npz")
+            # 每个动作做完以后量到的状态：下一个决策点的；最后一个动作用任务结束时的（任务不是正常结束时是 None）
+            after = [step["state"] for step in one["history"][1:]] + [one["state"]]
+            for k, (entry, measured) in enumerate(zip(one["history"], after)):
+                if entry["candidate"] is None:
+                    continue
+                step, steps = entry["step"], entry["steps"]
+                last = largest_now(rows, step) if k == 0 else int(np.flatnonzero((rows["step"] == step - 1) & (rows["clump"] == 0))[0])   # 同 control
+                now = rows["after"][last, 0]
+                made = {name_: knobs[name_][step:step + 1] for name_ in ("tone_Hz", "duration_s", "strength", "timing_rad")}
+                made.update({"follow_" + name_: knobs[name_][None, step + 1:step + steps] for name_ in ("tone_Hz", "duration_s", "strength", "timing_rad")})
+                told = dict(along_um=[], across_um=[], ratio_ln=[], failure=[], answered=[])
+                for model, model_cfg, tones_Hz in loaded:
+                    tones_Hz = np.asarray(tones_Hz, float)
+                    ratio, place, failure, good, _ = rolled_on(model, model_cfg, tones_Hz, first_inputs(model_cfg, tones_Hz, rows, last, made, now),
+                                                               made, np.array([steps]))
+                    for key, value in zip(told, (place[0, 0], place[0, 1], ratio[0], failure[0].tolist(), good[0])):
+                        told[key].append(value.item() if isinstance(value, np.generic) else value)
+                acted.append(dict(step=step, candidate=entry["candidate"], steps=steps, state=entry["state"], measured=measured, told=told))
+        record["tasks"].append(dict(name=name, controller=one["controller"], kind=one["kind"], seed=one["seed"], ended=one["ended"], goal=one["goal"],
+                                    actions=acted))
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(record, indent=1) + "\n")
+    print(len(record["tasks"]), "tasks,", sum(len(one["actions"]) for one in record["tasks"]), "actions retold")
 
 
 def decision_seconds(task_dir):
@@ -1560,4 +1686,4 @@ def compared(config_json, base_dir, out_json, *named):
 
 if __name__ == "__main__":
     dict(tasks=tasks, simulate=simulate, ahead=ahead, knobs=knobs, control=control, run=run, batch=batch, collect=collect, versus=versus,
-         deeper=deeper, planners=planners, replay=replay, compared=compared)[sys.argv[1]](*sys.argv[2:])
+         deeper=deeper, planners=planners, replay=replay, compared=compared, as_forks=as_forks, retold=retold)[sys.argv[1]](*sys.argv[2:])

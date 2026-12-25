@@ -1,0 +1,32 @@
+{
+ "name": "move_130143_08_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130143,
+ "tier_um": 130.0,
+ "long": true,
+ "success": true,
+ "ended": "reached",
+ "steps": 0,
+ "state": {
+  "ratio_ln": 0.49787992238998413,
+  "along_um": -13.553892135620117,
+  "across_um": 2.3882813453674316,
+  "area_um2": 13508.076171875
+ },
+ "goal": {
+  "ratio_ln": 0.538,
+  "along_um": -25.953892329249154,
+  "across_um": -4.011718570521085,
+  "steps": 30
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 0.2826620650717282,
+ "split_cumulative": 0.0,
+ "split_exceeded_by": null,
+ "history": []
+}

@@ -1,0 +1,20 @@
+{
+ "step": 13,
+ "candidate": 26,
+ "trap": {
+  "trap_kind": 0,
+  "trap_fan": 1,
+  "trap_pair": 4,
+  "aim_offset_um": 40.0,
+  "aim_direction_rad": 4.71238898038469
+ },
+ "follow": [
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  }
+ ]
+}

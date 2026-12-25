@@ -1,0 +1,170 @@
+{
+ "gpu_switch": {
+  "tasks_with_a_run": 24,
+  "recorded_gpu": 24,
+  "tasks_without_a_step": [],
+  "ok": true
+ },
+ "step_seconds": {
+  "simulate_seconds": 4622.0765896457015,
+  "steps": 312,
+  "seconds_per_step": 14.814348043736222,
+  "per_task_low_high": [
+   11.659864495870554,
+   16.470971427462064
+  ],
+  "band": [
+   9.0,
+   16.0
+  ],
+  "ok": true
+ },
+ "goals": {
+  "tasks": 480,
+  "not_equal_to_the_config": [],
+  "ok": true
+ },
+ "explore": {
+  "decisions": 56,
+  "random": 6,
+  "share": 0.10714285714285714,
+  "interval_95": [
+   0.050039355418787526,
+   0.21468445274771747
+  ],
+  "probability": 0.2,
+  "random_picks_that_were_blocked": [],
+  "other_controllers_with_the_explored_item": [],
+  "ok": true
+ },
+ "logs": {
+  "pilot_tasks": 24,
+  "finished": 24,
+  "error_lines_in_the_batch_log": [],
+  "tasks_with_a_traceback": [],
+  "ok": true
+ },
+ "all_ok": true,
+ "pilot_results": {
+  "move_130087_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 20
+  },
+  "move_130087_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 15
+  },
+  "move_130087_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 15
+  },
+  "move_130095_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 14
+  },
+  "move_130095_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 16
+  },
+  "move_130095_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 16
+  },
+  "move_130103_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 20
+  },
+  "move_130103_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 14
+  },
+  "move_130103_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 13
+  },
+  "move_130111_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 17
+  },
+  "move_130111_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 19
+  },
+  "move_130111_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 19
+  },
+  "move_130119_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 8
+  },
+  "move_130119_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 8
+  },
+  "move_130119_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 8
+  },
+  "move_130127_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 18
+  },
+  "move_130127_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 14
+  },
+  "move_130127_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 15
+  },
+  "move_130135_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 8
+  },
+  "move_130135_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 6
+  },
+  "move_130135_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 6
+  },
+  "move_130143_00_hand": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 8
+  },
+  "move_130143_00_model": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 6
+  },
+  "move_130143_00_model_explore": {
+   "ended": "reached",
+   "reached": true,
+   "steps": 9
+  }
+ }
+}

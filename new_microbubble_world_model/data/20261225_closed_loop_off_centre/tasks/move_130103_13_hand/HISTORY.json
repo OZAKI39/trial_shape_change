@@ -1,0 +1,218 @@
+[
+ {
+  "step": 3,
+  "state": {
+   "ratio_ln": 0.18626688420772552,
+   "along_um": 11.531005859375,
+   "across_um": -10.940834045410156,
+   "area_um2": 15116.6845703125
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 26,
+  "trap_family": "line",
+  "steps": 2,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.018109485507011414,
+   "move_um": [
+    -40.6899299621582,
+    -15.975934982299805
+   ],
+   "area_ratio": 0.9741482734680176
+  }
+ },
+ {
+  "step": 5,
+  "state": {
+   "ratio_ln": 0.20437636971473694,
+   "along_um": -29.158924102783203,
+   "across_um": -26.91676902770996,
+   "area_um2": 14725.892578125
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 23,
+  "trap_family": "line",
+  "steps": 2,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.03705015778541565,
+   "move_um": [
+    -7.888134002685547,
+    39.44108963012695
+   ],
+   "area_ratio": 0.9831310510635376
+  }
+ },
+ {
+  "step": 7,
+  "state": {
+   "ratio_ln": 0.2414265275001526,
+   "along_um": -37.04705810546875,
+   "across_um": 12.524321556091309,
+   "area_um2": 14477.482421875
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 26,
+  "trap_family": "line",
+  "steps": 2,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": -0.02938900887966156,
+   "move_um": [
+    -32.390296936035156,
+    -5.9626898765563965
+   ],
+   "area_ratio": 0.9945595264434814
+  }
+ },
+ {
+  "step": 9,
+  "state": {
+   "ratio_ln": 0.21203751862049103,
+   "along_um": -69.4373550415039,
+   "across_um": 6.561631679534912,
+   "area_um2": 14398.7177734375
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 23,
+  "trap_family": "line",
+  "steps": 2,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": -0.061620116233825684,
+   "move_um": [
+    -2.38092041015625,
+    39.66277313232422
+   ],
+   "area_ratio": 1.0033663511276245
+  }
+ },
+ {
+  "step": 11,
+  "state": {
+   "ratio_ln": 0.15041740238666534,
+   "along_um": -71.81827545166016,
+   "across_um": 46.224403381347656,
+   "area_um2": 14447.1884765625
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 5,
+  "trap_family": "line",
+  "steps": 1,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.11888797581195831,
+   "move_um": [
+    1.8328399658203125,
+    -0.36695098876953125
+   ],
+   "area_ratio": 1.0144684314727783
+  }
+ },
+ {
+  "step": 12,
+  "state": {
+   "ratio_ln": 0.26930537819862366,
+   "along_um": -69.98543548583984,
+   "across_um": 45.857452392578125,
+   "area_um2": 14656.216796875
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 0,
+  "trap_family": "line",
+  "steps": 1,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.04382377862930298,
+   "move_um": [
+    0.46074676513671875,
+    -0.8159294128417969
+   ],
+   "area_ratio": 1.070483684539795
+  }
+ },
+ {
+  "step": 13,
+  "state": {
+   "ratio_ln": 0.31312915682792664,
+   "along_um": -69.52468872070312,
+   "across_um": 45.04152297973633,
+   "area_um2": 15689.2412109375
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 0,
+  "trap_family": "line",
+  "steps": 1,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.0258023738861084,
+   "move_um": [
+    0.2371673583984375,
+    -0.13885498046875
+   ],
+   "area_ratio": 1.0673874616622925
+  }
+ },
+ {
+  "step": 14,
+  "state": {
+   "ratio_ln": 0.33893153071403503,
+   "along_um": -69.28752136230469,
+   "across_um": 44.90266799926758,
+   "area_um2": 16746.5
+  },
+  "gains": {
+   "line": 1.0,
+   "point": 1.0,
+   "move": 1.0
+  },
+  "candidate": 0,
+  "trap_family": "line",
+  "steps": 1,
+  "split_share": 0.0,
+  "split_cumulative": 0.0,
+  "seen": {
+   "shape_ln": 0.01702854037284851,
+   "move_um": [
+    -0.3980712890625,
+    -0.23387527465820312
+   ],
+   "area_ratio": 1.0615050792694092
+  }
+ }
+]

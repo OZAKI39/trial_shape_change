@@ -1,0 +1,63 @@
+{
+ "purpose": "离线学“还差几步”的函数、在没见过的记录上检查它准不准用的全部数（worldmodel/planner/steps_to_go.py；“第 12 轮改动清单：补偏离中心的闭环数据（固定显卡开关，成绩只看总数）”改动点 4，README 第 62 节）。只做离线检查：不跑仿真、不跑模型，控制器和它的配置都不用这个函数。",
+ "train_loops": [
+  "data/20261225_closed_loop_off_centre"
+ ],
+ "train_use": "学的轨迹：只用这一轮在 8 个进训练的大团起点上跑的 480 条闭环任务（三种控制器；清单定的）。",
+ "test_loops": [
+  "data/20261223_closed_loop_exam/back",
+  "data/20261223_closed_loop_exam/far",
+  "data/20261223_closed_loop_exam/across",
+  "data/20261223_closed_loop_exam/rounder",
+  "data/20261223_closed_loop_exam/move_reshape",
+  "data/20261224_closed_loop_exam_group_gpu/back",
+  "data/20261224_closed_loop_exam_group_gpu/far",
+  "data/20261224_closed_loop_exam_group_gpu/across",
+  "data/20261224_closed_loop_exam_group_gpu/rounder",
+  "data/20261224_closed_loop_exam_group_gpu/move_reshape"
+ ],
+ "test_use": "检验的轨迹：4 个考试用的起点（data/20261220_large_test_starts）上确认考试的两遍 —— 第 60 节的一遍和第 61 节打开显卡开关重跑的一遍，各五组 36 条，共 72 条，一条都不进学的样本。清单写的是 71 条；仓库里数出来是 72 条，先期试算少用的是哪一条查不到。",
+ "standards": [
+  {
+   "tolerance_um": 20.0,
+   "tolerance_ln": 0.1
+  },
+  {
+   "tolerance_um": 20.0,
+   "tolerance_ln": 0.15
+  }
+ ],
+ "standards_use": "事后重标用的到位标准，每一组各标一遍：位置 20 微米、形状 0.10 是这一轮 480 条任务自己的标准（也是考试第 ⑤ 组的）；位置 20 微米、形状 0.15 是考试第 ①–③ 组的。标准是输入之一，所以检验里出现的两组都要学到。只管形状的任务（考试第 ④ 组，形状 0.10）在检验时把目标位置当成团此刻的位置，位置的标准取头一组的 20 微米。",
+ "trees": {
+  "n_estimators": 300,
+  "min_samples_leaf": 2,
+  "seed": 0,
+  "jobs": 8
+ },
+ "trees_use": "scikit-learn 的 ExtraTreesRegressor：300 棵树、叶子最少 2 条样本是清单定的（和先期试算相同）；seed = 随机数种子；jobs = 用几个 CPU 核（不影响结果）。别的都是这个库的默认值。",
+ "first_decisions": {
+  "loops": [
+   "data/20261223_closed_loop_exam/back",
+   "data/20261223_closed_loop_exam/far",
+   "data/20261223_closed_loop_exam/across",
+   "data/20261223_closed_loop_exam/move_reshape"
+  ]
+ },
+ "first_decisions_use": "第三个数用的记录：第 60 节确认考试里 model 的 16 条搬运任务的第一次决策（第 61 节那一遍的第一次决策是同一个状态、同一份模型的回答，不重复数）。",
+ "stretch": {
+  "loops": [
+   "data/20261223_closed_loop_exam/move_reshape",
+   "data/20261224_closed_loop_exam_group_gpu/move_reshape"
+  ],
+  "strong": [
+   5
+  ],
+  "weak": 0
+ },
+ "stretch_use": "第四个数用的记录：考试第 ⑤ 组“先搬再变形”两遍里 model 执行过的强拉长步。strong = 强拉长的候选号（线形三对、强的，顺着团的长轴拉；手工规则 hand.longer 的头一个），weak = 弱拉长的候选号（hand.longer 的第二个）。圈 = 任务的位置容差 20 微米；只看执行前团在圈内的步，做完以后在圈外的算“把团推出圈”。清单写的是“6 个推出圈、5 个没推出圈”；照这里的定义，第 60 节那一遍是 3 个和 8 个（推出去 0.5、0.6、2.4 微米），第 61 节那一遍是 4 个和 12 个，先期试算的分法查不到。",
+ "read": {
+  "first_decisions_transport_min": 16,
+  "rank_correlation_min": 0.85
+ },
+ "read_use": "清单在跑之前定的读法：第三个数达到 16 道（16 道搬运题的第一次决策都挑搬运），并且排序相关不低于 0.85，才考虑下一轮放进闭环试；否则只记录，不往下做。"
+}

@@ -1,0 +1,114 @@
+{
+ "name": "move_130135_11_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130135,
+ "tier_um": 130.0,
+ "long": true,
+ "success": true,
+ "ended": "reached",
+ "steps": 6,
+ "state": {
+  "ratio_ln": 0.3703967332839966,
+  "along_um": -54.24665832519531,
+  "across_um": -4.2215752601623535,
+  "area_um2": 12153.935546875
+ },
+ "goal": {
+  "ratio_ln": 0.329,
+  "along_um": -51.25562358620009,
+  "across_um": -13.61898822264463,
+  "steps": 30
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 0.23215498965695125,
+ "split_cumulative": 0.0,
+ "split_exceeded_by": null,
+ "history": [
+  {
+   "step": 6,
+   "state": {
+    "ratio_ln": 0.591106116771698,
+    "along_um": 5.244376182556152,
+    "across_um": -0.018988221883773804,
+    "area_um2": 12356.9052734375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 26,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.24598664045333862,
+    "move_um": [
+     -27.232894897460938,
+     -3.8647005558013916
+    ],
+    "area_ratio": 0.9855356812477112
+   }
+  },
+  {
+   "step": 8,
+   "state": {
+    "ratio_ln": 0.3451194763183594,
+    "along_um": -21.98851776123047,
+    "across_um": -3.8836886882781982,
+    "area_um2": 12178.1708984375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 26,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.06894546747207642,
+    "move_um": [
+     -20.37860107421875,
+     18.275421142578125
+    ],
+    "area_ratio": 0.9365671277046204
+   }
+  },
+  {
+   "step": 10,
+   "state": {
+    "ratio_ln": 0.27617400884628296,
+    "along_um": -42.36711883544922,
+    "across_um": 14.391732215881348,
+    "area_um2": 11405.6748046875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 25,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.09422272443771362,
+    "move_um": [
+     -11.879539489746094,
+     -18.61330795288086
+    ],
+    "area_ratio": 1.0656042098999023
+   }
+  }
+ ]
+}

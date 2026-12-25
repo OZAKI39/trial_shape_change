@@ -72,6 +72,11 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          只有单独一份那一批的粒子位置（substeps/sim/single/<格>/sim/trajectory.h5：12 格和 3 次热身，一共 0.8 MB）带着：那一节
                          “每 40 个小步位置差多少”的表是从它们量的（TIMING_SHOWN）；打开显卡开关重跑的五组闭环
                          （data/20261224_closed_loop_exam_group_gpu/<组名>，36 条任务）照第 60 节同样的规则；
+                         第 62 节收数据的 480 条闭环（data/20261225_closed_loop_off_centre）和新模型的 26 条闭环
+                         （data/20261225_closed_loop_off_centre_model/<组名>）也照第 60 节的规则：每条运行只带这三个小文件，每条任务的
+                         决策记录全带；新模型的例子动画画的六条任务（LOOP_SHOWN 里写成“文件夹/组名”）别的文件也带，…/cases 的 runs/
+                         是链接、不带；并进闭环运行的训练数据（data/20261225_train_runs_with_closed_loop）的 runs/ 是链接、不带，
+                         只带汇总成的数据集；
                          和正式的一批合起来的两份（data/20261218_check_runs_with_512、data/20261218_train_runs_with_512）
                          的 runs/ 里都是指向各批运行文件夹的链接，不带（os.walk 不进链接的文件夹），只带汇总成的数据集；
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
@@ -106,7 +111,7 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261220_new_action_forks", "20261220_large_test_starts", "20261220_large_train_starts",
                         "20261221_two_step_forks", "20261221_picked_forks",
                         "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop",
-                        "20261224_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261224_closed_loop", "20261225_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
@@ -137,7 +142,13 @@ LOOP_SHOWN = {"20261219_closed_loop": ("shape_130039_model_gain", "shape_130023_
               "20261222_closed_loop_running": ("move_130055_model", "move_130079_model"),
               "20261222_closed_loop_lead": ("move_130071_model", "move_130079_model"),
               "20261222_closed_loop_running_lead": ("move_130055_model",),
-              "20261222_closed_loop_lead_20_steps_lengthened": ("move_130071_model", "move_130071_hand")}   # 闭环：例子动画画的任务，运行文件夹里的文件全带
+              "20261222_closed_loop_lead_20_steps_lengthened": ("move_130071_model", "move_130071_hand"),
+              "20261225_closed_loop_off_centre_model/expected": ("move_130079_model",),
+              "20261225_closed_loop_off_centre_model/back": ("move_130055_model",),
+              "20261225_closed_loop_off_centre_model/far": ("move_130071_model",),
+              "20261225_closed_loop_off_centre_model/across": ("move_130063_model",),
+              "20261225_closed_loop_off_centre_model/rounder": ("shape_130071_model",),
+              "20261225_closed_loop_off_centre_model/move_reshape": ("move_130063_model",)}   # 闭环：例子动画画的任务，运行文件夹里的文件全带（闭环文件夹在 data/ 下面再深一层时写成“文件夹/组名”）
 SUBSTEP_FOLDER, SUBSTEP_SHOWN = "20261214_round3_substep", "seed43_step01"   # “仿真小步减半”的对比：每一遍的 result.npz 只带动画用到的这一步
 ACCEL_FOLDER, ACCEL_SHOWN = "20261215_accel_checks", ("candidates", "runs", "seed36_step04")   # 接触步窄名单的对照：每一遍的 result.npz 只带这个文件夹里的
 TIMING_FOLDER, TIMING_SHOWN = "20261224_gpu_small_test", ("substeps", "sim", "single")   # 第 61 节的计时：仿真器的原始输出里只带这个文件夹下面的粒子位置（trajectory.h5）
@@ -171,7 +182,8 @@ def key_data(path):
         return True
     if parts[1:3] in [("runs", run) for run in SHOWN.get(parts[0], ())]:
         return True
-    if parts[1:4] in [("tasks", task, "run") for task in LOOP_SHOWN.get(parts[0], ())]:
+    if any(parts[:len(where)] == where and parts[len(where):len(where) + 3] == ("tasks", task, "run")
+           for folder, tasks in LOOP_SHOWN.items() for where in [tuple(folder.split("/"))] for task in tasks):
         return True
     return name not in PER_RUN or parts[0].startswith(PER_RUN_KEPT)
 

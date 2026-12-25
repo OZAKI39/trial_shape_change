@@ -1,0 +1,45 @@
+b46aa96c32bcb5fb7ca4700b4affbd7c  worldmodel/planner/closed_loop.py
+9250567f786c312d35d781ba81bddbab  worldmodel/datagen/generate.py
+12bb04360f6e10dd21c3cc0b7c7fe456  worldmodel/datagen/simulate.py
+2175491dc902029b4c1fca954edd9e54  configs/closed_loop_expected.json
+d49c2f1572b1ffe5eb2fef800a3e5a2f  configs/closed_loop_exam_across.json
+04c76ca5b3caecbefaaa5aaf02dd4071  configs/closed_loop_exam_back.json
+fca73902b1339ea8d9a34615a344ae19  configs/closed_loop_exam_far.json
+f2e2c57b7bc4703d88bcfb9a8a27a431  configs/closed_loop_exam_move_reshape.json
+663946ef8c6ebe27906a873bf891d3a4  configs/closed_loop_exam_rounder.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261225_closed_loop_off_centre_model/site.json
+eef4c9d4bb6ac0fa20ebc0448549a502  models/20261225_unit_off_centre/seed0/combined/level_head.pt
+7fb6e8abd0b49507f2523c2c4f9e9cb0  models/20261225_unit_off_centre/seed0/combined/shape_net.pt
+162dbe581bc99ba8c6da71a6ed09a1ab  models/20261225_unit_off_centre/seed1/combined/level_head.pt
+5f34010479f2c50a53b99ac61b03db66  models/20261225_unit_off_centre/seed1/combined/shape_net.pt
+4f3a7f1c95324abba2a473991f8053bb  models/20261225_unit_off_centre/seed2/combined/level_head.pt
+b766abb3a40be030186b76ba3238d1f4  models/20261225_unit_off_centre/seed2/combined/shape_net.pt
+NEW_MODEL_LOOPS_START workers=12 2026-12-25T15:15:09Z load 2.40 4.34 12.25
+GROUP_START expected 2026-12-25T15:15:09Z
+8 tasks
+BATCH exit 0 finished 8 2026-12-25T15:17:15Z
+COLLECT exit 0 2026-12-25T15:17:15Z
+GROUP_START back 2026-12-25T15:17:15Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-25T15:19:03Z
+COLLECT exit 0 2026-12-25T15:19:04Z
+GROUP_START far 2026-12-25T15:19:04Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-25T15:22:19Z
+COLLECT exit 0 2026-12-25T15:22:20Z
+GROUP_START across 2026-12-25T15:22:20Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-25T15:24:27Z
+COLLECT exit 0 2026-12-25T15:24:28Z
+GROUP_START rounder 2026-12-25T15:24:28Z
+2 tasks
+BATCH exit 0 finished 2 2026-12-25T15:25:10Z
+COLLECT exit 0 2026-12-25T15:25:11Z
+GROUP_START move_reshape 2026-12-25T15:25:11Z
+4 tasks
+BATCH exit 0 finished 4 2026-12-25T15:30:29Z
+COLLECT exit 0 2026-12-25T15:30:30Z
+ERROR_RANGE exit 0 2026-12-25T15:30:30Z
+INSIDE_DEFAULT_RANGE exit 0 2026-12-25T15:30:30Z
+NEW_MODEL_LOOPS_DONE 2026-12-25T15:30:30Z

@@ -1,0 +1,185 @@
+{
+ "data_dir": "data/20261225_closed_loop_off_centre_model/rounder/cases",
+ "model_dir": "models/20261225_unit_off_centre/cases/rounder_seed0_combined",
+ "test_runs": 73,
+ "frames_per_second": 30,
+ "beats": {
+  "between_two_saved_pictures": 6,
+  "fade_of_the_predictions": 6,
+  "hold_at_the_end": 30
+ },
+ "zoom_glide_share_of_a_step": 0.3,
+ "pressure_colour_top_kPa": 30.0,
+ "zoom_usual_percentile": 75,
+ "runs": [
+  {
+   "seed": 130071,
+   "how": "given on the command line",
+   "movie": "test_case_run_130071.mp4",
+   "all_test_samples_of_the_run": {
+    "test_samples": 10,
+    "median_position_error_um": {
+     "model": 2.1517398357391357,
+     "no_change": 2.7226548194885254
+    }
+   },
+   "particles": 289,
+   "steps": 10,
+   "steps_by_type": {
+    "Random": 1,
+    "Line trap": 9
+   },
+   "tones_MHz": [
+    0.6,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "step_types": [
+    "Random",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap",
+    "Line trap"
+   ],
+   "zoom": {
+    "usual_half_width_um": 110.0,
+    "steps_with_a_larger_area": [
+     7
+    ],
+    "largest_half_width_um": 117.88810729980469
+   },
+   "followed_cluster": {
+    "steps_with_no_cluster_in_view": [],
+    "steps_after_which_it_is_not_found": [],
+    "steps_where_another_cluster_is_picked": [],
+    "steps_with_no_prediction": []
+   },
+   "centre_error_um": {
+    "model": [
+     0.7148209810256958,
+     14.280416488647461,
+     9.809972763061523,
+     2.0546929836273193,
+     3.545567750930786,
+     1.6009039878845215,
+     17.594558715820312,
+     2.248786687850952,
+     0.5247904062271118,
+     0.18057648837566376
+    ],
+    "no_change": [
+     0.2539002597332001,
+     13.511436462402344,
+     8.644979476928711,
+     2.9099066257476807,
+     4.350656509399414,
+     2.53540301322937,
+     33.93399429321289,
+     0.8697136044502258,
+     0.8287547826766968,
+     0.3394526243209839
+    ],
+    "steps_compared": 10,
+    "median_model": 2.1517398357391357,
+    "median_no_change": 2.7226548194885254,
+    "steps_model_closer": 6
+   },
+   "area_um2": {
+    "camera_at_step_end": [
+     20736.214270923836,
+     14880.392183897427,
+     13271.783012551838,
+     13071.842889559732,
+     13250.577241931464,
+     13329.341532807142,
+     13753.45694521464,
+     13235.430262916909,
+     13853.427006710695,
+     14577.452603606356
+    ],
+    "model": [
+     21942.078125,
+     20405.33203125,
+     14081.337890625,
+     13328.052734375,
+     13178.41796875,
+     13384.5302734375,
+     13930.6435546875,
+     13393.494140625,
+     13870.498046875,
+     14564.8125
+    ]
+   },
+   "length_over_width": {
+    "camera_at_step_end": [
+     1.015791729964019,
+     1.5804852147004698,
+     1.3656383885127228,
+     1.512118117254859,
+     1.593767606989529,
+     1.7344762215473655,
+     1.376567356488106,
+     1.4588033773317493,
+     1.256853048124517,
+     1.1091181497445257
+    ],
+    "model": [
+     1.0305455923080444,
+     1.280776023864746,
+     1.3425564765930176,
+     1.52171790599823,
+     1.6106507778167725,
+     1.67445969581604,
+     1.438900351524353,
+     1.3316946029663086,
+     1.280129313468933,
+     1.144229769706726
+    ]
+   },
+   "failure": {
+    "truth": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "model_confidence": [
+     2.8194280243809544e-10,
+     0.00031391438096761703,
+     8.337589679285884e-05,
+     7.809518137946725e-06,
+     1.4195518815540709e-05,
+     2.7289826903142966e-05,
+     0.0005652258405461907,
+     0.00010449444380355999,
+     4.5936637826926585e-10,
+     2.965009904265514e-10
+    ]
+   },
+   "labels": {
+    "largest_distance_of_a_particle_from_the_channel_axis_um": 118.97824096679688,
+    "channel_half_width_um": 517.5,
+    "farthest_reach_of_a_prediction_beyond_a_side_wall_um": -394.0052795410156,
+    "steps_with_a_prediction_cut_at_a_side_wall_in_a": []
+   }
+  }
+ ]
+}

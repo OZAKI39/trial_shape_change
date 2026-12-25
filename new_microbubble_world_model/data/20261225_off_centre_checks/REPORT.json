@@ -1,0 +1,987 @@
+{
+ "collected": {
+  "hand": {
+   "tasks": 160,
+   "reached": 159,
+   "reached_share": 0.99375,
+   "interval_95": [
+    0.9654510136686296,
+    0.9988958682428155
+   ],
+   "events": 0,
+   "out_of_view": 0,
+   "steps_used_up": 1,
+   "total_steps": 2247,
+   "round_starts": {
+    "tasks": 80,
+    "reached": 79,
+    "reached_share": 0.9875,
+    "interval_95": [
+     0.9325372985264324,
+     0.9977900245039738
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 1,
+    "total_steps": 1145
+   },
+   "long_starts": {
+    "tasks": 80,
+    "reached": 80,
+    "reached_share": 1.0,
+    "interval_95": [
+     0.9541818697747757,
+     0.9999999999999998
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 0,
+    "total_steps": 1102
+   }
+  },
+  "model": {
+   "tasks": 160,
+   "reached": 159,
+   "reached_share": 0.99375,
+   "interval_95": [
+    0.9654510136686296,
+    0.9988958682428155
+   ],
+   "events": 0,
+   "out_of_view": 0,
+   "steps_used_up": 1,
+   "total_steps": 1930,
+   "round_starts": {
+    "tasks": 80,
+    "reached": 80,
+    "reached_share": 1.0,
+    "interval_95": [
+     0.9541818697747757,
+     0.9999999999999998
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 0,
+    "total_steps": 965
+   },
+   "long_starts": {
+    "tasks": 80,
+    "reached": 79,
+    "reached_share": 0.9875,
+    "interval_95": [
+     0.9325372985264324,
+     0.9977900245039738
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 1,
+    "total_steps": 965
+   }
+  },
+  "model_explore": {
+   "tasks": 160,
+   "reached": 152,
+   "reached_share": 0.95,
+   "interval_95": [
+    0.9044490203678324,
+    0.9744494036527249
+   ],
+   "events": 0,
+   "out_of_view": 0,
+   "steps_used_up": 8,
+   "total_steps": 2334,
+   "round_starts": {
+    "tasks": 80,
+    "reached": 77,
+    "reached_share": 0.9625,
+    "interval_95": [
+     0.8954527983617242,
+     0.9871654311799435
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 3,
+    "total_steps": 1163
+   },
+   "long_starts": {
+    "tasks": 80,
+    "reached": 75,
+    "reached_share": 0.9375,
+    "interval_95": [
+     0.8618985115529361,
+     0.9730106244999928
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 5,
+    "total_steps": 1171
+   },
+   "decisions": 1313,
+   "random": 265,
+   "random_share": 0.20182787509520184
+  },
+  "hand_and_model_intervals_overlap": true,
+  "all": {
+   "tasks": 480,
+   "finished": 480,
+   "total_steps": 6511
+  }
+ },
+ "drift": {
+  "new_data": {
+   "steps": 293,
+   "slope": 0.01357411581402722,
+   "intercept_um": 0.4899767573505889,
+   "slope_through_origin": 0.013664826168650416,
+   "mean_drift_um": 0.5647279691370681,
+   "place_low_high_um": [
+    -296.168212890625,
+    328.6189270019531
+   ],
+   "steps_by_controller": {
+    "hand": 16,
+    "model": 100,
+    "model_explore": 177
+   }
+  },
+  "exam_two_runs_model": {
+   "steps": 42,
+   "slope": 0.020111625978630168,
+   "intercept_um": -0.23199797312593956,
+   "slope_through_origin": 0.0191874183426712,
+   "mean_drift_um": 1.868722983769008,
+   "place_low_high_um": [
+    -181.8855438232422,
+    308.12188720703125
+   ]
+  }
+ },
+ "line_12_1": {
+  "criteria": {
+   "1-1": true,
+   "1-2": true,
+   "1-3": true,
+   "1-4": true
+  },
+  "passed": true
+ },
+ "line_12_2": {
+  "steps": 13,
+  "new_model_mean_um": -0.2297449356470316,
+  "default_model_mean_um": 0.09916334885817307,
+  "measured_mean_um": 5.0401130089393025,
+  "needed_um": 2.5,
+  "passed": false,
+  "each": [
+   {
+    "group": "far",
+    "task": "move_130071_model",
+    "step": 20,
+    "candidate": 5,
+    "along_um": 269.38555908203125,
+    "new_model_um": 0.421875,
+    "default_model_um": 0.23590087890625,
+    "measured_um": 7.903656005859375
+   },
+   {
+    "group": "far",
+    "task": "move_130079_model",
+    "step": 22,
+    "candidate": 5,
+    "along_um": 308.12188720703125,
+    "new_model_um": 0.767791748046875,
+    "default_model_um": 0.5326944986979356,
+    "measured_um": 5.393890380859375
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 11,
+    "candidate": 5,
+    "along_um": 156.7757110595703,
+    "new_model_um": -0.05976359049478219,
+    "default_model_um": 0.016291300455719693,
+    "measured_um": 8.047821044921875
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 14,
+    "candidate": 5,
+    "along_um": 151.4842529296875,
+    "new_model_um": -0.242340087890625,
+    "default_model_um": 0.1013641357421875,
+    "measured_um": 4.6473388671875
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 15,
+    "candidate": 5,
+    "along_um": 156.131591796875,
+    "new_model_um": -0.5716807047525947,
+    "default_model_um": 0.04632568359375,
+    "measured_um": 3.0168304443359375
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 16,
+    "candidate": 5,
+    "along_um": 159.14842224121094,
+    "new_model_um": -0.5761464436849053,
+    "default_model_um": 0.0359649658203125,
+    "measured_um": 4.0065155029296875
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 19,
+    "candidate": 5,
+    "along_um": 139.43426513671875,
+    "new_model_um": -0.2062937418619697,
+    "default_model_um": 0.0022989908854071928,
+    "measured_um": 3.9418182373046875
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 20,
+    "candidate": 5,
+    "along_um": 143.37608337402344,
+    "new_model_um": -0.325592041015625,
+    "default_model_um": -0.0335540771484375,
+    "measured_um": 3.7998809814453125
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130055_model",
+    "step": 21,
+    "candidate": 5,
+    "along_um": 147.17596435546875,
+    "new_model_um": -0.3938700358072822,
+    "default_model_um": -0.08975728352865531,
+    "measured_um": -0.1215057373046875
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130063_model",
+    "step": 9,
+    "candidate": 5,
+    "along_um": 143.35537719726562,
+    "new_model_um": -0.5647837320963447,
+    "default_model_um": 0.1431020100911553,
+    "measured_um": 7.7886505126953125
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130063_model",
+    "step": 10,
+    "candidate": 5,
+    "along_um": 151.14402770996094,
+    "new_model_um": -0.2879842122395928,
+    "default_model_um": 0.1176300048828125,
+    "measured_um": 6.0305023193359375
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130063_model",
+    "step": 11,
+    "candidate": 5,
+    "along_um": 157.17453002929688,
+    "new_model_um": -0.3956247965494697,
+    "default_model_um": 0.09958394368490531,
+    "measured_um": 4.691986083984375
+   },
+   {
+    "group": "move_reshape",
+    "task": "move_130063_model",
+    "step": 12,
+    "candidate": 5,
+    "along_um": 161.86651611328125,
+    "new_model_um": -0.5522715250650947,
+    "default_model_um": 0.08127848307290719,
+    "measured_um": 6.37408447265625
+   }
+  ]
+ },
+ "line_12_3": {
+  "new_model": {
+   "samples": 119,
+   "ranges": {
+    "transport": {
+     "position_um": {
+      "samples": 82,
+      "rank": 75,
+      "range": 24.00088438527401
+     },
+     "shape_ln": {
+      "samples": 82,
+      "rank": 75,
+      "range": 0.05130259692668915
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 37,
+      "rank": 35,
+      "range": 10.256398804364675
+     },
+     "shape_ln": {
+      "samples": 37,
+      "rank": 35,
+      "range": 0.036686251560846955
+     }
+    }
+   },
+   "leave_one_start_out": {
+    "transport": {
+     "position_um": {
+      "samples": 82,
+      "inside": 73,
+      "share": 0.8902439024390244
+     },
+     "shape_ln": {
+      "samples": 82,
+      "inside": 74,
+      "share": 0.9024390243902439
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 37,
+      "inside": 34,
+      "share": 0.918918918918919
+     },
+     "shape_ln": {
+      "samples": 37,
+      "inside": 34,
+      "share": 0.918918918918919
+     }
+    }
+   }
+  },
+  "default_model": {
+   "samples": 102,
+   "ranges": {
+    "transport": {
+     "position_um": {
+      "samples": 37,
+      "rank": 35,
+      "range": 22.53373765475344
+     },
+     "shape_ln": {
+      "samples": 37,
+      "rank": 35,
+      "range": 0.11724675695101419
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 65,
+      "rank": 60,
+      "range": 7.889311983240308
+     },
+     "shape_ln": {
+      "samples": 65,
+      "rank": 60,
+      "range": 0.06086851159731549
+     }
+    }
+   },
+   "leave_one_start_out": {
+    "transport": {
+     "position_um": {
+      "samples": 37,
+      "inside": 33,
+      "share": 0.8918918918918919
+     },
+     "shape_ln": {
+      "samples": 37,
+      "inside": 33,
+      "share": 0.8918918918918919
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 65,
+      "inside": 58,
+      "share": 0.8923076923076924
+     },
+     "shape_ln": {
+      "samples": 65,
+      "inside": 60,
+      "share": 0.9230769230769231
+     }
+    }
+   }
+  },
+  "default_range_on_the_new_model_records": {
+   "transport": {
+    "position_um": {
+     "samples": 82,
+     "inside": 71,
+     "share": 0.8658536585365854
+    },
+    "shape_ln": {
+     "samples": 82,
+     "inside": 82,
+     "share": 1.0
+    }
+   },
+   "other": {
+    "position_um": {
+     "samples": 37,
+     "inside": 34,
+     "share": 0.918918918918919
+    },
+    "shape_ln": {
+     "samples": 37,
+     "inside": 37,
+     "share": 1.0
+    }
+   }
+  }
+ },
+ "line_12_4": {
+  "new_model": {
+   "tasks": 26,
+   "reached": 25,
+   "reached_share": 0.9615384615384616,
+   "interval_95": [
+    0.8110722092608273,
+    0.9931780150820143
+   ],
+   "events": 0,
+   "out_of_view": 0,
+   "steps_used_up": 1,
+   "total_steps": 258
+  },
+  "default_model": {
+   "expected": {
+    "tasks": 8,
+    "reached": 8,
+    "reached_share": 1.0,
+    "interval_95": [
+     0.6755924316585925,
+     1.0
+    ],
+    "events": 0,
+    "out_of_view": 0,
+    "steps_used_up": 0,
+    "total_steps": 50
+   },
+   "exam_runs": [
+    {
+     "tasks": 18,
+     "reached": 17,
+     "reached_share": 0.9444444444444444,
+     "interval_95": [
+      0.7424269900391908,
+      0.9901248091312229
+     ],
+     "events": 0,
+     "out_of_view": 0,
+     "steps_used_up": 1,
+     "total_steps": 206
+    },
+    {
+     "tasks": 18,
+     "reached": 17,
+     "reached_share": 0.9444444444444444,
+     "interval_95": [
+      0.7424269900391908,
+      0.9901248091312229
+     ],
+     "events": 0,
+     "out_of_view": 0,
+     "steps_used_up": 1,
+     "total_steps": 212
+    }
+   ]
+  },
+  "needed": {
+   "reached_min": 24,
+   "events_max": 0
+  },
+  "passed": true,
+  "each": [
+   {
+    "group": "expected",
+    "name": "shape_130055_model",
+    "reached": true,
+    "steps": 3,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 3,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "move_130055_model",
+    "reached": true,
+    "steps": 6,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "shape_130063_model",
+    "reached": true,
+    "steps": 5,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 5,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "move_130063_model",
+    "reached": true,
+    "steps": 8,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 6,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "shape_130071_model",
+    "reached": true,
+    "steps": 2,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 2,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "move_130071_model",
+    "reached": true,
+    "steps": 11,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 13,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "shape_130079_model",
+    "reached": true,
+    "steps": 1,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 4,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "expected",
+    "name": "move_130079_model",
+    "reached": true,
+    "steps": 9,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 9,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "back",
+    "name": "move_130055_model",
+    "reached": true,
+    "steps": 10,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 10,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "back",
+    "name": "move_130063_model",
+    "reached": true,
+    "steps": 8,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 10,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "back",
+    "name": "move_130071_model",
+    "reached": true,
+    "steps": 8,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 9,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "back",
+    "name": "move_130079_model",
+    "reached": true,
+    "steps": 9,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 9,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 9,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "far",
+    "name": "move_130055_model",
+    "reached": true,
+    "steps": 14,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 14,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 14,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "far",
+    "name": "move_130063_model",
+    "reached": true,
+    "steps": 18,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 14,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 18,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "far",
+    "name": "move_130071_model",
+    "reached": true,
+    "steps": 17,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 15,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 17,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "far",
+    "name": "move_130079_model",
+    "reached": true,
+    "steps": 17,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 17,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 17,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "across",
+    "name": "move_130055_model",
+    "reached": true,
+    "steps": 6,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 6,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 6,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "across",
+    "name": "move_130063_model",
+    "reached": true,
+    "steps": 12,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 10,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "across",
+    "name": "move_130071_model",
+    "reached": true,
+    "steps": 7,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 7,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 7,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "across",
+    "name": "move_130079_model",
+    "reached": true,
+    "steps": 11,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 11,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 11,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "rounder",
+    "name": "shape_130071_model",
+    "reached": true,
+    "steps": 4,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 7,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 5,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "rounder",
+    "name": "shape_130079_model",
+    "reached": true,
+    "steps": 2,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 2,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 2,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "move_reshape",
+    "name": "move_130055_model",
+    "reached": true,
+    "steps": 22,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 19,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 22,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "move_reshape",
+    "name": "move_130063_model",
+    "reached": false,
+    "steps": 30,
+    "ended": "steps used up",
+    "default_model": [
+     {
+      "reached": false,
+      "steps": 30,
+      "ended": "steps used up"
+     },
+     {
+      "reached": false,
+      "steps": 30,
+      "ended": "steps used up"
+     }
+    ]
+   },
+   {
+    "group": "move_reshape",
+    "name": "move_130071_model",
+    "reached": true,
+    "steps": 10,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 12,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 10,
+      "ended": "reached"
+     }
+    ]
+   },
+   {
+    "group": "move_reshape",
+    "name": "move_130079_model",
+    "reached": true,
+    "steps": 8,
+    "ended": "reached",
+    "default_model": [
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     },
+     {
+      "reached": true,
+      "steps": 8,
+      "ended": "reached"
+     }
+    ]
+   }
+  ]
+ },
+ "stages": {
+  "pilot": {
+   "start": "2026-12-25T11:13:41Z",
+   "end": "2026-12-25T11:21:44Z",
+   "minutes": 8.05
+  },
+  "rest": {
+   "start": "2026-12-25T11:23:24Z",
+   "end": "2026-12-25T13:45:16Z",
+   "minutes": 141.86666666666667
+  },
+  "train": {
+   "start": "2026-12-25T13:47:31Z",
+   "end": "2026-12-25T15:09:44Z",
+   "minutes": 82.21666666666667
+  },
+  "new_model": {
+   "start": "2026-12-25T15:15:09Z",
+   "end": "2026-12-25T15:30:30Z",
+   "minutes": 15.35
+  }
+ }
+}

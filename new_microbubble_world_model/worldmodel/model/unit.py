@@ -120,7 +120,8 @@ def safe_steps_on_large_starts(raw, settings, c):
 
 def watch_rows(raw, train_rows, c, two_step):
     """“记住了没有”要看的样本（见本文件开头）：训练那一份里、起点的编号落在 c.remembered_tiers 某一档里的分叉，每个分叉的第 1 步
-    （对着最大的团的那条样本，clump = 0）；“先压一步、再开点形”的分叉（候选号不小于 two_step.first_number）的第 2 步也算。
+    （对着最大的团的那条样本，clump = 0）；“先压一步、再开点形”的分叉（候选号从 two_step.first_number 起的“线形的种数 × 点形的种数”个；
+    再往后的号是别的分叉，比如闭环任务的运行，2026-12-25 起）的第 2 步也算。
     这一步是哪个候选（action）：一般的分叉就是它的候选号；“先压一步、再开点形”的分叉第 1 步是 two_step.lines 里的线形声阱、第 2 步是
     two_step.points 里的点形声阱（候选号 = first_number + 点形的种数 × 第几种线形 + 第几种点形，同 planner/fork_states.py）。
     只留 action 是点形三对（c.point_three_pairs）或者线形和搬运（c.safe_families）的。返回 dict（都按样本排）：rows 样本序号、fork 分叉的编号、
@@ -140,8 +141,8 @@ def watch_rows(raw, train_rows, c, two_step):
         first_step[int(fork)] = min(int(step), first_step.get(int(fork), int(step)))
     step = raw["step"][mine] - np.array([first_step[int(fork)] for fork in raw["seed"][mine]])
     candidate = raw["fork_candidate"][mine]
-    paired = candidate >= two_step["first_number"]
     lines, points = np.array(two_step["lines"]), np.array(two_step["points"])
+    paired = (candidate >= two_step["first_number"]) & (candidate < two_step["first_number"] + len(lines) * len(points))   # 再往后的号是别的分叉
     behind = np.where(paired, candidate - two_step["first_number"], 0)
     action = np.where(paired, np.where(step == 0, lines[behind // len(points)], points[behind % len(points)]), candidate)
     failed = data.failure_labels(raw, c["failure_settings"])[0][mine]

@@ -1,0 +1,964 @@
+{
+ "purpose": "收“偏离中心”的闭环数据用的配置（“第 12 轮改动清单：补偏离中心的闭环数据”改动点 1、2，README 第 62 节；data/20261225_run_scripts/round12/make_config.py 写的，不要手改）。和 configs/closed_loop_expected.json 只差四处：tasks.move 的到位标准和步数上限、tasks.goals（目标清单）、controllers（多一种 model_explore）、explore；criteria 一节拿掉了（成绩不设线，只报总数，不用 collect）。模型、18 个候选、打分、路标表、危险界线都相同。起点是 data/20261220_large_train_starts 的 8 个进训练的大团起点；4 个考试起点不在这里。",
+ "model_dirs": [
+  "models/20261222_unit_tolerance/seed0/combined",
+  "models/20261222_unit_tolerance/seed1/combined",
+  "models/20261222_unit_tolerance/seed2/combined"
+ ],
+ "model_dirs_use": "三份组合模型（tools/retrain_unit.sh 的结果；带 failure 出口、声场的第 9 个数漩涡数）：README 第 54 节采纳的那一版 —— 第 53 节最后采纳的 models/20261221_unit_continued（“改动清单（第五轮）：让模型在按下之前认出大团上的危险”台阶二过了闸，再加模型自己挑的 64 个分叉接着训）只把 failure 出口照带容差的标签（configs/model_field_unit.json 的 failure.split_max）重训，别的出口逐位不变，四条判据仍然全过。以前各遍闭环用的模型原样记在各自的 CLOSED_LOOP.json 里。四条判据全过，所以候选全部放开。三份各自回答，不先平均。",
+ "tiers_um": [
+  130.0
+ ],
+ "tiers_um_use": "起点用 4 个大团检验起点（data/20261220_large_test_starts，130 微米一档，没进过训练）。",
+ "candidates": {
+  "line": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   23,
+   24,
+   25,
+   26
+  ],
+  "point": [
+   4,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "move": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "swirl_max": 0.05,
+  "use": "候选全部放开：没有 allowed，原有的 0–13（configs/fork_test.json 的 hold）、transport 的四个搬运候选和“全关”都参加打分。line = 压、搬两族（线形声阱），point = 点形声阱的 6 种；move = 手工规则搬运用的四个候选，依次是横跨通道的正方向、沿竖通道的正方向、横跨的反方向、沿竖通道的反方向。swirl_max：每份候选出来以后核一次，line 里的候选每一步在团心处的漩涡数的绝对值都要不超过它，超过就报错停下；各个候选的漩涡数记在 OFFER.json 的 swirl。"
+ },
+ "transport": {
+  "numbers": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "ahead_um": 40.0,
+  "ahead_min_um": 10.0,
+  "pairs": 3,
+  "then_cross_trough": true,
+  "use": "搬运的动作 = 第 50 节胜出的 B40：先开一步线形三对，零线垂直于搬运方向、放在团心前方 ahead_um；再开一步垂直的线形三对，零线过团心。一个动作两步，控制器挑了它就连着走两步再重新挑。模型从自己头一步的答案出发接着推第二步，按第二步以后的状态算离目标多远；第二步的旋钮按团此刻的中心算，写在 OFFER.npz 里。 ahead_um 叫提前量。这里可以另写一项 ahead_min_um（提前量的下限，微米；2026-12-22 起，“改动清单（第八轮）：规划只出状态，连推放进控制”改动 3，README 第 56 节）：写了它，model 的任务里四个搬运候选的提前量在每次决策时按离当前路标还差多远重新算——d = 当前路标的位置减团心的位置在这个候选的搬运方向上的分量，d 大于 0 时提前量 = d、不超过 ahead_um、不低于 ahead_min_um，d 不大于 0 或者当前路标不管位置时仍是 ahead_um；看两个动作时第二个动作的提前量按预测的团心算；手工规则的任务不调，候选仍是这四个号。这里写的是 10（2026-12-22 起；用户的决定，“第九轮（小改动）：自动调提前量定为默认，搬运任务的步数上限放宽到 20 步”，README 第 57 节）。经过：第八轮的清单定的是先量、后用，12 个进训练的 130 微米起点上提前量 10、20、30 微米的搬运各 144 次（data/20261222_lead_forks 的 CAPABILITY.json）都没有出事、步长是提前量的 0.76、0.87、0.93 倍、模型答得出，可是落点偏差的 75 % 分位是 8.2、12.4、15.5 微米，那份清单的界线（判据 T3）是 10 微米，30 微米一档不算可用，照那份清单自动调不成立、下限定不出来。用户越过了这道闸门：T3 的界线定错了——它比固定 40 微米这一档自己的 16.9 微米还严，问的也不是“能不能落进 20 微米的圈”。依据只有一遍闭环（data/20261222_closed_loop_lead：ahead_min_um = 10，搬运任务的步数上限那时是 12；它用的配置在那里的 config.json）：model 的 8 条任务到位 7 条（提前量固定 40 微米时 6 条）、没有出事，每条只跑了一次；20 次搬运里 5 次的提前量小于 40 微米（16.3–33.2 微米），下限 10 微米没有被挑中的搬运用到。10 是量过的三档里唯一四条判据都过的一档。"
+ },
+ "flung_um": 100.0,
+ "flung_use": "任何一步里相机看到的团心挪动超过它（微米），这条任务结束，记为被甩（和改动 2 的界线相同）。",
+ "cost": {
+  "position_um": 40.0,
+  "ratio_ln": 0.1,
+  "use": "离目标的距离² = (位置差 ÷ position_um)² + (ln(长 ÷ 宽) 之差 ÷ ratio_ln)²（只要形状的任务没有位置那一项）。两个除数分别是搬运一步的距离和一档的界线，是定的起点，没有调过。每个候选的 D = 三份模型各自的“动作做完以后离目标的距离²”的平均。"
+ },
+ "hazard_max": 0.2,
+ "hazard_max_use": "控制器只有这一条界线：候选的失败把握 p 超过它的不参加，其余候选里取 D 最小的；“全关”p = 0、D = 此刻的距离²，没有候选的 D 比它小、或者全部候选都被挡掉，这一步就全关。p = 每一步三份模型 failure 出口的把握的平均，两步的动作 p = 1 −（1 − p₁）×（1 − p₂），哪一份答不出团，那一份在这一步的把握按 1 算。12-20 夜对清单的修订：清单原来是期望代价 =（1 − p）× D + p × 失败的代价（50）；那样安全的动作只要有 1 % 的失败把握，控制器就会停在离目标约 28 微米处（那里的距离² 是 0.49，抵不过 0.01 × 50 = 0.5），进不了 20 微米的容差。",
+ "plan": {
+  "depth": 1,
+  "use": "model 这种控制器往前看几个动作（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 3，README 第 54 节；planner/closed_loop.py 末尾）。1 = 只看一个动作（和不写这一项逐位相同）；2 = 看两个：p 不超过 hazard_max 的每个候选 a 后面接上每个候选 b，模型从自己对 a 的回答出发接着推，一串的 p 超过 hazard_max 的丢掉；V(a) = a 自己的 D 和留下的各串的 D 里最小的，取 V 最小的 a，没有 V 比“全关”的 D 小就全关；只执行 a，下一步重新挑。第二个动作的旋钮按 a 做完以后预测的团心重算（仿真器那一侧的 ahead）。候选仍是 18 个，不看三个动作。这里定为 1：看两个动作的那一遍（data/20261222_closed_loop_ahead，它用的配置在那里的 config.json）四条判据只过了一条——两个长的起点搬得更近了（离目标位置 98.6 → 57.5、88.7 → 30.6 微米），可是两个圆的起点上原来 6、7 步到位的搬运变成了步数用完：两串的 V 只差千分之几到百分之几时，控制器把修形状的动作排在最后一次搬运前面，步数就这样用掉了。",
+  "score": "end",
+  "score_use": "看两个动作（depth = 2）时怎么算分（2026-12-22 起，“改动清单（第八轮）：规划只出状态，连推放进控制”改动 2，README 第 56 节；planner/closed_loop.py 末尾“规划只出状态”）。end（不写也是它）= 只看终点，第六轮的算法，结果和以前逐位相同。running = 每个动作之后都算分：D0 = 此刻离当前路标的距离²，D1(a) = 做完 a 以后的，D2(a, b) = 再做完 b 以后的；V(a) 同第六轮；a 的分 = D1(a) + V(a)，“全关”的分 = D0 +（D0 和各个参加的 a 的 D1 里最小的）；取分最小的 a，它的分不比“全关”的小就全关；a 和 b 的步数加起来超过任务剩下的步数的串不留。只看一个动作（depth = 1）时这一项不起作用。这里留在 depth = 1、score = end：看两个动作、running 的那一遍（data/20261222_closed_loop_running，它用的配置在那里的 config.json）model 的 31 次决策每一次挑的动作都和只看一个动作的基线（data/20261222_closed_loop_two_stage）相同，到位 6 条、没有出事，判据 8-1、8-2 过，8-3（到位不少于 7 条）没过，每次决策用的时间从中位数 1.9 秒变成 7.9 秒；提前量自动调的两遍（看一个动作的 data/20261222_closed_loop_lead、看两个动作的 data/20261222_closed_loop_running_lead）29 次决策挑的动作也是每一次都相同，后一遍每次决策 8.2 秒。用户 12-22 定：往前看两个动作不启用，depth 留在 1、score 不动，程序留着（README 第 57 节）。",
+  "cell_um": 10.0,
+  "cell_ln": 0.05,
+  "step_um": 32.0,
+  "seconds_max": 300.0,
+  "global": "two_stage",
+  "global_use": "全局规划（2026-12-22 起，“改动清单（第七轮）：先全局规划，再局部修正”，README 第 55 节；planner/closed_loop.py 末尾“先全局规划”）。global = model 这种控制器用哪一版全局规划：不写或 none = 不规划（和以前逐位相同）；two_stage = 第一版（搬运任务先到位置、再修形状）；search = 第二版（用模型做图搜索，排出一串路标，控制器每一步只管靠近下一个路标）。这里定为 two_stage：第 55 节的三遍闭环里（不规划 data/20261222_closed_loop_tolerance、第一版 data/20261222_closed_loop_two_stage、第二版 data/20261222_closed_loop_search，各自用的配置在各自的 config.json），第一版四条判据全过（model 的 8 条任务到位 6 条、没有出事，两个圆的起点的搬运都到位，两个长的起点的搬运结束时离目标位置 31.9、26.9 微米），第二版只过两条（到位 4 条，圆的起点 1 的搬运步数用完）；照清单，只过一版就用那一版。第八轮起（README 第 56 节）规划层只交出一张路标表、不排动作：two_stage 就是照表走。表可以写在这里的 waypoints（{\"move\": […], \"shape\": […]}，只写任务目标以前的各个路标；每个路标写它管的量 along_um、across_um、ratio_ln 的目标值，数写 \"goal\" = 任务目标的那个数，可以只管位置或者只管形状；容差 tolerance_um、tolerance_ln 不写 = 任务的容差；hold = 保持不保持），最后一个路标总是任务的目标，不用写。这里没写 waypoints = 默认的表：搬运任务先到位置（只管位置，保持）、再是任务的目标，变形状任务只有任务的目标。走表的规则：指针指的路标到了就往下挪到第一个还没到的，只往下不往回；当前路标 = 指针前面带保持、此刻不满足的头一个路标，没有就是指针指的那个。默认的表照这条规则走，和第七轮写死的第一版规划器在 31 个决策点上的当前路标全部相同。第二版规划器（search）不再往下做，程序和第 55 节的记录留着。下面四个数只有 search 用，都是清单在跑之前定的，没有调过：cell_um、cell_ln = 合并用的格子（位置 10 微米 = 位置容差的一半，ln(长 ÷ 宽) 0.05 = 形状容差 0.15 的三分之一）；step_um = 估“至少还要几步”时一步最多挪多远（32 微米 = 一次搬运最多挪的 63 微米 ÷ 2 步）；seconds_max = 一份规划最多用几秒，超过就报错停下。"
+ },
+ "gain": {
+  "start": 1.0,
+  "mix": 0.5,
+  "min": 0.3,
+  "max": 3.0,
+  "shape_min_ln": 0.03,
+  "move_min_um": 5.0,
+  "use": "幅度系数只有 model_gain 这种控制器用；这一份配置没有这种控制器，结果文件里照旧记三个系数（一直是 start）。"
+ },
+ "tasks": {
+  "shape": {
+   "round_change_ln": 0.4,
+   "long_change_ln": -0.3,
+   "tolerance_ln": 0.1,
+   "steps": 10
+  },
+  "move": {
+   "along_um": 150.0,
+   "tolerance_um": 20.0,
+   "shape_tolerance_ln": 0.1,
+   "steps": 30
+  },
+  "use": "shape：变到指定的形状。圆的起点目标是 ln(长 ÷ 宽) 比起点大 round_change_ln，长的起点是比起点加 long_change_ln（负的 = 变圆）；位置不要求；steps 步以内进到目标 ± tolerance_ln 算成功。move：沿竖通道搬 along_um，到了以后长宽比和起点相差不超过 shape_tolerance_ln；steps 步以内位置进到 ± tolerance_um 并且形状合格算成功。任何一步出事（新定义）或者团出了画面，这条任务就结束，算不成功。 move 的 steps 从 2026-12-22 起是 20，原来是 12（用户的决定，“第九轮（小改动）”，README 第 57 节）：12 步是当初粗算的（4 次搬运 8 步，再留 4 步修形状），不是物理上的限制；第 56 节提前量自动调的那一遍里 move_130071_model 用完 12 步时离目标位置 4.3 微米，位置刚进圈，没有步数留给修形状（形状差 −0.225，容差 0.15）。从这以后上限只当作喊停的规则，“用了几步”当成绩报告；上限是看了那一遍的结果以后改的，所以 20 步上限下的成绩不和以前 12 步上限下的直接比，报的时候“20 步以内到位几条”“12 步以内到位几条”并排写。shape 的 steps 没有动。别的几份 closed_loop*.json 是以前各轮的记录，仍是 12。要知道的一点：现有的四个检验起点（data/20261220_large_test_starts，configs/large_targets.json 的 steps_after_fork = 12）存档里的动作表只有“压实的几步 + 12 步”那么长，表满了以后仿真器那一侧不再出候选。所以步数上限比它大的任务从起点分出来时把动作表和旋钮表加长到“压实的几步 + steps”步（datagen/generate.py 的 lengthen，2026-12-22 起，用户同意的一处程序改动；起点的存档不改，原有的行不变）。加长之前用这份配置跑的一遍（data/20261222_closed_loop_lead_20_steps）里 20 没有起作用，move_130071_model 照旧停在第 12 步（README 第 57 节）。 这一份配置（第 12 轮）照 goals 列任务：by_start 里每个起点一列目标，每个目标是 along_um、across_um（目标位置相对起点沿通道、横着偏多少，微米）和 ratio_ln（目标形状 ln(长 ÷ 宽)，是数本身）；一个目标一条搬运任务，位置进到 ± tolerance_um 并且形状进到 ± shape_tolerance_ln 算到位，最多 steps 步。goals 里别的项是抽这些目标用的设置：三个范围、每个起点几个、随机数种子（numpy.random.default_rng(seed)，起点照 by_start 的次序各抽一次）。kinds、move.along_um 等说目标的几项这时不看。",
+  "goals": {
+   "seed": 20261225,
+   "per_start": 20,
+   "along_um": [
+    -300.0,
+    300.0
+   ],
+   "across_um": [
+    -100.0,
+    100.0
+   ],
+   "ratio_ln": [
+    0.1,
+    0.55
+   ],
+   "by_start": {
+    "130087": [
+     {
+      "along_um": 145.0,
+      "across_um": 100.0,
+      "ratio_ln": 0.474
+     },
+     {
+      "along_um": 59.3,
+      "across_um": -80.4,
+      "ratio_ln": 0.522
+     },
+     {
+      "along_um": 193.3,
+      "across_um": -46.5,
+      "ratio_ln": 0.138
+     },
+     {
+      "along_um": 90.8,
+      "across_um": -8.8,
+      "ratio_ln": 0.15
+     },
+     {
+      "along_um": -141.4,
+      "across_um": -90.2,
+      "ratio_ln": 0.458
+     },
+     {
+      "along_um": -94.9,
+      "across_um": 69.2,
+      "ratio_ln": 0.193
+     },
+     {
+      "along_um": 217.5,
+      "across_um": 51.6,
+      "ratio_ln": 0.301
+     },
+     {
+      "along_um": -208.4,
+      "across_um": -32.9,
+      "ratio_ln": 0.209
+     },
+     {
+      "along_um": -270.4,
+      "across_um": -73.7,
+      "ratio_ln": 0.546
+     },
+     {
+      "along_um": 163.1,
+      "across_um": -19.9,
+      "ratio_ln": 0.434
+     },
+     {
+      "along_um": -231.4,
+      "across_um": -82.9,
+      "ratio_ln": 0.429
+     },
+     {
+      "along_um": 23.0,
+      "across_um": -5.8,
+      "ratio_ln": 0.522
+     },
+     {
+      "along_um": 92.5,
+      "across_um": 2.6,
+      "ratio_ln": 0.328
+     },
+     {
+      "along_um": 169.8,
+      "across_um": -12.0,
+      "ratio_ln": 0.462
+     },
+     {
+      "along_um": 114.3,
+      "across_um": 2.7,
+      "ratio_ln": 0.436
+     },
+     {
+      "along_um": 289.1,
+      "across_um": 91.4,
+      "ratio_ln": 0.547
+     },
+     {
+      "along_um": 268.3,
+      "across_um": 22.1,
+      "ratio_ln": 0.434
+     },
+     {
+      "along_um": -83.6,
+      "across_um": 27.2,
+      "ratio_ln": 0.395
+     },
+     {
+      "along_um": -298.2,
+      "across_um": -50.2,
+      "ratio_ln": 0.24
+     },
+     {
+      "along_um": 261.0,
+      "across_um": 68.2,
+      "ratio_ln": 0.235
+     }
+    ],
+    "130095": [
+     {
+      "along_um": 252.0,
+      "across_um": -54.8,
+      "ratio_ln": 0.35
+     },
+     {
+      "along_um": -9.8,
+      "across_um": -75.3,
+      "ratio_ln": 0.402
+     },
+     {
+      "along_um": -146.5,
+      "across_um": 9.1,
+      "ratio_ln": 0.39
+     },
+     {
+      "along_um": -254.4,
+      "across_um": 73.8,
+      "ratio_ln": 0.199
+     },
+     {
+      "along_um": 89.8,
+      "across_um": -81.8,
+      "ratio_ln": 0.383
+     },
+     {
+      "along_um": 89.2,
+      "across_um": -79.5,
+      "ratio_ln": 0.212
+     },
+     {
+      "along_um": -58.5,
+      "across_um": -15.2,
+      "ratio_ln": 0.128
+     },
+     {
+      "along_um": -197.2,
+      "across_um": 29.6,
+      "ratio_ln": 0.114
+     },
+     {
+      "along_um": -138.6,
+      "across_um": 95.8,
+      "ratio_ln": 0.147
+     },
+     {
+      "along_um": 24.6,
+      "across_um": 68.0,
+      "ratio_ln": 0.425
+     },
+     {
+      "along_um": -248.4,
+      "across_um": -35.6,
+      "ratio_ln": 0.285
+     },
+     {
+      "along_um": 115.9,
+      "across_um": -16.0,
+      "ratio_ln": 0.248
+     },
+     {
+      "along_um": 274.1,
+      "across_um": 40.8,
+      "ratio_ln": 0.452
+     },
+     {
+      "along_um": -257.4,
+      "across_um": -19.2,
+      "ratio_ln": 0.529
+     },
+     {
+      "along_um": 174.3,
+      "across_um": -0.3,
+      "ratio_ln": 0.383
+     },
+     {
+      "along_um": 128.3,
+      "across_um": 39.6,
+      "ratio_ln": 0.265
+     },
+     {
+      "along_um": 215.6,
+      "across_um": 23.8,
+      "ratio_ln": 0.18
+     },
+     {
+      "along_um": 68.4,
+      "across_um": -48.8,
+      "ratio_ln": 0.343
+     },
+     {
+      "along_um": 75.7,
+      "across_um": -55.7,
+      "ratio_ln": 0.316
+     },
+     {
+      "along_um": 172.8,
+      "across_um": 43.3,
+      "ratio_ln": 0.234
+     }
+    ],
+    "130103": [
+     {
+      "along_um": -285.2,
+      "across_um": -25.6,
+      "ratio_ln": 0.198
+     },
+     {
+      "along_um": 150.6,
+      "across_um": 83.0,
+      "ratio_ln": 0.257
+     },
+     {
+      "along_um": -278.4,
+      "across_um": -42.8,
+      "ratio_ln": 0.119
+     },
+     {
+      "along_um": -97.9,
+      "across_um": 35.7,
+      "ratio_ln": 0.203
+     },
+     {
+      "along_um": 269.3,
+      "across_um": -29.4,
+      "ratio_ln": 0.459
+     },
+     {
+      "along_um": -203.7,
+      "across_um": 3.2,
+      "ratio_ln": 0.363
+     },
+     {
+      "along_um": -134.8,
+      "across_um": -71.0,
+      "ratio_ln": 0.467
+     },
+     {
+      "along_um": 163.0,
+      "across_um": -89.4,
+      "ratio_ln": 0.533
+     },
+     {
+      "along_um": 59.1,
+      "across_um": 28.7,
+      "ratio_ln": 0.431
+     },
+     {
+      "along_um": -8.7,
+      "across_um": 62.5,
+      "ratio_ln": 0.246
+     },
+     {
+      "along_um": 35.9,
+      "across_um": 86.6,
+      "ratio_ln": 0.409
+     },
+     {
+      "along_um": -15.7,
+      "across_um": 45.2,
+      "ratio_ln": 0.436
+     },
+     {
+      "along_um": 17.7,
+      "across_um": 68.5,
+      "ratio_ln": 0.194
+     },
+     {
+      "along_um": -96.0,
+      "across_um": 61.6,
+      "ratio_ln": 0.439
+     },
+     {
+      "along_um": -178.4,
+      "across_um": -78.3,
+      "ratio_ln": 0.438
+     },
+     {
+      "along_um": 47.4,
+      "across_um": -98.5,
+      "ratio_ln": 0.42
+     },
+     {
+      "along_um": 214.1,
+      "across_um": -10.8,
+      "ratio_ln": 0.133
+     },
+     {
+      "along_um": 298.2,
+      "across_um": -74.9,
+      "ratio_ln": 0.412
+     },
+     {
+      "along_um": -297.4,
+      "across_um": 45.0,
+      "ratio_ln": 0.207
+     },
+     {
+      "along_um": -41.0,
+      "across_um": 88.9,
+      "ratio_ln": 0.205
+     }
+    ],
+    "130111": [
+     {
+      "along_um": 111.3,
+      "across_um": 46.6,
+      "ratio_ln": 0.101
+     },
+     {
+      "along_um": -133.9,
+      "across_um": -13.9,
+      "ratio_ln": 0.437
+     },
+     {
+      "along_um": 35.5,
+      "across_um": -68.1,
+      "ratio_ln": 0.342
+     },
+     {
+      "along_um": -180.3,
+      "across_um": 81.0,
+      "ratio_ln": 0.541
+     },
+     {
+      "along_um": -251.5,
+      "across_um": 86.9,
+      "ratio_ln": 0.168
+     },
+     {
+      "along_um": 155.2,
+      "across_um": 65.9,
+      "ratio_ln": 0.515
+     },
+     {
+      "along_um": 98.9,
+      "across_um": -39.9,
+      "ratio_ln": 0.442
+     },
+     {
+      "along_um": -65.1,
+      "across_um": -36.6,
+      "ratio_ln": 0.142
+     },
+     {
+      "along_um": 264.9,
+      "across_um": 71.2,
+      "ratio_ln": 0.261
+     },
+     {
+      "along_um": -272.9,
+      "across_um": 59.4,
+      "ratio_ln": 0.512
+     },
+     {
+      "along_um": 41.2,
+      "across_um": -77.7,
+      "ratio_ln": 0.109
+     },
+     {
+      "along_um": -122.2,
+      "across_um": -63.6,
+      "ratio_ln": 0.329
+     },
+     {
+      "along_um": -186.1,
+      "across_um": 43.3,
+      "ratio_ln": 0.325
+     },
+     {
+      "along_um": -161.9,
+      "across_um": -92.0,
+      "ratio_ln": 0.126
+     },
+     {
+      "along_um": -100.7,
+      "across_um": -15.3,
+      "ratio_ln": 0.388
+     },
+     {
+      "along_um": -176.1,
+      "across_um": -70.1,
+      "ratio_ln": 0.417
+     },
+     {
+      "along_um": 178.4,
+      "across_um": 56.8,
+      "ratio_ln": 0.467
+     },
+     {
+      "along_um": -268.8,
+      "across_um": -22.0,
+      "ratio_ln": 0.44
+     },
+     {
+      "along_um": 82.6,
+      "across_um": 36.2,
+      "ratio_ln": 0.171
+     },
+     {
+      "along_um": 245.7,
+      "across_um": 57.6,
+      "ratio_ln": 0.278
+     }
+    ],
+    "130119": [
+     {
+      "along_um": -118.8,
+      "across_um": -38.6,
+      "ratio_ln": 0.366
+     },
+     {
+      "along_um": 182.0,
+      "across_um": 82.0,
+      "ratio_ln": 0.227
+     },
+     {
+      "along_um": 290.0,
+      "across_um": -58.1,
+      "ratio_ln": 0.182
+     },
+     {
+      "along_um": -165.9,
+      "across_um": -74.9,
+      "ratio_ln": 0.236
+     },
+     {
+      "along_um": 253.1,
+      "across_um": 96.9,
+      "ratio_ln": 0.149
+     },
+     {
+      "along_um": -32.2,
+      "across_um": -58.6,
+      "ratio_ln": 0.503
+     },
+     {
+      "along_um": 277.7,
+      "across_um": -94.3,
+      "ratio_ln": 0.432
+     },
+     {
+      "along_um": 199.3,
+      "across_um": -96.9,
+      "ratio_ln": 0.313
+     },
+     {
+      "along_um": 10.3,
+      "across_um": 82.4,
+      "ratio_ln": 0.242
+     },
+     {
+      "along_um": -253.9,
+      "across_um": 27.4,
+      "ratio_ln": 0.371
+     },
+     {
+      "along_um": -163.6,
+      "across_um": 31.0,
+      "ratio_ln": 0.127
+     },
+     {
+      "along_um": 286.8,
+      "across_um": 74.8,
+      "ratio_ln": 0.445
+     },
+     {
+      "along_um": -199.4,
+      "across_um": 37.4,
+      "ratio_ln": 0.469
+     },
+     {
+      "along_um": 45.5,
+      "across_um": 21.8,
+      "ratio_ln": 0.538
+     },
+     {
+      "along_um": -187.2,
+      "across_um": -94.0,
+      "ratio_ln": 0.342
+     },
+     {
+      "along_um": -219.5,
+      "across_um": -26.0,
+      "ratio_ln": 0.271
+     },
+     {
+      "along_um": -189.3,
+      "across_um": -58.6,
+      "ratio_ln": 0.345
+     },
+     {
+      "along_um": -187.4,
+      "across_um": -96.9,
+      "ratio_ln": 0.488
+     },
+     {
+      "along_um": 216.2,
+      "across_um": -28.7,
+      "ratio_ln": 0.218
+     },
+     {
+      "along_um": 7.0,
+      "across_um": -19.5,
+      "ratio_ln": 0.259
+     }
+    ],
+    "130127": [
+     {
+      "along_um": -295.9,
+      "across_um": -43.6,
+      "ratio_ln": 0.181
+     },
+     {
+      "along_um": 287.2,
+      "across_um": 95.7,
+      "ratio_ln": 0.226
+     },
+     {
+      "along_um": 44.9,
+      "across_um": 57.9,
+      "ratio_ln": 0.513
+     },
+     {
+      "along_um": -242.4,
+      "across_um": -6.6,
+      "ratio_ln": 0.367
+     },
+     {
+      "along_um": -193.3,
+      "across_um": -64.6,
+      "ratio_ln": 0.161
+     },
+     {
+      "along_um": -28.1,
+      "across_um": -97.9,
+      "ratio_ln": 0.425
+     },
+     {
+      "along_um": 150.7,
+      "across_um": -23.3,
+      "ratio_ln": 0.28
+     },
+     {
+      "along_um": 298.6,
+      "across_um": 69.2,
+      "ratio_ln": 0.245
+     },
+     {
+      "along_um": -21.6,
+      "across_um": 9.8,
+      "ratio_ln": 0.366
+     },
+     {
+      "along_um": 30.0,
+      "across_um": -82.0,
+      "ratio_ln": 0.178
+     },
+     {
+      "along_um": 177.0,
+      "across_um": 37.7,
+      "ratio_ln": 0.214
+     },
+     {
+      "along_um": 35.0,
+      "across_um": 85.5,
+      "ratio_ln": 0.446
+     },
+     {
+      "along_um": 95.0,
+      "across_um": -71.4,
+      "ratio_ln": 0.231
+     },
+     {
+      "along_um": 148.1,
+      "across_um": -53.3,
+      "ratio_ln": 0.259
+     },
+     {
+      "along_um": -253.3,
+      "across_um": 97.3,
+      "ratio_ln": 0.321
+     },
+     {
+      "along_um": -39.6,
+      "across_um": 19.2,
+      "ratio_ln": 0.383
+     },
+     {
+      "along_um": -190.0,
+      "across_um": 68.6,
+      "ratio_ln": 0.202
+     },
+     {
+      "along_um": -258.5,
+      "across_um": -59.8,
+      "ratio_ln": 0.335
+     },
+     {
+      "along_um": -259.6,
+      "across_um": 12.3,
+      "ratio_ln": 0.267
+     },
+     {
+      "along_um": -11.0,
+      "across_um": -31.5,
+      "ratio_ln": 0.361
+     }
+    ],
+    "130135": [
+     {
+      "along_um": 39.2,
+      "across_um": -74.7,
+      "ratio_ln": 0.304
+     },
+     {
+      "along_um": 223.7,
+      "across_um": 70.3,
+      "ratio_ln": 0.256
+     },
+     {
+      "along_um": -160.5,
+      "across_um": 27.2,
+      "ratio_ln": 0.338
+     },
+     {
+      "along_um": -292.0,
+      "across_um": 27.2,
+      "ratio_ln": 0.141
+     },
+     {
+      "along_um": -245.8,
+      "across_um": 44.7,
+      "ratio_ln": 0.166
+     },
+     {
+      "along_um": 18.9,
+      "across_um": 40.0,
+      "ratio_ln": 0.367
+     },
+     {
+      "along_um": -22.8,
+      "across_um": -77.0,
+      "ratio_ln": 0.114
+     },
+     {
+      "along_um": -26.0,
+      "across_um": -25.9,
+      "ratio_ln": 0.483
+     },
+     {
+      "along_um": 224.6,
+      "across_um": -90.4,
+      "ratio_ln": 0.353
+     },
+     {
+      "along_um": 278.3,
+      "across_um": 37.4,
+      "ratio_ln": 0.387
+     },
+     {
+      "along_um": 146.6,
+      "across_um": 3.8,
+      "ratio_ln": 0.5
+     },
+     {
+      "along_um": -56.5,
+      "across_um": -13.6,
+      "ratio_ln": 0.329
+     },
+     {
+      "along_um": -97.2,
+      "across_um": 37.5,
+      "ratio_ln": 0.542
+     },
+     {
+      "along_um": 223.6,
+      "across_um": 69.8,
+      "ratio_ln": 0.537
+     },
+     {
+      "along_um": 176.9,
+      "across_um": -23.0,
+      "ratio_ln": 0.305
+     },
+     {
+      "along_um": -4.7,
+      "across_um": -85.2,
+      "ratio_ln": 0.272
+     },
+     {
+      "along_um": 211.8,
+      "across_um": 82.3,
+      "ratio_ln": 0.518
+     },
+     {
+      "along_um": -215.2,
+      "across_um": 29.5,
+      "ratio_ln": 0.156
+     },
+     {
+      "along_um": 108.4,
+      "across_um": 96.1,
+      "ratio_ln": 0.497
+     },
+     {
+      "along_um": -173.2,
+      "across_um": -11.7,
+      "ratio_ln": 0.537
+     }
+    ],
+    "130143": [
+     {
+      "along_um": -63.3,
+      "across_um": -8.9,
+      "ratio_ln": 0.465
+     },
+     {
+      "along_um": 122.9,
+      "across_um": -92.1,
+      "ratio_ln": 0.452
+     },
+     {
+      "along_um": 124.3,
+      "across_um": 59.5,
+      "ratio_ln": 0.433
+     },
+     {
+      "along_um": 112.9,
+      "across_um": 14.2,
+      "ratio_ln": 0.414
+     },
+     {
+      "along_um": -118.4,
+      "across_um": 49.8,
+      "ratio_ln": 0.132
+     },
+     {
+      "along_um": -84.0,
+      "across_um": 43.1,
+      "ratio_ln": 0.188
+     },
+     {
+      "along_um": -7.0,
+      "across_um": 13.5,
+      "ratio_ln": 0.45
+     },
+     {
+      "along_um": -118.7,
+      "across_um": -29.4,
+      "ratio_ln": 0.133
+     },
+     {
+      "along_um": -12.4,
+      "across_um": -6.4,
+      "ratio_ln": 0.538
+     },
+     {
+      "along_um": 120.4,
+      "across_um": -25.1,
+      "ratio_ln": 0.376
+     },
+     {
+      "along_um": 124.9,
+      "across_um": -35.5,
+      "ratio_ln": 0.548
+     },
+     {
+      "along_um": -160.3,
+      "across_um": -1.9,
+      "ratio_ln": 0.385
+     },
+     {
+      "along_um": -260.6,
+      "across_um": -38.8,
+      "ratio_ln": 0.503
+     },
+     {
+      "along_um": 15.1,
+      "across_um": -32.5,
+      "ratio_ln": 0.306
+     },
+     {
+      "along_um": 99.2,
+      "across_um": 94.4,
+      "ratio_ln": 0.387
+     },
+     {
+      "along_um": -91.5,
+      "across_um": -43.8,
+      "ratio_ln": 0.32
+     },
+     {
+      "along_um": -191.7,
+      "across_um": -14.8,
+      "ratio_ln": 0.308
+     },
+     {
+      "along_um": 101.6,
+      "across_um": 56.4,
+      "ratio_ln": 0.402
+     },
+     {
+      "along_um": -92.9,
+      "across_um": 53.4,
+      "ratio_ln": 0.24
+     },
+     {
+      "along_um": 151.1,
+      "across_um": -4.6,
+      "ratio_ln": 0.266
+     }
+    ]
+   }
+  }
+ },
+ "hand": {
+  "strong_gap_ln": 0.25,
+  "longer": [
+   5,
+   0
+  ],
+  "rounder": [
+   7,
+   2
+  ],
+  "use": "手工规则（清单这一轮改的）。变圆：差得多（strong_gap_ln 以上）用候选 7（线形三对，零线垂直于长轴），差得少用候选 2（线形一对，零线垂直于长轴）；上一轮用的是点形三对和点形两对。变长照旧：候选 5 和候选 0。过头了就用反方向弱的那一种。搬运：没到位时用朝目标的那个搬运候选，到位以后照形状的规则修形状。"
+ },
+ "unseen_max": 0.1,
+ "split_max": 0.1,
+ "split_max_use": "分裂的容差（2026-12-22 起，“改动清单（第六轮）：小的掉块不算出事，控制器多看一个动作”改动 1，README 第 54 节；用户定的数，和 configs/model_field_unit.json 的 failure.split_max 同一个）。一步里掉出去的面积占比（split_share，model/data.py）不超过它的分裂不算出事；闭环里另按累计算：从任务的第一步起，把所控制的团（每一步开始时画面里最大的团）每一步的（1 − split_share）连乘，1 − 连乘积超过 split_max，这条任务结束，记 event: split（掉出去的块后来并回来也不往回算）。手工规则和模型两种控制器都用这一条。不写这一项 = 没有容差，和以前逐位相同。",
+ "controllers": [
+  "hand",
+  "model",
+  "model_explore"
+ ],
+ "controllers_use": "hand 手工规则；model 模型照 hazard_max 这一条界线挑；model_explore 只用来收数据（planner/closed_loop.py 末尾）：每次决策照 model 原样算完，再以 explore.probability 的概率改成从没有被挡掉的候选里均匀随机挑一个。三种控制器用同一批目标；model_explore 的成绩单独列，不和另外两种比。",
+ "bootstraps": 2000,
+ "explore": {
+  "probability": 0.2,
+  "seed": 20261225,
+  "use": "model_explore 用：probability = 每次决策改成随机挑的概率（清单定的 0.2）；seed = 随机数种子，每条任务的发生器另加起点的编号、这个起点的第几条任务、步号，写在 TASK.json 的 explore.seed。"
+ }
+}

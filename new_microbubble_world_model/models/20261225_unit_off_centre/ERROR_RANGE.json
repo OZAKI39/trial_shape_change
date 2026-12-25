@@ -1,0 +1,276 @@
+{
+ "what": "模型预测的实测误差范围（planner/error_range.py，README 第 59 节）。ranges：每一类动作（transport 搬运、other 其余一步的动作）、每个量（position_um 位置偏差，微米；shape_ln 形状偏差，ln(长 ÷ 宽) 之差）的范围 = samples 个偏差从小到大第 rank 个。一个动作做完以后偏差不超过它那一类的范围算“在范围内”。范围是 config.model_dir 这一版模型的属性，换了模型要重标；用了哪几遍闭环的记录在 config.loops。",
+ "config": {
+  "purpose": "给“第 12 轮改动清单：补偏离中心的闭环数据”接着训出来的那一版模型（models/20261225_unit_off_centre）标实测的误差范围（过关线 12-3，只报告；README 第 62 节）。做法和 configs/error_range.json（第 59 节）完全相同，只是换了模型和它自己跑的闭环记录。只做统计：不跑仿真、不跑闭环、不训练，控制器和它的默认配置都不用这个范围。",
+  "model_dir": "models/20261225_unit_off_centre",
+  "model_dir_use": "范围是这一版模型的属性，写在它的文件夹里（ERROR_RANGE.json）；换了模型要重标。loops 里每一遍闭环用的三份模型都得是这个文件夹里的，不然 calibrate 报错。",
+  "loops": [
+   "data/20261225_closed_loop_off_centre_model/expected",
+   "data/20261225_closed_loop_off_centre_model/back",
+   "data/20261225_closed_loop_off_centre_model/far",
+   "data/20261225_closed_loop_off_centre_model/across",
+   "data/20261225_closed_loop_off_centre_model/rounder",
+   "data/20261225_closed_loop_off_centre_model/move_reshape"
+  ],
+  "loops_use": "用哪几遍闭环的记录：这一版模型用显卡开关跑的 26 条模型任务（data/20261225_run_scripts/round12/closed_loop_new_model.sh）—— configs/closed_loop_expected.json 的 8 条和第 60 节确认考试五组的 18 条，四个大团检验起点（data/20261220_large_test_starts）。起点、任务种类、动作前的状态、挑的候选、提前量都相同的只留一条。默认模型的范围是用九遍闭环标的，这里只有一遍，样本少得多。",
+  "controller": "model",
+  "controller_use": "只用这种控制器实际执行的动作（模型照一条界线挑的）；手工规则的任务里没有三份模型对挑中候选的预测。",
+  "coverage": 0.9,
+  "coverage_use": "范围要盖住的比例。一类动作、一个量的 n 个偏差从小到大排好，取第 ceil((n + 1) × coverage) 个当范围；这个序号超过 n 就不出范围（样本不够）。",
+  "position_within_um": [
+   20.0,
+   10.0
+  ],
+  "position_within_um_use": "顺带报告：搬运的位置偏差不超过这几个数（微米）的各有几条。20 微米 = 搬运任务的位置容差（configs/closed_loop_expected.json 的 tasks.move.tolerance_um）。"
+ },
+ "samples": {
+  "decisions": 148,
+  "left_out": {
+   "all_off": 0,
+   "not_every_model_answered": 0,
+   "last_action_of_a_task_not_ended_normally": 0
+  },
+  "counted": 148,
+  "repeats": 29,
+  "largest_difference_between_repeats": {
+   "predictions": 0.0,
+   "results": 0.0
+  },
+  "kept": 119,
+  "transport": 82,
+  "other": 37,
+  "by_start": {
+   "130055": {
+    "transport": 20,
+    "other": 9
+   },
+   "130063": {
+    "transport": 26,
+    "other": 15
+   },
+   "130071": {
+    "transport": 18,
+    "other": 7
+   },
+   "130079": {
+    "transport": 18,
+    "other": 6
+   }
+  },
+  "model_dirs": [
+   [
+    "models/20261225_unit_off_centre/seed0/combined",
+    "models/20261225_unit_off_centre/seed1/combined",
+    "models/20261225_unit_off_centre/seed2/combined"
+   ]
+  ]
+ },
+ "ranges": {
+  "transport": {
+   "position_um": {
+    "samples": 82,
+    "rank": 75,
+    "range": 24.00088438527401
+   },
+   "shape_ln": {
+    "samples": 82,
+    "rank": 75,
+    "range": 0.05130259692668915
+   }
+  },
+  "other": {
+   "position_um": {
+    "samples": 37,
+    "rank": 35,
+    "range": 10.256398804364675
+   },
+   "shape_ln": {
+    "samples": 37,
+    "rank": 35,
+    "range": 0.036686251560846955
+   }
+  }
+ },
+ "report": {
+  "leave_one_start_out": {
+   "total": {
+    "transport": {
+     "position_um": {
+      "samples": 82,
+      "inside": 73,
+      "share": 0.8902439024390244
+     },
+     "shape_ln": {
+      "samples": 82,
+      "inside": 74,
+      "share": 0.9024390243902439
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 37,
+      "inside": 34,
+      "share": 0.918918918918919
+     },
+     "shape_ln": {
+      "samples": 37,
+      "inside": 34,
+      "share": 0.918918918918919
+     }
+    }
+   },
+   "by_start": {
+    "130055": {
+     "transport": {
+      "position_um": {
+       "samples": 20,
+       "inside": 19,
+       "share": 0.95
+      },
+      "shape_ln": {
+       "samples": 20,
+       "inside": 18,
+       "share": 0.9
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 9,
+       "inside": 6,
+       "share": 0.6666666666666666
+      },
+      "shape_ln": {
+       "samples": 9,
+       "inside": 9,
+       "share": 1.0
+      }
+     }
+    },
+    "130063": {
+     "transport": {
+      "position_um": {
+       "samples": 26,
+       "inside": 19,
+       "share": 0.7307692307692307
+      },
+      "shape_ln": {
+       "samples": 26,
+       "inside": 26,
+       "share": 1.0
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 15,
+       "inside": 15,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 15,
+       "inside": 13,
+       "share": 0.8666666666666667
+      }
+     }
+    },
+    "130071": {
+     "transport": {
+      "position_um": {
+       "samples": 18,
+       "inside": 17,
+       "share": 0.9444444444444444
+      },
+      "shape_ln": {
+       "samples": 18,
+       "inside": 13,
+       "share": 0.7222222222222222
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 7,
+       "inside": 7,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 7,
+       "inside": 7,
+       "share": 1.0
+      }
+     }
+    },
+    "130079": {
+     "transport": {
+      "position_um": {
+       "samples": 18,
+       "inside": 18,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 18,
+       "inside": 17,
+       "share": 0.9444444444444444
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 6,
+       "inside": 6,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 6,
+       "inside": 5,
+       "share": 0.8333333333333334
+      }
+     }
+    }
+   }
+  },
+  "medians": {
+   "transport": {
+    "position_um": {
+     "error": 13.478033164582225,
+     "spread_between_models": 0.9417254395832255
+    },
+    "shape_ln": {
+     "error": 0.022846559683481843,
+     "spread_between_models": 0.00812948448584512
+    }
+   },
+   "other": {
+    "position_um": {
+     "error": 2.9005957250343326,
+     "spread_between_models": 0.2556678418985694
+    },
+    "shape_ln": {
+     "error": 0.01570345958073932,
+     "spread_between_models": 0.005725018501800682
+    }
+   }
+  },
+  "one_position_range_for_both_kinds": {
+   "samples": 119,
+   "rank": 108,
+   "range": 22.506491968921264,
+   "inside": {
+    "transport": {
+     "samples": 82,
+     "inside": 71,
+     "share": 0.8658536585365854
+    },
+    "other": {
+     "samples": 37,
+     "inside": 37,
+     "share": 1.0
+    }
+   }
+  },
+  "transport_position_error_within": {
+   "samples": 82,
+   "within_um": {
+    "20": 67,
+    "10": 27
+   }
+  }
+ }
+}

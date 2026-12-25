@@ -1,0 +1,20 @@
+START unit=configs/unit.json train=data/20261225_train_runs_with_closed_loop previous=models/20261222_unit_tolerance only=all 2026-12-25T13:48:22Z
+prepare exit 0 2026-12-25T13:52:18Z
+seed 0 base exit 0 2026-12-25T14:49:36Z
+seed 1 base exit 0 2026-12-25T14:49:52Z
+seed 0 shape_net exit 0 2026-12-25T14:50:12Z
+seed 1 shape_net exit 0 2026-12-25T14:50:27Z
+seed 0 level_head exit 0 2026-12-25T14:50:38Z
+seed 1 level_head exit 0 2026-12-25T14:50:54Z
+seed 0 check_holds exit 0 2026-12-25T14:53:34Z
+seed 1 check_holds exit 0 2026-12-25T14:53:49Z
+seed 2 base exit 0 2026-12-25T15:03:13Z
+seed 2 shape_net exit 0 2026-12-25T15:04:29Z
+seed 2 level_head exit 0 2026-12-25T15:05:24Z
+seed 2 check_holds exit 0 2026-12-25T15:08:37Z
+all seeds done 2026-12-25T15:08:37Z
+check_levels exit 0 2026-12-25T15:08:38Z
+compare_holds exit 0 2026-12-25T15:08:44Z
+compare_holds with the reference exit 0 2026-12-25T15:08:51Z
+criteria exit 136 2026-12-25T15:09:03Z
+UNIT_DONE 2026-12-25T15:09:03Z

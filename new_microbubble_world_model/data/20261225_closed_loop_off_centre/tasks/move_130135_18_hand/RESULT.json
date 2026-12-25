@@ -1,0 +1,303 @@
+{
+ "name": "move_130135_18_hand",
+ "kind": "move",
+ "controller": "hand",
+ "seed": 130135,
+ "tier_um": 130.0,
+ "long": true,
+ "success": true,
+ "ended": "reached",
+ "steps": 17,
+ "state": {
+  "ratio_ln": 0.39906635880470276,
+  "along_um": 101.96602630615234,
+  "across_um": 89.3683090209961,
+  "area_um2": 14859.1865234375
+ },
+ "goal": {
+  "ratio_ln": 0.497,
+  "along_um": 113.64437641379992,
+  "across_um": 96.08101177735537,
+  "steps": 30
+ },
+ "gains": {
+  "line": 1.0,
+  "point": 1.0,
+  "move": 1.0
+ },
+ "cost": 1.072502457484438,
+ "split_cumulative": 0.0,
+ "split_exceeded_by": null,
+ "history": [
+  {
+   "step": 6,
+   "state": {
+    "ratio_ln": 0.591106116771698,
+    "along_um": 5.244376182556152,
+    "across_um": -0.018988221883773804,
+    "area_um2": 12356.9052734375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.3287404179573059,
+    "move_um": [
+     32.53606414794922,
+     -0.27744001150131226
+    ],
+    "area_ratio": 0.9867615103721619
+   }
+  },
+  {
+   "step": 8,
+   "state": {
+    "ratio_ln": 0.2623656988143921,
+    "along_um": 37.78044128417969,
+    "across_um": -0.29642823338508606,
+    "area_um2": 12193.318359375
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 23,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.122281014919281,
+    "move_um": [
+     -4.740322113037109,
+     25.79371452331543
+    ],
+    "area_ratio": 0.9686956405639648
+   }
+  },
+  {
+   "step": 10,
+   "state": {
+    "ratio_ln": 0.3846467137336731,
+    "along_um": 33.04011917114258,
+    "across_um": 25.497285842895508,
+    "area_um2": 11811.6142578125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.0653473436832428,
+    "move_um": [
+     28.081459045410156,
+     6.535898208618164
+    ],
+    "area_ratio": 1.0330853462219238
+   }
+  },
+  {
+   "step": 12,
+   "state": {
+    "ratio_ln": 0.3192993700504303,
+    "along_um": 61.121578216552734,
+    "across_um": 32.03318405151367,
+    "area_um2": 12202.40625
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 23,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.05274134874343872,
+    "move_um": [
+     -6.103206634521484,
+     29.42465591430664
+    ],
+    "area_ratio": 0.9806355237960815
+   }
+  },
+  {
+   "step": 14,
+   "state": {
+    "ratio_ln": 0.372040718793869,
+    "along_um": 55.01837158203125,
+    "across_um": 61.45783996582031,
+    "area_um2": 11966.11328125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.05169481039047241,
+    "move_um": [
+     26.86041259765625,
+     -0.5397796630859375
+    ],
+    "area_ratio": 1.0050632953643799
+   }
+  },
+  {
+   "step": 16,
+   "state": {
+    "ratio_ln": 0.3203459084033966,
+    "along_um": 81.8787841796875,
+    "across_um": 60.918060302734375,
+    "area_um2": 12026.701171875
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 23,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.05727803707122803,
+    "move_um": [
+     -2.3718719482421875,
+     25.19744873046875
+    ],
+    "area_ratio": 1.0294710397720337
+   }
+  },
+  {
+   "step": 18,
+   "state": {
+    "ratio_ln": 0.2630678713321686,
+    "along_um": 79.50691223144531,
+    "across_um": 86.11550903320312,
+    "area_um2": 12381.140625
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 24,
+   "trap_family": "line",
+   "steps": 2,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.12462472915649414,
+    "move_um": [
+     22.483261108398438,
+     3.8654098510742188
+    ],
+    "area_ratio": 0.9745534062385559
+   }
+  },
+  {
+   "step": 20,
+   "state": {
+    "ratio_ln": 0.3876926004886627,
+    "along_um": 101.99017333984375,
+    "across_um": 89.98091888427734,
+    "area_um2": 12066.0830078125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": -0.0041770339012146,
+    "move_um": [
+     0.43897247314453125,
+     -0.45360565185546875
+    ],
+    "area_ratio": 1.0878734588623047
+   }
+  },
+  {
+   "step": 21,
+   "state": {
+    "ratio_ln": 0.3835155665874481,
+    "along_um": 102.42914581298828,
+    "across_um": 89.52731323242188,
+    "area_um2": 13126.3720703125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.007885068655014038,
+    "move_um": [
+     -0.33744049072265625,
+     -0.123260498046875
+    ],
+    "area_ratio": 1.071082353591919
+   }
+  },
+  {
+   "step": 22,
+   "state": {
+    "ratio_ln": 0.39140063524246216,
+    "along_um": 102.09170532226562,
+    "across_um": 89.404052734375,
+    "area_um2": 14059.42578125
+   },
+   "gains": {
+    "line": 1.0,
+    "point": 1.0,
+    "move": 1.0
+   },
+   "candidate": 0,
+   "trap_family": "line",
+   "steps": 1,
+   "split_share": 0.0,
+   "split_cumulative": 0.0,
+   "seen": {
+    "shape_ln": 0.007665723562240601,
+    "move_um": [
+     -0.12567901611328125,
+     -0.03574371337890625
+    ],
+    "area_ratio": 1.0568842887878418
+   }
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "range_json": "models/20261222_unit_tolerance/ERROR_RANGE.json",
+ "ranges": {
+  "transport": {
+   "position_um": {
+    "samples": 37,
+    "rank": 35,
+    "range": 22.53373765475344
+   },
+   "shape_ln": {
+    "samples": 37,
+    "rank": 35,
+    "range": 0.11724675695101419
+   }
+  },
+  "other": {
+   "position_um": {
+    "samples": 65,
+    "rank": 60,
+    "range": 7.889311983240308
+   },
+   "shape_ln": {
+    "samples": 65,
+    "rank": 60,
+    "range": 0.06086851159731549
+   }
+  }
+ },
+ "loops": [
+  "data/20261225_closed_loop_off_centre_model/expected",
+  "data/20261225_closed_loop_off_centre_model/back",
+  "data/20261225_closed_loop_off_centre_model/far",
+  "data/20261225_closed_loop_off_centre_model/across",
+  "data/20261225_closed_loop_off_centre_model/rounder",
+  "data/20261225_closed_loop_off_centre_model/move_reshape"
+ ],
+ "samples": {
+  "decisions": 148,
+  "left_out": {
+   "all_off": 0,
+   "not_every_model_answered": 0,
+   "last_action_of_a_task_not_ended_normally": 0
+  },
+  "counted": 148,
+  "repeats": 29,
+  "largest_difference_between_repeats": {
+   "predictions": 0.0,
+   "results": 0.0
+  },
+  "kept": 119,
+  "transport": 82,
+  "other": 37,
+  "by_start": {
+   "130055": {
+    "transport": 20,
+    "other": 9
+   },
+   "130063": {
+    "transport": 26,
+    "other": 15
+   },
+   "130071": {
+    "transport": 18,
+    "other": 7
+   },
+   "130079": {
+    "transport": 18,
+    "other": 6
+   }
+  },
+  "model_dirs": [
+   [
+    "models/20261225_unit_off_centre/seed0/combined",
+    "models/20261225_unit_off_centre/seed1/combined",
+    "models/20261225_unit_off_centre/seed2/combined"
+   ]
+  ]
+ },
+ "inside": {
+  "transport": {
+   "position_um": {
+    "samples": 82,
+    "inside": 71,
+    "share": 0.8658536585365854
+   },
+   "shape_ln": {
+    "samples": 82,
+    "inside": 82,
+    "share": 1.0
+   }
+  },
+  "other": {
+   "position_um": {
+    "samples": 37,
+    "inside": 34,
+    "share": 0.918918918918919
+   },
+   "shape_ln": {
+    "samples": 37,
+    "inside": 37,
+    "share": 1.0
+   }
+  }
+ }
+}

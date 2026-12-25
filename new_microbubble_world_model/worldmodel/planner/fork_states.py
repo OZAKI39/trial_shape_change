@@ -38,7 +38,9 @@ OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 
 新加的候选（“改动清单（第四轮）”改动 3；parameter_offers，参数表在 configs/closed_loop_expected_params.json 的 parameters）：
 压 27–42 = 一对或三对 × 强弱 0.5、0.7 × 零线的四个方向，搬 43–62 = 提前量 20、40 微米 × 两步的强弱 × 四个搬运方向；
 63–110 “先压一步、再开点形”的两步分叉（two_step_protocols；只当训练数据，闭环里不出）；111–122 搬运的提前量 10、20、30 微米
-× 四个搬运方向（configs/lead_forks.json 的 protocols；“改动清单（第八轮）”改动 3 的分叉，只用来算能力表，闭环里不出）。
+× 四个搬运方向（configs/lead_forks.json 的 protocols；“改动清单（第八轮）”改动 3 的分叉，只用来算能力表，闭环里不出）；
+123–182 不是声阱的编号：一遍闭环里的任务当成读档分叉并进训练数据时，每个起点的第几条任务占一个号（planner/closed_loop.py 的
+as_forks；“第 12 轮改动清单”改动点 3，README 第 62 节）。
 """
 
 import json

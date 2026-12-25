@@ -1,0 +1,23 @@
+{
+ "purpose": "给“第 12 轮改动清单：补偏离中心的闭环数据”接着训出来的那一版模型（models/20261225_unit_off_centre）标实测的误差范围（过关线 12-3，只报告；README 第 62 节）。做法和 configs/error_range.json（第 59 节）完全相同，只是换了模型和它自己跑的闭环记录。只做统计：不跑仿真、不跑闭环、不训练，控制器和它的默认配置都不用这个范围。",
+ "model_dir": "models/20261225_unit_off_centre",
+ "model_dir_use": "范围是这一版模型的属性，写在它的文件夹里（ERROR_RANGE.json）；换了模型要重标。loops 里每一遍闭环用的三份模型都得是这个文件夹里的，不然 calibrate 报错。",
+ "loops": [
+  "data/20261225_closed_loop_off_centre_model/expected",
+  "data/20261225_closed_loop_off_centre_model/back",
+  "data/20261225_closed_loop_off_centre_model/far",
+  "data/20261225_closed_loop_off_centre_model/across",
+  "data/20261225_closed_loop_off_centre_model/rounder",
+  "data/20261225_closed_loop_off_centre_model/move_reshape"
+ ],
+ "loops_use": "用哪几遍闭环的记录：这一版模型用显卡开关跑的 26 条模型任务（data/20261225_run_scripts/round12/closed_loop_new_model.sh）—— configs/closed_loop_expected.json 的 8 条和第 60 节确认考试五组的 18 条，四个大团检验起点（data/20261220_large_test_starts）。起点、任务种类、动作前的状态、挑的候选、提前量都相同的只留一条。默认模型的范围是用九遍闭环标的，这里只有一遍，样本少得多。",
+ "controller": "model",
+ "controller_use": "只用这种控制器实际执行的动作（模型照一条界线挑的）；手工规则的任务里没有三份模型对挑中候选的预测。",
+ "coverage": 0.9,
+ "coverage_use": "范围要盖住的比例。一类动作、一个量的 n 个偏差从小到大排好，取第 ceil((n + 1) × coverage) 个当范围；这个序号超过 n 就不出范围（样本不够）。",
+ "position_within_um": [
+  20.0,
+  10.0
+ ],
+ "position_within_um_use": "顺带报告：搬运的位置偏差不超过这几个数（微米）的各有几条。20 微米 = 搬运任务的位置容差（configs/closed_loop_expected.json 的 tasks.move.tolerance_um）。"
+}
