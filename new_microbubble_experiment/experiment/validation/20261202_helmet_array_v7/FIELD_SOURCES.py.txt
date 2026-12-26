@@ -1,0 +1,497 @@
+"""Sources, beams and the resulting field for the 16-disc ring of helmet_file/pzt_device_v7_AB.3dm, version A
+(holder raised 1.2 mm, round chip 40 mm across and 2 mm thick). A schematic: every driven disc is taken to send one
+plane wave through the focus; no field computation of the device, no reflections, no measurement.
+
+usage (repository root):
+    .venv/bin/python experiment/validation/20261202_helmet_array_v7/FIELD_SOURCES.py.txt FONT_DIR [LETTERS] [FFMPEG_EXE]
+LETTERS: default "F"; "I" draws the figure that explains the notebook idea; "K" the record figure on the earlier
+crest lines; "M" makes the animation and needs FFMPEG_EXE, an ffmpeg program (e.g. the one of the simulator's
+imageio-ffmpeg).
+Reads GEOMETRY.json (written by EXTRACT_3DM.py.txt). FONT_DIR holds arial.ttf and arialbd.ttf.
+
+  F  fig_field_sources.png / .pdf   eight ways of driving the ring, one per column:
+       a one disc; b two opposite discs; c two opposite discs of unequal strength (1 : 0.4); d two crossed pairs;
+       e all 16 in step; f all 16, each timed by its place around the ring (one full period around the ring);
+       g three discs of different strength and timing; h all 16 with random strength and timing.
+     Upper row of each block: the device seen from above at 60 degrees. Driven discs are coloured by their strength
+     (light = weak, dark = strong, colour bar at the bottom), the others are grey. Each driven disc has its beam, as
+     wide as the disc, drawn to the focus, with an arrow for the direction of travel. The lines across a beam are
+     the wave crests at their real distance (0.54 mm at 2.75 MHz), drawn up to MARK_STOP_MM before the focus (user,
+     2026-12-02: real spacing, 5 mm). Next to each driven disc a small dial:
+     the length of the hand is the strength (hand reaching the circle = full strength), the direction of the hand is
+     the timing (hands pointing the same way = discs sounding together; a full turn = one sound period).
+     Green: PDMS chip; blue: glass slide and the channel centre line; grey circles: container wall and water level;
+     dashed: the holder's upper opening; black square: the patch drawn below.
+     Middle and lower rows: the pressure at one instant and the pressure amplitude at 2.75 MHz in the channel plane,
+     on a TILE_MM x TILE_MM patch around the focus, each drawn as a surface in the same view as the device (user,
+     2026-12-02: the pressure as a surface with hills and valleys): the height above the patch is the pressure
+     (hills = pushed together, valleys = pulled apart) or its amplitude (higher = louder), the colour repeats the
+     height, the grey square is the level of zero pressure.
+  M  field_sources.mp4   the same page as F (same panels, letters, labels, keys), over one sound period and repeated
+     (slowed down): the crests move along the beams and the pressure surfaces rise and fall with them; the amplitude
+     surfaces and everything else stand still. Its first frame is F.
+  I  fig_notebook_idea.png / .pdf   the proposed chain "knobs -> notebook -> waves arriving at the clump -> response
+     model", drawn on this device with an invented example (not a measurement, no simulation of bubbles).
+     a the knobs: discs 1 and 9 asked to sound equally loud and together; b a notebook for this tone: for every disc
+     how loud it really is against what was asked (hand length) and how much later its sound arrives (hand
+     direction); here disc 9 is 0.7 times as loud and sits 0.25 mm too far away, the other discs have errors drawn
+     at random (strength 0.65-1, distance error 0.1 mm standard deviation); c what really arrives from each
+     direction = knobs x notebook; d the response model, trained in the computer, takes c; e-g the pressure
+     amplitude on a 1.2 mm patch around the focus as a surface, all on the scale of e: e as the knobs alone would
+     give it, f on the device of the example, g as the model takes it after reading the notebook; black dot: a
+     clump at the focus, the number above it: the amplitude there (largest of e = 1).
+  K  fig_crest_lines.png / .pdf   a record: it explained the earlier way of drawing the crest lines (4 mm apart,
+     ending 12 mm before the focus), which the user replaced on 2026-12-02 by the real spacing and 5 mm.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import LightSource, LinearSegmentedColormap, Normalize, to_rgba
+from matplotlib.lines import Line2D
+from mpl_toolkits.mplot3d import proj3d
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+
+HERE = Path("experiment/validation/20261202_helmet_array_v7")
+VERSION = "A"
+MM = 1 / 25.4
+INK, GREY, LIGHT = "#1a1a1a", "#8a8a8a", "#c9c9c4"
+PLATE, BLUE, GREEN, IDLE = "#C8642A", "#0072B2", "#1D9E75", "#e3e2dc"
+GLASS_FILL = "#9fc3ea"
+PRESSURE = LinearSegmentedColormap.from_list("pressure", ["#1f5fa8", "#8fb4dc", "#eeede8", "#e3a08c", "#b5362a"])
+AMPLITUDE = LinearSegmentedColormap.from_list("amplitude", ["#f3f4ee", "#bfdcd0", "#6fb3a0", "#23806c", "#0a4a3f"])
+STRENGTH = LinearSegmentedColormap.from_list("strength", ["#fdf1e7", "#f6cfae", "#e9a070", "#c8642a", "#742a05"])
+C_WATER = 1480.0
+FREQUENCY_HZ = 2.75e6
+WAVELENGTH_MM = C_WATER / FREQUENCY_HZ * 1e3   # distance between wave crests along a beam
+TILE_MM = 3.0          # side of the patch of the channel plane drawn below each device
+CELLS = 120            # cells per side of the patch
+HEIGHT_MM = 0.42       # drawn height of the largest pressure on the surfaces (the patch is TILE_MM wide)
+MARK_STOP_MM = 5.0     # the crest lines end this far before the focus (user, 2026-12-02)
+MOVIE_DPI = 300        # animation frames: fine enough for the real crest spacing to be seen moving
+DIAL_OFFSET_MM = 10.0  # a disc's dial is drawn this far outside the disc (in the picture)
+DIAL_RADIUS_MM = 3.6
+ELEVATION_DEG, AZIMUTH_DEG = 60, -60
+
+
+def drives():
+    """The eight columns: (strength of each of the 16 discs, timing of each in radians)."""
+    rng = np.random.default_rng(20261202)
+    zero = np.zeros(16)
+
+    def some(pairs):
+        strength, timing = zero.copy(), zero.copy()
+        for index, value, phase_deg in pairs:
+            strength[index], timing[index] = value, np.radians(phase_deg)
+        return strength, timing
+
+    around = np.arange(16) * 2 * np.pi / 16
+    return [
+        some([(0, 1.0, 0)]),
+        some([(0, 1.0, 0), (8, 1.0, 0)]),
+        some([(0, 1.0, 0), (8, 0.4, 0)]),
+        some([(0, 1.0, 0), (8, 1.0, 0), (4, 1.0, 0), (12, 1.0, 0)]),
+        (np.ones(16), zero.copy()),
+        (np.ones(16), around),
+        some([(1, 1.0, 0), (6, 0.7, 80), (11, 0.5, 200)]),
+        (rng.uniform(0.3, 1.0, 16), rng.uniform(0, 2 * np.pi, 16)),
+    ]
+
+
+def style(font_dir: Path) -> None:
+    for name in ("arial.ttf", "arialbd.ttf"):
+        font_manager.fontManager.addfont(str(font_dir / name))
+    plt.rcParams.update({
+        "font.family": "Arial", "font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
+        "axes.linewidth": 0.6, "xtick.major.width": 0.6, "xtick.major.size": 2.5, "pdf.fonttype": 42, "savefig.dpi": 600,
+    })
+
+
+def flat(axis) -> None:
+    axis.set_proj_type("ortho")
+    axis.view_init(elev=ELEVATION_DEG, azim=AZIMUTH_DEG)
+    axis.computed_zorder = False
+    axis.set_axis_off()
+    axis.patch.set_visible(False)      # neighbouring panels may reach into this one's box
+
+
+def circle(radius, z, n=120):
+    a = np.linspace(0, 2 * np.pi, n)
+    return radius * np.cos(a), radius * np.sin(a), np.full(n, z)
+
+
+def part(v: dict, layer_end: str) -> dict:
+    return next(value for value in v.values() if isinstance(value, dict) and value.get("layer", "").endswith(layer_end))
+
+
+def beam_frame(p: dict):
+    """A disc's beam: the centre of its face, the direction of travel, the horizontal direction across the beam,
+    and the length from the face to the point where the axis meets the vertical line through the focus."""
+    centre, n = np.array(p["centre"]), np.array(p["axis_towards_focus"])
+    across = np.array([-n[1], n[0], 0.0])
+    across /= np.linalg.norm(across)
+    face = centre + n * p["thickness"] / 2
+    return face, n, across, float(np.linalg.norm(np.array(p["aim_point"]) - face))
+
+
+def mark_segments(p: dict, timing: float, turn: float, spacing: float = WAVELENGTH_MM, stop: float = MARK_STOP_MM, start=None) -> np.ndarray:
+    """Crest lines across one beam, spacing apart, from the disc (or from start mm before the focus) up to stop mm
+    before the focus, for a timing (radians) and a time (in sound periods)."""
+    face, n, across, length = beam_frame(p)
+    length = length if start is None else start
+    first = np.ceil(-length / spacing + timing / (2 * np.pi) - turn)
+    last = np.floor(-stop / spacing + timing / (2 * np.pi) - turn)
+    along = (np.arange(first, last + 1) - timing / (2 * np.pi) + turn) * spacing
+    centres = np.array(p["aim_point"]) + along[:, None] * n
+    return np.stack([centres - p["radius"] * across, centres + p["radius"] * across], axis=1)
+
+
+def dial(axis, projection, unit: float, p: dict, strength: float, timing: float) -> None:
+    """Next to a driven disc: a circle with a hand. Hand length = strength, hand direction = timing (clockwise from
+    upwards, one turn = one sound period). Drawn flat in the picture, outside the ring."""
+    centre = np.array(p["centre"])
+    here = np.array(proj3d.proj_transform(*centre, projection)[:2])
+    middle = np.array(proj3d.proj_transform(0.0, 0.0, centre[2], projection)[:2])
+    place = here + DIAL_OFFSET_MM * unit * (here - middle) / np.linalg.norm(here - middle)
+    radius = DIAL_RADIUS_MM * unit
+    a = np.linspace(0, 2 * np.pi, 60)
+    axis.add_artist(Line2D(place[0] + radius * np.cos(a), place[1] + radius * np.sin(a), transform=axis.transData, color=GREY,
+                           linewidth=0.4, clip_on=False, zorder=10))
+    tip = place + strength * radius * np.array([np.sin(timing), np.cos(timing)])
+    axis.add_artist(Line2D([place[0], tip[0]], [place[1], tip[1]], transform=axis.transData, color=INK, linewidth=0.9,
+                           solid_capstyle="round", clip_on=False, zorder=11))
+    axis.add_artist(Line2D([place[0]], [place[1]], transform=axis.transData, color=INK, marker="o", markersize=1.2, clip_on=False, zorder=11))
+
+
+def scene(axis, v: dict, strengths, timings, labels: bool = False, marks_shown: bool = True, spacing: float = WAVELENGTH_MM,
+          stop: float = MARK_STOP_MM, pointers: bool = True, zoom: float = 1.36, line_width: float = 0.2, beams: bool = True):
+    """The device with the driven discs and their beams; with marks_shown the beams carry crest lines (spacing apart,
+    ending stop mm before the focus); with pointers every driven disc has its dial and its arrow; without beams only
+    the discs and their dials are drawn.
+    Returns [(crest lines, disc, timing)] for the animation."""
+    free = dict(clip_on=False)
+    slide, chip = part(v, "glass_slide"), part(v, "chip_reference")
+    (x0, y0, z0), (x1, y1, z1) = slide["low"], slide["high"]
+    axis.add_collection3d(Poly3DCollection([[(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]], facecolor=GLASS_FILL, edgecolor=GREY,
+                                           linewidth=0.3, alpha=0.5, zorder=0, **free))
+    a = np.linspace(0, 2 * np.pi, 73)
+    ring = np.column_stack([chip["high"][0] * np.cos(a), chip["high"][0] * np.sin(a)])
+    faces = [np.column_stack([ring, np.full(len(a), chip["high"][2])])]
+    faces += [[(*ring[i], 0), (*ring[i + 1], 0), (*ring[i + 1], chip["high"][2]), (*ring[i], chip["high"][2])] for i in range(len(a) - 1)]
+    axis.add_collection3d(Poly3DCollection(faces, facecolor=GREEN, edgecolor="none", alpha=0.3, zorder=1, **free))
+    axis.plot(*circle(chip["high"][0], chip["high"][2]), color=GREEN, linewidth=0.5, zorder=2, **free)
+    line = v["channel_centerline"]
+    axis.plot(*np.array([line["start"], line["end"]]).T + np.array([[0], [0], [chip["high"][2]]]), color=BLUE, linewidth=0.7, zorder=2, **free)
+    container, holder, water = v["container_v7"], v["helmet_v7"], v["water_level_22.5"]
+    axis.plot(*circle(container["inner_radius_at_top"], 0.0), color=GREY, linewidth=0.4, zorder=2, **free)
+    axis.plot(*circle(container["inner_radius_at_top"], water["high"][2]), color=GREY, linewidth=0.4, zorder=2, **free)
+    axis.plot(*circle(holder["inner_radius_at_top"], holder["z_range"][1]), color=GREY, linewidth=0.5, linestyle=(0, (3, 2)), zorder=2, **free)
+    angle = np.linspace(0, 2 * np.pi, 37)
+    moving = []
+    for index, p in enumerate(v["pzt"]):
+        face, n, across, length = beam_frame(p)
+        up = np.cross(n, across)
+        strength = strengths[index]
+        if strength > 0 and beams:
+            aim = np.array(p["aim_point"])
+            ribbon = [face - p["radius"] * across, face + p["radius"] * across, aim + p["radius"] * across, aim - p["radius"] * across]
+            axis.add_collection3d(Poly3DCollection([ribbon], facecolor=PLATE, edgecolor="none", alpha=0.06 + 0.30 * strength, zorder=3, **free))
+            if marks_shown:
+                marks = Line3DCollection(mark_segments(p, timings[index], 0.0, spacing, stop), colors=INK, linewidths=line_width, alpha=0.2 + 0.5 * strength, zorder=4, **free)
+                axis.add_collection3d(marks)
+                moving.append((marks, p, timings[index]))
+        rim = p["radius"] * (np.cos(angle)[:, None] * across + np.sin(angle)[:, None] * up)
+        front, back = face + rim, face - n * p["thickness"] + rim
+        faces = [front, back] + [[front[i], front[i + 1], back[i + 1], back[i]] for i in range(len(angle) - 1)]
+        colour = STRENGTH(strength) if strength > 0 else to_rgba(IDLE, 1.0)
+        axis.add_collection3d(Poly3DCollection(faces, facecolor=colour, edgecolor="none", zorder=5, **free))
+        axis.plot(*front.T, color=INK if strength > 0 else GREY, linewidth=0.3, zorder=6, **free)
+        if labels and index % 4 == 0:
+            centre = np.array(p["centre"])
+            place = centre + np.array([centre[0], centre[1], 0]) / np.hypot(centre[0], centre[1]) * 19.0
+            axis.text(*place, str(index + 1), fontsize=6.5, color=INK, ha="center", va="center", zorder=8, clip_on=False)
+    half = TILE_MM / 2
+    square = np.array([(-half, -half), (half, -half), (half, half), (-half, half), (-half, -half)])
+    axis.plot(square[:, 0], square[:, 1], np.full(5, chip["high"][2]), color=INK, linewidth=0.8, zorder=7, **free)
+    if labels:
+        axis.plot([-30, -10], [-52, -52], [0, 0], color=INK, linewidth=0.9, zorder=8, **free)
+        axis.text(-20, -59, 0, "20 mm", fontsize=6.5, color=INK, ha="center", va="center", zorder=8, clip_on=False)
+    axis.set_xlim(-46, 46)
+    axis.set_ylim(-46, 46)
+    axis.set_zlim(-2, 30)
+    axis.set_box_aspect((92, 92, 32), zoom=zoom)
+    flat(axis)
+    if not pointers:
+        return moving
+    projection = axis.get_proj()
+    # length in the picture of 1 mm lying across the line of sight
+    across_view = np.array([-np.sin(np.radians(AZIMUTH_DEG)), np.cos(np.radians(AZIMUTH_DEG)), 0.0])
+    unit = float(np.linalg.norm(np.array(proj3d.proj_transform(*across_view, projection)[:2]) - np.array(proj3d.proj_transform(0, 0, 0, projection)[:2])))
+    for index, p in enumerate(v["pzt"]):
+        if strengths[index] > 0:
+            dial(axis, projection, unit, p, strengths[index], timings[index])
+            if not beams:
+                continue
+            aim, n = np.array(p["aim_point"]), np.array(p["axis_towards_focus"])
+            axis.annotate("", xy=proj3d.proj_transform(*(aim - 6.0 * n), projection)[:2], xytext=proj3d.proj_transform(*(aim - 11.0 * n), projection)[:2],
+                          zorder=9, annotation_clip=False, arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=0.5, mutation_scale=4.5, shrinkA=0, shrinkB=0))
+    return moving
+
+
+class Surface:
+    """The pressure in the channel plane around the focus, drawn as a surface over a TILE_MM x TILE_MM patch: the
+    height is the pressure (or its amplitude), the colour repeats the height."""
+
+    def __init__(self, v: dict, side: float = TILE_MM):
+        self.side, self.height = side, HEIGHT_MM * side / TILE_MM
+        nodes = np.linspace(-side / 2, side / 2, CELLS + 1)
+        self.x, self.y = np.meshgrid(nodes, nodes, indexing="ij")
+        tilt = np.radians(v["pzt"][0]["tilt_deg"])
+        self.k = 2 * np.pi * FREQUENCY_HZ / C_WATER * 1e-3 * np.cos(tilt)          # in-plane wave number, rad/mm
+        self.directions = np.array([p["axis_towards_focus"][:2] for p in v["pzt"]])
+        self.directions /= np.linalg.norm(self.directions, axis=1, keepdims=True)
+        self.light = LightSource(azdeg=AZIMUTH_DEG + 100, altdeg=55)
+
+    def pressure(self, strengths, timings) -> np.ndarray:
+        """Complex pressure at the nodes of the patch: one plane wave per driven disc; the time factor is exp(-i omega t)."""
+        p = np.zeros(self.x.shape, complex)
+        for direction, strength, timing in zip(self.directions, strengths, timings):
+            if strength > 0:
+                p += strength * np.exp(1j * (self.k * (self.x * direction[0] + self.y * direction[1]) + timing))
+        return p
+
+    def setup(self, axis, lowest: float, labels: bool = False) -> None:
+        """The frame of one panel: the square at zero pressure and the view. lowest = -1 (pressure) or 0 (amplitude)."""
+        half, wide = self.side / 2, self.side / TILE_MM
+        square = np.array([(-half, -half), (half, -half), (half, half), (-half, half), (-half, -half)])
+        axis.plot(square[:, 0], square[:, 1], np.zeros(5), color=GREY, linewidth=0.5, zorder=0, clip_on=False)
+        if labels:
+            axis.plot([half + 0.3 * wide, half + 0.3 * wide], [-half, -half + 0.5], [0, 0], color=INK, linewidth=0.9, zorder=3, clip_on=False)
+            axis.text(half + 0.95 * wide, -half + 0.1 * wide, 0, "0.5 mm", fontsize=6.5, color=INK, ha="center", va="center", zorder=3, clip_on=False)
+        axis.set_xlim(-half, half)
+        axis.set_ylim(-half, half)
+        axis.set_zlim(lowest * self.height, self.height)
+        axis.set_box_aspect((self.side, self.side, (1 - lowest) * self.height), zoom=1.0)
+        flat(axis)
+
+    def add(self, axis, values: np.ndarray, colours, lowest: float):
+        """Add the surface of node values (within lowest..1) to a panel; returns the collection."""
+        z = self.height * values
+        corners = [np.stack([self.x[i, j], self.y[i, j], z[i, j]], axis=-1)
+                   for i, j in ((slice(None, -1), slice(None, -1)), (slice(1, None), slice(None, -1)), (slice(1, None), slice(1, None)), (slice(None, -1), slice(1, None)))]
+        cells = np.stack(corners, axis=-2).reshape(-1, 4, 3)
+        middle = (values[:-1, :-1] + values[1:, :-1] + values[1:, 1:] + values[:-1, 1:]).ravel() / 4
+        paint = colours((middle - lowest) / (1 - lowest))
+        collection = Poly3DCollection(cells, facecolors=paint, edgecolors=paint, shade=True, lightsource=self.light,
+                                      linewidths=0.15, zorder=1, clip_on=False)
+        collection.set_rasterized(True)
+        axis.add_collection3d(collection)
+        return collection
+
+
+def page(v: dict):
+    """The whole page of fig_field_sources. Returns the figure, the surface maker and, per column, what moves in the
+    animation: [pressure panel, its surface, complex pressure, its largest amplitude, crest lines of the scene]."""
+    surface = Surface(v)
+    fig = plt.figure(figsize=(183 * MM, 212 * MM))
+    left, width, gap = 0.05, 0.2325, 0.004
+    blocks = (dict(scene=(0.772, 0.218), pressure=(0.648, 0.126), amplitude=(0.545, 0.104)),
+              dict(scene=(0.305, 0.218), pressure=(0.181, 0.126), amplitude=(0.078, 0.104)))
+    parts = []
+    for index, (strengths, timings) in enumerate(drives()):
+        rows, x = blocks[index // 4], left + (index % 4) * (width + gap)
+        p = surface.pressure(strengths, timings)
+        scale = np.abs(p).max()
+        marks = scene(fig.add_axes([x, rows["scene"][0], width, rows["scene"][1]], projection="3d"), v, strengths, timings, labels=index == 0)
+        axis = fig.add_axes([x, rows["pressure"][0], width, rows["pressure"][1]], projection="3d")
+        surface.setup(axis, -1.0, labels=index == 0)
+        parts.append([axis, surface.add(axis, p.real / scale, PRESSURE, -1.0), p, scale, marks])
+        axis = fig.add_axes([x, rows["amplitude"][0], width, rows["amplitude"][1]], projection="3d")
+        surface.setup(axis, 0.0)
+        surface.add(axis, np.abs(p) / scale, AMPLITUDE, 0.0)
+        fig.text(x + 0.004, rows["scene"][0] + rows["scene"][1] - 0.012, "abcdefgh"[index], fontsize=9, fontweight="bold", color=INK)
+    for rows in blocks:
+        for name, label in (("scene", "Sources and beams"), ("pressure", "Pressure at\none instant"), ("amplitude", "Pressure\namplitude")):
+            bottom, height = rows[name]
+            fig.text(0.022, bottom + height / 2, label, rotation=90, fontsize=7, color=INK, ha="center", va="center", linespacing=1.1)
+    key = fig.add_axes([0.045, 0.012, 0.21, 0.052])
+    key.set_xlim(0, 4.2)
+    key.set_ylim(-0.62, 0.62)
+    key.set_aspect("equal")
+    key.axis("off")
+    a = np.linspace(0, 2 * np.pi, 60)
+    key.plot(0.5 + 0.45 * np.cos(a), 0.45 * np.sin(a), color=GREY, linewidth=0.4)
+    key.plot([0.5, 0.5 + 0.7 * 0.45 * np.sin(np.radians(50))], [0, 0.7 * 0.45 * np.cos(np.radians(50))], color=INK, linewidth=0.9, solid_capstyle="round")
+    key.plot([0.5], [0], color=INK, marker="o", markersize=1.2)
+    key.text(1.15, 0.2, "Hand length: strength", fontsize=6.5, color=INK, va="center")
+    key.text(1.15, -0.2, "Hand direction: timing", fontsize=6.5, color=INK, va="center")
+    for x, colours, label, ticks in ((0.30, STRENGTH, "Strength of a driven disc", (0, 0.5, 1)),
+                                     (0.535, PRESSURE, "Pressure / largest pressure", (-1, 0, 1)),
+                                     (0.77, AMPLITUDE, "Amplitude / largest amplitude", (0, 0.5, 1))):
+        bar = fig.colorbar(ScalarMappable(Normalize(ticks[0], ticks[-1]), colours), cax=fig.add_axes([x, 0.042, 0.19, 0.009]),
+                           orientation="horizontal", ticks=ticks)
+        bar.set_label(label, labelpad=2)
+        bar.outline.set_linewidth(0.4)
+    return fig, surface, parts
+
+
+def figure(v: dict) -> None:
+    fig, _, _ = page(v)
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_field_sources.{suffix}")
+    plt.close(fig)
+
+
+def movie(v: dict, ffmpeg: Path, frames: int = 30, repeats: int = 4) -> None:
+    """The page of fig_field_sources over one sound period, repeated: the crest lines and the pressure surfaces
+    move, everything else stands still."""
+    fig, surface, parts = page(v)
+    with tempfile.TemporaryDirectory() as folder:
+        for frame in range(frames):
+            turn = frame / frames
+            for part in parts:
+                axis, old, p, scale, marks = part
+                old.remove()
+                part[1] = surface.add(axis, (p * np.exp(-2j * np.pi * turn)).real / scale, PRESSURE, -1.0)
+                for lines, disc, timing in marks:
+                    lines.set_segments(mark_segments(disc, timing, turn))
+            fig.savefig(Path(folder) / f"frame_{frame:03d}.png", dpi=MOVIE_DPI)
+        # the video format needs an even number of pixels each way
+        subprocess.run([str(ffmpeg), "-y", "-loglevel", "error", "-stream_loop", str(repeats - 1), "-framerate", "15",
+                        "-i", str(Path(folder) / "frame_%03d.png"), "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(HERE / "field_sources.mp4")], check=True)
+    plt.close(fig)
+
+
+def figure_idea(v: dict) -> None:
+    """The chain knobs -> notebook -> arriving waves -> response model, on an invented example."""
+    surface = Surface(v, side=1.2)
+    rng = np.random.default_rng(20261202)
+    knob_strength, knob_timing = np.zeros(16), np.zeros(16)
+    knob_strength[[0, 8]] = 1.0
+    factor = rng.uniform(0.65, 1.0, 16)                               # how loud each disc really is against what is asked
+    too_far_mm = rng.normal(0.0, 0.1, 16)                             # how much farther from the focus each disc sits
+    factor[0], too_far_mm[0] = 1.0, 0.015
+    factor[8], too_far_mm[8] = 0.7, 0.25
+    late = 2 * np.pi * too_far_mm / WAVELENGTH_MM                     # the sound of a disc that is farther away arrives later
+    arriving_strength, arriving_timing = knob_strength * factor, knob_timing - late
+    fig = plt.figure(figsize=(183 * MM, 150 * MM))
+    top, height = 0.53, 0.44
+    for box, strengths, timings, beams in (([0.0, top, 0.25, height], knob_strength, knob_timing, True),
+                                           ([0.27, top, 0.25, height], factor, -late, False),
+                                           ([0.54, top, 0.25, height], arriving_strength, arriving_timing, True)):
+        scene(fig.add_axes(box, projection="3d"), v, strengths, timings, marks_shown=False, zoom=1.3, beams=beams)
+    for x, sign in ((0.26, "×"), (0.53, "="), (0.80, "→")):
+        fig.text(x, top + 0.24, sign, fontsize=13, color=INK, ha="center", va="center")
+    box = fig.add_axes([0.825, top + 0.13, 0.165, 0.22])
+    box.set_xlim(0, 1)
+    box.set_ylim(0, 1)
+    box.axis("off")
+    box.add_patch(plt.Rectangle((0.02, 0.02), 0.96, 0.96, facecolor="#f3f2ee", edgecolor=INK, linewidth=0.7))
+    box.text(0.5, 0.66, "Response\nmodel", fontsize=8, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.1)
+    box.text(0.5, 0.25, "trained in\nthe computer", fontsize=6.5, color=INK, ha="center", va="center", linespacing=1.1)
+    fig.text(0.9075, top + 0.105, "↓", fontsize=11, color=INK, ha="center", va="center")
+    fig.text(0.9075, top + 0.055, "How every clump moves\nand changes shape", fontsize=6.5, color=INK, ha="center", va="center", linespacing=1.1)
+    for x, letter, label in ((0.0, "a", "Knobs: what is asked of each disc"), (0.27, "b", "Notebook: how each disc really behaves"),
+                             (0.54, "c", "Waves that really arrive")):
+        fig.text(x + 0.015, top + height - 0.03, letter, fontsize=9, fontweight="bold", color=INK)
+        fig.text(x + 0.125, top + 0.025, label, fontsize=7, color=INK, ha="center", va="center")
+    fig.text(0.825, top + height - 0.03, "d", fontsize=9, fontweight="bold", color=INK)
+    ideal = np.abs(surface.pressure(knob_strength, knob_timing))
+    real = np.abs(surface.pressure(arriving_strength, arriving_timing))
+    middle = CELLS // 2
+    for x, letter, values, label in ((0.03, "e", ideal, "Sound expected from the knobs alone"), (0.36, "f", real, "Sound on the real device (example)"),
+                                     (0.69, "g", real, "Sound expected after reading the notebook")):
+        axis = fig.add_axes([x, 0.07, 0.29, 0.36], projection="3d")
+        surface.setup(axis, 0.0, labels=letter == "e")
+        surface.add(axis, values / ideal.max(), AMPLITUDE, 0.0)
+        at_clump = values[middle, middle] / ideal.max()
+        z = surface.height * at_clump
+        axis.scatter([0], [0], [z], s=22, color=INK, depthshade=False, zorder=6, clip_on=False)
+        axis.plot([0, 0], [0, 0], [z, surface.height * 1.9], color=INK, linewidth=0.6, zorder=5, clip_on=False)
+        axis.text(0, 0, surface.height * 2.2, f"{at_clump:.2f}", fontsize=8, color=INK, ha="center", va="center", zorder=6, clip_on=False,
+                  bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.2))
+        fig.text(x + 0.02, 0.43, letter, fontsize=9, fontweight="bold", color=INK)
+        fig.text(x + 0.145, 0.045, label, fontsize=7, color=INK, ha="center", va="center")
+    print("example: pressure amplitude at the focus / largest of the ideal case: ideal %.2f, real device %.2f" % (ideal[middle, middle] / ideal.max(), real[middle, middle] / ideal.max()))
+    print("example: disc 9 arrives %.0f degrees late; one degree of timing = %.4f mm of distance at this tone" % (np.degrees(late[8]), WAVELENGTH_MM / 360))
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_notebook_idea.{suffix}")
+    plt.close(fig)
+
+
+def dimension(axis, start, end, tick, label, label_place) -> None:
+    """A length marked in the scene: a line from start to end with a short tick at both ends, and its label."""
+    start, end, tick = (np.asarray(x, float) for x in (start, end, tick))
+    for a, b in ((start, end), (start - tick, start + tick), (end - tick, end + tick)):
+        axis.plot(*np.array([a, b]).T, color=INK, linewidth=0.8, zorder=12, clip_on=False)
+    axis.text(*label_place, label, fontsize=7, color=INK, ha="center", va="center", zorder=12, clip_on=False)
+
+
+def figure_marks(v: dict) -> None:
+    """A record: the earlier way of drawing the crest lines (4 mm apart, ending 12 mm before the focus), replaced on
+    2026-12-02 by the real spacing and MARK_STOP_MM."""
+    wavelength, MARK_MM, MARK_STOP_MM = WAVELENGTH_MM, 4.0, 12.0
+    one, all_discs, together = np.zeros(16), np.ones(16), np.zeros(16)
+    one[0] = 1
+    first = v["pzt"][0]
+    face, n, across, length = beam_frame(first)
+    aim = np.array(first["aim_point"])
+    chip = part(v, "chip_reference")
+    fig = plt.figure(figsize=(183 * MM, 150 * MM))
+    boxes = ([0.0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5], [0.0, 0.0, 0.5, 0.5], [0.5, 0.0, 0.5, 0.5])
+    cases = ((one, wavelength, 0.0), (one, MARK_MM, 0.0), (all_discs, MARK_MM, 0.0), (all_discs, MARK_MM, MARK_STOP_MM))
+    for letter, box, (strengths, spacing, stop) in zip("abcd", boxes, cases):
+        axis = fig.add_axes(box, projection="3d")
+        scene(axis, v, strengths, together, spacing=spacing, stop=stop, pointers=False, zoom=1.42, line_width=0.35)
+        fig.text(box[0] + 0.03, box[1] + 0.455, letter, fontsize=9, fontweight="bold", color=INK)
+        beside = 8.0 * across            # next to the beam of the first disc, on the side towards the viewer
+        if letter == "a":
+            axis.text(*(aim - 21.0 * n + 12.5 * across), f"{wavelength:.2f} mm", fontsize=7, color=INK, ha="center", va="center", zorder=12, clip_on=False)
+            axis.plot(*np.array([aim - 21.0 * n + 10.3 * across, aim - 21.0 * n + 5.3 * across]).T, color=INK, linewidth=0.5, zorder=12, clip_on=False)
+        if letter == "b":
+            # the real crests inside one gap between two drawn lines
+            fine = mark_segments(first, 0.0, 0.0, wavelength, 16.0, start=20.0)
+            axis.add_collection3d(Line3DCollection(fine, colors=GREY, linewidths=0.25, zorder=4, clip_on=False))
+            dimension(axis, aim - 20.0 * n + beside, aim - 16.0 * n + beside, 1.5 * across, f"{MARK_MM:g} mm", aim - 18.0 * n + 13.0 * across)
+            top = chip["high"][2]
+            for x in (-chip["high"][0], chip["high"][0]):      # from the chip's edge up to the length mark
+                axis.plot([x, x], [0.0, 25.5], [top, top], color=GREY, linewidth=0.4, zorder=11, clip_on=False)
+            dimension(axis, (-chip["high"][0], 24.0, top), (chip["high"][0], 24.0, top), (0.0, 1.5, 0.0), f"{2 * chip['high'][0]:g} mm", (0.0, 29.0, top))
+        if letter == "d":
+            a = np.linspace(0, 2 * np.pi, 120)
+            flat_n = np.hypot(n[0], n[1])
+            axis.plot(MARK_STOP_MM * flat_n * np.cos(a), MARK_STOP_MM * flat_n * np.sin(a), np.full(len(a), aim[2] - MARK_STOP_MM * n[2]),
+                      color=INK, linewidth=0.6, linestyle=(0, (3, 2)), zorder=11, clip_on=False)
+            dimension(axis, aim, aim - MARK_STOP_MM * n, 1.5 * across, f"{MARK_STOP_MM:g} mm", aim - 0.5 * MARK_STOP_MM * n + 5.0 * across)
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_crest_lines.{suffix}")
+    plt.close(fig)
+
+
+def main():
+    style(Path(sys.argv[1]))
+    letters = sys.argv[2] if len(sys.argv) > 2 else "F"
+    v = json.loads((HERE / "GEOMETRY.json").read_text())["versions"][VERSION]
+    if "F" in letters:
+        figure(v)
+    if "K" in letters:
+        figure_marks(v)
+    if "I" in letters:
+        figure_idea(v)
+    if "M" in letters:
+        movie(v, Path(sys.argv[3]))
+
+
+if __name__ == "__main__":
+    main()

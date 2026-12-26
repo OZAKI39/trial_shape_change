@@ -1,0 +1,413 @@
+"""Turntable animation of the helmet device (version A of helmet_file/pzt_device_v7_AB.3dm), drawn like a journal
+figure: white ground, Arial, bold panel letters, one colour per part, a key, axes with a grid in every panel,
+nothing else written on it. The two panels stand one above the other (two rows, one column; user, 2026-12-02).
+The layout is fitted to what the panels need during a whole turn: both are drawn at the same scale, as large as the
+frame allows; each panel letter sits just above its panel and the key just below panel b (the user had found
+letters and key too far from the pictures).
+
+usage (repository root):
+    .venv/bin/python experiment/validation/20261202_helmet_array_v7/HELMET_TURNTABLE.py.txt FONT_DIR FFMPEG_EXE [WORKERS] [FRAMES]
+Reads GEOMETRY.json (EXTRACT_3DM.py.txt) and MESHES.npz (EXTRACT_MESHES.py.txt) next to this file. FONT_DIR holds
+arial.ttf and arialbd.ttf; FFMPEG_EXE is an ffmpeg program (e.g. the one of the simulator's imageio-ffmpeg);
+WORKERS processes draw the frames side by side (default 12); FRAMES per full turn (default 600, that is 20 s).
+
+Writes
+  helmet_turntable.mp4   1080 wide, at most 1920 high (the height follows from the panels), 30 frames per second, one slow full turn about the vertical axis (20 s); the
+                         last frame leads back into the first, so it can be played in a loop
+  fig_helmet_model.png   its first frame as a still picture (300 dpi) and fig_helmet_model.pdf
+Panels (both turn together):
+  a  the device as it is built, seen from 30 degrees above the horizon: holder (grey), the 16 PZT discs in it
+     (orange), PDMS chip (green), glass slide (blue); the container only as an outline (rim, the near half of its
+     foot, the two edges seen from the side), so that it hides nothing
+  b  the same seen from 60 degrees above the horizon with the holder see-through: every disc's axis is drawn to its
+     aim point above the focus; grey ring: water level; blue line: channel centre line
+Axes and grid of each panel (lengths in mm from the focus) are drawn by hand, so that nothing jumps while the model
+turns: the floor grid is always there; the grid of an upright wall fades in as that wall comes to lie behind the model
+and fades out as it comes to the front; the numbers and the unit of x and of y stand on the floor edge nearer the
+viewer and fade over to the opposite edge as the view turns; those of z stand at the upright edge on the viewer's
+left and fade over to the next edge.
+The light comes from the upper left of the viewer in every frame. The holder is the mesh of the model file; the
+slide, the chip and the discs are simple shapes rebuilt from their sizes (of a disc only its two round faces are
+drawn, its rim sits in the holder), cut into small cells so that near parts cover far parts correctly.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.colors import to_rgb
+from matplotlib.patches import Rectangle
+from mpl_toolkits.mplot3d import proj3d
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+
+HERE = Path("experiment/validation/20261202_helmet_array_v7")
+VERSION = "A"
+INK, GREY = "#1a1a1a", "#8a8a8a"
+HOLDER, DISC, CHIP, SLIDE, BLUE = "#d9d6cd", "#C8642A", "#8fcdb5", "#bcd3ee", "#0072B2"
+START_AZIMUTH_DEG = -60
+PANELS = (dict(letter="a", elevation=30, holder_alpha=1.0, inside=False),        # from the top of the frame downwards
+          dict(letter="b", elevation=60, holder_alpha=0.2, inside=True))
+WIDTH_PX, MAX_HEIGHT_PX = 1080, 1920        # the frame: this wide; as high as the panels need, at most this
+# heights in the frame, in pixels: above the first letter, a letter with its gap, between the panels, the key, below the key
+SIDE_PX, TOP_PX, LETTER_PX, BETWEEN_PX, KEY_PX, BOTTOM_PX = 8, 12, 46, 18, 104, 12
+GRID_COLOUR = "#c9c9c4"
+HALF_MM, FLOOR_MM, TOP_MM, STEP_MM = 50.0, -2.0, 30.0, 10.0     # the drawn box: x and y from -50 to 50, z from -2 to 30
+TICKS_XY, TICKS_Z = (-40, -20, 0, 20, 40), (0, 10, 20, 30)
+
+
+def style(font_dir: Path) -> None:
+    for name in ("arial.ttf", "arialbd.ttf"):
+        font_manager.fontManager.addfont(str(font_dir / name))
+    plt.rcParams.update({"font.family": "Arial", "font.size": 13, "pdf.fonttype": 42})
+
+
+def part(v: dict, layer_end: str) -> dict:
+    return next(value for value in v.values() if isinstance(value, dict) and value.get("layer", "").endswith(layer_end))
+
+
+CELL_MM = 1.5     # flat parts are cut into cells of about this size
+
+
+def grid(origin, edge_1, edge_2) -> np.ndarray:
+    """Triangles (n, 3, 3) of a flat rectangle cut into cells of about CELL_MM."""
+    origin, edge_1, edge_2 = (np.asarray(x, float) for x in (origin, edge_1, edge_2))
+    n_1 = max(1, round(np.linalg.norm(edge_1) / CELL_MM))
+    n_2 = max(1, round(np.linalg.norm(edge_2) / CELL_MM))
+    u, w = np.linspace(0, 1, n_1 + 1), np.linspace(0, 1, n_2 + 1)
+    u0, w0 = np.meshgrid(u[:-1], w[:-1], indexing="ij")
+    u1, w1 = np.meshgrid(u[1:], w[1:], indexing="ij")
+    a, b, c, d = (origin + s[..., None] * edge_1 + r[..., None] * edge_2 for s, r in ((u0, w0), (u1, w0), (u1, w1), (u0, w1)))
+    return np.concatenate([np.stack([a, b, c], axis=-2).reshape(-1, 3, 3), np.stack([a, c, d], axis=-2).reshape(-1, 3, 3)])
+
+
+def round_face(centre, normal, radius, segments=48) -> np.ndarray:
+    """Triangles of a flat round face, cut into rings of about CELL_MM."""
+    centre, normal = np.asarray(centre, float), np.asarray(normal, float) / np.linalg.norm(normal)
+    side = np.cross(normal, (0, 0, 1.0))
+    side = side / np.linalg.norm(side) if np.linalg.norm(side) > 1e-9 else np.array([1.0, 0, 0])
+    up = np.cross(normal, side)
+    radii = np.linspace(0, radius, max(1, round(radius / CELL_MM)) + 1)
+    a = np.linspace(0, 2 * np.pi, segments + 1)
+    point = lambda r, i: centre + r * (np.cos(a[i]) * side + np.sin(a[i]) * up)
+    triangles = []
+    for r0, r1 in zip(radii[:-1], radii[1:]):
+        for i in range(segments):
+            triangles.append((point(r0, i), point(r1, i), point(r1, i + 1)))
+            if r0 > 0:
+                triangles.append((point(r0, i), point(r1, i + 1), point(r0, i + 1)))
+    return np.array(triangles)
+
+
+def round_wall(radius, z_low, z_high, segments=96) -> np.ndarray:
+    """Triangles of the upright wall of a round part standing on the axis."""
+    a = np.linspace(0, 2 * np.pi, segments + 1)
+    x, y = radius * np.cos(a), radius * np.sin(a)
+    triangles = []
+    for i in range(segments):
+        low_0, low_1, high_0, high_1 = (x[i], y[i], z_low), (x[i + 1], y[i + 1], z_low), (x[i], y[i], z_high), (x[i + 1], y[i + 1], z_high)
+        triangles += [(low_0, low_1, high_1), (low_0, high_1, high_0)]
+    return np.array(triangles)
+
+
+def block(low, high) -> np.ndarray:
+    """Triangles of a box given two opposite corners, each face cut into cells."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    dx, dy, dz = (x1 - x0, 0, 0), (0, y1 - y0, 0), (0, 0, z1 - z0)
+    return np.concatenate([grid((x0, y0, z1), dx, dy), grid((x0, y0, z0), dx, dy), grid((x0, y0, z0), dx, dz), grid((x0, y1, z0), dx, dz),
+                           grid((x0, y0, z0), dy, dz), grid((x1, y0, z0), dy, dz)])
+
+
+def normals(triangles: np.ndarray) -> np.ndarray:
+    n = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    length = np.linalg.norm(n, axis=1, keepdims=True)
+    return n / np.where(length > 0, length, 1.0)
+
+
+class Model:
+    """The parts of the device as triangles with one colour each."""
+
+    def __init__(self):
+        v = json.loads((HERE / "GEOMETRY.json").read_text())["versions"][VERSION]
+        meshes = np.load(HERE / "MESHES.npz")
+        self.v = v
+        chip, slide = part(v, "chip_reference"), part(v, "glass_slide")
+        discs = [round_face(np.array(p["centre"]) + s * np.array(p["axis_towards_focus"]) * p["thickness"] / 2, p["axis_towards_focus"], p["radius"])
+                 for p in v["pzt"] for s in (-1, 1)]
+        holder = meshes[f"{VERSION}_holder_vertices"][meshes[f"{VERSION}_holder_triangles"]].astype(float)
+        container = v["container_v7"]
+        self.container_radius, self.container_inner = container["radius_range"][1], container["inner_radius_at_top"]
+        self.container_z = container["z_range"]
+        # (triangles, colour) of the solid parts; the holder first, so that its faces can be told apart later
+        self.solid = [(holder, HOLDER), (np.concatenate(discs), DISC),
+                      (np.concatenate([round_face((0, 0, chip["high"][2]), (0, 0, 1), chip["high"][0], 96), round_wall(chip["high"][0], 0, chip["high"][2])]), CHIP),
+                      (block(slide["low"], slide["high"]), SLIDE)]
+        self.holder_faces = len(holder)
+
+    def lines(self):
+        """Panel b: the discs' axes to their aim points, the water level, the channel centre line."""
+        v = self.v
+        axes = [[np.array(p["centre"]) + np.array(p["axis_towards_focus"]) * p["thickness"] / 2, p["aim_point"]] for p in v["pzt"]]
+        a = np.linspace(0, 2 * np.pi, 180)
+        water = v["water_level_22.5"]
+        ring = np.column_stack([v["container_v7"]["inner_radius_at_top"] * np.cos(a), v["container_v7"]["inner_radius_at_top"] * np.sin(a), np.full(len(a), water["high"][2])])
+        chip_top = part(v, "chip_reference")["high"][2]
+        centre_line = np.array([v["channel_centerline"]["start"], v["channel_centerline"]["end"]]) + (0, 0, chip_top)
+        return axes, ring, centre_line
+
+
+def camera(elevation_deg: float, azimuth_deg: float):
+    """Unit vectors of the view: towards the viewer, to the viewer's right, upwards in the picture."""
+    e, a = np.radians(elevation_deg), np.radians(azimuth_deg)
+    towards = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
+    right = np.array([-np.sin(a), np.cos(a), 0.0])
+    return towards, right, np.cross(towards, right)
+
+
+def shaded(colour, face_normals, light, alpha=1.0) -> np.ndarray:
+    """Face colours under a light from one direction (both sides of a face are lit alike)."""
+    brightness = 0.55 + 0.45 * np.abs(face_normals @ light)
+    rgb = np.clip(np.outer(brightness, to_rgb(colour)), 0, 1)
+    return np.column_stack([rgb, np.full(len(rgb), alpha)])
+
+
+def smooth(x, low, high) -> float:
+    """0 below low, 1 above high, a smooth rise in between."""
+    s = float(np.clip((x - low) / (high - low), 0.0, 1.0))
+    return s * s * (3 - 2 * s)
+
+
+def fade(artists, weight: float) -> None:
+    for artist in artists:
+        artist.set_alpha(weight)
+        artist.set_visible(weight > 0.01)
+
+
+class Box:
+    """Axes and grid of one panel, drawn by hand so that nothing jumps while the model turns (see the file's header)."""
+
+    def __init__(self, axis):
+        h, low, top = HALF_MM, FLOOR_MM, TOP_MM
+        marks = np.arange(-h, h + 1, STEP_MM)
+        lines = dict(colors=GRID_COLOUR, linewidths=0.7, zorder=0, clip_on=False)
+        words = dict(color=INK, ha="center", va="center", zorder=6, clip_on=False)
+        floor = [[(m, -h, low), (m, h, low)] for m in marks] + [[(-h, m, low), (h, m, low)] for m in marks]
+        axis.add_collection3d(Line3DCollection(floor, **lines))
+        axis.plot(*np.array([(-h, -h, low), (h, -h, low), (h, h, low), (-h, h, low), (-h, -h, low)]).T, color=GREY, linewidth=1.0, zorder=0, clip_on=False)
+        levels = sorted(set(TICKS_Z) | {top})
+        self.walls, self.edges, self.corners = [], [], []
+        for name in "xy":
+            for sign in (-1, 1):
+                at = (lambda m, z, s=sign: (s * h, m, z)) if name == "x" else (lambda m, z, s=sign: (m, s * h, z))
+                wall = Line3DCollection([[at(m, low), at(m, top)] for m in marks] + [[at(-h, z), at(h, z)] for z in levels], **lines)
+                axis.add_collection3d(wall)
+                self.walls.append((wall, name, sign))
+                # numbers and unit of the other horizontal axis stand along this wall's floor edge
+                along = "y" if name == "x" else "x"
+                place = (lambda m, out, s=sign: (s * (h + out), m, low)) if name == "x" else (lambda m, out, s=sign: (m, s * (h + out), low))
+                artists = [axis.text(*place(m, 6.5), f"{m:g}", fontsize=11, **words) for m in TICKS_XY]
+                artists.append(axis.text(*place(0, 15.5), f"{along} (mm)", fontsize=12.5, **words))
+                ticks = Line3DCollection([[place(m, 0), place(m, 2.2)] for m in TICKS_XY], colors=INK, linewidths=0.9, zorder=6, clip_on=False)
+                axis.add_collection3d(ticks)
+                self.edges.append((artists + [ticks], name, sign, [place(m, 6.5) for m in (TICKS_XY[0], TICKS_XY[-1])] + [place(0, 15.5)]))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                corner, out = np.array([sx * h, sy * h, 0.0]), np.array([sx, sy, 0.0]) / np.sqrt(2)
+                artists = [axis.text(*(corner + 6.5 * out + (0, 0, z)), f"{z:g}", fontsize=11, **words) for z in TICKS_Z]
+                artists.append(axis.text(*(corner + 15.0 * out + (0, 0, (low + top) / 2)), "z (mm)", fontsize=12.5, **words))
+                ticks = Line3DCollection([[corner + (0, 0, z), corner + 2.2 * out + (0, 0, z)] for z in TICKS_Z], colors=INK, linewidths=0.9, zorder=6, clip_on=False)
+                axis.add_collection3d(ticks)
+                edge, = axis.plot([corner[0]] * 2, [corner[1]] * 2, [low, top], color=GREY, linewidth=1.0, zorder=6, clip_on=False)
+                self.corners.append((artists + [ticks, edge], corner, [corner + 6.5 * out + (0, 0, z) for z in (low, top)] + [corner + 15.0 * out + (0, 0, (low + top) / 2)]))
+        self.shown = []
+
+    def outline(self) -> np.ndarray:
+        """Points that bound the box at the present angle: its corners, and the numbers and units that show now."""
+        h = HALF_MM
+        corners = [(sx * h, sy * h, z) for sx in (-1, 1) for sy in (-1, 1) for z in (FLOOR_MM, TOP_MM)]
+        return np.array(corners + [tuple(point) for point in self.shown])
+
+    def turn(self, azimuth_deg: float) -> None:
+        a = np.radians(azimuth_deg)
+        viewer = dict(x=np.cos(a), y=np.sin(a))           # where the viewer stands, seen from above
+        self.shown = []
+        for wall, name, sign in self.walls:
+            wall.set_alpha(smooth(-sign * viewer[name], 0.0, 0.4))            # full when the wall is well behind the model
+        for artists, name, sign, points in self.edges:
+            weight = smooth(sign * viewer[name], -0.3, 0.3)                   # full when this edge is the nearer one
+            fade(artists, weight)
+            self.shown += points if weight > 0.05 else []
+        right = np.array([-np.sin(a), np.cos(a), 0.0])
+        across = np.array([corner @ right for _, corner, _ in self.corners])  # how far to the viewer's right each upright edge is
+        weights = np.exp(-(across - across.min()) / 8.0)
+        for (artists, _, points), weight in zip(self.corners, weights / weights.sum()):
+            fade(artists, float(weight))
+            self.shown += points if weight > 0.05 else []
+
+
+class Page:
+    """One figure with the two panels; turn(azimuth) sets the view and the light of both."""
+
+    def __init__(self):
+        self.model = Model()
+        self.fig = plt.figure(figsize=(WIDTH_PX / 100, MAX_HEIGHT_PX / 100), dpi=100)
+        self.panels = []
+        solid = np.concatenate([triangles for triangles, _ in self.model.solid])
+        solid_normals = normals(solid)
+        for spec in PANELS:
+            axis = self.fig.add_axes([0, 0, 1, WIDTH_PX / MAX_HEIGHT_PX], projection="3d")
+            axis.set_proj_type("ortho")
+            axis.set_axis_off()
+            axis.patch.set_visible(False)
+            axis.computed_zorder = False
+            if spec["inside"]:
+                # see-through holder: the inner parts first, the holder over them
+                inner = Poly3DCollection(solid[self.model.holder_faces:], zorder=1, linewidths=0.2)
+                shell = Poly3DCollection(solid[:self.model.holder_faces], zorder=3, linewidths=0, antialiased=False)
+                collections = [(inner, slice(self.model.holder_faces, None), 1.0), (shell, slice(0, self.model.holder_faces), spec["holder_alpha"])]
+                axes_lines, ring, centre_line = self.model.lines()
+                axis.add_collection3d(Line3DCollection(axes_lines, colors=DISC, linewidths=0.9, zorder=2))
+                axis.plot(*ring.T, color=GREY, linewidth=0.9, zorder=2)
+                axis.plot(*centre_line.T, color=BLUE, linewidth=1.4, zorder=2)
+            else:
+                collections = [(Poly3DCollection(solid, zorder=1, linewidths=0.2), slice(None), 1.0)]
+            for collection, _, _ in collections:
+                collection.set_clip_on(False)
+                axis.add_collection3d(collection)
+            # the container as an outline: rim (inner and outer), the near half of its foot, the two edges seen from the side
+            a = np.linspace(0, 2 * np.pi, 240)
+            for radius in (self.model.container_radius, self.model.container_inner):
+                axis.plot(radius * np.cos(a), radius * np.sin(a), np.full(len(a), self.model.container_z[1]), color=GREY, linewidth=1.0, zorder=5, clip_on=False)
+            wall = [axis.plot([], [], [], color=GREY, linewidth=1.0, zorder=5, clip_on=False)[0] for _ in range(3)]
+            box = Box(axis)
+            axis.set_xlim(-HALF_MM, HALF_MM)
+            axis.set_ylim(-HALF_MM, HALF_MM)
+            axis.set_zlim(FLOOR_MM, TOP_MM)
+            self.panels.append((axis, spec, collections, wall, box))
+        self.solid_colours = [(colour, len(triangles)) for triangles, colour in self.model.solid]
+        self.solid_normals = solid_normals
+        self.fit()
+        self.turn(START_AZIMUTH_DEG)
+
+    def reach(self, axis, spec, box):
+        """Lowest and highest place (x, y in pixels of the frame) the panel's box with its numbers reaches in a full turn."""
+        axis.apply_aspect()
+        low, high = [], []
+        for azimuth in range(0, 360, 3):
+            axis.view_init(elev=spec["elevation"], azim=azimuth)
+            box.turn(azimuth)
+            projection = axis.get_proj()
+            flat = np.array([proj3d.proj_transform(*point, projection)[:2] for point in box.outline()])
+            placed = axis.transData.transform(flat)
+            low.append(placed.min(axis=0))
+            high.append(placed.max(axis=0))
+        pad = np.array([32.0, 9.5])                       # room for the letters of the numbers and units themselves
+        return np.min(low, axis=0) - pad, np.max(high, axis=0) + pad
+
+    def fit(self) -> None:
+        """Scale and place the panels, one above the other: one scale for both, as large as the frame allows; then the
+        frame's height; each letter just above its panel, the key just below the lower panel."""
+        aspect = (2 * HALF_MM, 2 * HALF_MM, TOP_MM - FLOOR_MM)
+        fixed = TOP_PX + 2 * LETTER_PX + BETWEEN_PX + KEY_PX + BOTTOM_PX
+
+        def measure(zoom):
+            sizes = []
+            for axis, spec, _, _, box in self.panels:
+                axis.set_box_aspect(aspect, zoom=zoom)
+                low, high = self.reach(axis, spec, box)
+                sizes.append(high - low)
+            return np.array(sizes)
+
+        # every panel lives in a square box as wide as the frame, so its scale depends only on the frame's width
+        sizes = measure(1.0)
+        zoom = (WIDTH_PX - 2 * SIDE_PX) / sizes[:, 0].max()
+        sizes = measure(zoom)
+        if fixed + sizes[:, 1].sum() > MAX_HEIGHT_PX:                       # too high: shrink both panels alike
+            zoom *= (MAX_HEIGHT_PX - fixed) / sizes[:, 1].sum()
+            sizes = measure(zoom)
+        height = int(np.ceil((fixed + sizes[:, 1].sum()) / 2) * 2)          # the video needs an even number of pixels
+        self.fig.set_size_inches(WIDTH_PX / 100, height / 100)
+        top = height - TOP_PX
+        for axis, spec, _, _, box in self.panels:
+            axis.set_position([0, 0, 1, WIDTH_PX / height])
+            low, high = self.reach(axis, spec, box)
+            top -= LETTER_PX
+            shift = np.array([WIDTH_PX / 2 - (low[0] + high[0]) / 2, top - high[1]])
+            axis.set_position([shift[0] / WIDTH_PX, shift[1] / height, 1, WIDTH_PX / height])
+            self.fig.text((low[0] + shift[0]) / WIDTH_PX, (top + 9) / height, spec["letter"], fontsize=22, fontweight="bold", color=INK, ha="left", va="bottom")
+            top -= (high[1] - low[1]) + BETWEEN_PX
+        lowest = top + BETWEEN_PX                                            # the lower panel's lowest reach
+        # the key, in two rows just below the lower panel
+        rows = (((HOLDER, "Holder"), (DISC, "PZT disc (16)"), (CHIP, "PDMS chip")), ((SLIDE, "Glass slide"), (None, "Container (outline)")))
+        step, start = 300, WIDTH_PX / 2 - 1.5 * 300 + 60
+        for row, entries in enumerate(rows):
+            y = (lowest - 30 - 44 * row) / height
+            for column, (colour, label) in enumerate(entries):
+                x = (start + column * step) / WIDTH_PX
+                if colour is None:
+                    self.fig.add_artist(plt.Line2D([x, x + 30 / WIDTH_PX], [y, y], color=GREY, linewidth=1.6))
+                else:
+                    self.fig.add_artist(Rectangle((x, y - 13 / height), 30 / WIDTH_PX, 26 / height, facecolor=colour, edgecolor=INK, linewidth=0.6, transform=self.fig.transFigure))
+                self.fig.text(x + 42 / WIDTH_PX, y, label, fontsize=13, color=INK, ha="left", va="center")
+
+    def turn(self, azimuth_deg: float) -> None:
+        for axis, spec, collections, wall, box in self.panels:
+            axis.view_init(elev=spec["elevation"], azim=azimuth_deg)
+            box.turn(azimuth_deg)
+            towards, right, up = camera(spec["elevation"], azimuth_deg)
+            light = towards + 0.7 * up - 0.6 * right
+            light /= np.linalg.norm(light)
+            colours, first = [], 0
+            for colour, count in self.solid_colours:
+                colours.append(shaded(colour, self.solid_normals[first:first + count], light))
+                first += count
+            colours = np.concatenate(colours)
+            for collection, faces, alpha in collections:
+                paint = colours[faces].copy()
+                paint[:, 3] = alpha
+                collection.set_facecolor(paint)
+                collection.set_edgecolor(paint if alpha == 1.0 else "none")
+            radius, (z_low, z_high) = self.model.container_radius, self.model.container_z
+            near = np.radians(azimuth_deg) + np.linspace(-np.pi / 2, np.pi / 2, 120)
+            wall[0].set_data_3d(radius * np.cos(near), radius * np.sin(near), np.full(len(near), z_low))
+            for line, sign in zip(wall[1:], (-1, 1)):
+                line.set_data_3d([sign * radius * right[0]] * 2, [sign * radius * right[1]] * 2, [z_low, z_high])
+
+def draw_frames(job) -> None:
+    """One worker: draws the frames whose numbers it is given."""
+    font_dir, folder, numbers, total = job
+    style(Path(font_dir))
+    page = Page()
+    for number in numbers:
+        page.turn(START_AZIMUTH_DEG + 360.0 * number / total)
+        page.fig.savefig(Path(folder) / f"frame_{number:04d}.png", dpi=100)
+    plt.close(page.fig)
+
+
+def main():
+    font_dir, ffmpeg = Path(sys.argv[1]), Path(sys.argv[2])
+    workers = int(sys.argv[3]) if len(sys.argv) > 3 else 12
+    total = int(sys.argv[4]) if len(sys.argv) > 4 else 600
+    style(font_dir)
+    page = Page()
+    page.fig.savefig(HERE / "fig_helmet_model.png", dpi=300)
+    page.fig.savefig(HERE / "fig_helmet_model.pdf")
+    plt.close(page.fig)
+    with tempfile.TemporaryDirectory() as folder:
+        jobs = [(str(font_dir), folder, list(range(first, total, workers)), total) for first in range(workers)]
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(draw_frames, jobs))
+        subprocess.run([str(ffmpeg), "-y", "-loglevel", "error", "-framerate", "30", "-i", str(Path(folder) / "frame_%04d.png"),
+                        "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", str(HERE / "helmet_turntable.mp4")], check=True)
+
+
+if __name__ == "__main__":
+    main()

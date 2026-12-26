@@ -1,0 +1,552 @@
+"""Two 16-element ring layouts (helmet_file/pzt_device_v6_AB.3dm, versions A and B): how each element's beam reaches
+the channel, and which fields the ring can make at the focus. Geometry and textbook refraction only: no field
+computation of the device, no measurement.
+
+usage (repository root):
+    .venv/bin/python experiment/validation/20261202_helmet_array_v6/ANALYSIS.py.txt FONT_DIR
+Reads GEOMETRY.json (written by EXTRACT_3DM.py.txt), writes RESULTS.json, fig_helmet_array.png / .pdf and
+fig_design_choices.png / .pdf next to it.
+FONT_DIR holds arial.ttf and arialbd.ttf.
+
+Assumed material values (typical, not measured on this device): water 1480 m/s and 998 kg/m3; PDMS 1050 m/s (1030 and
+1076 m/s as bounds) and 1030 kg/m3, treated as a fluid; the glass slide reflects completely (at these angles the
+sound arrives beyond both critical angles of glass). The space between the elements and the chip is water (user,
+2026-12-02).
+
+Figure:
+  a, b  the two layouts: 16 discs, each with a beam as wide as the disc drawn straight to the focus, the PDMS chip,
+        the glass slide, the container wall (grey circles) and the holder's upper opening (dashed circle)
+  c-e   vertical sections through one element and the focus (true scale): rays of the beam, bent where they enter the
+        PDMS. c version A across the chip's 24 mm width, d version A along its 60 mm length, e version B
+  f-i   pressure amplitude in the channel plane around the focus at 2.75 MHz if every element sent one plane wave
+        (an idealised picture): f one opposite pair (A), g all 16 in step (A), h, i the same random strengths and
+        timings in A and in B. The small ring shows which elements are on (dot size = strength)
+
+Figure fig_design_choices (for the user's questions of 2026-12-02 on which design values to change), all for the
+agreed combination "holder of version A + round chip of version B" with the chip AGREED_CHIP_MM thick:
+  a  section through two opposite discs with the holder raised so that the beam axis lands on the focus: the beam
+     (orange), and the same rays after the glass slide has reflected them (blue), which end on the opposite disc
+  b  pressure across the beam of one disc at the distance of the focus (a flat piston in water, Rayleigh integral),
+     each curve divided by its value on the beam axis; marked: where the focus sits in the beam if the holder
+     stays at the height drawn in the file, for a 4 mm and a 2 mm chip, and after raising the holder
+  c  pressure passed through the chip's top face against the tilt of the discs
+  d  pressure difference between the channel's floor and ceiling against the tilt, at 1 and 2.75 MHz
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Polygon, Rectangle
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+HERE = Path("experiment/validation/20261202_helmet_array_v6")
+MM = 1 / 25.4
+INK, GREY, LIGHT = "#1a1a1a", "#8a8a8a", "#c9c9c4"
+PLATE, BLUE, GREEN = "#C8642A", "#0072B2", "#1D9E75"
+WATER_FILL, PDMS_FILL, GLASS_FILL = "#eef4fa", "#cfe9de", "#9fc3ea"
+AMPLITUDE = LinearSegmentedColormap.from_list("amplitude", ["#f3f4ee", "#bfdcd0", "#6fb3a0", "#23806c", "#0a4a3f"])
+C_WATER, RHO_WATER = 1480.0, 998.0
+C_PDMS, C_PDMS_BOUNDS, RHO_PDMS = 1050.0, (1030.0, 1076.0), 1030.0
+FREQUENCIES_HZ = (0.25e6, 1.0e6, 2.75e6)
+AGREED_CHIP_MM = 2.0       # user, 2026-12-02: the thinnest chip that can be made is about 2 mm (the file draws 4 mm)
+ELEVATION_DEG, AZIMUTH_DEG = 60, -60
+
+
+def style(font_dir: Path) -> None:
+    for name in ("arial.ttf", "arialbd.ttf"):
+        font_manager.fontManager.addfont(str(font_dir / name))
+    plt.rcParams.update({
+        "font.family": "Arial", "font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
+        "legend.fontsize": 6.5, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+        "xtick.major.size": 2.5, "ytick.major.size": 2.5, "axes.spines.top": False, "axes.spines.right": False,
+        "legend.frameon": False, "pdf.fonttype": 42, "savefig.dpi": 600,
+    })
+
+
+def chip_of(v: dict) -> dict:
+    return v["PDMS_chip"] if "PDMS_chip" in v else v["PDMS_chip_round"]
+
+
+def edge_distance(v: dict, azimuth_deg: float) -> float:
+    """Horizontal distance from the focus to the chip's side wall along an azimuth (mm)."""
+    chip = chip_of(v)
+    if chip["round"]:
+        return chip["high"][0]
+    a = np.radians(azimuth_deg)
+    return float(min(chip["high"][0] / max(abs(np.cos(a)), 1e-12), chip["high"][1] / max(abs(np.sin(a)), 1e-12)))
+
+
+def transmitted(angle_from_normal_deg: float, c_pdms: float):
+    """Water to PDMS at a flat face: (angle inside the PDMS from the normal in degrees, pressure in the PDMS / pressure arriving)."""
+    theta_1 = np.radians(angle_from_normal_deg)
+    theta_2 = np.arcsin(c_pdms / C_WATER * np.sin(theta_1))
+    z_1, z_2 = RHO_WATER * C_WATER / np.cos(theta_1), RHO_PDMS * c_pdms / np.cos(theta_2)
+    return float(np.degrees(theta_2)), float(2 * z_2 / (z_1 + z_2))
+
+
+def area_below(d: float, radius: float) -> float:
+    """Share of a circular beam's cross-section lying below the offset d from its axis."""
+    d = float(np.clip(d, -radius, radius))
+    return 0.5 + (d * np.sqrt(radius**2 - d**2) + radius**2 * np.arcsin(d / radius)) / (np.pi * radius**2)
+
+
+def numbers(v: dict, c_pdms: float = C_PDMS) -> dict:
+    first = v["pzt"][0]
+    e = np.radians(first["elevation_deg"])
+    radius, thick = first["radius"], chip_of(v)["high"][2]
+    depth = 2 * v["channel_centerline"]["start"][2]
+    inside_top, t_top = transmitted(90 - first["elevation_deg"], c_pdms)
+    inside_side, t_side = transmitted(first["elevation_deg"], c_pdms)
+    tan_inside = np.tan(np.radians(inside_top))
+    side_share = []
+    for p in v["pzt"]:
+        s_edge = edge_distance(v, p["azimuth_deg"])
+        # a ray at offset d above the beam axis is at height s_edge tan(e) + d / cos(e) when it passes the chip's edge
+        d_low, d_high = (0 - s_edge * np.tan(e)) * np.cos(e), (thick - s_edge * np.tan(e)) * np.cos(e)
+        side_share.append(area_below(d_high, radius) - area_below(d_low, radius))
+    return dict(
+        elevation_deg=first["elevation_deg"], disc_diameter_mm=2 * radius, face_distance_mm=first["centre_distance"] - first["thickness"] / 2,
+        chip_thickness_mm=thick, channel_depth_mm=depth,
+        angle_from_top_normal_deg=90 - first["elevation_deg"], angle_inside_pdms_from_normal_deg=inside_top,
+        pressure_through_top=t_top,
+        pressure_through_top_if_tilted_2deg=[transmitted(90 - first["elevation_deg"] - s, c_pdms)[1] for s in (-2, 2)],
+        pressure_through_side_wall=t_side, angle_inside_pdms_below_horizontal_side_deg=inside_side,
+        axis_meets_top_at_mm=thick / np.tan(e), axis_lands_short_of_focus_mm=thick / np.tan(e) - thick * tan_inside,
+        ray_reaching_focus_offset_mm=thick * np.cos(e) * (1 - tan_inside * np.tan(e)),
+        raise_holder_to_centre_axis_mm=thick * (1 - tan_inside * np.tan(e)),
+        side_wall_share_per_element=side_share, side_wall_share_range=[min(side_share), max(side_share)],
+        elements_with_side_wall_entry=int(sum(s > 0.01 for s in side_share)),
+        stripe_spacing_mm={f"{f / 1e6:g} MHz": C_WATER / f * 1e3 / (2 * np.cos(e)) for f in FREQUENCIES_HZ},
+        pressure_drop_floor_to_ceiling={f"{f / 1e6:g} MHz": 1 - np.cos(2 * np.pi * f / C_WATER * np.sin(e) * depth * 1e-3) for f in FREQUENCIES_HZ},
+        near_field_length_mm={f"{f / 1e6:g} MHz": radius**2 / (C_WATER / f * 1e3) for f in FREQUENCIES_HZ},
+        disc_top_height_mm=first["centre"][2] + radius * np.cos(e), disc_bottom_height_mm=first["centre"][2] - radius * np.cos(e),
+    )
+
+
+def flat(axis) -> None:
+    axis.set_proj_type("ortho")
+    axis.view_init(elev=ELEVATION_DEG, azim=AZIMUTH_DEG)
+    axis.computed_zorder = False
+    axis.set_axis_off()
+
+
+def circle(radius, z, n=120):
+    a = np.linspace(0, 2 * np.pi, n)
+    return radius * np.cos(a), radius * np.sin(a), np.full(n, z)
+
+
+def layout(axis, v: dict) -> None:
+    """3-D view of one version: discs, straight beams to the focus, chip, slide, container, holder opening."""
+    free = dict(clip_on=False)
+    slide, chip = v["glass_slide_76x26x1"], chip_of(v)
+
+    def box(low, high):
+        (x0, y0, z0), (x1, y1, z1) = low, high
+        p = np.array([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])
+        return [p[[0, 1, 2, 3]], p[[4, 5, 6, 7]], p[[0, 1, 5, 4]], p[[1, 2, 6, 5]], p[[2, 3, 7, 6]], p[[3, 0, 4, 7]]]
+
+    axis.add_collection3d(Poly3DCollection(box(slide["low"], slide["high"]), facecolor=GLASS_FILL, edgecolor=GREY, linewidth=0.3, alpha=0.55, zorder=0, **free))
+    if chip["round"]:
+        a = np.linspace(0, 2 * np.pi, 73)
+        ring = np.column_stack([chip["high"][0] * np.cos(a), chip["high"][0] * np.sin(a)])
+        faces = [np.column_stack([ring, np.full(len(a), chip["high"][2])])]
+        faces += [[(*ring[i], 0), (*ring[i + 1], 0), (*ring[i + 1], chip["high"][2]), (*ring[i], chip["high"][2])] for i in range(len(a) - 1)]
+        axis.add_collection3d(Poly3DCollection(faces, facecolor=GREEN, edgecolor="none", alpha=0.35, zorder=1, **free))
+        axis.plot(*circle(chip["high"][0], chip["high"][2]), color=GREEN, linewidth=0.5, zorder=2, **free)
+    else:
+        axis.add_collection3d(Poly3DCollection(box(chip["low"], chip["high"]), facecolor=GREEN, edgecolor=GREEN, linewidth=0.4, alpha=0.3, zorder=1, **free))
+    line = v["channel_centerline"]
+    axis.plot(*np.array([line["start"], line["end"]]).T + np.array([[0], [0], [chip["high"][2]]]), color=BLUE, linewidth=0.8, zorder=2, **free)
+    container, holder = v["container_v6"], v["helmet_v6"]
+    for z in (0.0, container["z_range"][1]):
+        axis.plot(*circle(container["inner_radius_at_top"], z), color=GREY, linewidth=0.4, zorder=2, **free)
+    axis.plot(*circle(holder["inner_radius_at_top"], holder["z_range"][1]), color=GREY, linewidth=0.5, linestyle=(0, (3, 2)), zorder=2, **free)
+    angle = np.linspace(0, 2 * np.pi, 37)
+    for index, p in enumerate(v["pzt"]):
+        centre, n = np.array(p["centre"]), np.array(p["axis_towards_focus"])
+        across = np.array([-n[1], n[0], 0.0])
+        across /= np.linalg.norm(across)
+        up = np.cross(n, across)
+        face = centre + n * p["thickness"] / 2
+        ribbon = [face - p["radius"] * across, face + p["radius"] * across, p["radius"] * across, -p["radius"] * across]
+        axis.add_collection3d(Poly3DCollection([ribbon], facecolor=PLATE, edgecolor="none", alpha=0.10, zorder=3, **free))
+        axis.plot(*np.array([face, (0, 0, 0)]).T, color=PLATE, linewidth=0.35, zorder=4, **free)
+        rim = p["radius"] * (np.cos(angle)[:, None] * across + np.sin(angle)[:, None] * up)
+        front, back = face + rim, centre - n * p["thickness"] / 2 + rim
+        faces = [front, back] + [[front[i], front[i + 1], back[i + 1], back[i]] for i in range(len(angle) - 1)]
+        axis.add_collection3d(Poly3DCollection(faces, facecolor=PLATE, edgecolor="none", alpha=0.9, zorder=5, **free))
+        axis.plot(*front.T, color=INK, linewidth=0.3, zorder=6, **free)
+        if index % 4 == 0:
+            place = centre * 1.0 + np.array([centre[0], centre[1], 0]) / np.hypot(centre[0], centre[1]) * 7.5
+            axis.text(*place, str(index + 1), fontsize=6.5, color=INK, ha="center", va="center", zorder=7, clip_on=False)
+    axis.scatter([0], [0], [0], s=5, color=INK, zorder=7, depthshade=False, clip_on=False)
+    corner = np.array([-44.0, -44.0, 0.0])
+    for step, name in (((10, 0, 0), "x"), ((0, 10, 0), "y"), ((0, 0, 10), "z")):
+        step = np.array(step, float)
+        axis.quiver(*corner, *step, color=INK, linewidth=0.7, arrow_length_ratio=0.25, zorder=7, clip_on=False)
+        axis.text(*(corner + 1.35 * step), name, fontsize=6.5, color=INK, ha="center", va="center", zorder=7, clip_on=False)
+    axis.plot([56, 56], [-20, 0], [0, 0], color=INK, linewidth=0.9, zorder=7, **free)
+    axis.text(63, -10, 0, "20 mm", fontsize=6.5, color=INK, ha="center", va="center", zorder=7, clip_on=False)
+    axis.set_xlim(-46, 46)
+    axis.set_ylim(-46, 46)
+    axis.set_zlim(-2, 27)
+    axis.set_box_aspect((92, 92, 29), zoom=1.3)
+    flat(axis)
+
+
+def trace(d: float, v: dict, azimuth_deg: float, c_pdms: float = C_PDMS):
+    """One ray of an element's beam in the vertical plane through the element and the focus. d = offset above the
+    beam axis (mm). Returns (kind, points): kind 'top' (enters through the top face), 'side' (through the side wall)
+    or 'miss'. Coordinates: s = horizontal distance from the focus (element at negative s), z = height."""
+    first = v["pzt"][0]
+    e, thick = np.radians(first["elevation_deg"]), chip_of(v)["high"][2]
+    s_edge = edge_distance(v, azimuth_deg)
+    face = first["centre_distance"] - first["thickness"] / 2
+    start = np.array([-face * np.cos(e), face * np.sin(e)]) + d * np.array([np.sin(e), np.cos(e)])
+    s_top = start[0] + (start[1] - thick) / np.tan(e)
+    if abs(s_top) <= s_edge:
+        inside = np.arcsin(c_pdms / C_WATER * np.cos(e))          # from the vertical
+        s_floor = s_top + thick * np.tan(inside)
+        s_out = s_floor + thick * np.tan(inside)
+        return "top", np.array([start, (s_top, thick), (s_floor, 0), (s_out, thick), (s_out + 9 * np.cos(e), thick + 9 * np.sin(e))])
+    z_edge = start[1] - (-s_edge - start[0]) * np.tan(e)
+    if 0 < z_edge < thick:
+        inside = np.arcsin(c_pdms / C_WATER * np.sin(e))          # below the horizontal
+        points, s, z, down = [start, (-s_edge, z_edge)], -s_edge, z_edge, True
+        while s < 13:                                              # bounces between the glass and the top face
+            run = (z if down else thick - z) / np.tan(inside)
+            s, z = s + run, 0.0 if down else thick
+            points.append((s, z))
+            down = not down
+        return "side", np.array(points)
+    s_floor = start[0] + start[1] / np.tan(e)
+    return "miss", np.array([start, (s_floor, 0), (s_floor + 6 * np.cos(e), 6 * np.sin(e))])
+
+
+def section(axis, v: dict, azimuth_deg: float, legend: str = "") -> None:
+    first = v["pzt"][0]
+    e, thick, radius = np.radians(first["elevation_deg"]), chip_of(v)["high"][2], first["radius"]
+    s_edge = edge_distance(v, azimuth_deg)
+    a = np.radians(azimuth_deg)
+    slide = v["glass_slide_76x26x1"]
+    s_slide = min(slide["high"][0] / max(abs(np.cos(a)), 1e-12), slide["high"][1] / max(abs(np.sin(a)), 1e-12))
+    axis.add_patch(Rectangle((-45, 0), 60, 26, facecolor=WATER_FILL, edgecolor="none", zorder=0))
+    axis.add_patch(Rectangle((-s_slide, -1), 2 * s_slide, 1, facecolor=GLASS_FILL, edgecolor=GREY, linewidth=0.3, zorder=1))
+    axis.add_patch(Rectangle((-s_edge, 0), 2 * s_edge, thick, facecolor=PDMS_FILL, edgecolor=GREEN, linewidth=0.4, zorder=1))
+    colours = dict(top=PLATE, side=BLUE, miss=GREY)
+    for d in np.linspace(-radius, radius, 11):
+        kind, points = trace(d, v, azimuth_deg)
+        axis.plot(*points.T, color=colours[kind], linewidth=0.45, alpha=0.85, zorder=2)
+    d_focus = numbers(v)["ray_reaching_focus_offset_mm"]
+    axis.plot(*trace(d_focus, v, azimuth_deg)[1][:3].T, color=INK, linewidth=1.0, zorder=3)
+    axis.plot(*trace(0.0, v, azimuth_deg)[1][:3].T, color=INK, linewidth=0.6, linestyle=(0, (3, 2)), zorder=3)
+    centre = np.array([-first["centre_distance"] * np.cos(e), first["centre_distance"] * np.sin(e)])
+    along, across = np.array([np.cos(e), -np.sin(e)]), np.array([np.sin(e), np.cos(e)])
+    disc = [centre + i * first["thickness"] / 2 * along + j * radius * across for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    axis.add_patch(Polygon(disc, facecolor=PLATE, edgecolor=INK, linewidth=0.4, zorder=4))
+    axis.plot([0], [0], marker="o", markersize=2.6, color=INK, zorder=5)
+    axis.set_xlim(-36, 13)
+    axis.set_ylim(-2, 22)
+    axis.set_aspect("equal")
+    axis.set_xticks([-30, -20, -10, 0, 10])
+    axis.set_yticks([0, 10, 20])
+    if legend == "materials":
+        handles = [Patch(facecolor=WATER_FILL, edgecolor=GREY, linewidth=0.3, label="Water"),
+                   Patch(facecolor=PDMS_FILL, edgecolor=GREEN, linewidth=0.4, label="PDMS chip"),
+                   Patch(facecolor=GLASS_FILL, edgecolor=GREY, linewidth=0.3, label="Glass slide"),
+                   Patch(facecolor=PLATE, edgecolor=INK, linewidth=0.4, label="PZT disc")]
+        axis.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.02, 1.04), handlelength=1.2, labelspacing=0.25, borderaxespad=0.0)
+    if legend == "rays":
+        handles = [Line2D([], [], color=PLATE, linewidth=0.8, label="Enters through the top face"),
+                   Line2D([], [], color=BLUE, linewidth=0.8, label="Enters through the side wall"),
+                   Line2D([], [], color=INK, linewidth=1.0, label="Ray that reaches the focus"),
+                   Line2D([], [], color=INK, linewidth=0.6, linestyle=(0, (3, 2)), label="Beam axis")]
+        axis.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.02, 1.04), handlelength=1.8, labelspacing=0.25, borderaxespad=0.0)
+
+
+def ring_amplitude(v: dict, strengths, phases, frequency_hz: float, half_mm: float, cells: int = 300):
+    """Pressure amplitude in the channel plane if every element sent one plane wave towards the focus."""
+    e = np.radians(v["pzt"][0]["elevation_deg"])
+    k = 2 * np.pi * frequency_hz / C_WATER * 1e-3 * np.cos(e)     # in-plane wave number, rad/mm
+    x, y = np.meshgrid(np.linspace(-half_mm, half_mm, cells), np.linspace(-half_mm, half_mm, cells))
+    p = np.zeros_like(x, complex)
+    for element, strength, phase in zip(v["pzt"], strengths, phases):
+        a = np.radians(element["azimuth_deg"])
+        p += strength * np.exp(1j * (-k * (x * np.cos(a) + y * np.sin(a)) + phase))
+    return np.abs(p)
+
+
+def field_panel(fig, box, v: dict, strengths, phases, bar: bool) -> None:
+    half = 1.5
+    axis = fig.add_axes(box)
+    amplitude = ring_amplitude(v, strengths, phases, 2.75e6, half)
+    axis.imshow(amplitude / amplitude.max(), cmap=AMPLITUDE, vmin=0, vmax=1, extent=(-half, half, -half, half), origin="lower", interpolation="bilinear")
+    axis.set_xticks([])
+    axis.set_yticks([])
+    for side in axis.spines.values():
+        side.set_visible(True)
+        side.set_linewidth(0.4)
+    if bar:
+        axis.plot([half - 0.7, half - 0.2], [-half + 0.18, -half + 0.18], color=INK, linewidth=1.0)
+        axis.text(half - 0.45, -half + 0.3, "0.5 mm", fontsize=6.5, color=INK, ha="center", va="bottom",
+                  bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1.0))
+    # which elements are on: a ring of 16 dots, dot size = strength
+    icon = fig.add_axes([box[0] - 0.012, box[1] + box[3] - 0.052, 0.058, 0.058 * fig.get_figwidth() / fig.get_figheight()])
+    angles = np.radians([p["azimuth_deg"] for p in v["pzt"]])
+    strengths = np.asarray(strengths, float)
+    icon.scatter(np.cos(angles), np.sin(angles), s=1.5 + 9 * strengths, facecolor=np.where(strengths > 0, PLATE, "white"), edgecolor=np.where(strengths > 0, INK, GREY), linewidth=0.3, clip_on=False)
+    icon.set_xlim(-1.35, 1.35)
+    icon.set_ylim(-1.35, 1.35)
+    icon.set_aspect("equal")
+    icon.patch.set_facecolor("white")
+    icon.patch.set_alpha(0.85)
+    icon.set_xticks([])
+    icon.set_yticks([])
+    for side in icon.spines.values():
+        side.set_visible(False)
+
+
+def figure(geometry: dict) -> None:
+    a, b = geometry["versions"]["A"], geometry["versions"]["B"]
+    fig = plt.figure(figsize=(183 * MM, 172 * MM))
+    layout(fig.add_axes([0.0, 0.585, 0.5, 0.415], projection="3d"), a)
+    layout(fig.add_axes([0.5, 0.585, 0.5, 0.415], projection="3d"), b)
+    fig.text(0.02, 0.972, "a", fontsize=9, fontweight="bold", color=INK)
+    fig.text(0.52, 0.972, "b", fontsize=9, fontweight="bold", color=INK)
+    lefts, width, bottom, height = (0.062, 0.385, 0.708), 0.285, 0.365, 0.168
+    for letter, left, v, azimuth in zip("cde", lefts, (a, a, b), (78.75, 11.25, 11.25)):
+        axis = fig.add_axes([left, bottom, width, height])
+        section(axis, v, azimuth, legend=dict(c="materials", d="rays").get(letter, ""))
+        axis.set_xlabel("Distance from the focus (mm)", labelpad=1.5)
+        if letter == "c":
+            axis.set_ylabel("Height (mm)", labelpad=2)
+        else:
+            axis.set_yticklabels([])
+        fig.text(left - 0.03, bottom + height + 0.012, letter, fontsize=9, fontweight="bold", color=INK)
+    rng = np.random.default_rng(20261202)
+    random_strengths, random_phases = rng.uniform(0.3, 1.0, 16), rng.uniform(0, 2 * np.pi, 16)
+    pair = np.zeros(16)
+    pair[[0, 8]] = 1
+    drives = ((a, pair, np.zeros(16)), (a, np.ones(16), np.zeros(16)), (a, random_strengths, random_phases), (b, random_strengths, random_phases))
+    side = 0.19
+    for index, (v, strengths, phases) in enumerate(drives):
+        left = 0.075 + index * 0.232
+        field_panel(fig, [left, 0.075, side, side * 183 / 172], v, strengths, phases, bar=index == 0)
+        fig.text(left - 0.03, 0.075 + side * 183 / 172 + 0.008, "fghi"[index], fontsize=9, fontweight="bold", color=INK)
+    bar = fig.colorbar(ScalarMappable(Normalize(0, 1), AMPLITUDE), cax=fig.add_axes([0.39, 0.04, 0.22, 0.010]), orientation="horizontal", ticks=(0, 0.5, 1))
+    bar.set_label("Amplitude / largest amplitude", labelpad=2)
+    bar.outline.set_linewidth(0.4)
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_helmet_array.{suffix}")
+    plt.close(fig)
+
+
+def piston_profile(frequency_hz: float, radius: float, distance: float, offsets) -> np.ndarray:
+    """Pressure amplitude of a flat circular piston in water at the given offsets from its axis (mm), at one
+    distance (mm), divided by the value on the axis (Rayleigh integral over the disc)."""
+    k = 2 * np.pi * frequency_hz / C_WATER * 1e-3
+    step = min(0.1, C_WATER / frequency_hz * 1e3 / 8)
+    grid = np.arange(-radius, radius + step / 2, step)
+    x, y = np.meshgrid(grid, grid)
+    inside = x**2 + y**2 <= radius**2
+    x, y = x[inside], y[inside]
+    amplitude = []
+    for offset in np.concatenate([[0.0], np.asarray(offsets, float)]):
+        r = np.sqrt((offset - x)**2 + y**2 + distance**2)
+        amplitude.append(abs(np.sum(np.exp(1j * k * r) / r)))
+    return np.array(amplitude[1:]) / amplitude[0]
+
+
+def sweep(elevations_deg, thick: float, depth: float) -> dict:
+    """The numbers of numbers() that depend only on the tilt, for a list of tilts (same chip thickness and channel depth)."""
+    rows = {name: [] for name in ("pressure_through_top", "top_face_inner_reflection", "raise_per_mm_of_chip", "axis_error_per_mm_of_chip",
+                                  "drop_1MHz", "drop_2p75MHz", "ripple_tone_spacing_kHz")}
+    for elevation in elevations_deg:
+        e = np.radians(elevation)
+        inside, passed = transmitted(90 - elevation, C_PDMS)
+        z_1, z_2 = RHO_WATER * C_WATER / np.sin(e), RHO_PDMS * C_PDMS / np.cos(np.radians(inside))
+        rows["pressure_through_top"].append(passed)
+        rows["top_face_inner_reflection"].append(abs(z_1 - z_2) / (z_1 + z_2))
+        rows["raise_per_mm_of_chip"].append(1 - np.tan(np.radians(inside)) * np.tan(e))
+        rows["axis_error_per_mm_of_chip"].append(1 / np.tan(e) - np.tan(np.radians(inside)))
+        for name, f in (("drop_1MHz", 1.0e6), ("drop_2p75MHz", 2.75e6)):
+            rows[name].append(1 - np.cos(2 * np.pi * f / C_WATER * np.sin(e) * depth * 1e-3))
+        # sound bouncing between the glass and the chip's top face comes back in step every this many kHz
+        rows["ripple_tone_spacing_kHz"].append(C_PDMS / (2 * thick * 1e-3 * np.cos(np.radians(inside))) / 1e3)
+    return {name: [float(x) for x in values] for name, values in rows.items()}
+
+
+def agreed_design(a: dict, b: dict, thick: float) -> dict:
+    """Holder of version A with the round chip of version B, for one chip thickness (mm)."""
+    first = a["pzt"][0]
+    e, radius = np.radians(first["elevation_deg"]), first["radius"]
+    face = first["centre_distance"] - first["thickness"] / 2
+    inside = np.radians(transmitted(90 - first["elevation_deg"], C_PDMS)[0])
+    lift = thick * (1 - np.tan(inside) * np.tan(e))
+    offset = lift * np.cos(e)
+    edge = b["PDMS_chip_round"]["high"][0]
+
+    def side_share(raised):
+        # a ray at offset d above the beam axis passes the chip's edge at height edge tan(e) + raised + d / cos(e)
+        return area_below((thick - raised - edge * np.tan(e)) * np.cos(e), radius) - area_below((0 - raised - edge * np.tan(e)) * np.cos(e), radius)
+
+    return dict(
+        raise_holder_mm=float(lift),
+        axis_lands_short_of_focus_if_not_raised_mm=float(thick * (1 / np.tan(e) - np.tan(inside))),
+        focus_offset_in_beam_if_not_raised_mm=float(offset),
+        pressure_at_focus_over_axis_if_not_raised={f"{f / 1e6:g} MHz": float(piston_profile(f, radius, face, [offset])[0]) for f in FREQUENCIES_HZ},
+        side_wall_share=dict(as_drawn=float(side_share(0.0)), holder_raised=float(side_share(lift))),
+        smallest_chip_radius_without_side_wall_entry_mm=dict(as_drawn=float((thick + radius / np.cos(e)) / np.tan(e)),
+                                                             holder_raised=float((thick - lift + radius / np.cos(e)) / np.tan(e))),
+        path_in_pdms_mm=float(thick / np.cos(inside)),
+        ripple_tone_spacing_kHz=float(C_PDMS / (2 * thick * 1e-3 * np.cos(inside)) / 1e3),
+        disc_top_height_if_raised_mm=float(first["centre"][2] + radius * np.cos(e) + lift),
+    )
+
+
+def echo_section(axis, v: dict, s_edge: float, thick: float) -> None:
+    """Section through two opposite discs, holder raised so that the beam axis lands on the focus: the beam and
+    its reflection by the glass slide, which ends on the opposite disc."""
+    first = v["pzt"][0]
+    e, radius = np.radians(first["elevation_deg"]), first["radius"]
+    inside = np.arcsin(C_PDMS / C_WATER * np.cos(e))
+    lift = thick * (1 - np.tan(inside) * np.tan(e))
+    face = first["centre_distance"] - first["thickness"] / 2
+    axis.add_patch(Rectangle((-45, 0), 90, 30, facecolor=WATER_FILL, edgecolor="none", zorder=0))
+    axis.add_patch(Rectangle((-38, -1), 76, 1, facecolor=GLASS_FILL, edgecolor=GREY, linewidth=0.3, zorder=1))
+    axis.add_patch(Rectangle((-s_edge, 0), 2 * s_edge, thick, facecolor=PDMS_FILL, edgecolor=GREEN, linewidth=0.4, zorder=1))
+    for d in np.linspace(-radius, radius, 7):
+        start = np.array([-face * np.cos(e), face * np.sin(e) + lift]) + d * np.array([np.sin(e), np.cos(e)])
+        s_top = start[0] + (start[1] - thick) / np.tan(e)
+        s_floor = s_top + thick * np.tan(inside)
+        s_out = s_floor + thick * np.tan(inside)
+        # upwards after the reflection, until the plane of the opposite disc's face
+        normal_distance = (np.array([face * np.cos(e), face * np.sin(e) + lift]) - (s_out, thick)) @ np.array([np.cos(e), np.sin(e)])
+        end = np.array([s_out, thick]) + normal_distance * np.array([np.cos(e), np.sin(e)])
+        axis.plot([start[0], s_top, s_floor], [start[1], thick, 0], color=PLATE, linewidth=0.5, zorder=2)
+        axis.plot([s_floor, s_out, end[0]], [0, thick, end[1]], color=BLUE, linewidth=0.5, zorder=2)
+    for side in (-1, 1):
+        centre = np.array([side * first["centre_distance"] * np.cos(e), first["centre_distance"] * np.sin(e) + lift])
+        along, across = np.array([-side * np.cos(e), -np.sin(e)]), np.array([-side * np.sin(e), np.cos(e)])
+        disc = [centre + i * first["thickness"] / 2 * along + j * radius * across for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        axis.add_patch(Polygon(disc, facecolor=PLATE, edgecolor=INK, linewidth=0.4, zorder=4))
+    axis.plot([0], [0], marker="o", markersize=2.6, color=INK, zorder=5)
+    axis.set_xlim(-37, 37)
+    axis.set_ylim(-2, 24)
+    axis.set_aspect("equal")
+    axis.set_xticks([-30, -20, -10, 0, 10, 20, 30])
+    axis.set_yticks([0, 10, 20])
+    axis.set_xlabel("Distance from the focus (mm)", labelpad=1.5)
+    axis.set_ylabel("Height (mm)", labelpad=2)
+    axis.legend(handles=[Line2D([], [], color=PLATE, linewidth=0.8, label="Beam of the left disc"),
+                         Line2D([], [], color=BLUE, linewidth=0.8, label="After reflection by the glass slide")],
+                loc="upper center", bbox_to_anchor=(0.5, 1.02), handlelength=1.8, labelspacing=0.25, borderaxespad=0.0)
+
+
+def figure_choices(geometry: dict, results: dict) -> None:
+    a = geometry["versions"]["A"]
+    numbers_a, numbers_b = results["versions"]["A"], results["versions"]["B"]
+    by_thickness = results["holder_A_with_round_chip_B"]["by_chip_thickness"]
+    fig = plt.figure(figsize=(183 * MM, 118 * MM))
+    echo_section(fig.add_axes([0.07, 0.565, 0.88, 0.40]), a, geometry["versions"]["B"]["PDMS_chip_round"]["high"][0], AGREED_CHIP_MM)
+    fig.text(0.015, 0.955, "a", fontsize=9, fontweight="bold", color=INK)
+
+    axis = fig.add_axes([0.07, 0.115, 0.26, 0.33])
+    offsets = np.linspace(-8, 8, 161)
+    for f, colour, label in ((0.25e6, GREY, "0.25 MHz"), (1.0e6, BLUE, "1 MHz"), (2.75e6, PLATE, "2.75 MHz")):
+        profile = piston_profile(f, numbers_a["disc_diameter_mm"] / 2, numbers_a["face_distance_mm"], offsets)
+        axis.plot(offsets, profile, color=colour, linewidth=0.9)
+        axis.text(offsets[-1] + 0.2, profile[-1], label, color=colour, fontsize=6.5, va="center")
+    for offset, label, align, height in ((0.0, "Raised", "right", 1.34), (by_thickness["2 mm"]["focus_offset_in_beam_if_not_raised_mm"], "2 mm chip", "left", 1.45),
+                                         (by_thickness["4 mm"]["focus_offset_in_beam_if_not_raised_mm"], "4 mm chip", "left", 1.34)):
+        axis.plot([offset, offset], [0, height - 0.01], color=INK, linewidth=0.5, linestyle=(0, (3, 2)), clip_on=False)
+        axis.text(offset, height, label, fontsize=6.5, color=INK, ha=align, va="bottom")
+    axis.set_xlim(-8, 8)
+    axis.set_ylim(0, 1.32)
+    axis.set_xticks([-8, -4, 0, 4, 8])
+    axis.set_xlabel("Offset from the beam axis (mm)", labelpad=1.5)
+    axis.set_ylabel("Pressure / pressure on the axis", labelpad=2)
+    fig.text(0.015, 0.465, "b", fontsize=9, fontweight="bold", color=INK)
+
+    elevations = np.linspace(8, 50, 85)
+    curves = sweep(elevations, numbers_a["chip_thickness_mm"], numbers_a["channel_depth_mm"])
+    axis = fig.add_axes([0.445, 0.115, 0.21, 0.33])
+    axis.plot(elevations, curves["pressure_through_top"], color=INK, linewidth=0.9)
+    for row, label in ((numbers_a, "A"), (numbers_b, "B")):
+        axis.plot([row["elevation_deg"]], [row["pressure_through_top"]], marker="o", markersize=3.2, color=PLATE, zorder=3)
+        axis.text(row["elevation_deg"] + 1.2, row["pressure_through_top"] - 0.035, label, fontsize=6.5, color=INK)
+    axis.set_xlim(8, 50)
+    axis.set_ylim(0, 0.9)
+    axis.set_xticks([10, 20, 30, 40, 50])
+    axis.set_xlabel("Tilt of the discs (°)", labelpad=1.5)
+    axis.set_ylabel("Pressure passed through the top face", labelpad=2)
+    fig.text(0.39, 0.465, "c", fontsize=9, fontweight="bold", color=INK)
+
+    axis = fig.add_axes([0.765, 0.115, 0.185, 0.33])
+    for name, colour, label in (("drop_1MHz", BLUE, "1 MHz"), ("drop_2p75MHz", PLATE, "2.75 MHz")):
+        axis.plot(elevations, 100 * np.array(curves[name]), color=colour, linewidth=0.9)
+        axis.text(elevations[-1] - 0.5, 100 * curves[name][-1] + 1.5, label, color=colour, fontsize=6.5, ha="right", va="bottom")
+    for row, label in ((numbers_a, "A"), (numbers_b, "B")):
+        drop = 100 * row["pressure_drop_floor_to_ceiling"]["2.75 MHz"]
+        axis.plot([row["elevation_deg"]], [drop], marker="o", markersize=3.2, color=PLATE, zorder=3)
+        axis.text(row["elevation_deg"] - 1.0, drop + 1.5, label, fontsize=6.5, color=INK, ha="right")
+    axis.set_xlim(8, 50)
+    axis.set_ylim(0, 40)
+    axis.set_xticks([10, 20, 30, 40, 50])
+    axis.set_xlabel("Tilt of the discs (°)", labelpad=1.5)
+    axis.set_ylabel("Floor-to-ceiling difference (%)", labelpad=2)
+    fig.text(0.70, 0.465, "d", fontsize=9, fontweight="bold", color=INK)
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_design_choices.{suffix}")
+    plt.close(fig)
+
+
+def main():
+    style(Path(sys.argv[1]))
+    geometry = json.loads((HERE / "GEOMETRY.json").read_text())
+    results = dict(assumed=dict(c_water_m_s=C_WATER, rho_water=RHO_WATER, c_pdms_m_s=C_PDMS, c_pdms_bounds_m_s=C_PDMS_BOUNDS, rho_pdms=RHO_PDMS),
+                   versions={key: numbers(v) for key, v in geometry["versions"].items()},
+                   with_pdms_bounds={key: {f"{c:g} m/s": {name: numbers(v, c)[name] for name in ("pressure_through_top", "axis_lands_short_of_focus_mm", "raise_holder_to_centre_axis_mm")}
+                                           for c in C_PDMS_BOUNDS} for key, v in geometry["versions"].items()})
+    # for the questions on design values: the agreed combination (holder A + round chip B), per chip thickness
+    a, b = geometry["versions"]["A"], geometry["versions"]["B"]
+    radius, face = a["pzt"][0]["radius"], results["versions"]["A"]["face_distance_mm"]
+    e = np.radians(a["pzt"][0]["elevation_deg"])
+    thick = results["versions"]["A"]["chip_thickness_mm"]
+    z_1, z_2 = RHO_WATER * C_WATER / np.sin(e), RHO_PDMS * C_PDMS / np.cos(np.radians(results["versions"]["A"]["angle_inside_pdms_from_normal_deg"]))
+    results["holder_A_with_round_chip_B"] = dict(
+        chip_thickness_agreed_mm=AGREED_CHIP_MM,
+        by_chip_thickness={f"{value:g} mm": agreed_design(a, b, value) for value in (thick, AGREED_CHIP_MM)},
+        focus_in_beam_as_drawn_in_file={f"{f / 1e6:g} MHz": dict(zip(("A", "B"), piston_profile(f, radius, face, [results["versions"]["A"]["ray_reaching_focus_offset_mm"],
+                                                                                                      results["versions"]["B"]["ray_reaching_focus_offset_mm"]]).tolist()))
+                                        for f in FREQUENCIES_HZ},
+        top_face_inner_reflection=float(abs(z_1 - z_2) / (z_1 + z_2)),
+        energy_passed_per_crossing_of_top_face=float(4 * z_1 * z_2 / (z_1 + z_2) ** 2),
+        echo_round_trip_mm=2 * face, echo_tone_spacing_kHz=C_WATER / (2 * face * 1e-3) / 1e3,
+        wavelengths_in_round_trip={f"{f / 1e6:g} MHz": 2 * face / (C_WATER / f * 1e3) for f in FREQUENCIES_HZ},
+        neighbour_spacing_mm={f"{n} discs": float(2 * a["pzt"][0]["centre_distance"] * np.cos(e) * np.sin(np.pi / n)) for n in (15, 16, 17)},
+    )
+    results["tilt_sweep"] = dict(tilt_deg=[14, 20, 25, 30, 35, 45], **sweep([14, 20, 25, 30, 35, 45], thick, results["versions"]["A"]["channel_depth_mm"]))
+    (HERE / "RESULTS.json").write_text(json.dumps(results, indent=1))
+    print(json.dumps(results["holder_A_with_round_chip_B"]["by_chip_thickness"], indent=1))
+    print(json.dumps({k: np.round(val, 3).tolist() for k, val in results["tilt_sweep"].items()}))
+    figure_choices(geometry, results)
+    for key, row in results["versions"].items():
+        print(key, {name: (round(value, 3) if isinstance(value, float) else value) for name, value in row.items() if name != "side_wall_share_per_element"})
+        print("   side-wall share per element:", np.round(row["side_wall_share_per_element"], 2))
+    print(json.dumps(results["with_pdms_bounds"]))
+    figure(geometry)
+
+
+if __name__ == "__main__":
+    main()

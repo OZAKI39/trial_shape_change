@@ -1,0 +1,73 @@
+{
+ "model": "flat round piston in water with its beam shape; PDMS chip, glass slide and echoes left out",
+ "turn_deg": -11.25,
+ "channel_width_mm": 1.035,
+ "driven_discs": {
+  "designed": [
+   1,
+   9,
+   16,
+   8
+  ],
+  "turned": [
+   1,
+   9
+  ]
+ },
+ "tones": {
+  "0.25 MHz": {
+   "designed": {
+    "amplitude_at_the_walls": 0.9945142154438087,
+    "smallest_in_the_channel": 0.9945142154438087,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.00165961887073066,
+     "largest_drive": 0.17763078220496387
+    }
+   },
+   "turned": {
+    "amplitude_at_the_walls": 0.9991402638925346,
+    "smallest_in_the_channel": 0.9991402638925345,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.0016595479515396578,
+     "largest_drive": 0.18681917951351462
+    }
+   }
+  },
+  "1 MHz": {
+   "designed": {
+    "amplitude_at_the_walls": 0.9153858996256578,
+    "smallest_in_the_channel": 0.9153858996256578,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.00340415093092041,
+     "largest_drive": 0.321376365002793
+    }
+   },
+   "turned": {
+    "amplitude_at_the_walls": 0.9878968190969846,
+    "smallest_in_the_channel": 0.9878968190969846,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.0032458278936864228,
+     "largest_drive": 0.5222763046444244
+    }
+   }
+  },
+  "2.75 MHz": {
+   "designed": {
+    "amplitude_at_the_walls": 0.445642380720032,
+    "smallest_in_the_channel": 0.445642380720032,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.23466710724597276,
+     "largest_drive": 0.31306587376457734
+    }
+   },
+   "turned": {
+    "amplitude_at_the_walls": 0.9152727882022781,
+    "smallest_in_the_channel": 0.9152727882022781,
+    "all_16_least_squares": {
+     "rms_error_over_rms_target": 0.03522734468825525,
+     "largest_drive": 0.5408343927903821
+    }
+   }
+  }
+ }
+}

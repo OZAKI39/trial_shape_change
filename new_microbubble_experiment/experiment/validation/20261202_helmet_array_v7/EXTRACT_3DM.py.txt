@@ -1,0 +1,74 @@
+"""Read the geometry of helmet_file/pzt_device_v7_AB.3dm (Rhino file, versions A and B) into GEOMETRY.json.
+
+usage (repository root):
+    PYTHON_WITH_RHINO3DM experiment/validation/20261202_helmet_array_v7/EXTRACT_3DM.py.txt \
+        helmet_file/pzt_device_v7_AB.3dm experiment/validation/20261202_helmet_array_v7/GEOMETRY.json
+The repository's environment has no reader for .3dm files; on 2026-12-02 this was run with a throw-away environment
+holding rhino3dm 8.35.0. Nothing is changed in the .3dm file.
+
+Per version (objects named A_... and B_...): the focus (the point named <version>_focus), the other points, the 16
+PZT discs (two circular edges each: centre, radius, thickness, axis; where the axis meets the vertical line through
+the focus), the PDMS chip, the glass slide, lines and other curves (end points or bounding box), and for the
+container and holder meshes their radius range and height. Lengths in mm, positions relative to the version's focus.
+"""
+import json
+import sys
+
+import numpy as np
+import rhino3dm
+
+model = rhino3dm.File3dm.Read(sys.argv[1])
+layers = [layer.FullPath for layer in model.Layers]
+versions = {"A": {}, "B": {}}
+for o in model.Objects:
+    if isinstance(o.Geometry, rhino3dm.Point) and o.Attributes.Name.endswith("_focus"):
+        p = o.Geometry.Location
+        versions[o.Attributes.Name[0]]["focus_in_file"] = [p.X, p.Y, p.Z]
+for o in model.Objects:
+    g, name = o.Geometry, o.Attributes.Name
+    v = versions[name[0]]
+    focus = np.array(v["focus_in_file"])
+    box = g.GetBoundingBox()
+    low, high = np.array([box.Min.X, box.Min.Y, box.Min.Z]) - focus, np.array([box.Max.X, box.Max.Y, box.Max.Z]) - focus
+    layer = layers[o.Attributes.LayerIndex]
+    if layer.endswith("pzt"):
+        circles = [e.TryGetCircle() for e in g.Edges if e.IsCircle()]
+        c0, c1 = (np.array([c.Center.X, c.Center.Y, c.Center.Z]) for c in circles)
+        centre = (c0 + c1) / 2 - focus
+        axis = (c1 - c0) / np.linalg.norm(c1 - c0)
+        if axis @ centre > 0:
+            axis = -axis
+        # the point of the disc's axis nearest to the vertical line through the focus
+        along = -(centre[:2] @ axis[:2]) / (axis[:2] @ axis[:2])
+        aim = centre + along * axis
+        v.setdefault("pzt", []).append(dict(
+            name=name, centre=centre.tolist(), axis_towards_focus=axis.tolist(), radius=circles[0].Radius,
+            thickness=float(np.linalg.norm(c1 - c0)), azimuth_deg=float(np.degrees(np.arctan2(centre[1], centre[0]))),
+            tilt_deg=float(np.degrees(np.arcsin(-axis[2]))), aim_point=aim.tolist(),
+            centre_to_aim_point=float(np.linalg.norm(centre - aim))))
+    elif isinstance(g, rhino3dm.Point):
+        v.setdefault("points", {})[name[2:]] = low.tolist()
+    elif isinstance(g, rhino3dm.Mesh):
+        points = np.array([[p.X, p.Y, p.Z] for p in g.Vertices]) - focus
+        r = np.hypot(points[:, 0], points[:, 1])
+        v[name[2:]] = dict(layer=layer, radius_range=[float(r.min()), float(r.max())], z_range=[float(low[2]), float(high[2])],
+                           inner_radius_at_top=float(r[points[:, 2] > high[2] - 0.5].min()))
+    elif isinstance(g, rhino3dm.LineCurve):
+        a, b = g.PointAtStart, g.PointAtEnd
+        v[name[2:]] = dict(layer=layer, start=(np.array([a.X, a.Y, a.Z]) - focus).tolist(), end=(np.array([b.X, b.Y, b.Z]) - focus).tolist())
+    else:
+        v[name[2:]] = dict(layer=layer, kind=type(g).__name__, low=low.tolist(), high=high.tolist(),
+                           round=isinstance(g, rhino3dm.Brep) and len(g.Faces) == 3)
+json.dump(dict(source=sys.argv[1], units="mm", versions=versions), open(sys.argv[2], "w"), indent=1)
+np.set_printoptions(precision=2, suppress=True)
+for key, v in versions.items():
+    tilts = sorted({round(p["tilt_deg"], 2) for p in v["pzt"]})
+    aims = np.array([p["aim_point"] for p in v["pzt"]])
+    print(key, len(v["pzt"]), "discs; radius", {p["radius"] for p in v["pzt"]}, "thickness", {round(p["thickness"], 2) for p in v["pzt"]}, "tilt", tilts,
+          "azimuth step", sorted({round(d, 2) for d in np.diff(sorted(p["azimuth_deg"] for p in v["pzt"]))}),
+          "centre to aim point", sorted({round(p["centre_to_aim_point"], 2) for p in v["pzt"]}))
+    print("   aim points: x, y within", np.abs(aims[:, :2]).max().round(3), "of the focus line, height", sorted({round(z, 2) for z in aims[:, 2]}),
+          "; disc centre height", sorted({round(p["centre"][2], 2) for p in v["pzt"]}))
+    for name, value in v.items():
+        if name != "pzt":
+            print("  ", name, value)

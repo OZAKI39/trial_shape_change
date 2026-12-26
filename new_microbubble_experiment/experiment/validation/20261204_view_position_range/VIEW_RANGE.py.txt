@@ -1,0 +1,179 @@
+"""How far from the aim point of the 16-disc helmet (version A of pzt_device_v7_AB.3dm) the wave of one disc stays
+what the "ideal helmet" of the pretraining plan assumes: a plane wave of the strength it has at the aim point.
+
+Question behind it (user, 2026-12-04): the simulated data use a fixed camera view; can the pretrained response model
+later be used with a view at another place, and how far away at most?
+
+Estimate, no experiment: every disc is a flat round piston in water (Rayleigh integral over its face); the PDMS chip,
+the glass slide and all echoes are left out. The wave is evaluated on the horizontal plane through the point the
+discs are aimed at. For a point r of that plane
+    q(r) = p(r) / p(aim) x exp(-i k n.(r - aim))        n: the disc's axis, k = 2 pi f / c
+is 1 where the wave is exactly the plane wave of the ideal helmet; |q| is the strength relative to the aim point and
+arg q the timing error against the plane wave. The 16 discs differ only by a rotation about the vertical, so the
+smallest and largest |q| and the largest |arg q| on a circle around the aim point are the same for every disc.
+
+usage (repository root):
+    .venv/bin/python experiment/validation/20261204_view_position_range/VIEW_RANGE.py.txt FONT_DIR
+FONT_DIR holds arial.ttf and arialbd.ttf. Writes RESULTS.json and fig_view_range (PNG 600 dpi, PDF) next to this file.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle, Rectangle
+
+HERE = Path(__file__).resolve().parent
+GEOMETRY = HERE.parent / "20261202_helmet_array_v7" / "GEOMETRY.json"
+C_WATER = 1480.0                                           # m/s
+TONES_HZ = (0.25e6, 1.0e6, 2.75e6)
+REACH_MM, STEP_MM = 7.0, 0.1                               # field points: a square of +-REACH_MM around the aim point
+STRENGTH_BAND, TIMING_DEG = 0.10, 30.0                     # "as at the aim point": strength within 10 %, timing within 30 deg
+FRAME_PX = (1280, 720)                                     # frame of the recordings
+VIEWS_UM_PER_PX = {"4x": 1.7405, "20x": 0.348}             # calibrated 4x scale; 20x as stated for the tracer recording
+INK, GREY = "#1a1a1a", "#8a8a8a"
+COLOURS = ("#0072B2", "#D55E00", "#009E73")                # one per tone
+MM = 1 / 25.4
+
+
+def piston_wave(frequency_hz, centre, axis, radius, points):
+    """Complex pressure (arbitrary scale) of a flat round piston in water at the given points (mm)."""
+    k = 2 * np.pi * frequency_hz / C_WATER * 1e-3
+    step = min(0.1, C_WATER / frequency_hz * 1e3 / 8)
+    u = np.cross(axis, [0.0, 0.0, 1.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    grid = np.arange(-radius, radius + step / 2, step)
+    a, b = np.meshgrid(grid, grid)
+    inside = a**2 + b**2 <= radius**2
+    sources = centre + a[inside][:, None] * u + b[inside][:, None] * v
+    wave = np.empty(len(points), complex)
+    for start in range(0, len(points), 256):
+        distance = np.linalg.norm(points[start:start + 256, None] - sources[None], axis=2)
+        wave[start:start + 256] = (np.exp(1j * k * distance) / distance).sum(1)
+    return wave
+
+
+def tone(frequency_hz, disc, aim):
+    """Relative strength and timing error of one disc's wave on circles around the aim point, and the two radii."""
+    centre, axis = np.array(disc["centre"]), np.array(disc["axis_towards_focus"])
+    k = 2 * np.pi * frequency_hz / C_WATER * 1e-3
+    grid = np.arange(-REACH_MM, REACH_MM + STEP_MM / 2, STEP_MM)
+    x, y = np.meshgrid(grid, grid)
+    points = np.column_stack([x.ravel(), y.ravel(), np.full(x.size, aim[2])])
+    wave = piston_wave(frequency_hz, centre, axis, disc["radius"], np.vstack([aim, points]))
+    q = wave[1:] / wave[0] * np.exp(-1j * k * (points - aim) @ axis)
+    distance = np.hypot(points[:, 0], points[:, 1])
+    radii = np.arange(0.0, REACH_MM + STEP_MM / 2, STEP_MM)
+    ring = np.clip(np.rint(distance / STEP_MM).astype(int), 0, len(radii))
+    low, high, late = (np.full(len(radii), value) for value in (1.0, 1.0, 0.0))
+    for n in range(len(radii)):
+        here = q[ring == n]
+        low[n], high[n], late[n] = np.abs(here).min(), np.abs(here).max(), np.abs(np.degrees(np.angle(here))).max()
+    same = (np.minimum.accumulate(low) >= 1 - STRENGTH_BAND) & (np.maximum.accumulate(high) <= 1 + STRENGTH_BAND) \
+        & (np.maximum.accumulate(late) <= TIMING_DEG)
+    half = np.minimum.accumulate(low) >= 0.5
+    wavelength = C_WATER / frequency_hz * 1e3
+    in_plane = wavelength / np.hypot(axis[0], axis[1])
+    return dict(radii_mm=radii, lowest=low, highest=high, timing_error_deg=late,
+                radius_same_mm=float(radii[same].max()), radius_half_mm=float(radii[half].max()),
+                wavelength_mm=float(wavelength), in_plane_wavelength_mm=float(in_plane),
+                position_error_for_timing_limit_mm=float(in_plane * TIMING_DEG / 360.0))
+
+
+def style(font_dir):
+    for name in ("arial.ttf", "arialbd.ttf"):
+        font_manager.fontManager.addfont(str(Path(font_dir) / name))
+    plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6, "axes.labelsize": 7,
+                         "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+                         "xtick.major.size": 2.5, "ytick.major.size": 2.5, "legend.fontsize": 6.5, "legend.frameon": False,
+                         "pdf.fonttype": 42, "savefig.dpi": 600})
+
+
+def label(frequency_hz):
+    return f"{frequency_hz / 1e6:g} MHz"
+
+
+def figure(rows, views, geometry):
+    fig = plt.figure(figsize=(183 * MM, 92 * MM))
+    plan = fig.add_axes([0.055, 0.345, 0.30, 0.30 * 183 / 92])
+    strength = fig.add_axes([0.455, 0.125, 0.225, 0.817])
+    timing = fig.add_axes([0.765, 0.125, 0.225, 0.817])
+
+    # a: the plane of the channel seen from above, radii as circles, camera views as rectangles
+    line = geometry["channel_centerline"]
+    plan.plot([line["start"][0], line["end"][0]], [line["start"][1], line["end"][1]], color=GREY, lw=0.6, zorder=1)
+    for (frequency, row), colour in zip(rows.items(), COLOURS):
+        plan.add_patch(Circle((0, 0), row["radius_same_mm"], fill=False, ec=colour, lw=1.0, zorder=3))
+        plan.add_patch(Circle((0, 0), row["radius_half_mm"], fill=False, ec=colour, lw=0.9, ls=(0, (3, 2)), zorder=3))
+    for (name, (width, height)), shade in zip(views.items(), ("#dcdcdc", "#a9a9a9")):
+        plan.add_patch(Rectangle((-width / 2, -height / 2), width, height, fc=shade, ec=INK, lw=0.5, zorder=2))
+    plan.plot(0, 0, marker="+", color=INK, ms=4, mew=0.6, zorder=4)
+    plan.set(xlim=(-REACH_MM, REACH_MM), ylim=(-REACH_MM, REACH_MM), aspect="equal", xlabel="x, along the channel (mm)", ylabel="y (mm)")
+    plan.set_xticks(range(-6, 7, 3))
+    plan.set_yticks(range(-6, 7, 3))
+    keys = [Line2D([], [], color=INK, lw=1.0, label=f"Wave as at the aim point (strength ±{STRENGTH_BAND:.0%}, timing ±{TIMING_DEG:g}°)".replace("%", " %")),
+            Line2D([], [], color=INK, lw=0.9, ls=(0, (3, 2)), label="Every disc at least half its strength"),
+            Rectangle((0, 0), 1, 1, fc="#dcdcdc", ec=INK, lw=0.5, label="Camera view, 4×"),
+            Rectangle((0, 0), 1, 1, fc="#a9a9a9", ec=INK, lw=0.5, label="Camera view, 20×"),
+            Line2D([], [], color=GREY, lw=0.6, label="Channel centre line")]
+    plan.legend(handles=keys, loc="upper left", bbox_to_anchor=(-0.16, -0.17), ncol=1, handlelength=2.2, labelspacing=0.3, borderaxespad=0)
+
+    # b, c: the wave of one disc on circles around the aim point
+    for (frequency, row), colour in zip(rows.items(), COLOURS):
+        strength.fill_between(row["radii_mm"], row["lowest"], row["highest"], color=colour, alpha=0.25, lw=0)
+        strength.plot(row["radii_mm"], row["lowest"], color=colour, lw=1.0, label=label(frequency))
+        strength.plot(row["radii_mm"], row["highest"], color=colour, lw=0.6)
+        timing.plot(row["radii_mm"], row["timing_error_deg"], color=colour, lw=1.0, label=label(frequency))
+    for value in (1 - STRENGTH_BAND, 1 + STRENGTH_BAND, 0.5):
+        strength.axhline(value, color=INK, lw=0.5, ls=(0, (1, 1.6)))
+    timing.axhline(TIMING_DEG, color=INK, lw=0.5, ls=(0, (1, 1.6)))
+    strength.set(xlim=(0, REACH_MM), ylim=(0, 1.6), xlabel="Distance from the aim point (mm)", ylabel="Strength of one disc's wave / at the aim point")
+    timing.set(xlim=(0, REACH_MM), ylim=(0, 180), xlabel="Distance from the aim point (mm)", ylabel="Timing error against a plane wave (°)")
+    timing.set_yticks(range(0, 181, 30))
+    strength.legend(loc="upper right", handlelength=1.6)
+    for axis in (strength, timing):
+        axis.spines[["top", "right"]].set_visible(False)
+
+    for axis, text in ((plan, "a"), (strength, "b"), (timing, "c")):
+        box = axis.get_position()
+        fig.text(box.x0 - 0.048, box.y1 + 0.012, text, fontsize=9, fontweight="bold", color=INK, va="bottom")
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_view_range.{suffix}")
+    plt.close(fig)
+
+
+def main(font_dir):
+    geometry = json.loads(GEOMETRY.read_text())["versions"]["A"]
+    disc, aim = geometry["pzt"][0], np.array(geometry["points"]["geometric_focus_in_water"])
+    rows = {frequency: tone(frequency, disc, aim) for frequency in TONES_HZ}
+    views = {name: (FRAME_PX[0] * scale * 1e-3, FRAME_PX[1] * scale * 1e-3) for name, scale in VIEWS_UM_PER_PX.items()}
+    results = dict(
+        model="flat round piston in water (Rayleigh integral); PDMS chip, glass slide and echoes left out",
+        disc=disc["name"], aim_point_mm=aim.tolist(), sound_speed_m_s=C_WATER,
+        limits=dict(strength_band=STRENGTH_BAND, timing_deg=TIMING_DEG),
+        views_mm={name: dict(width=size[0], height=size[1], half_diagonal=float(np.hypot(*size) / 2)) for name, size in views.items()},
+        tones={label(frequency): {key: (value if isinstance(value, float) else np.round(value, 4).tolist()) for key, value in row.items()}
+               for frequency, row in rows.items()},
+    )
+    for name, row in results["tones"].items():
+        row["view_centre_may_move_mm"] = {view: dict(wave_as_at_aim_point=row["radius_same_mm"] - size["half_diagonal"],
+                                                     half_strength=row["radius_half_mm"] - size["half_diagonal"])
+                                          for view, size in results["views_mm"].items()}
+    (HERE / "RESULTS.json").write_text(json.dumps(results, indent=1))
+    style(font_dir)
+    figure(rows, views, geometry)
+    for name, row in results["tones"].items():
+        print(name, {key: value for key, value in row.items() if not isinstance(value, list)})
+    print("views", results["views_mm"])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

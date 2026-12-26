@@ -87,6 +87,11 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
     跟踪程序   实验工程里本工程用到的那一个文件 bubble_tracker.py，和它的说明、依赖清单
+    helmet 设计 实验工程里 16 片喇叭的 helmet 装置：设计文件 helmet_file/（.3dm），和 experiment/validation/ 下的三个文件夹
+               （20261202_helmet_array_v6、20261202_helmet_array_v7、20261204_helmet_rotation：从设计文件读出的尺寸、估算、图、
+               动画和程序；.pdf 和 .png 是同一张图，不带），外加转动那一份估算的程序要读的 VIEW_RANGE.py.txt
+先不带的：12-26 画的血管模型三维图和它的画图程序（本工程 figures/20261226_vessel_model/、worldmodel/figures/vessel.py），
+放不放进这个仓库还没有定。
 """
 import os
 import subprocess
@@ -95,6 +100,11 @@ from pathlib import Path
 
 PROJECTS = Path("/home/lzy/projects")
 WORLD, SIMULATOR, TRACKER = "new_microbubble_world_model", "new_microbubble_aggregation", "new_microbubble_experiment/experiment/microbubble_tracking"
+EXPERIMENT = "new_microbubble_experiment"
+HELMET = ("helmet_file", "experiment/validation/20261202_helmet_array_v6", "experiment/validation/20261202_helmet_array_v7",
+          "experiment/validation/20261204_helmet_rotation")   # 实验工程里 helmet 装置的设计文件和三个说明文件夹
+HELMET_READS = "experiment/validation/20261204_view_position_range/VIEW_RANGE.py.txt"   # 转动那一份估算的程序要读的圆片声场函数
+WAITING = (f"{WORLD}/figures/20261226_vessel_model/", f"{WORLD}/worldmodel/figures/vessel.py")   # 血管模型的三维图和画图程序：放不放进这个仓库还没有定，先不带
 FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
 
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
@@ -203,7 +213,10 @@ def chosen():
     paths += [p for p in files(f"{SIMULATOR}/inputs") if Path(p).name != "coarse.h5"]
     paths += [p for p in files(f"{SIMULATOR}/visualization") if p.endswith(".py")]
     paths += [f"{TRACKER}/{n}" for n in ("bubble_tracker.py", "README.md", "requirements.txt")]
-    return sorted(paths)
+    for folder in HELMET:
+        paths += [p for p in files(f"{EXPERIMENT}/{folder}") if not p.endswith(".pdf")]
+    paths.append(f"{EXPERIMENT}/{HELMET_READS}")
+    return sorted(p for p in paths if not p.startswith(WAITING))
 
 
 def listing():

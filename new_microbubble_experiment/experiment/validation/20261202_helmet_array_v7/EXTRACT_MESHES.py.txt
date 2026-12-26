@@ -1,0 +1,38 @@
+"""Read the holder and container meshes of helmet_file/pzt_device_v7_AB.3dm into MESHES.npz, for drawing the model.
+
+usage (repository root):
+    PYTHON_WITH_RHINO3DM experiment/validation/20261202_helmet_array_v7/EXTRACT_MESHES.py.txt \
+        helmet_file/pzt_device_v7_AB.3dm experiment/validation/20261202_helmet_array_v7/MESHES.npz
+Needs rhino3dm (not in the repository's environment; run on 2026-12-02 with rhino3dm 8.35.0 in a throw-away
+environment). Nothing is changed in the .3dm file.
+
+Per version (A, B) and per mesh (holder, container): vertices (n, 3) in mm relative to the version's focus, and
+triangles (m, 3) as indices into the vertices (a four-cornered face of the file is cut into two triangles).
+Keys: A_holder_vertices, A_holder_triangles, A_container_vertices, ... The other parts (discs, chip, slide) are
+simple shapes and are drawn from GEOMETRY.json.
+"""
+import sys
+
+import numpy as np
+import rhino3dm
+
+model = rhino3dm.File3dm.Read(sys.argv[1])
+focus = {o.Attributes.Name[0]: np.array([o.Geometry.Location.X, o.Geometry.Location.Y, o.Geometry.Location.Z])
+         for o in model.Objects if isinstance(o.Geometry, rhino3dm.Point) and o.Attributes.Name.endswith("_focus")}
+arrays = {}
+for o in model.Objects:
+    g, name = o.Geometry, o.Attributes.Name
+    if not isinstance(g, rhino3dm.Mesh):
+        continue
+    part = "holder" if "helmet" in name else "container"
+    vertices = np.array([[p.X, p.Y, p.Z] for p in g.Vertices]) - focus[name[0]]
+    triangles = []
+    for i in range(g.Faces.Count):
+        a, b, c, d = g.Faces[i]
+        triangles.append((a, b, c))
+        if d != c:
+            triangles.append((a, c, d))
+    arrays[f"{name[0]}_{part}_vertices"] = vertices.astype(np.float32)
+    arrays[f"{name[0]}_{part}_triangles"] = np.array(triangles, np.int32)
+    print(name, "vertices", len(vertices), "triangles", len(triangles))
+np.savez_compressed(sys.argv[2], **arrays)

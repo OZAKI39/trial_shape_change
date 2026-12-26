@@ -1,0 +1,301 @@
+{
+ "assumed": {
+  "c_water_m_s": 1480.0,
+  "rho_water": 998.0,
+  "c_pdms_m_s": 1050.0,
+  "c_pdms_bounds_m_s": [
+   1030.0,
+   1076.0
+  ],
+  "rho_pdms": 1030.0
+ },
+ "versions": {
+  "A": {
+   "elevation_deg": 25.000000000000004,
+   "disc_diameter_mm": 9.999999999999998,
+   "face_distance_mm": 34.0,
+   "chip_thickness_mm": 4.0,
+   "channel_depth_mm": 0.1,
+   "angle_from_top_normal_deg": 65.0,
+   "angle_inside_pdms_from_normal_deg": 40.015037036756524,
+   "pressure_through_top": 0.5755390286807547,
+   "pressure_through_top_if_tilted_2deg": [
+    0.5483915037765277,
+    0.6004204107369502
+   ],
+   "pressure_through_side_wall": 0.820482602790911,
+   "angle_inside_pdms_below_horizontal_side_deg": 17.447424262095453,
+   "axis_meets_top_at_mm": 8.578027682038234,
+   "axis_lands_short_of_focus_mm": 5.219839840085778,
+   "ray_reaching_focus_offset_mm": 2.2059996397819015,
+   "raise_holder_to_centre_axis_mm": 2.434051291774561,
+   "side_wall_share_per_element": [
+    0.0,
+    0.0,
+    0.19836048635570003,
+    0.3063956127595163,
+    0.3063956127595163,
+    0.19836048635569997,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1983604863557003,
+    0.3063956127595163,
+    0.3063956127595163,
+    0.19836048635570042,
+    0.0,
+    0.0
+   ],
+   "side_wall_share_range": [
+    0.0,
+    0.3063956127595163
+   ],
+   "elements_with_side_wall_entry": 8,
+   "stripe_spacing_mm": {
+    "0.25 MHz": 3.265998640128976,
+    "1 MHz": 0.816499660032244,
+    "2.75 MHz": 0.2969089672844524
+   },
+   "pressure_drop_floor_to_ceiling": {
+    "0.25 MHz": 0.0010057962938919696,
+    "1 MHz": 0.01605230820636705,
+    "2.75 MHz": 0.11927234524365227
+   },
+   "near_field_length_mm": {
+    "0.25 MHz": 4.222972972972972,
+    "1 MHz": 16.891891891891888,
+    "2.75 MHz": 46.45270270270269
+   },
+   "disc_top_height_mm": 19.323178096107732,
+   "disc_bottom_height_mm": 10.260100225741233
+  },
+  "B": {
+   "elevation_deg": 14.0,
+   "disc_diameter_mm": 9.999999999999998,
+   "face_distance_mm": 31.399999999999995,
+   "chip_thickness_mm": 4.0,
+   "channel_depth_mm": 0.1,
+   "angle_from_top_normal_deg": 76.0,
+   "angle_inside_pdms_from_normal_deg": 43.50244123167555,
+   "pressure_through_top": 0.3925552951232672,
+   "pressure_through_top_if_tilted_2deg": [
+    0.34906094550321365,
+    0.4325421859965205
+   ],
+   "pressure_through_side_wall": 0.8379925586349498,
+   "angle_inside_pdms_below_horizontal_side_deg": 9.882823917685073,
+   "axis_meets_top_at_mm": 16.04312373414338,
+   "axis_lands_short_of_focus_mm": 12.246941545987534,
+   "ray_reaching_focus_offset_mm": 2.9628033141036294,
+   "raise_holder_to_centre_axis_mm": 3.0535054765982474,
+   "side_wall_share_per_element": [
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722,
+    0.3753979191879722
+   ],
+   "side_wall_share_range": [
+    0.3753979191879722,
+    0.3753979191879722
+   ],
+   "elements_with_side_wall_entry": 16,
+   "stripe_spacing_mm": {
+    "0.25 MHz": 3.0506163428756983,
+    "1 MHz": 0.7626540857189246,
+    "2.75 MHz": 0.27732875844324534
+   },
+   "pressure_drop_floor_to_ceiling": {
+    "0.25 MHz": 0.0003296194429405208,
+    "1 MHz": 0.005269566273876647,
+    "2.75 MHz": 0.039621697183151894
+   },
+   "near_field_length_mm": {
+    "0.25 MHz": 4.222972972972972,
+    "1 MHz": 16.891891891891888,
+    "2.75 MHz": 46.45270270270269
+   },
+   "disc_top_height_mm": 12.689748048809214,
+   "disc_bottom_height_mm": 2.9867907860492515
+  }
+ },
+ "with_pdms_bounds": {
+  "A": {
+   "1030 m/s": {
+    "pressure_through_top": 0.5623676721321377,
+    "axis_lands_short_of_focus_mm": 5.3267558831466335,
+    "raise_holder_to_centre_axis_mm": 2.4839070614334684
+   },
+   "1076 m/s": {
+    "pressure_through_top": 0.5930952232823514,
+    "axis_lands_short_of_focus_mm": 5.074218211720262,
+    "raise_holder_to_centre_axis_mm": 2.36614681127472
+   }
+  },
+  "B": {
+   "1030 m/s": {
+    "pressure_through_top": 0.3813391831064261,
+    "axis_lands_short_of_focus_mm": 12.38095940853461,
+    "raise_holder_to_centre_axis_mm": 3.0869198826124222
+   },
+   "1076 m/s": {
+    "pressure_through_top": 0.4077793311287697,
+    "axis_lands_short_of_focus_mm": 12.062013513938876,
+    "raise_holder_to_centre_axis_mm": 3.007397739697836
+   }
+  }
+ },
+ "holder_A_with_round_chip_B": {
+  "chip_thickness_agreed_mm": 2.0,
+  "by_chip_thickness": {
+   "4 mm": {
+    "raise_holder_mm": 2.434051291774561,
+    "axis_lands_short_of_focus_if_not_raised_mm": 5.219839840085778,
+    "focus_offset_in_beam_if_not_raised_mm": 2.2059996397819015,
+    "pressure_at_focus_over_axis_if_not_raised": {
+     "0.25 MHz": 0.9836816349738501,
+     "1 MHz": 0.7868622204217065,
+     "2.75 MHz": 0.7323461824126463
+    },
+    "side_wall_share": {
+     "as_drawn": 0.0038383782091168106,
+     "holder_raised": 0.0
+    },
+    "smallest_chip_radius_without_side_wall_entry_mm": {
+     "as_drawn": 20.409035597800724,
+     "holder_raised": 15.189195757714947
+    },
+    "path_in_pdms_mm": 5.222779488149705,
+    "ripple_tone_spacing_kHz": 171.3724519549122,
+    "disc_top_height_if_raised_mm": 21.757229387882294
+   },
+   "2 mm": {
+    "raise_holder_mm": 1.2170256458872806,
+    "axis_lands_short_of_focus_if_not_raised_mm": 2.609919920042889,
+    "focus_offset_in_beam_if_not_raised_mm": 1.1029998198909508,
+    "pressure_at_focus_over_axis_if_not_raised": {
+     "0.25 MHz": 0.9958963746269389,
+     "1 MHz": 0.9431204097790883,
+     "2.75 MHz": 0.7185979290381511
+    },
+    "side_wall_share": {
+     "as_drawn": 0.0,
+     "holder_raised": 0.0
+    },
+    "smallest_chip_radius_without_side_wall_entry_mm": {
+     "as_drawn": 16.120021756781608,
+     "holder_raised": 13.510101836738716
+    },
+    "path_in_pdms_mm": 2.6113897440748524,
+    "ripple_tone_spacing_kHz": 342.7449039098244,
+    "disc_top_height_if_raised_mm": 20.54020374199501
+   }
+  },
+  "focus_in_beam_as_drawn_in_file": {
+   "0.25 MHz": {
+    "A": 0.9836816349738501,
+    "B": 0.9707847673940231
+   },
+   "1 MHz": {
+    "A": 0.7868622204217065,
+    "B": 0.6421979944933112
+   },
+   "2.75 MHz": {
+    "A": 0.7323461824126463,
+    "B": 0.6114061610270939
+   }
+  },
+  "top_face_inner_reflection": 0.4244609713192452,
+  "energy_passed_per_crossing_of_top_face": 0.819832883826723,
+  "echo_round_trip_mm": 68.0,
+  "echo_tone_spacing_kHz": 21.764705882352942,
+  "wavelengths_in_round_trip": {
+   "0.25 MHz": 11.486486486486486,
+   "1 MHz": 45.945945945945944,
+   "2.75 MHz": 126.35135135135134
+  },
+  "neighbour_spacing_mm": {
+   "15 discs": 13.190238908286414,
+   "16 discs": 12.376831461309324,
+   "17 discs": 11.657353320297114
+  }
+ },
+ "tilt_sweep": {
+  "tilt_deg": [
+   14,
+   20,
+   25,
+   30,
+   35,
+   45
+  ],
+  "pressure_through_top": [
+   0.3925552951232672,
+   0.5029824426055216,
+   0.5755390286807547,
+   0.6338961853935168,
+   0.680802933352251,
+   0.7488350946918269
+  ],
+  "top_face_inner_reflection": [
+   0.6074447048767329,
+   0.4970175573944786,
+   0.4244609713192452,
+   0.36610381460648334,
+   0.3191970666477491,
+   0.2511649053081732
+  ],
+  "raise_per_mm_of_chip": [
+   0.7633763691495619,
+   0.6744488391571155,
+   0.6085128229436404,
+   0.5503985006439909,
+   0.4999596414097003,
+   0.42008418556768834
+  ],
+  "axis_error_per_mm_of_chip": [
+   3.0617353864968835,
+   1.8530329561615577,
+   1.3049599600214445,
+   0.9533181675251238,
+   0.7140163653307658,
+   0.42008418556768845
+  ],
+  "drop_1MHz": [
+   0.005269566273876647,
+   0.01052316823262911,
+   0.01605230820636705,
+   0.022444761052313855,
+   0.029501349989371817,
+   0.044721094301571784
+  ],
+  "drop_2p75MHz": [
+   0.039621697183151894,
+   0.0786677902722287,
+   0.11927234524365216,
+   0.16559384004486044,
+   0.21595555773262942,
+   0.32183661506162886
+  ],
+  "ripple_tone_spacing_kHz": [
+   180.94836599565392,
+   176.0918645618659,
+   171.3724519549122,
+   166.3525547617234,
+   161.28184576011435,
+   151.72308981389068
+  ]
+ }
+}

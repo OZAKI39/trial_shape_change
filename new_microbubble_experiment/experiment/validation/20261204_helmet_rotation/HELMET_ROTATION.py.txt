@@ -1,0 +1,208 @@
+"""What turning the 16-disc helmet about its vertical axis changes for the sound in the channel (user question,
+2026-12-04: the helmet can turn about itself at the same height; is it necessary to bring this into the plan).
+
+As designed (pzt_device_v7_AB.3dm, version A) the discs sit at 11.25 deg + k x 22.5 deg from the channel direction,
+so no pair of opposite discs lies along or across the channel. Turned by 11.25 deg, discs 1 and 9 lie along the
+channel and discs 5 and 13 across it. Compared here: stripes that run straight across the channel,
+  as designed    from the two pairs next to the channel direction (discs 1, 9 and 16, 8), all in step;
+  turned         from the one pair along the channel (discs 1, 9), in step.
+Also computed: the best that all 16 discs of the helmet as designed can do for such stripes (least squares over the
+16 strengths and timings, target cos(k x) on the part of the 4x view that lies in the channel).
+
+Sound of a disc: flat round piston in water with its beam shape (VIEW_RANGE.piston_wave); one disc's wave is
+computed once per tone and turned to the other discs' places. PDMS chip, glass slide and echoes are left out; the
+channel width (1.035 mm) is that of the present T chip, assumed for the helmet's chip. An estimate, no experiment.
+
+usage (repository root):
+    .venv/bin/python experiment/validation/20261204_helmet_rotation/HELMET_ROTATION.py.txt FONT_DIR
+FONT_DIR holds arial.ttf and arialbd.ttf. Writes RESULTS.json and fig_helmet_rotation (PNG 600 dpi, PDF) next to this file.
+"""
+
+import copy
+import importlib.machinery
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import Normalize
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from scipy.interpolate import RegularGridInterpolator
+
+HERE = Path(__file__).resolve().parent
+
+
+def load(path: Path, name: str):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(module)
+    return module
+
+
+sources = load(HERE.parent / "20261202_helmet_array_v7" / "FIELD_SOURCES.py.txt", "field_sources")
+view_range = load(HERE.parent / "20261204_view_position_range" / "VIEW_RANGE.py.txt", "view_range")
+
+TURN_DEG = -11.25                                          # brings disc 1 onto the channel direction
+TONES_HZ = (0.25e6, 1.0e6, 2.75e6)
+CHANNEL_MM = 1.035
+STRIP_MM = 3.0                                             # length of channel drawn as a surface
+VIEW_MM = view_range.FRAME_PX[0] * view_range.VIEWS_UM_PER_PX["4x"] * 1e-3
+REACH_MM, STEP_MM = 2.4, 0.05                              # region on which one disc's wave is computed
+CASES = dict(designed=(0.0, (0, 8, 15, 7)), turned=(TURN_DEG, (0, 8)))     # helmet angle, driven discs (index from 0)
+INK, GREY = sources.INK, sources.GREY
+WIDTH_MM, HEIGHT_MM = 183.0, 114.0
+
+
+def turned(v: dict, angle_deg: float) -> dict:
+    """The geometry with the helmet (the 16 discs) turned about the vertical through the aim point."""
+    c, s = np.cos(np.radians(angle_deg)), np.sin(np.radians(angle_deg))
+    w = copy.deepcopy(v)
+    for p in w["pzt"]:
+        for key in ("centre", "axis_towards_focus", "aim_point"):
+            x, y, z = p[key]
+            p[key] = [c * x - s * y, s * x + c * y, z]
+        p["azimuth_deg"] += angle_deg
+    return w
+
+
+class Helmet:
+    """Waves of the 16 discs at one tone, each with its beam shape, at points of the channel plane."""
+
+    def __init__(self, v: dict, frequency_hz: float):
+        disc = turned(v, -v["pzt"][0]["azimuth_deg"])["pzt"][0]             # a disc on the +x side
+        aim, axis = np.array(disc["aim_point"]), np.array(disc["axis_towards_focus"])
+        self.k = 2 * np.pi * frequency_hz / view_range.C_WATER * 1e-3
+        self.in_plane = self.k * np.hypot(axis[0], axis[1])
+        self.azimuths = np.array([p["azimuth_deg"] for p in v["pzt"]])
+        grid = np.arange(-REACH_MM, REACH_MM + STEP_MM / 2, STEP_MM)
+        x, y = np.meshgrid(grid, grid, indexing="ij")
+        points = np.column_stack([x.ravel(), y.ravel(), np.full(x.size, aim[2])])
+        wave = view_range.piston_wave(frequency_hz, np.array(disc["centre"]), axis, disc["radius"], np.vstack([aim, points]))
+        shape = wave[1:] / wave[0] * np.exp(-1j * self.k * (points - aim) @ axis)       # 1 where it is the plane wave
+        self.shape = RegularGridInterpolator((grid, grid), shape.reshape(x.shape))
+
+    def waves(self, x, y, angle_deg=0.0):
+        """Complex wave of every disc (16, ...) at the points, each 1 at the aim point; helmet turned by angle_deg."""
+        out = []
+        for azimuth in np.radians(self.azimuths + angle_deg):
+            c, s = np.cos(azimuth), np.sin(azimuth)
+            beam = self.shape(np.stack([c * x + s * y, -s * x + c * y], axis=-1))
+            out.append(beam * np.exp(-1j * self.in_plane * (c * x + s * y)))
+        return np.array(out)
+
+
+def channel_surface(fig, place, tool, x, y, values, scale_bar=False):
+    """Pressure amplitude in a piece of the channel as a surface; the long edges of the frame are the channel walls."""
+    axis = fig.add_axes(place, projection="3d")
+    tool.x, tool.y = x, y
+    tool.add(axis, values, sources.AMPLITUDE, 0.0)
+    half_x, half_y = x.max(), y.max()
+    for wall in (-half_y, half_y):
+        axis.plot([-half_x, half_x], [wall, wall], [0, 0], color=INK, linewidth=0.9, zorder=0, clip_on=False)
+    for end in (-half_x, half_x):
+        axis.plot([end, end], [-half_y, half_y], [0, 0], color=GREY, linewidth=0.5, zorder=0, clip_on=False)
+    if scale_bar:
+        axis.plot([-half_x, -half_x + 0.5], [-half_y - 0.25, -half_y - 0.25], [0, 0], color=INK, linewidth=0.9, zorder=3, clip_on=False)
+        axis.text(-half_x + 0.25, -half_y - 0.55, 0, "0.5 mm", fontsize=6.5, color=INK, ha="center", va="center", zorder=3, clip_on=False)
+    axis.set_xlim(-half_x, half_x)
+    axis.set_ylim(-half_y, half_y)
+    axis.set_zlim(0, tool.height)
+    axis.set_box_aspect((2 * half_x, 2 * half_y, tool.height), zoom=1.25)
+    sources.flat(axis)
+
+
+def box(x, top, width, height):
+    return [x / WIDTH_MM, 1 - (top + height) / HEIGHT_MM, width / WIDTH_MM, height / HEIGHT_MM]
+
+
+def main(font_dir: Path):
+    sources.style(font_dir)
+    v = json.loads((HERE.parent / "20261202_helmet_array_v7" / "GEOMETRY.json").read_text())["versions"][sources.VERSION]
+    helmets = {frequency: Helmet(v, frequency) for frequency in TONES_HZ}
+    across = np.linspace(-CHANNEL_MM / 2, CHANNEL_MM / 2, 105)
+    results = dict(model="flat round piston in water with its beam shape; PDMS chip, glass slide and echoes left out",
+                   turn_deg=TURN_DEG, channel_width_mm=CHANNEL_MM, driven_discs={name: [i + 1 for i in discs] for name, (_, discs) in CASES.items()}, tones={})
+    profiles = {}
+    for frequency, helmet in helmets.items():
+        row = {}
+        for name, (angle, discs) in CASES.items():
+            waves = helmet.waves(np.zeros_like(across), across, angle)
+            profile = np.abs(waves[list(discs)].sum(0)) / len(discs)                 # along the stripe through the aim point
+            profiles[frequency, name] = profile
+            row[name] = dict(amplitude_at_the_walls=float(profile[[0, -1]].mean()), smallest_in_the_channel=float(profile.min()))
+        # the best the helmet as designed can do: all 16 discs, least squares to stripes straight across the channel
+        gx, gy = np.meshgrid(np.arange(-VIEW_MM / 2, VIEW_MM / 2 + 0.01, 0.04), np.arange(-CHANNEL_MM / 2, CHANNEL_MM / 2 + 0.01, 0.04), indexing="ij")
+        target = np.cos(helmet.in_plane * gx).ravel()
+        for name, angle in (("designed", 0.0), ("turned", TURN_DEG)):
+            basis = helmet.waves(gx, gy, angle).reshape(16, -1).T
+            drive = np.linalg.lstsq(basis, target.astype(complex), rcond=1e-3)[0]
+            fitted = basis @ drive
+            row[name]["all_16_least_squares"] = dict(rms_error_over_rms_target=float(np.sqrt(np.mean(np.abs(fitted - target) ** 2) / np.mean(target ** 2))),
+                                                    largest_drive=float(np.abs(drive).max()))
+        results["tones"][view_range.label(frequency)] = row
+        print(view_range.label(frequency), json.dumps(row))
+    (HERE / "RESULTS.json").write_text(json.dumps(results, indent=1))
+
+    # the figure, at 2.75 MHz
+    helmet = helmets[TONES_HZ[-1]]
+    tool = sources.Surface(v)
+    tool.height = 0.55
+    nodes_x, nodes_y = np.linspace(-STRIP_MM / 2, STRIP_MM / 2, 151), np.linspace(-CHANNEL_MM / 2, CHANNEL_MM / 2, 53)
+    sx, sy = np.meshgrid(nodes_x, nodes_y, indexing="ij")
+    fig = plt.figure(figsize=(WIDTH_MM / 25.4, HEIGHT_MM / 25.4))
+    for column, (name, (angle, discs)) in enumerate(CASES.items()):
+        x = 1 + column * 62
+        strengths, timings = np.zeros(16), np.zeros(16)
+        strengths[list(discs)] = 1.0
+        sources.scene(fig.add_axes(box(x, 8, 62, 58), projection="3d"), turned(v, angle), strengths, timings, labels=True, pointers=False)
+        values = np.abs(helmet.waves(sx, sy, angle)[list(discs)].sum(0)) / len(discs)
+        channel_surface(fig, box(x + 3, 70, 56, 34), tool, sx, sy, values, scale_bar=column == 0)
+        fig.text((x + 2) / WIDTH_MM, 1 - 5 / HEIGHT_MM, "ab"[column], fontsize=9, fontweight="bold", color=INK, va="center")
+        fig.text((x + 8) / WIDTH_MM, 1 - 5 / HEIGHT_MM, ("Helmet as designed", f"Helmet turned by {abs(TURN_DEG):g}°")[column], fontsize=7, color=INK, va="center")
+        fig.text((x + 2) / WIDTH_MM, 1 - 71 / HEIGHT_MM, "cd"[column], fontsize=9, fontweight="bold", color=INK, va="center")
+    fig.text(9 / WIDTH_MM, 1 - 71 / HEIGHT_MM, "2.75 MHz", fontsize=7, color=INK, va="center")
+    keys = [Patch(facecolor=sources.STRENGTH(1.0), edgecolor=INK, linewidth=0.3, label="Driven disc"),
+            Patch(facecolor=sources.IDLE, edgecolor=GREY, linewidth=0.3, label="Disc not driven"),
+            Line2D([], [], color=sources.BLUE, linewidth=0.7, label="Channel centre line"),
+            Line2D([], [], color=INK, linewidth=0.9, label="Channel wall (c, d)")]
+    fig.legend(handles=keys, loc="lower left", bbox_to_anchor=(6 / WIDTH_MM, 2 / HEIGHT_MM), ncol=4, frameon=False, fontsize=6.5, handlelength=1.6,
+               columnspacing=1.8, borderaxespad=0)
+    bar = fig.colorbar(ScalarMappable(Normalize(0, 1), sources.AMPLITUDE), cax=fig.add_axes(box(134, 92, 40, 1.6)), orientation="horizontal", ticks=(0, 0.5, 1))
+    bar.set_label("Pressure amplitude / at the aim point (c, d)", labelpad=2)
+    bar.outline.set_linewidth(0.4)
+
+    # e: how high a stripe still is at the channel walls, for the three tones and the two helmet angles
+    axis = fig.add_axes(box(140, 12, 36, 46))
+    for place, frequency in enumerate(TONES_HZ):
+        at_walls = [results["tones"][view_range.label(frequency)][name]["amplitude_at_the_walls"] for name in CASES]
+        axis.plot([place, place], at_walls, color=GREY, linewidth=0.6, zorder=1)
+        axis.plot(place, at_walls[0], marker="o", markersize=5, color=INK, linestyle="none", zorder=2)
+        axis.plot(place, at_walls[1], marker="o", markersize=5, markerfacecolor="white", markeredgecolor=INK, markeredgewidth=0.9, linestyle="none", zorder=2)
+        for value, lift in zip(at_walls, (-0.075, 0.055) if at_walls[1] - at_walls[0] < 0.16 else (0.0, 0.0)):
+            axis.text(place + 0.16, value + lift, f"{value:.2f}", fontsize=6.5, color=INK, va="center")
+    axis.set(xlim=(-0.5, 2.75), ylim=(0, 1.15), xlabel="Tone (MHz)", ylabel="Height of a stripe at the channel walls / at the aim point")
+    axis.set_xticks(range(len(TONES_HZ)), [f"{frequency / 1e6:g}" for frequency in TONES_HZ])
+    axis.set_yticks((0, 0.25, 0.5, 0.75, 1))
+    axis.tick_params(length=2.5, width=0.6)
+    axis.spines[["top", "right"]].set_visible(False)
+    fig.text(127 / WIDTH_MM, 1 - 9 / HEIGHT_MM, "e", fontsize=9, fontweight="bold", color=INK, va="center")
+    keys = [Line2D([], [], marker="o", markersize=5, color=INK, linestyle="none", label="As designed, two pairs"),
+            Line2D([], [], marker="o", markersize=5, markerfacecolor="white", markeredgecolor=INK, markeredgewidth=0.9, linestyle="none", label="Turned, one pair")]
+    fig.legend(handles=keys, loc="upper left", bbox_to_anchor=(134 / WIDTH_MM, 1 - 70 / HEIGHT_MM), ncol=1, frameon=False, fontsize=6.5, handlelength=1.4,
+               labelspacing=0.4, borderaxespad=0)
+    for suffix in ("png", "pdf"):
+        fig.savefig(HERE / f"fig_helmet_rotation.{suffix}")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

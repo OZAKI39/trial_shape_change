@@ -1,0 +1,60 @@
+"""Read the geometry of helmet_file/pzt_device_v6_AB.3dm (Rhino file, versions A and B) into GEOMETRY.json.
+
+usage:
+    PYTHON_WITH_RHINO3DM experiment/validation/20261202_helmet_array_v6/EXTRACT_3DM.py.txt \
+        helmet_file/pzt_device_v6_AB.3dm experiment/validation/20261202_helmet_array_v6/GEOMETRY.json
+The repository's environment has no reader for .3dm files; on 2026-12-02 this was run with a throw-away environment
+holding rhino3dm 8.35.0. Nothing is changed in the .3dm file.
+
+Per version (layers A*_ and B*_): the focus point, the 16 PZT discs (two circular edges each: centre, radius,
+thickness, axis), the PDMS chip, the glass slide, the channel centre line, and for the container and holder meshes
+their radius range and height. Lengths in mm, positions relative to the version's focus.
+"""
+import json
+import sys
+
+import numpy as np
+import rhino3dm
+
+model = rhino3dm.File3dm.Read(sys.argv[1])
+layers = [layer.FullPath for layer in model.Layers]
+versions = {"A": {}, "B": {}}
+for o in model.Objects:
+    if isinstance(o.Geometry, rhino3dm.Point):
+        p = o.Geometry.Location
+        versions[o.Attributes.Name[0]]["focus_in_file"] = [p.X, p.Y, p.Z]
+for o in model.Objects:
+    g, name = o.Geometry, o.Attributes.Name
+    v = versions[name[0]]
+    focus = np.array(v["focus_in_file"])
+    box = g.GetBoundingBox()
+    low, high = np.array([box.Min.X, box.Min.Y, box.Min.Z]) - focus, np.array([box.Max.X, box.Max.Y, box.Max.Z]) - focus
+    layer = layers[o.Attributes.LayerIndex]
+    if layer.endswith("pzt"):
+        circles = [e.TryGetCircle() for e in g.Edges if e.IsCircle()]
+        c0, c1 = (np.array([c.Center.X, c.Center.Y, c.Center.Z]) for c in circles)
+        centre = (c0 + c1) / 2 - focus
+        axis = (c1 - c0) / np.linalg.norm(c1 - c0)
+        if axis @ centre > 0:
+            axis = -axis
+        v.setdefault("pzt", []).append(dict(
+            name=name, centre=centre.tolist(), axis_towards_focus=axis.tolist(), radius=circles[0].Radius,
+            thickness=float(np.linalg.norm(c1 - c0)), azimuth_deg=float(np.degrees(np.arctan2(centre[1], centre[0]))),
+            elevation_deg=float(np.degrees(np.arctan2(centre[2], np.hypot(centre[0], centre[1])))),
+            centre_distance=float(np.linalg.norm(centre)),
+            axis_off_focus_deg=float(np.degrees(np.arccos(np.clip(-axis @ centre / np.linalg.norm(centre), -1, 1))))))
+    elif isinstance(g, rhino3dm.Mesh):
+        points = np.array([[p.X, p.Y, p.Z] for p in g.Vertices]) - focus
+        r = np.hypot(points[:, 0], points[:, 1])
+        v[name[2:]] = dict(layer=layer, radius_range=[float(r.min()), float(r.max())], z_range=[float(low[2]), float(high[2])],
+                           inner_radius_at_top=float(r[points[:, 2] > high[2] - 0.5].min()))
+    elif isinstance(g, rhino3dm.LineCurve):
+        a, b = g.PointAtStart, g.PointAtEnd
+        v[name[2:]] = dict(start=(np.array([a.X, a.Y, a.Z]) - focus).tolist(), end=(np.array([b.X, b.Y, b.Z]) - focus).tolist())
+    elif isinstance(g, rhino3dm.Brep):
+        v[name[2:]] = dict(layer=layer, low=low.tolist(), high=high.tolist(), round=len(g.Faces) == 3)
+json.dump(dict(source="helmet_file/pzt_device_v6_AB.3dm", units="mm", versions=versions), open(sys.argv[2], "w"), indent=1)
+for key, v in versions.items():
+    first = v["pzt"][0]
+    print(key, len(v["pzt"]), "discs; first:", {k: (round(x, 2) if isinstance(x, float) else x) for k, x in first.items() if k not in ("centre", "axis_towards_focus")})
+    print("  ", {k: x for k, x in v.items() if k not in ("pzt",)})
