@@ -1,10 +1,12 @@
 """把本工程运行要用的代码、关键数据、日志列成清单，做成一次 git 提交（给 GitHub 上的 trial_shape_change 仓库用）。
 
 用法（系统自带的 python3 就行）：
-    python3 tools/sync_to_github.py list                      # 只列清单：各部分多少个文件、多少 MB，最大的 15 个文件
-    python3 tools/sync_to_github.py commit GIT_DIR MESSAGE    # 把清单里的文件做成一次提交，接在 GIT_DIR 里 main 分支的后面
+    python3 tools/sync_to_github.py list [BRANCH]                      # 只列清单：各部分多少个文件、多少 MB，最大的 15 个文件
+    python3 tools/sync_to_github.py commit GIT_DIR MESSAGE [BRANCH]    # 把清单里的文件做成一次提交，接在 GIT_DIR 里这个分支的后面
+BRANCH 不写就是 main；另一个分支 brava-bg001-vessel-models 只放血管模型（见最后一段），它的第一次提交没有上一个提交。
 GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init --bare 或 git clone --bare 得到的）。推送另外用 git push 做。
-仓库里的路径 = 在 /home/lzy/projects 下面的路径，三个工程各占一个文件夹；仓库首页的 README.md 取自 tools/sync_to_github_README.md。
+仓库里的路径 = 在 /home/lzy/projects 下面的路径，每个工程各占一个文件夹；main 分支首页的 README.md 取自 tools/sync_to_github_README.md，
+血管模型分支的取自 tools/sync_to_github_vessel_models_README.md。
 不复制任何源文件；仿真器、实验工程各自的 git 记录不动。
 
 带什么（清单就是下面 chosen() 这一段）：
@@ -82,7 +84,10 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          加快生成的改动清单的对照（data/20261215_accel_checks）：“断了接着算”那两遍每条运行各自的文件也带
                          （figures/accel.py 要读粒子位置和记录）；接触步窄名单的对照里每一遍的粒子位置和画面（result.npz，
                          10 个约 22 MB，能重算）只带动画用到的那一步的三遍（candidates/runs/seed36_step04），
-                         各遍量出来的数都在带着的 CANDIDATES.json、RESULT.json 和每个小步的记录 records.npz 里
+                         各遍量出来的数都在带着的 CANDIDATES.json、RESULT.json 和每个小步的记录 records.npz 里；
+                         第 63 节“血管环境”第一步的场景文件（data/20261227_vessel_scene：两种 z 的取法各一份中心线、管壁、工作点）
+                         和 helmet 声场设计研究的结果（data/20261227_helmet_design）全带，一共约 0.7 MB；它们的程序要用的
+                         worldmodel/figures/vessel.py 和 12-26 画的血管模型三维图（figures/20261226_vessel_model/）从这一次起也带
     仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
@@ -90,8 +95,16 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
     helmet 设计 实验工程里 16 片喇叭的 helmet 装置：设计文件 helmet_file/（.3dm），和 experiment/validation/ 下的三个文件夹
                （20261202_helmet_array_v6、20261202_helmet_array_v7、20261204_helmet_rotation：从设计文件读出的尺寸、估算、图、
                动画和程序；.pdf 和 .png 是同一张图，不带），外加转动那一份估算的程序要读的 VIEW_RANGE.py.txt
-先不带的：12-26 画的血管模型三维图和它的画图程序（本工程 figures/20261226_vessel_model/、worldmodel/figures/vessel.py），
-放不放进这个仓库还没有定。
+
+分支 brava-bg001-vessel-models 带什么（清单是 vessel_models()）：同一个人（BraVa 数据库，编号 BG001）的五个脑动脉模型，只带模型本身
+    整个脑的动脉树         血管打印工程 inputs/references/brava_source/ 全部（中心线三份、半径检查的两份表）
+    整棵右大脑中动脉       血管打印工程 inputs/references/brava/manufacturing_roi/ 全部（中心线、表面、对照表、报告、打印姿态的变换）
+    这棵树切成的 6 小块    血管打印工程 archive/…/BG001/RMCA/refined_roi/ 里的中心线、表面、对照表、报告和检查用的图
+                           （.swc、.stl、.json、.csv、.md、.png；.vtk 版的表面、运行日志、测试记录不带）
+    现在用的这一段         血管打印工程 inputs/references/brava/compact_manufacturing_roi/ 全部（从哪一小块切出来、原来的和加粗以后的半径），
+                           人体血管流场工程 inputs/geometry/ 全部（加了四根接口管的表面、拟合的中心线、接口和坐标变换的说明）
+    另一种切法             血管打印工程 inputs/references/brava/support_aware_roi_60x50/ 全部（候选 0008：中心线和说明，没有表面）
+    不带：现在用的这一段的计算网格和流场，小鼠的血管，人造的通道。
 """
 import os
 import subprocess
@@ -104,8 +117,15 @@ EXPERIMENT = "new_microbubble_experiment"
 HELMET = ("helmet_file", "experiment/validation/20261202_helmet_array_v6", "experiment/validation/20261202_helmet_array_v7",
           "experiment/validation/20261204_helmet_rotation")   # 实验工程里 helmet 装置的设计文件和三个说明文件夹
 HELMET_READS = "experiment/validation/20261204_view_position_range/VIEW_RANGE.py.txt"   # 转动那一份估算的程序要读的圆片声场函数
-WAITING = (f"{WORLD}/figures/20261226_vessel_model/", f"{WORLD}/worldmodel/figures/vessel.py")   # 血管模型的三维图和画图程序：放不放进这个仓库还没有定，先不带
 FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
+PRINTING, HUMAN_FLOW = "new_vessel_printing", "new_human_vessel_flow"
+VESSEL_BRANCH = "brava-bg001-vessel-models"
+VESSEL_FRONT_PAGE = f"{WORLD}/tools/sync_to_github_vessel_models_README.md"
+VESSEL_FOLDERS = (f"{PRINTING}/inputs/references/brava_source", f"{PRINTING}/inputs/references/brava/manufacturing_roi",
+                  f"{PRINTING}/inputs/references/brava/compact_manufacturing_roi",
+                  f"{PRINTING}/inputs/references/brava/support_aware_roi_60x50", f"{HUMAN_FLOW}/inputs/geometry")   # 血管模型分支里整个文件夹都带的
+VESSEL_PIECES = f"{PRINTING}/archive/imported_data/github_sync_20260928_latest/outputs/topbrain_brava_transfer/nn_production/BG001/RMCA/refined_roi"
+VESSEL_PIECE_KINDS = {".swc", ".stl", ".json", ".csv", ".md", ".png"}   # 6 小块的文件夹里带这几种；.vtk 版的表面、运行日志、测试记录不带
 
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 RAW_FOLDERS = ("sim", "step_", "resume_frames")     # 每次仿真的原始输出、没算完的运行的存档所在的文件夹（名字以它们开头）
@@ -216,11 +236,21 @@ def chosen():
     for folder in HELMET:
         paths += [p for p in files(f"{EXPERIMENT}/{folder}") if not p.endswith(".pdf")]
     paths.append(f"{EXPERIMENT}/{HELMET_READS}")
-    return sorted(p for p in paths if not p.startswith(WAITING))
+    return sorted(paths)
 
 
-def listing():
-    paths = chosen()
+def vessel_models():
+    """血管模型分支的清单：BraVa BG001 的五个脑动脉模型，相对 PROJECTS 的路径，排好序。"""
+    paths = [p for folder in VESSEL_FOLDERS for p in files(folder)]
+    paths += [p for p in files(VESSEL_PIECES) if Path(p).suffix in VESSEL_PIECE_KINDS]
+    return sorted(paths)
+
+
+BRANCHES = {"main": (chosen, FRONT_PAGE), VESSEL_BRANCH: (vessel_models, VESSEL_FRONT_PAGE)}   # 分支名 → (列清单的函数, 首页的源文件)
+
+
+def listing(branch="main"):
+    paths = BRANCHES[branch][0]()
     sizes = {p: (PROJECTS / p).stat().st_size for p in paths}
     parts = {}
     for p in paths:
@@ -235,20 +265,21 @@ def listing():
         print(f"{sizes[p] / 1e6:9.1f} MB  {p}")
 
 
-def commit(git_dir, message):
-    paths = chosen()
+def commit(git_dir, message, branch="main"):
+    listed, front_page = BRANCHES[branch]
+    paths = listed()
     env = dict(os.environ, GIT_DIR=git_dir, GIT_INDEX_FILE=str(Path(git_dir) / "sync.index"))
     git = lambda *words, text=None: subprocess.run(["git", *words], cwd=PROJECTS, env=env, input=text, capture_output=True, text=True, check=True).stdout
-    sources = paths + [FRONT_PAGE]
+    sources = paths + [front_page]
     hashes = git("hash-object", "-w", "--no-filters", "--stdin-paths", text="\n".join(sources) + "\n").split()
     names = paths + ["README.md"]
     mode = lambda p: "100755" if os.access(PROJECTS / p, os.X_OK) else "100644"
     Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)
     git("update-index", "-z", "--add", "--index-info", text="".join(f"{mode(s)} {h}\t{n}\0" for s, h, n in zip(sources, hashes, names)))
     tree = git("write-tree").strip()
-    earlier = subprocess.run(["git", "rev-parse", "--verify", "-q", "refs/heads/main"], env=env, capture_output=True, text=True).stdout.strip()
+    earlier = subprocess.run(["git", "rev-parse", "--verify", "-q", f"refs/heads/{branch}"], env=env, capture_output=True, text=True).stdout.strip()
     made = git("commit-tree", tree, *(["-p", earlier] if earlier else []), "-m", message).strip()
-    git("update-ref", "refs/heads/main", made)
+    git("update-ref", f"refs/heads/{branch}", made)
     print(made, len(names), "files")
 
 

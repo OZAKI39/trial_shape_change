@@ -1,0 +1,423 @@
+{
+ "description": "“血管环境”第一版场景：BraVa BG001 右大脑中动脉模型里的一段（1:1），放在场景坐标里。单位毫米。",
+ "made_by": "python -m worldmodel.vessel.scene",
+ "config": {
+  "purpose": "“血管环境”第一版场景的定义（README 第 63 节；worldmodel/vessel/scene.py）：从血管工程 new_human_vessel_flow 的模型（BraVa BG001 右大脑中动脉的一段，1:1）里取出选定的一小段，放进场景坐标。这里只写“取哪一段、坐标怎么定、工作点在哪”；血管工程里的文件只读不写。下面的点号都是 inputs/geometry/fitted_centerline.swc 里的编号。",
+  "main": [
+   69,
+   79
+  ],
+  "main_use": "主路：顺着血流从点 69 走到点 79（第二个分叉）。",
+  "branches": {
+   "branch_1": 83,
+   "branch_2": 88
+  },
+  "branches_use": "两条子支：从分叉点 79 出发，各走到这个点为止（点 80–83、点 86–88）。",
+  "plane": [
+   70,
+   79
+  ],
+  "plane_use": "放平的平面：这两个点之间（含两头）的中心线点的最佳平面；z 垂直于它。",
+  "x_axis": [
+   70,
+   75
+  ],
+  "x_axis_use": "x 的方向：从前一个点指向后一个点（直段的方向），投到上面的平面里。y = z × x。",
+  "origin": 75,
+  "origin_use": "原点：最急的弯所在的点。",
+  "work_points": {
+   "W1": {
+    "nodes": [
+     72,
+     73
+    ],
+    "tangent": [
+     72,
+     73
+    ]
+   },
+   "W2": {
+    "nodes": [
+     75
+    ],
+    "tangent": [
+     74,
+     76
+    ]
+   },
+   "W3": {
+    "nodes": [
+     79
+    ],
+    "tangent": [
+     78,
+     79
+    ]
+   }
+  },
+  "work_points_use": "三个工作点：W1 = 直段中点（点 72 和 73 的中点），W2 = 最急的弯，W3 = 分叉点。nodes 的平均位置是工作点在中心线上的位置；tangent 的前一个点指向后一个点的方向是血管在这里的切向（分叉点上取进来的那一小段的方向）。",
+  "cluster_diameter_um": 130.0,
+  "cluster_diameter_um_use": "团的直径。每个工作点另取一处“团心”：假定团贴着管腔顶，团心在管腔顶往下半个直径的地方。这个假定没有验证过。",
+  "stated": {
+   "main_mm": 17.0,
+   "branch_1_mm": 8.0,
+   "branch_2_mm": 9.6,
+   "total_mm": 34.5,
+   "straight_mm": 8.5,
+   "straight_off_line_mm": 0.5,
+   "bend_radius_mm": 1.8,
+   "bend_to_fork_mm": 6.8,
+   "fork_angle_deg": 75.0,
+   "principal_box_mm": [
+    17.1,
+    9.2,
+    5.0
+   ],
+   "lumen_diameter_mm": 1.26,
+   "plane_rms_mm": 0.16,
+   "fork_plane_angle_deg": 77.0,
+   "clear_of_other_vessels_mm": 5.0,
+   "height_range_mm": 5.5,
+   "steepest_deg": {
+    "main": 13.0,
+    "branch_1": 27.0,
+    "branch_2": 61.0
+   },
+   "top_view_branch_angle_deg": 13.0
+  },
+  "stated_use": "方案（2026-12-27）里给的数，scene.py 重算以后和它们并排写进 SCENE.json 的 check，供核对；程序不用它们做任何计算。"
+ },
+ "source": {
+  "/home/lzy/projects/new_human_vessel_flow/inputs/geometry/source_surface.npz": "7336f7d28f3e726b3ad5ab623d16ba217a08cb7ade611473fd280ae4c822afc2",
+  "/home/lzy/projects/new_human_vessel_flow/inputs/geometry/geometry.json": "a6aca648edee42626169542f23d44ab8a363b3cf094a0b81ac054787afa4574d",
+  "/home/lzy/projects/new_human_vessel_flow/inputs/geometry/fitted_centerline.swc": "52736ebe903270d80df2bacb6ccbe726c2e888a47ea0a5fd3ff67f508dcc2b79",
+  "/home/lzy/projects/new_human_vessel_flow/inputs/geometry/print_transform.json": "b8f6ed6616fa1fb6a6863cdd26142f2e6e1cac524055ddf2b9551b99c7afe54e",
+  "/home/lzy/projects/new_human_vessel_flow/inputs/geometry/boundary_design.json": "0460df767b468d994580c6394c4ff79e353c6be960c449dde7ddcb3bb842d3bf"
+ },
+ "source_use": "中心线的点先乘 print_transform.json 的 transform_4x4、再减 geometry.json 的 origin_source_mm，就是曲面文件（source_surface.npz）的坐标；下面的 surface_mm_to_scene_mm 再把曲面坐标（毫米）换成场景坐标。",
+ "nodes": {
+  "main": [
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79
+  ],
+  "branch_1": [
+   79,
+   80,
+   81,
+   82,
+   83
+  ],
+  "branch_2": [
+   79,
+   86,
+   87,
+   88
+  ]
+ },
+ "wall_triangles": 13388,
+ "orientations": {
+  "branches_rise": {
+   "surface_mm_to_scene_mm": [
+    [
+     -0.4462845308839133,
+     0.4724286110046787,
+     0.7600271870123564,
+     -27.418161745797637
+    ],
+    [
+     -0.8722458639448611,
+     -0.03978866263470848,
+     -0.4874464228577574,
+     8.874073729813018
+    ],
+    [
+     -0.20004317115264847,
+     -0.8804703685132913,
+     0.4298309665964759,
+     16.3979864922931
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "height_low_high_mm": [
+    -0.34217452506667395,
+    5.1290642879607296
+   ],
+   "steepest_slope_deg": {
+    "main": 13.370087636487254,
+    "branch_1": 27.262587303394426,
+    "branch_2": 61.10560137591981
+   },
+   "work_points": {
+    "W1": {
+     "centreline_mm": [
+      -4.12860341456472,
+      0.2754109370356665,
+      0.0010058866856938846
+     ],
+     "cluster_mm": [
+      -4.160445261209679,
+      0.28151338142623633,
+      0.5634761572361935
+     ],
+     "slope_deg": 3.298934393268155
+    },
+    "W2": {
+     "centreline_mm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cluster_mm": [
+      0.05307879649892704,
+      0.040905692098064134,
+      0.5563897759562932
+     ],
+     "slope_deg": -6.867686348926469
+    },
+    "W3": {
+     "centreline_mm": [
+      0.4321335716443183,
+      6.535950662821841,
+      0.1877544660738238
+     ],
+     "cluster_mm": [
+      0.46126264613704515,
+      6.300626352973607,
+      1.1853913108719385
+     ],
+     "slope_deg": 13.370087636487254
+    }
+   },
+   "files": {
+    "centreline.csv": "650bd204bf113c93e35ec8031db32d8ed2296066cf5cc5900bf97fe561fd15e1",
+    "wall.npz": "9a0bddcf89c01b7f5302c6f9da98d8efe7278b305c049e89401d8f516b60132a",
+    "work_points.json": "cc6962332b6a1cc7ff960934608df3f251a638884390544f440e767eb7c20009"
+   }
+  },
+  "branches_descend": {
+   "surface_mm_to_scene_mm": [
+    [
+     -0.4462845308839133,
+     0.4724286110046787,
+     0.7600271870123564,
+     -27.418161745797637
+    ],
+    [
+     0.8722458639448611,
+     0.03978866263470848,
+     0.4874464228577574,
+     -8.874073729813018
+    ],
+    [
+     0.20004317115264847,
+     0.8804703685132913,
+     -0.4298309665964759,
+     -16.3979864922931
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "height_low_high_mm": [
+    -5.1290642879607296,
+    0.34217452506667395
+   ],
+   "steepest_slope_deg": {
+    "main": -13.370087636487254,
+    "branch_1": -27.262587303394426,
+    "branch_2": -61.10560137591981
+   },
+   "work_points": {
+    "W1": {
+     "centreline_mm": [
+      -4.12860341456472,
+      -0.2754109370356665,
+      -0.0010058866856938846
+     ],
+     "cluster_mm": [
+      -4.097004328092836,
+      -0.2693550172852328,
+      0.557176147012523
+     ],
+     "slope_deg": -3.298934393268155
+    },
+    "W2": {
+     "centreline_mm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cluster_mm": [
+      -0.05309228904906238,
+      0.04091609026339301,
+      0.556531209399439
+     ],
+     "slope_deg": 6.867686348926469
+    },
+    "W3": {
+     "centreline_mm": [
+      0.4321335716443183,
+      -6.535950662821841,
+      -0.1877544660738238
+     ],
+     "cluster_mm": [
+      0.40528759250328283,
+      -6.752830588586102,
+      0.7316890243970422
+     ],
+     "slope_deg": -13.370087636487254
+    }
+   },
+   "files": {
+    "centreline.csv": "51fb3373a150f8d28c15984dfedd222cc63ce23c986f74fc2c4ede8b4da5a309",
+    "wall.npz": "fe46e88da4f992a8926a288cf7b7bb6fb3180c8bcc6cc49fad29bb293d28587a",
+    "work_points.json": "5e5084d0d5ee78f5f2d3429f544cceaed6c5eb45dcfa916c4c3b1589dde20fa9"
+   }
+  }
+ },
+ "check": {
+  "stated": {
+   "main_mm": 17.0,
+   "branch_1_mm": 8.0,
+   "branch_2_mm": 9.6,
+   "total_mm": 34.5,
+   "straight_mm": 8.5,
+   "straight_off_line_mm": 0.5,
+   "bend_radius_mm": 1.8,
+   "bend_to_fork_mm": 6.8,
+   "fork_angle_deg": 75.0,
+   "principal_box_mm": [
+    17.1,
+    9.2,
+    5.0
+   ],
+   "lumen_diameter_mm": 1.26,
+   "plane_rms_mm": 0.16,
+   "fork_plane_angle_deg": 77.0,
+   "clear_of_other_vessels_mm": 5.0,
+   "height_range_mm": 5.5,
+   "steepest_deg": {
+    "main": 13.0,
+    "branch_1": 27.0,
+    "branch_2": 61.0
+   },
+   "top_view_branch_angle_deg": 13.0
+  },
+  "computed": {
+   "main_mm": 16.963447603944463,
+   "branch_1_mm": 7.979649920387918,
+   "branch_2_mm": 9.598934189028983,
+   "total_mm": 34.54203171336136,
+   "straight_mm": 8.481819567468518,
+   "straight_off_line_mm": 0.4614389812583923,
+   "bend_radius_mm": 1.7940042335711495,
+   "bend_node": 75,
+   "bend_to_fork_mm": 6.774966555844903,
+   "fork_angle_deg": 74.90137817471192,
+   "fork_angle_to_second_points_deg": 55.65291079798837,
+   "principal_box_mm": [
+    17.13453062547549,
+    9.177613416290312,
+    4.965551447842411
+   ],
+   "lumen_diameter_mm": 1.2584394690472003,
+   "plane_rms_mm": 0.1599287328410557,
+   "fork_plane_angle_deg": {
+    "fork_and_first_points": 81.58397120877666,
+    "fork_and_first_two_points": 80.53429856085216,
+    "fork_and_whole_branches": 69.95093122793382
+   },
+   "nearby": {
+    "within_mm": 5.0,
+    "nodes": [
+     {
+      "node": 66,
+      "distance_mm": 4.952170882188198
+     },
+     {
+      "node": 67,
+      "distance_mm": 3.3345147802733943
+     },
+     {
+      "node": 68,
+      "distance_mm": 1.6952281410351688
+     },
+     {
+      "node": 84,
+      "distance_mm": 2.020645529438755
+     },
+     {
+      "node": 85,
+      "distance_mm": 4.033725969860925
+     },
+     {
+      "node": 89,
+      "distance_mm": 3.0903435103647356
+     }
+    ],
+    "all_continue_the_three_cut_ends": true,
+    "nearest_beyond": {
+     "node": 65,
+     "distance_mm": 6.532504741453307
+    }
+   },
+   "height_range_mm": 5.471238813027403,
+   "height_low_high_mm_branches_rise": [
+    -0.34217452506667395,
+    5.1290642879607296
+   ],
+   "slopes_deg_branches_rise": {
+    "main": [
+     -2.3656440133197507,
+     1.0287572653542927,
+     3.154368924843309,
+     3.298934393268155,
+     2.089536524669518,
+     -3.8608332719408494,
+     -8.319031978753223,
+     -3.4258903179007483,
+     4.564553811145144,
+     13.370087636487254
+    ],
+    "branch_1": [
+     -12.506255097149332,
+     6.283992485122392,
+     22.016234830782444,
+     27.262587303394426
+    ],
+    "branch_2": [
+     61.10560137591981,
+     41.5124721737593,
+     -4.415143961669561
+    ]
+   },
+   "steepest_deg": {
+    "main": 13.370087636487254,
+    "branch_1": 27.262587303394426,
+    "branch_2": 61.10560137591981
+   },
+   "top_view_branch_angle_deg": {
+    "first_points": 17.430583620957208,
+    "second_points": 13.414822905836543,
+    "branch_ends": 25.045376245688217
+   }
+  }
+ }
+}

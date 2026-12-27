@@ -1,0 +1,23 @@
+{
+ "purpose": "helmet 的声场设计研究（README 第 63 节；worldmodel/vessel/helmet_design.py）：什么样的 16 片圆片的布置，能在血管场景的三个工作点上、在沿血管、横向、竖直三个方向都管得住团。只算声场（均匀的水、单片圆片的公式 = 仿真器的 WaterDiscs），不跑仿真、不造数据、不训练。指标、过关线和要比的布置照方案（2026-12-27）在跑之前定下，不改。",
+ "tones_Hz": [2000000.0, 2500000.0, 2750000.0],
+ "disc": {"diameter_mm": 10.0, "thickness_mm": 2.0},
+ "disc_use": "沿用现在的圆片。thickness_mm 只在数“放不放得下”时用：圆片当成从辐射面往背面长这么厚的矮圆柱。",
+ "baseline_discs_json": "inputs/helmet_v7A.json",
+ "baseline_use": "基准 = 现在的 helmet（v7 的 A 版）在它自己的对准点上的 Q1：水平两个方向里小的那个记作“现在够用的水平”（每个音调一个数）。",
+ "layouts": {
+  "L0": {"kind": "file", "discs_json": "inputs/helmet_v7A.json", "aim": "W2", "title": "Present helmet"},
+  "L1": {"kind": "two_rings", "radius_mm": 35.0, "elevation_deg": 35.264, "aim": "W2", "title": "Two rings of 8, 35 mm away"},
+  "L2": {"kind": "one_ring", "radius_mm": 35.0, "aim": "W2", "title": "One ring of 16, 35 mm away"},
+  "L3": {"kind": "two_rings", "radius_mm": "reach", "elevation_deg": 35.264, "aim": "middle", "title": "Two rings of 8, moved out"}
+ },
+ "layouts_use": "要比的四个布置。kind：file = 照文件原样（只把对准点挪到 aim）；two_rings = 上下两圈各 8 片，上圈的每一片和下圈的一片隔着对准点共线；one_ring = 16 片都在水平面里围成一圈。radius_mm = 片的圆心离对准点多远；elevation_deg = 上圈高出水平面的角度（35.264° = arctan(1/√2)：按平面波估，这个角度上三个方向的 Q1 一样大）。aim：W2 = 对准工作点 W2；middle = 对准能装下三个工作点的最小的球的球心。L1、L2 的距离取现在 helmet 的 35 毫米。L3 是程序作者提的：和 L1 同样的两圈，对准三个工作点的正中，距离取 radius_grid_mm 里“三个工作点、三个音调的 Q2 都不低于过关线”的最小的一个（radius_mm = reach）。title 是图上用的英文名。",
+ "radius_grid_mm": [35.0, 160.0, 5.0],
+ "radius_grid_mm_use": "给 L3 找距离时试的格子：从、到、间隔（毫米）。",
+ "azimuth_step_deg": 0.5,
+ "azimuth_step_deg_use": "two_rings、one_ring 整圈绕竖直轴转到哪个角度是自由的：按这个间隔试一遍，取三条延长线离圆片最远的那个角度。file 不转。",
+ "pass": {"q1_share_of_baseline": 0.5, "q2": 0.5},
+ "pass_use": "过关线：Q1 在三个工作点、三个方向都不低于同一个音调的基准的这么多倍；Q2 在三个工作点都不低于这个数。",
+ "room": {"tube_outer_diameter_mm": 3.2, "view_half_angle_deg": 10.0, "line_step_mm": 0.05},
+ "room_use": "“放不放得下”（Q3）用的三个数，方案里没有给，是程序作者取的：延长线上以后要接的管子的外径（3.2 毫米 = 八分之一英寸的软管；延长线离每片圆片不小于它的一半才算不挡）；竖直的光路要留出的圆锥的半角（10°，4 倍物镜够用；三个工作点在同一侧都要留得出）；沿延长线取点的间隔。只算 16 片圆片本身，托架、水槽、块体都没有算。"
+}

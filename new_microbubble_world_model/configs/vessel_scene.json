@@ -1,0 +1,29 @@
+{
+ "purpose": "“血管环境”第一版场景的定义（README 第 63 节；worldmodel/vessel/scene.py）：从血管工程 new_human_vessel_flow 的模型（BraVa BG001 右大脑中动脉的一段，1:1）里取出选定的一小段，放进场景坐标。这里只写“取哪一段、坐标怎么定、工作点在哪”；血管工程里的文件只读不写。下面的点号都是 inputs/geometry/fitted_centerline.swc 里的编号。",
+ "main": [69, 79],
+ "main_use": "主路：顺着血流从点 69 走到点 79（第二个分叉）。",
+ "branches": {"branch_1": 83, "branch_2": 88},
+ "branches_use": "两条子支：从分叉点 79 出发，各走到这个点为止（点 80–83、点 86–88）。",
+ "plane": [70, 79],
+ "plane_use": "放平的平面：这两个点之间（含两头）的中心线点的最佳平面；z 垂直于它。",
+ "x_axis": [70, 75],
+ "x_axis_use": "x 的方向：从前一个点指向后一个点（直段的方向），投到上面的平面里。y = z × x。",
+ "origin": 75,
+ "origin_use": "原点：最急的弯所在的点。",
+ "work_points": {
+  "W1": {"nodes": [72, 73], "tangent": [72, 73]},
+  "W2": {"nodes": [75], "tangent": [74, 76]},
+  "W3": {"nodes": [79], "tangent": [78, 79]}
+ },
+ "work_points_use": "三个工作点：W1 = 直段中点（点 72 和 73 的中点），W2 = 最急的弯，W3 = 分叉点。nodes 的平均位置是工作点在中心线上的位置；tangent 的前一个点指向后一个点的方向是血管在这里的切向（分叉点上取进来的那一小段的方向）。",
+ "cluster_diameter_um": 130.0,
+ "cluster_diameter_um_use": "团的直径。每个工作点另取一处“团心”：假定团贴着管腔顶，团心在管腔顶往下半个直径的地方。这个假定没有验证过。",
+ "stated": {
+  "main_mm": 17.0, "branch_1_mm": 8.0, "branch_2_mm": 9.6, "total_mm": 34.5,
+  "straight_mm": 8.5, "straight_off_line_mm": 0.5, "bend_radius_mm": 1.8, "bend_to_fork_mm": 6.8, "fork_angle_deg": 75.0,
+  "principal_box_mm": [17.1, 9.2, 5.0], "lumen_diameter_mm": 1.26, "plane_rms_mm": 0.16, "fork_plane_angle_deg": 77.0,
+  "clear_of_other_vessels_mm": 5.0, "height_range_mm": 5.5, "steepest_deg": {"main": 13.0, "branch_1": 27.0, "branch_2": 61.0},
+  "top_view_branch_angle_deg": 13.0
+ },
+ "stated_use": "方案（2026-12-27）里给的数，scene.py 重算以后和它们并排写进 SCENE.json 的 check，供核对；程序不用它们做任何计算。"
+}

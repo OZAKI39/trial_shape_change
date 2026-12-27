@@ -1,0 +1,84 @@
+{
+ "vessel_dir": "/home/lzy/projects/new_human_vessel_flow",
+ "files_sha256": {
+  "source_surface.npz": "7336f7d28f3e726b3ad5ab623d16ba217a08cb7ade611473fd280ae4c822afc2",
+  "geometry.json": "a6aca648edee42626169542f23d44ab8a363b3cf094a0b81ac054787afa4574d",
+  "fitted_centerline.swc": "52736ebe903270d80df2bacb6ccbe726c2e888a47ea0a5fd3ff67f508dcc2b79",
+  "print_transform.json": "b8f6ed6616fa1fb6a6863cdd26142f2e6e1cac524055ddf2b9551b99c7afe54e",
+  "boundary_design.json": "0460df767b468d994580c6394c4ff79e353c6be960c449dde7ddcb3bb842d3bf"
+ },
+ "surface": {
+  "points": 36176,
+  "triangles": 72348
+ },
+ "frame": "surface frame of new_human_vessel_flow (print pose 0, z up), mm",
+ "bounding_box_mm": [
+  79.29058837890625,
+  107.8460693359375,
+  37.582096099853516
+ ],
+ "centreline_segments": [
+  {
+   "from_node": 1,
+   "to_node": 36,
+   "length_mm": 66.23940141445718
+  },
+  {
+   "from_node": 36,
+   "to_node": 43,
+   "length_mm": 14.10091311363578
+  },
+  {
+   "from_node": 36,
+   "to_node": 79,
+   "length_mm": 61.14371578423476
+  },
+  {
+   "from_node": 79,
+   "to_node": 85,
+   "length_mm": 12.02015204884971
+  },
+  {
+   "from_node": 79,
+   "to_node": 89,
+   "length_mm": 12.689277699393719
+  }
+ ],
+ "forks": [
+  {
+   "node": 36,
+   "branch_angle_deg": 77.90228795555643
+  },
+  {
+   "node": 79,
+   "branch_angle_deg": 74.90137817471192
+  }
+ ],
+ "tightest_bend": {
+  "node": 75,
+  "radius_mm": 1.7940042335711495,
+  "from_three_nodes": [
+   74,
+   75,
+   76
+  ]
+ },
+ "colours": {
+  "vessel": [
+   0.8,
+   0.33,
+   0.24
+  ],
+  "port_tube": [
+   0.7,
+   0.7,
+   0.7
+  ],
+  "port_face": [
+   0.3,
+   0.3,
+   0.3
+  ]
+ },
+ "near_line": 1.8
+}
