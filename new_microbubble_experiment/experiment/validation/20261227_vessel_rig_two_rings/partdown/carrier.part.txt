@@ -1,0 +1,44 @@
+partdown 3
+part "C 形吊板（接机械臂）" {
+  material "6061-T6"
+  color "#aeb5bd"
+  made by machine
+  or made by waterjet then drill
+
+  param thick = 8 mm in 6..12 mm "板厚"
+  param inner_r = 32 mm in 28..36 mm "中间开口半径"
+  param outer_r = 62 mm in 58..70 mm "外圈半径"
+  param rod_r = 51 mm in 48..56 mm "吊杆所在半径"
+  // rough: 机械臂型号未定，法兰按 ISO 9409-1-50-4-M6 先画，伸出长度和方向都是估计
+  param reach = 120 mm in 100..220 mm "法兰中心到支架轴线的距离"
+  param arm_az = 30 deg in 0..90 deg "伸出方向"
+  param bolt_circle = 50 mm in 31.5..80 mm "法兰螺栓分布圆"
+  param turn0 = 6 deg in 0..45 deg "支架绕竖轴的转角"
+  let c1 = turn0 + 22.5 deg
+  let c2 = c1 + 90 deg
+  let c3 = c1 + 270 deg
+  let fx = reach * cos(arm_az)
+  let fy = reach * sin(arm_az)
+
+  // why: 环在方位 140 到 280 度留缺口：观察筒支架可以从缺口里竖直取放，水管也从这一侧走；中间留出观察光路
+  sketch plan on xy {
+    ring = circle(r: outer_r) - circle(r: inner_r)
+    gap = polygon([[0, 0], [110 mm * cos(140 deg), 110 mm * sin(140 deg)], [110 mm * cos(175 deg), 110 mm * sin(175 deg)], [110 mm * cos(210 deg), 110 mm * sin(210 deg)], [110 mm * cos(245 deg), 110 mm * sin(245 deg)], [110 mm * cos(280 deg), 110 mm * sin(280 deg)]])
+    tongue = rect(reach - 50 mm, 56 mm, center: [(reach + 50 mm) / 2 * cos(arm_az), (reach + 50 mm) / 2 * sin(arm_az)], turn: arm_az)
+    pad = circle(d: 72 mm, center: [fx, fy])
+    outline = round(ring - gap + tongue + pad, 5 mm)
+  }
+  plate = extrude(plan, thick)
+  // 倒掉板的锐边，免得划手
+  soft_top = chamfer(edges(plate.end, plate.sides), 0.6 mm)
+  soft_bottom = chamfer(edges(plate.start, plate.sides), 0.6 mm)
+  // 三根吊杆的过孔
+  rod_holes = hole(plate.end, at: [[rod_r * cos(c1), rod_r * sin(c1)], [rod_r * cos(c2), rod_r * sin(c2)], [rod_r * cos(c3), rod_r * sin(c3)]], d: 6.4 mm)
+  // 机械臂法兰：定心孔、四个螺栓孔和一个定位销孔
+  flange_bore = hole(plate.end, at: [fx, fy], d: 31.5 mm)
+  flange_bolts = hole(plate.end, at: ring(center: [fx, fy], d: bolt_circle, count: 4, start: arm_az + 45 deg), d: 6.6 mm)
+  flange_pin = hole(plate.end, at: [fx + bolt_circle / 2 * cos(arm_az), fy + bolt_circle / 2 * sin(arm_az)], d: 6 mm)
+
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame flange = place(origin: [fx, fy, thick], z: [0, 0, 1], x: [cos(arm_az), sin(arm_az), 0])
+}

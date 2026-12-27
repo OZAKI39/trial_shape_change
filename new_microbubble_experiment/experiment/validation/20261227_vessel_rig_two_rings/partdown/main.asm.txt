@@ -1,0 +1,54 @@
+partdown 3
+assembly "血管段声学操控装置" {
+  use tank = part("tank.part")
+  use post = part("post.part")
+  use block = part("block.part")
+  use bracket = part("tube_bracket.part")
+  use view_tube = part("view_tube.part")
+  use window = part("window.part")
+  use carrier = part("carrier.part")
+  use cage = part("cage.part")
+  use rod_a = part("hanger_rod.part")
+  use rod_b = part("hanger_rod.part")
+  use rod_c = part("hanger_rod.part")
+  use discs_up = part("pzt.part", copies: 8)
+  use discs_low = part("pzt.part", copies: 8)
+  // 倒模用的一套：上下模、压盖、水溶血管芯、玻璃片和四个螺栓
+  use mould_cup = part("mould_cup.part")
+  use mould_top = part("mould_top.part")
+  use pour_plug = part("pour_plug.part")
+  use core = part("core.part")
+  use cast_glass = part("cast_glass.part")
+  use mould_bolts = part("mould_bolt.part", copies: 4)
+
+  joint post_fix = fixed(tank.post_seat, post.foot)
+  joint block_fix = fixed(post.top_seat, block.seat)
+  joint bracket_fix = fixed(tank.home, bracket.home, same_way: true)
+  joint tube_fix = fixed(bracket.home, view_tube.home, same_way: true)
+  joint window_fix = fixed(view_tube.home, window.home, same_way: true)
+  // why: 机械臂带着吊板在水平面内移动，血管块不动；初始位置对准弯处
+  joint carry = planar(tank.carry_plane, carrier.under, same_way: true, limit_x: -4.5..4.5 mm, limit_y: -4.5..4.5 mm, at_x: 1.85 mm, at_y: 3.41 mm, limit: 0..0 deg)
+  joint hang = fixed(carrier.under, cage.hang, same_way: true)
+  joint rod_a_fix = fixed(cage.rod_a, rod_a.foot, same_way: true)
+  joint rod_b_fix = fixed(cage.rod_b, rod_b.foot, same_way: true)
+  joint rod_c_fix = fixed(cage.rod_c, rod_c.foot, same_way: true)
+  joint discs_up_fix = fixed(cage.seats_up, discs_up.back)
+  joint discs_low_fix = fixed(cage.seats_low, discs_low.back)
+
+  // why: 模具按浇注时的样子摆在水槽右前方的台面上：整体翻转，观察面朝下，浇口朝上
+  frame cast_place = place(origin: [125 mm, -45 mm, -21.965 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint cup_fix = fixed(cast_place, mould_cup.home)
+  joint top_fix = fixed(cast_place, mould_top.home)
+  joint plug_fix = fixed(cast_place, pour_plug.home)
+  joint core_fix = fixed(cast_place, core.home)
+  joint glass_fix = fixed(cast_place, cast_glass.home)
+  joint bolts_fix = fixed(mould_top.bolt_seats, mould_bolts.head_seat)
+
+  // 全行程内核能判定的间隙；其余间隙按七个位置逐一量过（支架到观察筒不小于 2.9，到血管块不小于 7.9（球形块时量的，双锥块更远））
+  check clearance(cage, post) >= 5 mm
+  check clearance(cage, tank) >= 5 mm
+
+  pose straight = [carry.x: -2.28 mm, carry.y: 3.13 mm]
+  pose bend = [carry.x: 1.85 mm, carry.y: 3.41 mm]
+  pose fork = [carry.x: 2.28 mm, carry.y: -3.13 mm]
+}

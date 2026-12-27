@@ -1,0 +1,17 @@
+partdown 3
+part "合模螺栓 M4（含螺母）" {
+  material "304 stainless"
+  color "#cfd3d7"
+  bought
+  designation "ISO 4762 M4 x 40 socket head cap screw, A2, with ISO 4032 M4 nut"
+
+  // 螺栓头沉在上模面下 1
+  sketch head_plan on xy(1 mm) { head = circle(d: 7 mm) }
+  head = extrude(head_plan, 4 mm)
+  sketch shank_plan on xy(5 mm) { shank = circle(d: 4 mm) }
+  shank = extrude(shank_plan, 40 mm)
+  // 螺母落在下模外侧的沉坑里
+  sketch nut_plan on xy(41.87 mm) { nut = ngon(6, across: 7 mm) }
+  nut = extrude(nut_plan, 3.2 mm)
+  frame head_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

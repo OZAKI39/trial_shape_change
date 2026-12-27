@@ -1,0 +1,199 @@
+"""Write the Rhino file (.3dm) and GEOMETRY.json of the vessel rig from the design's mesh export.
+
+usage:
+    PYTHON_WITH_RHINO3DM BUILD_3DM.py.txt built.json partdown_folder work_points.json centreline.csv OUT.3dm GEOMETRY.json
+
+built.json is the mesh export of the design (one triangle mesh per body, placed in the assembly's axes, helmet at its
+rest position). partdown_folder holds the design's part files, from which the block's sizes and port angles are read.
+work_points.json and centreline.csv are the vessel scene's (data/20261227_vessel_scene/branches_descend/ in the main
+project). On 2026-12-27 this was run with rhino3dm 9.2.0 and numpy.
+
+What goes into the .3dm (lengths in mm; x, y, z as in the vessel scene; origin at the block centre):
+- every body as a triangle mesh, named V_<body>, one layer per kind of part;
+- the 16 PZT discs as exact capped cylinders (layer "pzt", named V_pzt_01 ... V_pzt_16; disc k and disc k + 8 face each
+  other through the aim point);
+- on the layer "reference": the helmet's aim point at rest (V_focus), the block centre, the three work points (on the
+  centreline and at the assumed cluster centre), the vessel centreline, the square the aim point may move in, and the
+  axis of each disc from its face to the aim point.
+"""
+import base64
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import rhino3dm as r3
+
+built_path, part_dir, work_points_path, centreline_path, out_3dm, out_json = sys.argv[1:7]
+built = json.load(open(built_path))
+
+
+def array(text, kind):
+    return np.frombuffer(base64.b64decode(text), dtype=kind)
+
+
+shapes = {key: (array(s["positions"], "<f4").reshape(-1, 3).astype(float), array(s["normals"], "<f4").reshape(-1, 3).astype(float),
+                array(s["indices"], "<u4").reshape(-1, 3), s["volume"]) for key, s in built["shapes"].items()}
+
+# the vessel scene: model axes = scene axes, model origin = midpoint of W1 and W3 on the centreline (the block centre)
+work = json.load(open(work_points_path))["work_points"]
+origin_in_scene = (np.array(work["W1"]["centreline_mm"]) + np.array(work["W3"]["centreline_mm"])) / 2
+nodes = {int(r["node"]): r for r in csv.DictReader(open(centreline_path))}
+
+model = r3.File3dm()
+model.Settings.ModelUnitSystem = r3.UnitSystem.Millimeters
+layer_index = {}
+
+
+def layer(name, colour="#808080"):
+    if name not in layer_index:
+        entry = r3.Layer()
+        entry.Name = name
+        entry.Color = (int(colour[1:3], 16), int(colour[3:5], 16), int(colour[5:7], 16), 255)
+        model.Layers.Add(entry)
+        layer_index[name] = len(model.Layers) - 1
+    return layer_index[name]
+
+
+def attributes(name, layer_name, colour="#808080"):
+    a = r3.ObjectAttributes()
+    a.Name = name
+    a.LayerIndex = layer(layer_name, colour)
+    return a
+
+
+def point(p):
+    return r3.Point3d(float(p[0]), float(p[1]), float(p[2]))
+
+
+def placed(body):
+    """Vertices, normals and triangles of a body in the assembly's axes (the export stores a row-vector matrix)."""
+    positions, normals, triangles, volume = shapes[body["shape"]]
+    m = np.array(body["matrix"], dtype=float).reshape(4, 4)
+    return positions @ m[:3, :3] + m[3, :3], normals @ m[:3, :3], triangles, volume, m
+
+
+casting = {"mould_cup", "mould_top", "pour_plug", "core", "cast_glass", "mould_bolt"}
+bodies, discs = [], {}
+for body in built["bodies"]:
+    short = body["id"].split("#")[1]
+    kind = Path(body["file"]).name.split(".")[0]
+    points, normals, triangles, volume, m = placed(body)
+    if kind == "pzt":
+        # own axes of a disc: radius 5 about z, z = 0 (back) to z = 2 (the face towards the aim point)
+        axis = m[2, :3] / np.linalg.norm(m[2, :3])
+        discs[short] = dict(back=m[3, :3], face=m[3, :3] + 2.0 * axis, axis=axis, colour=body["color"], material=body["material"])
+        continue
+    name = "V_" + re.sub(r"\[(\d+)\]", lambda g: "_" + str(int(g.group(1)) + 1), short).replace("mould_bolts", "mould_bolt")
+    layer_name = ("casting_" + kind) if kind in casting else kind
+    mesh = r3.Mesh()
+    for p in points:
+        mesh.Vertices.Add(float(p[0]), float(p[1]), float(p[2]))
+    for n in normals:
+        mesh.Normals.Add(float(n[0]), float(n[1]), float(n[2]))
+    for t in triangles:
+        mesh.Faces.AddFace(int(t[0]), int(t[1]), int(t[2]))
+    model.Objects.AddMesh(mesh, attributes(name, layer_name, body["color"]))
+    bodies.append(dict(name=name, layer=layer_name, part_file=body["file"], material=body["material"], volume_mm3=round(volume, 1),
+                       low=points.min(0).round(3).tolist(), high=points.max(0).round(3).tolist(), triangles=len(triangles)))
+
+# the helmet's aim point at rest: the point nearest to all 16 disc axes
+axes = np.array([d["axis"] for d in discs.values()])
+faces = np.array([d["face"] for d in discs.values()])
+project = np.eye(3)[None] - axes[:, :, None] * axes[:, None, :]
+focus = np.linalg.solve(project.sum(0), (project @ faces[:, :, None]).sum(0)[:, 0])
+miss = np.linalg.norm((project @ (focus - faces)[:, :, None])[:, :, 0], axis=1).max()
+
+# numbering: 1-8 the upper ring by azimuth, 9-16 the lower ring so that disc k + 8 faces disc k through the aim point
+upper = sorted((k for k in discs if "up" in k), key=lambda k: np.degrees(np.arctan2(*(discs[k]["face"] - focus)[[1, 0]])) % 360)
+ordered = list(upper)
+for k in upper:
+    ordered.append(min((j for j in discs if "low" in j), key=lambda j: np.linalg.norm(discs[j]["axis"] + discs[k]["axis"])))
+disc_table = []
+for number, key in enumerate(ordered, 1):
+    d = discs[key]
+    circle = r3.Circle(5.0)
+    circle.Plane = r3.Plane(point(d["back"]), r3.Vector3d(*map(float, d["axis"])))
+    name = f"V_pzt_{number:02d}"
+    model.Objects.AddBrep(r3.Cylinder(circle, 2.0).ToBrep(True, True), attributes(name, "pzt", d["colour"]))
+    model.Objects.AddLine(point(d["face"]), point(focus), attributes(f"V_axis_{number:02d}", "reference"))
+    rel = d["face"] - focus
+    disc_table.append(dict(
+        name=name, body_in_design=key, ring="upper" if rel[2] > 0 else "lower", faces_disc=f"V_pzt_{(number + 7) % 16 + 1:02d}",
+        azimuth_deg=round(float(np.degrees(np.arctan2(rel[1], rel[0])) % 360), 3), elevation_deg=round(float(np.degrees(np.arcsin(rel[2] / np.linalg.norm(rel)))), 3),
+        face_to_aim_point_mm=round(float(np.linalg.norm(rel)), 3), face_centre_from_aim_point=rel.round(4).tolist(),
+        face_centre_at_rest=d["face"].round(4).tolist(), normal_towards_aim_point=d["axis"].round(6).tolist(), radius_mm=5.0, thickness_mm=2.0))
+
+# reference points and curves
+reference = {"focus": focus, "block_centre": np.zeros(3)}
+for key, w in work.items():
+    reference[key] = np.array(w["centreline_mm"]) - origin_in_scene
+    reference[key + "_cluster"] = np.array(w["cluster_mm"]) - origin_in_scene
+for key, p in reference.items():
+    model.Objects.AddPoint(point(p), attributes("V_" + key, "reference"))
+lines = {}
+for number in sorted(nodes):
+    row = nodes[number]
+    lines.setdefault(row["part"], []).append(number)
+for part, numbers in lines.items():
+    first = nodes[numbers[0]]["parent"]
+    chain = ([int(first)] if first not in ("", "-1") and int(first) in nodes else []) + numbers
+    curve = r3.Polyline()
+    for number in chain:
+        curve.Add(*(float(nodes[number][c]) - o for c, o in zip(("x_mm", "y_mm", "z_mm"), origin_in_scene)))
+    model.Objects.AddPolyline(curve, attributes("V_centreline_" + part, "reference"))
+travel = {j["name"]: j for j in built["joints"]}
+square = r3.Polyline()
+for sx, sy in ((0, 0), (1, 0), (1, 1), (0, 1), (0, 0)):
+    square.Add(float(travel["carry.x"]["limits"][sx]), float(travel["carry.y"]["limits"][sy]), float(focus[2]))
+model.Objects.AddPolyline(square, attributes("V_aim_point_travel", "reference"))
+model.Write(out_3dm, 7)
+
+# sizes that the meshes do not state: read from the block's part file
+block_text = (Path(part_dir) / "block.part.txt").read_text(encoding="utf-8")
+sizes = {name: float(value) for name, value in re.findall(r"param (\w+) = ([\d.]+) (?:mm|deg)", block_text)}
+ports = sorted({float(a) for a in re.findall(r"cos\(([\d.]+) deg\)", block_text)})
+block = next(b for b in bodies if b["name"] == "V_block")
+json.dump(dict(
+    source=Path(out_3dm).name, units="mm",
+    axes="x, y, z as in the vessel scene (branches_descend); origin at the block centre = midpoint of W1 and W3 on the centreline",
+    model_origin_in_scene_mm=origin_in_scene.round(4).tolist(),
+    helmet=dict(layout="two rings of 8 discs, each lower disc facing an upper disc through the aim point",
+                aim_point_at_rest=focus.round(4).tolist(), aim_point_at_rest_in_scene_mm=(focus + origin_in_scene).round(4).tolist(),
+                largest_distance_of_an_axis_from_the_aim_point_mm=round(float(miss), 5),
+                aim_point_travel_from_block_centre_mm=dict(x=travel["carry.x"]["limits"], y=travel["carry.y"]["limits"], turn_deg=travel["carry"]["limits"]),
+                discs=disc_table),
+    block=dict(material="PDMS", shape="double cone: two cone faces at right angles to the beams, a straight waist band, flat top and bottom",
+               face_to_centre_mm=sizes["face_d"], face_tilt_deg=sizes["tilt"], waist_diameter_mm=sizes["waist_d"], flat_diameter_mm=sizes["flat_d"],
+               height_mm=round(block["high"][2] - block["low"][2], 3), lumen_diameter_mm=sizes["lumen_d"],
+               port_azimuths_deg=ports, port_socket_diameter_mm=sizes["socket_d"], port_socket_depth_mm=sizes["socket_depth"]),
+    reference_points={key: p.round(4).tolist() for key, p in reference.items()},
+    bodies=bodies), open(out_json, "w"), indent=1, ensure_ascii=False)
+
+# read the file back and report
+back = r3.File3dm.Read(out_3dm)
+names = [layer_.FullPath for layer_ in back.Layers]
+kinds = {}
+for o in back.Objects:
+    kinds[type(o.Geometry).__name__] = kinds.get(type(o.Geometry).__name__, 0) + 1
+print("objects:", kinds, "| layers:", len(names))
+checked = []
+for o in back.Objects:
+    if names[o.Attributes.LayerIndex].endswith("pzt"):
+        circles = [e.TryGetCircle() for e in o.Geometry.Edges if e.IsCircle()]
+        circles = [c[1] if isinstance(c, tuple) else c for c in circles]  # rhino3dm 9 returns (found, circle)
+        c0, c1 = (np.array([c.Center.X, c.Center.Y, c.Center.Z]) for c in circles)
+        centre = (c0 + c1) / 2 - focus
+        checked.append((circles[0].Radius, np.linalg.norm(c1 - c0), np.linalg.norm(centre), np.degrees(np.arcsin(centre[2] / np.linalg.norm(centre))), len(o.Geometry.Faces)))
+checked = np.array(checked)
+print(len(checked), "discs read back; radius", set(checked[:, 0].round(3)), "thickness", set(checked[:, 1].round(3)), "centre to aim point", set(checked[:, 2].round(3)),
+      "elevation", sorted(set(checked[:, 3].round(3))), "faces", set(checked[:, 4]))
+print("aim point at rest", focus.round(4), "| in the scene", (focus + origin_in_scene).round(4), "| largest miss of an axis", round(float(miss), 5))
+print("disc azimuths", [d["azimuth_deg"] for d in disc_table])
+print("opposite pairs: largest angle between disc k and disc k + 8 axes and 180 deg:",
+      round(float(max(180 - np.degrees(np.arccos(np.clip(np.array(disc_table[k]["normal_towards_aim_point"]) @ np.array(disc_table[k + 8]["normal_towards_aim_point"]), -1, 1))) for k in range(8))), 4))
+for b in bodies:
+    print(f"   {b['name']:<18}{b['layer']:<22}{b['low']} .. {b['high']}")
+print("block:", {k: v for k, v in sizes.items()}, "ports", ports)

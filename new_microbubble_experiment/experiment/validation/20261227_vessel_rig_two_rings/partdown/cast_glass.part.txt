@@ -1,0 +1,18 @@
+partdown 3
+part "成形观察面的玻璃片" {
+  material "Glass" (density: 2500 kg/m3)
+  color "#bfe3ee"
+  bought
+  designation "Round glass disc {glass_d:mm} x {glass_t:mm} mm"
+
+  use block = part("block.part")
+  use cup = part("mould_cup.part")
+  let glass_d = cup.glass_d
+  let glass_t = cup.glass_t
+  let rf = block.flat_d / 2
+  let h = (block.face_d - rf * cos(block.tilt)) / sin(block.tilt)
+  // 按血管块的坐标画：贴着观察面，浇注时在腔底
+  sketch plan on xy(h) { pane = circle(d: cup.glass_d) }
+  pane = extrude(plan, cup.glass_t)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

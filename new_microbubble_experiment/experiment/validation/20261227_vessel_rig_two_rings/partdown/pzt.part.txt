@@ -1,0 +1,12 @@
+partdown 3
+part "PZT 圆片" {
+  material "PZT" (density: 7600 kg/m3)
+  color "#c9c3a6"
+  bought
+  designation "PZT disc 10 x 2 mm, wrap-around electrodes"
+
+  sketch plan on xy { disc = circle(d: 10 mm) }
+  disc = extrude(plan, 2 mm)
+  frame back = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame face = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

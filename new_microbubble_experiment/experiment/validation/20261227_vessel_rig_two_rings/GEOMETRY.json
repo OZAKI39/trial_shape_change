@@ -1,0 +1,877 @@
+{
+ "source": "pzt_vessel_rig_two_rings.3dm",
+ "units": "mm",
+ "axes": "x, y, z as in the vessel scene (branches_descend); origin at the block centre = midpoint of W1 and W3 on the centreline",
+ "model_origin_in_scene_mm": [
+  -1.8482,
+  -3.4057,
+  -0.0944
+ ],
+ "helmet": {
+  "layout": "two rings of 8 discs, each lower disc facing an upper disc through the aim point",
+  "aim_point_at_rest": [
+   1.85,
+   3.41,
+   0.09
+  ],
+  "aim_point_at_rest_in_scene_mm": [
+   0.0018,
+   0.0043,
+   -0.0044
+  ],
+  "largest_distance_of_an_axis_from_the_aim_point_mm": 0.0,
+  "aim_point_travel_from_block_centre_mm": {
+   "x": [
+    -4.5,
+    4.5
+   ],
+   "y": [
+    -4.5,
+    4.5
+   ],
+   "turn_deg": [
+    0,
+    0
+   ]
+  },
+  "discs": [
+   {
+    "name": "V_pzt_01",
+    "body_in_design": "discs_up[0]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_09",
+    "azimuth_deg": 6.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     28.421,
+     2.9872,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     30.271,
+     6.3972,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     -0.812028,
+     -0.085348,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_02",
+    "body_in_design": "discs_up[1]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_10",
+    "azimuth_deg": 51.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     17.9844,
+     22.2089,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     19.8344,
+     25.6189,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     -0.51384,
+     -0.63454,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_03",
+    "body_in_design": "discs_up[2]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_11",
+    "azimuth_deg": 96.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -2.9872,
+     28.421,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     -1.1372,
+     31.831,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     0.085348,
+     -0.812028,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_04",
+    "body_in_design": "discs_up[3]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_12",
+    "azimuth_deg": 141.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -22.2089,
+     17.9844,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     -20.3589,
+     21.3944,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     0.63454,
+     -0.51384,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_05",
+    "body_in_design": "discs_up[4]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_13",
+    "azimuth_deg": 186.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -28.421,
+     -2.9872,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     -26.571,
+     0.4228,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     0.812028,
+     0.085348,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_06",
+    "body_in_design": "discs_up[5]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_14",
+    "azimuth_deg": 231.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -17.9844,
+     -22.2089,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     -16.1344,
+     -18.7989,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     0.51384,
+     0.63454,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_07",
+    "body_in_design": "discs_up[6]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_15",
+    "azimuth_deg": 276.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     2.9872,
+     -28.421,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     4.8372,
+     -25.011,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     -0.085348,
+     0.812028,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_08",
+    "body_in_design": "discs_up[7]",
+    "ring": "upper",
+    "faces_disc": "V_pzt_16",
+    "azimuth_deg": 321.0,
+    "elevation_deg": 35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     22.2089,
+     -17.9844,
+     20.2071
+    ],
+    "face_centre_at_rest": [
+     24.0589,
+     -14.5744,
+     20.2971
+    ],
+    "normal_towards_aim_point": [
+     -0.63454,
+     0.51384,
+     -0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_09",
+    "body_in_design": "discs_low[4]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_01",
+    "azimuth_deg": 186.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -28.421,
+     -2.9872,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     -26.571,
+     0.4228,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     0.812028,
+     0.085348,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_10",
+    "body_in_design": "discs_low[5]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_02",
+    "azimuth_deg": 231.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -17.9844,
+     -22.2089,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     -16.1344,
+     -18.7989,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     0.51384,
+     0.63454,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_11",
+    "body_in_design": "discs_low[6]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_03",
+    "azimuth_deg": 276.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     2.9872,
+     -28.421,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     4.8372,
+     -25.011,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     -0.085348,
+     0.812028,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_12",
+    "body_in_design": "discs_low[7]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_04",
+    "azimuth_deg": 321.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     22.2089,
+     -17.9844,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     24.0589,
+     -14.5744,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     -0.63454,
+     0.51384,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_13",
+    "body_in_design": "discs_low[0]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_05",
+    "azimuth_deg": 6.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     28.421,
+     2.9872,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     30.271,
+     6.3972,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     -0.812028,
+     -0.085348,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_14",
+    "body_in_design": "discs_low[1]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_06",
+    "azimuth_deg": 51.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     17.9844,
+     22.2089,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     19.8344,
+     25.6189,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     -0.51384,
+     -0.63454,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_15",
+    "body_in_design": "discs_low[2]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_07",
+    "azimuth_deg": 96.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -2.9872,
+     28.421,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     -1.1372,
+     31.831,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     0.085348,
+     -0.812028,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   },
+   {
+    "name": "V_pzt_16",
+    "body_in_design": "discs_low[3]",
+    "ring": "lower",
+    "faces_disc": "V_pzt_08",
+    "azimuth_deg": 141.0,
+    "elevation_deg": -35.264,
+    "face_to_aim_point_mm": 35.0,
+    "face_centre_from_aim_point": [
+     -22.2089,
+     17.9844,
+     -20.2071
+    ],
+    "face_centre_at_rest": [
+     -20.3589,
+     21.3944,
+     -20.1171
+    ],
+    "normal_towards_aim_point": [
+     0.63454,
+     -0.51384,
+     0.577345
+    ],
+    "radius_mm": 5.0,
+    "thickness_mm": 2.0
+   }
+  ]
+ },
+ "block": {
+  "material": "PDMS",
+  "shape": "double cone: two cone faces at right angles to the beams, a straight waist band, flat top and bottom",
+  "face_to_centre_mm": 18.0,
+  "face_tilt_deg": 35.264,
+  "waist_diameter_mm": 40.0,
+  "flat_diameter_mm": 20.0,
+  "height_mm": 34.07,
+  "lumen_diameter_mm": 1.26,
+  "port_azimuths_deg": [
+   156.0,
+   229.0,
+   265.0
+  ],
+  "port_socket_diameter_mm": 3.2,
+  "port_socket_depth_mm": 6.0
+ },
+ "reference_points": {
+  "focus": [
+   1.85,
+   3.41,
+   0.09
+  ],
+  "block_centre": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "W1": [
+   -2.2804,
+   3.1303,
+   0.0934
+  ],
+  "W1_cluster": [
+   -2.2488,
+   3.1363,
+   0.6516
+  ],
+  "W2": [
+   1.8482,
+   3.4057,
+   0.0944
+  ],
+  "W2_cluster": [
+   1.7951,
+   3.4466,
+   0.6509
+  ],
+  "W3": [
+   2.2804,
+   -3.1303,
+   -0.0934
+  ],
+  "W3_cluster": [
+   2.2535,
+   -3.3471,
+   0.8261
+  ]
+ },
+ "bodies": [
+  {
+   "name": "V_tank",
+   "layer": "tank",
+   "part_file": "tank.part",
+   "material": "PMMA",
+   "volume_mm3": 406435.9,
+   "low": [
+    -80.0,
+    -80.0,
+    -45.0
+   ],
+   "high": [
+    80.0,
+    80.0,
+    50.0
+   ],
+   "triangles": 264
+  },
+  {
+   "name": "V_post",
+   "layer": "post",
+   "part_file": "post.part",
+   "material": "PMMA",
+   "volume_mm3": 4995.9,
+   "low": [
+    -7.99,
+    -7.998,
+    -45.0
+   ],
+   "high": [
+    8.0,
+    7.998,
+    -13.435
+   ],
+   "triangles": 716
+  },
+  {
+   "name": "V_block",
+   "layer": "block",
+   "part_file": "block.part",
+   "material": "PDMS",
+   "volume_mm3": 27639.3,
+   "low": [
+    -20.0,
+    -20.0,
+    -17.035
+   ],
+   "high": [
+    20.0,
+    20.0,
+    17.035
+   ],
+   "triangles": 10324
+  },
+  {
+   "name": "V_bracket",
+   "layer": "tube_bracket",
+   "part_file": "tube_bracket.part",
+   "material": "Rigid resin",
+   "volume_mm3": 19156.7,
+   "low": [
+    -86.638,
+    -56.7,
+    36.0
+   ],
+   "high": [
+    22.0,
+    21.998,
+    60.0
+   ],
+   "triangles": 1094
+  },
+  {
+   "name": "V_view_tube",
+   "layer": "view_tube",
+   "part_file": "view_tube.part",
+   "material": "Rigid resin",
+   "volume_mm3": 9923.7,
+   "low": [
+    -20.0,
+    -20.0,
+    22.0
+   ],
+   "high": [
+    20.0,
+    20.0,
+    63.0
+   ],
+   "triangles": 2096
+  },
+  {
+   "name": "V_window",
+   "layer": "window",
+   "part_file": "window.part",
+   "material": "Glass",
+   "volume_mm3": 380.1,
+   "low": [
+    -11.0,
+    -10.99,
+    22.1
+   ],
+   "high": [
+    11.0,
+    10.99,
+    23.1
+   ],
+   "triangles": 292
+  },
+  {
+   "name": "V_carrier",
+   "layer": "carrier",
+   "part_file": "carrier.part",
+   "material": "6061-T6",
+   "volume_mm3": 79853.9,
+   "low": [
+    -43.432,
+    -56.63,
+    66.0
+   ],
+   "high": [
+    141.773,
+    99.4,
+    74.0
+   ],
+   "triangles": 4448
+  },
+  {
+   "name": "V_cage",
+   "layer": "cage",
+   "part_file": "cage.part",
+   "material": "Rigid resin",
+   "volume_mm3": 58265.7,
+   "low": [
+    -37.052,
+    -49.831,
+    -30.69
+   ],
+   "high": [
+    55.094,
+    56.651,
+    30.89
+   ],
+   "triangles": 16688
+  },
+  {
+   "name": "V_rod_a",
+   "layer": "hanger_rod",
+   "part_file": "hanger_rod.part",
+   "material": "304 stainless",
+   "volume_mm3": 3004.4,
+   "low": [
+    40.896,
+    22.745,
+    19.09
+   ],
+   "high": [
+    52.443,
+    32.745,
+    84.09
+   ],
+   "triangles": 872
+  },
+  {
+   "name": "V_rod_b",
+   "layer": "hanger_rod",
+   "part_file": "hanger_rod.part",
+   "material": "304 stainless",
+   "volume_mm3": 3004.4,
+   "low": [
+    -28.259,
+    43.23,
+    19.09
+   ],
+   "high": [
+    -16.712,
+    53.23,
+    84.09
+   ],
+   "triangles": 872
+  },
+  {
+   "name": "V_rod_c",
+   "layer": "hanger_rod",
+   "part_file": "hanger_rod.part",
+   "material": "304 stainless",
+   "volume_mm3": 3004.4,
+   "low": [
+    20.412,
+    -46.41,
+    19.09
+   ],
+   "high": [
+    31.959,
+    -36.41,
+    84.09
+   ],
+   "triangles": 872
+  },
+  {
+   "name": "V_mould_cup",
+   "layer": "casting_mould_cup",
+   "part_file": "mould_cup.part",
+   "material": "ABS",
+   "volume_mm3": 62335.4,
+   "low": [
+    92.0,
+    -78.0,
+    -45.0
+   ],
+   "high": [
+    158.0,
+    -12.0,
+    -21.965
+   ],
+   "triangles": 2440
+  },
+  {
+   "name": "V_mould_top",
+   "layer": "casting_mould_top",
+   "part_file": "mould_top.part",
+   "material": "ABS",
+   "volume_mm3": 60587.5,
+   "low": [
+    92.0,
+    -78.0,
+    -21.965
+   ],
+   "high": [
+    158.0,
+    -12.0,
+    1.07
+   ],
+   "triangles": 2972
+  },
+  {
+   "name": "V_pour_plug",
+   "layer": "casting_pour_plug",
+   "part_file": "pour_plug.part",
+   "material": "ABS",
+   "volume_mm3": 4651.7,
+   "low": [
+    108.0,
+    -62.0,
+    -8.93
+   ],
+   "high": [
+    142.0,
+    -28.0,
+    4.07
+   ],
+   "triangles": 1276
+  },
+  {
+   "name": "V_core",
+   "layer": "casting_core",
+   "part_file": "core.part",
+   "material": "BVOH",
+   "volume_mm3": 396.0,
+   "low": [
+    98.774,
+    -57.85,
+    -23.565
+   ],
+   "high": [
+    128.245,
+    -16.967,
+    -16.09
+   ],
+   "triangles": 9260
+  },
+  {
+   "name": "V_cast_glass",
+   "layer": "casting_cast_glass",
+   "part_file": "cast_glass.part",
+   "material": "Glass",
+   "volume_mm3": 254.5,
+   "low": [
+    116.008,
+    -53.998,
+    -40.0
+   ],
+   "high": [
+    134.0,
+    -36.002,
+    -39.0
+   ],
+   "triangles": 288
+  },
+  {
+   "name": "V_mould_bolt_1",
+   "layer": "casting_mould_bolt",
+   "part_file": "mould_bolt.part",
+   "material": "304 stainless",
+   "volume_mm3": 753.1,
+   "low": [
+    145.391,
+    -57.393,
+    -44.0
+   ],
+   "high": [
+    153.473,
+    -50.393,
+    0.07
+   ],
+   "triangles": 316
+  },
+  {
+   "name": "V_mould_bolt_2",
+   "layer": "casting_mould_bolt",
+   "part_file": "mould_bolt.part",
+   "material": "304 stainless",
+   "volume_mm3": 753.1,
+   "low": [
+    112.066,
+    -72.932,
+    -44.0
+   ],
+   "high": [
+    120.149,
+    -65.932,
+    0.07
+   ],
+   "triangles": 316
+  },
+  {
+   "name": "V_mould_bolt_3",
+   "layer": "casting_mould_bolt",
+   "part_file": "mould_bolt.part",
+   "material": "304 stainless",
+   "volume_mm3": 753.1,
+   "low": [
+    95.844,
+    -41.771,
+    -44.0
+   ],
+   "high": [
+    103.927,
+    -34.771,
+    0.07
+   ],
+   "triangles": 316
+  },
+  {
+   "name": "V_mould_bolt_4",
+   "layer": "casting_mould_bolt",
+   "part_file": "mould_bolt.part",
+   "material": "304 stainless",
+   "volume_mm3": 753.1,
+   "low": [
+    133.959,
+    -25.983,
+    -44.0
+   ],
+   "high": [
+    142.041,
+    -18.983,
+    0.07
+   ],
+   "triangles": 316
+  }
+ ]
+}
