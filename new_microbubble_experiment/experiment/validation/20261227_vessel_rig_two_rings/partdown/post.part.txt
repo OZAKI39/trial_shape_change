@@ -1,0 +1,25 @@
+partdown 3
+part "透明支座" {
+  material "PMMA" (density: 1180 kg/m3)
+  color "#eef8fc"
+  made by machine
+
+  param rod_d = 16 mm in 12..18 mm "直径"
+  // why: 槽底（-40）到双锥块的下平面（-17.035），块中心的高度不变
+  param height = 22.965 mm in 15..45 mm "高度"
+
+  sketch body_plan on xy { rod = circle(d: rod_d) }
+  body = extrude(body_plan, height)
+  // 顶上的定位销和防转销，对应块底的两个孔
+  sketch pin_plan on xy(height) {
+    centre_pin = circle(d: 6 mm)
+    key_pin = circle(d: 3 mm, center: [6 mm, 0])
+  }
+  pins = extrude(pin_plan, 3.6 mm)
+  // 插进槽底孔的短轴
+  sketch spigot_plan on xy(-5 mm) { spigot = circle(d: 8 mm) }
+  spigot = extrude(spigot_plan, 5 mm)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame top_seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+}

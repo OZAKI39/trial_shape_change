@@ -1,0 +1,267 @@
+{
+ "description": "血管段装置的 helmet：上下两圈各 8 片，发声面的圆心离对准点 35 mm，仰角 ±35.264°，轴线对着对准点；键名与仿真器 acoustics.WaterDiscs 的声源清单相同",
+ "frame": "原点 = 对准点；x、y、z 同血管场景（子支往下走），z 向上；单位 m。helmet 整体平移跟着团走、不转",
+ "source": {
+  "file": "/home/lzy/projects/new_microbubble_experiment/experiment/validation/20261227_vessel_rig_two_rings/GEOMETRY.json",
+  "sha256": "ea6602c131a5a77e8fcb975ac5f161a5095fa4cf22b7cadbe7182d98bbc72c78"
+ },
+ "assumed": "声场按均匀的水算，PDMS 块没有算进去",
+ "discs": [
+  {
+   "id": "V_pzt_01",
+   "center_local_m": [
+    0.028421,
+    0.0029872,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    -0.812028,
+    -0.085348,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 6.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_02",
+   "center_local_m": [
+    0.0179844,
+    0.0222089,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    -0.51384,
+    -0.63454,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 51.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_03",
+   "center_local_m": [
+    -0.0029872,
+    0.028421,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    0.085348,
+    -0.812028,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 96.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_04",
+   "center_local_m": [
+    -0.0222089,
+    0.0179844,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    0.63454,
+    -0.51384,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 141.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_05",
+   "center_local_m": [
+    -0.028421,
+    -0.0029872,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    0.812028,
+    0.085348,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 186.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_06",
+   "center_local_m": [
+    -0.0179844,
+    -0.0222089,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    0.51384,
+    0.63454,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 231.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_07",
+   "center_local_m": [
+    0.0029872,
+    -0.028421,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    -0.085348,
+    0.812028,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 276.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_08",
+   "center_local_m": [
+    0.0222089,
+    -0.0179844,
+    0.020207100000000002
+   ],
+   "normal_local": [
+    -0.63454,
+    0.51384,
+    -0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 321.0,
+   "elevation_deg": 35.264
+  },
+  {
+   "id": "V_pzt_09",
+   "center_local_m": [
+    -0.028421,
+    -0.0029872,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    0.812028,
+    0.085348,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 186.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_10",
+   "center_local_m": [
+    -0.0179844,
+    -0.0222089,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    0.51384,
+    0.63454,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 231.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_11",
+   "center_local_m": [
+    0.0029872,
+    -0.028421,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    -0.085348,
+    0.812028,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 276.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_12",
+   "center_local_m": [
+    0.0222089,
+    -0.0179844,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    -0.63454,
+    0.51384,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 321.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_13",
+   "center_local_m": [
+    0.028421,
+    0.0029872,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    -0.812028,
+    -0.085348,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 6.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_14",
+   "center_local_m": [
+    0.0179844,
+    0.0222089,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    -0.51384,
+    -0.63454,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 51.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_15",
+   "center_local_m": [
+    -0.0029872,
+    0.028421,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    0.085348,
+    -0.812028,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 96.0,
+   "elevation_deg": -35.264
+  },
+  {
+   "id": "V_pzt_16",
+   "center_local_m": [
+    -0.0222089,
+    0.0179844,
+    -0.020207100000000002
+   ],
+   "normal_local": [
+    0.63454,
+    -0.51384,
+    0.577345
+   ],
+   "active_diameter_m": 0.01,
+   "azimuth_deg": 141.0,
+   "elevation_deg": -35.264
+  }
+ ]
+}

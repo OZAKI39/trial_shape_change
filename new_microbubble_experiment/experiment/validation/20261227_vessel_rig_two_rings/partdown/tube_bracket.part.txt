@@ -1,0 +1,25 @@
+partdown 3
+part "观察筒支架" {
+  material "Rigid resin" (density: 1180 kg/m3)
+  color "#3a3d43"
+  made by print(process: "SLA")
+  or made by print, material "PETG"
+
+  param arm_az = 210 deg in 150..270 deg "臂的方向"
+  param wall_gap = 5.3 mm in 5..6 mm "卡槽宽度（槽壁厚 5）"
+  // why: 整个支架低于吊板（顶面 z = 60，吊板底面 z = 66）；装拆时从吊板的缺口里竖直取放
+  sketch plan on xy(52 mm) {
+    collar = circle(d: 44 mm) - circle(d: 34.3 mm)
+    arm = rect(76 mm, 14 mm, center: [58 mm * cos(arm_az), 58 mm * sin(arm_az)], turn: arm_az)
+    outline = collar + arm - circle(d: 34.3 mm)
+  }
+  holder = extrude(plan, 8 mm)
+  // 骑在槽壁上的卡块
+  sketch clamp_plan on xy(36 mm) { block = rect(17 mm, 24 mm, center: [-77.5 mm, -44.7 mm], corner: 2 mm) }
+  clamp = extrude(clamp_plan, 24 mm)
+  sketch slot_plan on xy(50.1 mm) { slot = rect(wall_gap, 30 mm, center: [-77.5 mm, -44.7 mm]) }
+  wall_slot = cut(slot_plan, depth: 14.2 mm)
+  // 从外侧顶紧槽壁的螺钉孔
+  clamp_screw = hole(clamp.left, at: [-86 mm, -44.7 mm, 42 mm], thread: "M4", depth: 6 mm)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

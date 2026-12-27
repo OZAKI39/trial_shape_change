@@ -1,0 +1,89 @@
+partdown 3
+part "helmet 支架" {
+  material "Rigid resin" (density: 1180 kg/m3)
+  color "#c9cdd3"
+  made by print(process: "SLA")
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 4, infill: 40), material "ABS"
+
+  param focus = 35 mm in 30..60 mm "圆片到对准点的距离"
+  param tilt = 35.264 deg in 20..50 deg "圆片的仰角"
+  // why: 转到 6 度时三根水管离声束最远
+  param turn0 = 6 deg in 0..45 deg "整体绕竖轴的转角"
+  param pocket_d = 10.2 mm in 10..11 mm "圆片座孔直径"
+  // why: 圆片表面和环面齐平，不留台阶，免得上环朝下的面挂住气泡
+  param pocket_depth = 2 mm in 2..3 mm "圆片座孔深度"
+  param band = 16 mm in 14..20 mm "环的宽度"
+  param thick = 7 mm in 5..10 mm "环的厚度"
+  param rod_r = 51 mm in 48..56 mm "吊杆所在半径"
+
+  let rc = focus * cos(tilt)
+  let zc = focus * sin(tilt)
+  let ux = band / 2 * sin(tilt)
+  let uz = band / 2 * cos(tilt)
+  let tx = thick * cos(tilt)
+  let tz = thick * sin(tilt)
+  // 立柱和吊杆的方位：在两片圆片正中间，并且离三根水管都不小于 30 度
+  let c1 = turn0 + 22.5 deg
+  let c2 = c1 + 90 deg
+  let c3 = c1 + 270 deg
+
+  // 上环：内表面是一个锥面，八片圆片嵌在上面
+  sketch upper_section on xz { band_u = polygon([[rc + ux, zc - uz], [rc + ux + tx, zc - uz + tz], [rc - ux + tx, zc + uz + tz], [rc - ux, zc + uz]]) }
+  upper_ring = revolve(upper_section, axis: y)
+  // 下环：和上环上下对称
+  sketch lower_section on xz { band_l = polygon([[rc + ux, uz - zc], [rc - ux, -uz - zc], [rc - ux + tx, -uz - zc - tz], [rc + ux + tx, uz - zc - tz]]) }
+  lower_ring = revolve(lower_section, axis: y)
+
+  // 三根立柱把上下两环连成一个笼子，中间留出侧向开口走水管
+  sketch column_plan on xy(-24 mm) {
+    col_a = rect(10 mm, 10 mm, center: [39 mm * cos(c1), 39 mm * sin(c1)], turn: c1)
+    col_b = rect(10 mm, 10 mm, center: [39 mm * cos(c2), 39 mm * sin(c2)], turn: c2)
+    col_c = rect(10 mm, 10 mm, center: [39 mm * cos(c3), 39 mm * sin(c3)], turn: c3)
+  }
+  columns = extrude(column_plan, 54.8 mm)
+  // 立柱顶上的耳片，吊杆从这里穿过
+  sketch tab_plan on xy(24.8 mm) {
+    tab_a = rect(22 mm, 14 mm, center: [47 mm * cos(c1), 47 mm * sin(c1)], turn: c1, corner: 3 mm)
+    tab_b = rect(22 mm, 14 mm, center: [47 mm * cos(c2), 47 mm * sin(c2)], turn: c2, corner: 3 mm)
+    tab_c = rect(22 mm, 14 mm, center: [47 mm * cos(c3), 47 mm * sin(c3)], turn: c3, corner: 3 mm)
+  }
+  tabs = extrude(tab_plan, 6 mm)
+  frame rod_top_a = place(origin: [rod_r * cos(c1), rod_r * sin(c1), 30.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  rod_hole_a = hole(rod_top_a, at: [0, 0], d: 6.4 mm, depth: 6.5 mm)
+  frame rod_top_b = place(origin: [rod_r * cos(c2), rod_r * sin(c2), 30.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  rod_hole_b = hole(rod_top_b, at: [0, 0], d: 6.4 mm, depth: 6.5 mm)
+  frame rod_top_c = place(origin: [rod_r * cos(c3), rod_r * sin(c3), 30.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  rod_hole_c = hole(rod_top_c, at: [0, 0], d: 6.4 mm, depth: 6.5 mm)
+
+  // 上环的圆片座：座孔、背面的空气腔和走线孔，都沿着指向对准点的轴线
+  frame seat_u = place(origin: [(rc + 0 mm * cos(tilt)) * cos(turn0), (rc + 0 mm * cos(tilt)) * sin(turn0), (zc + 0 mm * sin(tilt))], z: [-cos(tilt) * cos(turn0), -cos(tilt) * sin(turn0), -sin(tilt)], x: [-sin(turn0), cos(turn0), 0])
+  sketch pocket_plan_u on seat_u { pocket = circle(d: pocket_d) }
+  pocket_u = cut(pocket_plan_u, depth: 2 * pocket_depth, both: true)
+  sketch relief_plan_u on seat_u { relief = circle(d: 8 mm) }
+  relief_u = cut(relief_plan_u, depth: 2 * pocket_depth + 2 mm, both: true)
+  sketch cable_plan_u on seat_u { cable = circle(d: 4 mm) }
+  cable_u = cut(cable_plan_u, depth: 2 * thick + 4 mm, both: true)
+  seats_u_all = spin(pocket_u + relief_u + cable_u, count: 8, about: z)
+
+  // 下环的圆片座
+  frame seat_l = place(origin: [(rc + 0 mm * cos(tilt)) * cos(turn0), (rc + 0 mm * cos(tilt)) * sin(turn0), -(zc + 0 mm * sin(tilt))], z: [-cos(tilt) * cos(turn0), -cos(tilt) * sin(turn0), sin(tilt)], x: [-sin(turn0), cos(turn0), 0])
+  sketch pocket_plan_l on seat_l { pocket = circle(d: pocket_d) }
+  pocket_l = cut(pocket_plan_l, depth: 2 * pocket_depth, both: true)
+  sketch relief_plan_l on seat_l { relief = circle(d: 8 mm) }
+  relief_l = cut(relief_plan_l, depth: 2 * pocket_depth + 2 mm, both: true)
+  sketch cable_plan_l on seat_l { cable = circle(d: 4 mm) }
+  cable_l = cut(cable_plan_l, depth: 2 * thick + 4 mm, both: true)
+  seats_l_all = spin(pocket_l + relief_l + cable_l, count: 8, about: z)
+
+  // 圆片落座的位置（座孔底面中心），装配时用
+  frame seats_up = spin(place(origin: [(rc + pocket_depth * cos(tilt)) * cos(turn0), (rc + pocket_depth * cos(tilt)) * sin(turn0), (zc + pocket_depth * sin(tilt))], z: [-cos(tilt) * cos(turn0), -cos(tilt) * sin(turn0), -sin(tilt)], x: [-sin(turn0), cos(turn0), 0]), count: 8, about: z)
+  frame seats_low = spin(place(origin: [(rc + pocket_depth * cos(tilt)) * cos(turn0), (rc + pocket_depth * cos(tilt)) * sin(turn0), -(zc + pocket_depth * sin(tilt))], z: [-cos(tilt) * cos(turn0), -cos(tilt) * sin(turn0), sin(tilt)], x: [-sin(turn0), cos(turn0), 0]), count: 8, about: z)
+  // 吊杆下端的位置
+  frame rod_a = place(origin: [rod_r * cos(c1), rod_r * sin(c1), 19 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rod_b = place(origin: [rod_r * cos(c2), rod_r * sin(c2), 19 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rod_c = place(origin: [rod_r * cos(c3), rod_r * sin(c3), 19 mm], z: [0, 0, 1], x: [1, 0, 0])
+  // why: 吊板底面在对准点上方 65.91，使对准点落在管腔中心线的高度
+  frame hang = place(origin: [0, 0, 65.91 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame aim = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

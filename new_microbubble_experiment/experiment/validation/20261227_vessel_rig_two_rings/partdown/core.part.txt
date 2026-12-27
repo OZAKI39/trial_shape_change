@@ -1,0 +1,38 @@
+partdown 3
+part "血管芯（水溶）" {
+  material "BVOH" (density: 1140 kg/m3)
+  color "#f0d9a0"
+  made by print(walls: 2, infill: 100, layer: 0.08 mm)
+  warning "细段只有 1.26 毫米粗，接近 0.4 喷嘴的极限，先单独试打；换 0.2 喷嘴更稳"
+  or made by print(walls: 2, infill: 100, layer: 0.08 mm), material "PVA" (density: 1230 kg/m3)
+  or made by print(walls: 2, infill: 100, layer: 0.08 mm), material "ABS", warning "ABS 芯要用丙酮溶掉，PDMS 会暂时溶胀"
+
+  // why: 以下尺寸和中心线必须和血管块一致：芯占掉的地方就是管腔和接口
+  param lumen_d = 1.26 mm in 0.8..2 mm "血管段直径"
+  param socket_d = 3.2 mm in 2..4 mm "接口段直径"
+  param socket_from = 14 mm in 12..16 mm "接口段起点到块中心的距离"
+  // why: 伸出块外的一段夹在上下模之间，芯靠这三个端头定位
+  param grip_to = 28 mm in 24..31 mm "夹持端到块中心的距离"
+
+  // 主路：进口接口 → 直段 → 弯 → 分叉
+  main = tube(along: spline([[-15.530 mm, 6.915 mm, 0], [-11.876 mm, 5.288 mm, 0], [-8.041 mm, 4.028 mm, 0.196 mm], [-6.454 mm, 3.406 mm, 0.267 mm], [-4.816 mm, 2.944 mm, 0.236 mm], [-3.117 mm, 2.970 mm, 0.142 mm], [-1.444 mm, 3.291 mm, 0.044 mm], [0.211 mm, 3.697 mm, -0.018 mm], [1.848 mm, 3.406 mm, 0.094 mm], [2.529 mm, 1.910 mm, 0.335 mm], [2.610 mm, 0.211 mm, 0.437 mm], [2.484 mm, -1.484 mm, 0.301 mm], [2.280 mm, -3.130 mm, -0.093 mm]]), d: lumen_d)
+  // 子支 1
+  branch_1 = tube(along: spline([[2.280 mm, -3.130 mm, -0.093 mm], [1.741 mm, -4.954 mm, 0.328 mm], [0.986 mm, -6.804 mm, 0.109 mm], [-0.251 mm, -8.192 mm, -0.643 mm], [-1.859 mm, -8.983 mm, -1.567 mm], [-8.529 mm, -9.811 mm, 0], [-11.153 mm, -12.830 mm, 0]]), d: lumen_d)
+  // 子支 2
+  branch_2 = tube(along: spline([[2.280 mm, -3.130 mm, -0.093 mm], [2.306 mm, -4.690 mm, -2.920 mm], [1.870 mm, -7.039 mm, -5.035 mm], [1.024 mm, -10.095 mm, -4.790 mm], [-1.307 mm, -14.943 mm, 0], [-1.569 mm, -17.932 mm, 0]]), d: lumen_d)
+  // 分叉点的小球，把三段的端头连成一体
+  sketch fork_plan on xz(3.130 mm) { blob = path([2.280 mm, -0.093 mm - lumen_d / 2], arc([2.280 mm, -0.093 mm + lumen_d / 2], through: [2.280 mm + lumen_d / 2, -0.093 mm])) }
+  fork = revolve(fork_plan, axis: y, at: 2.280 mm)
+
+  // 三个粗端：块内的一段成形管接口，块外的一段夹在模具里
+  end_in = tube(along: [[socket_from * cos(156 deg), socket_from * sin(156 deg), 0], [grip_to * cos(156 deg), grip_to * sin(156 deg), 0]], d: socket_d)
+  end_b1 = tube(along: [[socket_from * cos(229 deg), socket_from * sin(229 deg), 0], [grip_to * cos(229 deg), grip_to * sin(229 deg), 0]], d: socket_d)
+  end_b2 = tube(along: [[socket_from * cos(265 deg), socket_from * sin(265 deg), 0], [grip_to * cos(265 deg), grip_to * sin(265 deg), 0]], d: socket_d)
+
+  // why: 伸出块外的夹持段上削一个小平面，打印时这一面贴热床；块内的接口段保持正圆
+  sketch flat_plan on xy(socket_d / 2) { ring = circle(r: grip_to + 2 mm) - circle(r: 20.5 mm) }
+  grip_flats = cut(flat_plan, depth: 0.3 mm)
+
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, socket_d / 2 - 0.3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "观察筒" {
+  material "Rigid resin" (density: 1180 kg/m3)
+  color "#2f3237"
+  made by print(process: "SLA")
+  or made by machine, material "POM" (density: 1410 kg/m3)
+
+  // why: 底窗在水面以下，避开水面波动；下段细（26）让开声束，上段粗（内径 30）给物镜留位置
+  // rough: 显微镜型号未定，筒的高度和内径是估计
+  sketch wall on xz {
+    section = polygon([[11.1 mm, 22 mm], [13 mm, 22 mm], [13 mm, 28 mm], [17 mm, 30 mm], [17 mm, 60 mm], [20 mm, 60 mm], [20 mm, 63 mm], [15 mm, 63 mm], [15 mm, 32 mm], [10 mm, 29 mm], [10 mm, 23.2 mm], [11.1 mm, 23.2 mm]])
+  }
+  tube = revolve(wall, axis: y)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

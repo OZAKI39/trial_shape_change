@@ -1,0 +1,22 @@
+partdown 3
+part "吊杆 M6（含 4 个螺母）" {
+  material "304 stainless"
+  color "#cfd3d7"
+  bought
+  designation "M6 x 65 mm threaded rod, A2, with 4 x ISO 4032 M6 nuts"
+
+  param length = 65 mm in 55..90 mm "长度"
+  sketch rod_plan on xy { rod = circle(d: 6 mm) }
+  rod = extrude(rod_plan, length)
+  // 夹住支架耳片的两个螺母，拧它们可以微调支架高度
+  sketch nut_a_plan on xy(0.8 mm) { nut = ngon(6, across: 10 mm) }
+  nut_a = extrude(nut_a_plan, 5 mm)
+  sketch nut_b_plan on xy(11.8 mm) { nut = ngon(6, across: 10 mm) }
+  nut_b = extrude(nut_b_plan, 5 mm)
+  // 夹住吊板的两个螺母
+  sketch nut_c_plan on xy(41.91 mm) { nut = ngon(6, across: 10 mm) }
+  nut_c = extrude(nut_c_plan, 5 mm)
+  sketch nut_d_plan on xy(54.91 mm) { nut = ngon(6, across: 10 mm) }
+  nut_d = extrude(nut_d_plan, 5 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -92,9 +92,11 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
     跟踪程序   实验工程里本工程用到的那一个文件 bubble_tracker.py，和它的说明、依赖清单
-    helmet 设计 实验工程里 16 片喇叭的 helmet 装置：设计文件 helmet_file/（.3dm），和 experiment/validation/ 下的三个文件夹
+    helmet 设计 实验工程里 16 片喇叭的 helmet 装置：设计文件 helmet_file/（.3dm、.step），和 experiment/validation/ 下的四个文件夹
                （20261202_helmet_array_v6、20261202_helmet_array_v7、20261204_helmet_rotation：从设计文件读出的尺寸、估算、图、
-               动画和程序；.pdf 和 .png 是同一张图，不带），外加转动那一份估算的程序要读的 VIEW_RANGE.py.txt
+               动画和程序；20261227_vessel_rig_two_rings：血管段装置（上下两圈 helmet + PDMS 双锥块）的说明、尺寸表、图、
+               生成程序和零件的源文件，它的三维模型是 helmet_file/pzt_vessel_rig_two_rings.3dm 和同名的 .step；
+               .pdf 和 .png 是同一张图，不带），外加转动那一份估算的程序要读的 VIEW_RANGE.py.txt
 
 分支 brava-bg001-vessel-models 带什么（清单是 vessel_models()）：同一个人（BraVa 数据库，编号 BG001）的五个脑动脉模型，只带模型本身
     整个脑的动脉树         血管打印工程 inputs/references/brava_source/ 全部（中心线三份、半径检查的两份表）
@@ -115,7 +117,8 @@ PROJECTS = Path("/home/lzy/projects")
 WORLD, SIMULATOR, TRACKER = "new_microbubble_world_model", "new_microbubble_aggregation", "new_microbubble_experiment/experiment/microbubble_tracking"
 EXPERIMENT = "new_microbubble_experiment"
 HELMET = ("helmet_file", "experiment/validation/20261202_helmet_array_v6", "experiment/validation/20261202_helmet_array_v7",
-          "experiment/validation/20261204_helmet_rotation")   # 实验工程里 helmet 装置的设计文件和三个说明文件夹
+          "experiment/validation/20261204_helmet_rotation",
+          "experiment/validation/20261227_vessel_rig_two_rings")   # 实验工程里 helmet 装置的设计文件和四个说明文件夹
 HELMET_READS = "experiment/validation/20261204_view_position_range/VIEW_RANGE.py.txt"   # 转动那一份估算的程序要读的圆片声场函数
 FRONT_PAGE = f"{WORLD}/tools/sync_to_github_README.md"
 PRINTING, HUMAN_FLOW = "new_vessel_printing", "new_human_vessel_flow"

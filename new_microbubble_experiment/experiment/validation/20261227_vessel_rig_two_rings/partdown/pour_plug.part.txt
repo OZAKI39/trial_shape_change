@@ -1,0 +1,37 @@
+partdown 3
+part "浇口压盖" {
+  material "ABS"
+  color "#b9b2a0"
+  made by print(walls: 3, infill: 30)
+  or made by print(walls: 3, infill: 30), material "PETG"
+  or made by turn then drill, material "6061-T6"
+
+  use block = part("block.part")
+  use top = part("mould_top.part")
+  param flange_d = 34 mm in 30..40 mm "压边直径"
+  let rf = block.flat_d / 2
+  let h = (block.face_d - rf * cos(block.tilt)) / sin(block.tilt)
+  let zo = -h - top.neck
+
+  // 按血管块的坐标画，浇注时在最上面
+  // 压边：落在上模外表面上，决定压盖的深度
+  sketch flange_plan on xy(zo - 3 mm) { rim = circle(d: flange_d) }
+  flange = extrude(flange_plan, 3 mm)
+  // why: 塞进浇口的一段，端面成形块的下平面；每边留 0.2 的缝让多余的胶挤出来
+  sketch stem_plan on xy(zo) { stem = circle(d: block.flat_d - 0.4 mm) }
+  stem = extrude(stem_plan, top.neck)
+  // why: 这两根销成形块底的定位孔和防转孔，位置和支座上的两个销对应
+  sketch pin_plan on xy(-h) {
+    seat_pin = circle(d: 6.2 mm)
+    key_pin = circle(d: 3.2 mm, center: [6 mm, 0])
+  }
+  pins = extrude(pin_plan, 4 mm)
+  // 插进上模小孔的定位销，保证防转孔的方位
+  sketch peg_plan on xy(zo) { peg = circle(d: 3 mm, center: [-14 mm, 0]) }
+  peg = extrude(peg_plan, 3 mm)
+  // 两个排气孔，压下去时把气泡和多余的胶放出来
+  vents = hole(flange.bottom, at: [[0, 7.5 mm, zo - 3 mm], [0, -7.5 mm, zo - 3 mm]], d: 2 mm)
+
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(flange.bottom, at: [0, 0])
+}

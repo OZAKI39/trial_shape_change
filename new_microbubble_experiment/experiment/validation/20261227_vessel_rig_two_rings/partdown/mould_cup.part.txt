@@ -1,0 +1,42 @@
+partdown 3
+part "下模（观察面一侧）" {
+  material "ABS"
+  color "#d8d2c2"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+  or made by turn then drill, material "6061-T6"
+
+  // 型腔尺寸直接取自血管块，两者总是一致
+  use block = part("block.part")
+  param mould_d = 66 mm in 62..80 mm "模具外径"
+  param floor = 5 mm in 4..8 mm "底厚"
+  // why: 观察面由一片玻璃成形，才有光学平面；玻璃片嵌在腔底的浅坑里
+  param glass_d = 18 mm in 12..19 mm "玻璃片直径"
+  param glass_t = 1 mm in 0.15..2 mm "玻璃片厚度"
+  param bolt_r = 26 mm in 25..30 mm "螺栓所在半径"
+  let rw = block.waist_d / 2
+  let rf = block.flat_d / 2
+  let h = (block.face_d - rf * cos(block.tilt)) / sin(block.tilt)
+  let zb = (block.face_d - rw * cos(block.tilt)) / sin(block.tilt)
+  let rm = mould_d / 2
+  let rg = glass_d / 2 + 0.2 mm
+  let zt = h + glass_t + floor
+  // why: 四个螺栓的方位不对称，上下模只有一种装法；并且避开三个接口方向
+  let bolt_at = [[bolt_r * cos(20 deg), bolt_r * sin(20 deg), 0], [bolt_r * cos(110 deg), bolt_r * sin(110 deg), 0], [bolt_r * cos(195 deg), bolt_r * sin(195 deg), 0], [bolt_r * cos(300 deg), bolt_r * sin(300 deg), 0]]
+
+  // 按血管块的坐标画：分型面在 z = 0，腔底（观察面）在上；浇注时整个翻过来，这一半在下面
+  // 回转体：锥形型腔、玻璃片的浅坑、腔底中心的顶出孔
+  sketch section on xz { wall = polygon([[rw, 0], [rm, 0], [rm, zt], [2 mm, zt], [2 mm, h + glass_t], [rg, h + glass_t], [rg, h], [rf, h], [rw, zb]]) }
+  body = revolve(section, axis: y)
+  // 合模螺栓的过孔和外侧的螺母沉坑
+  bolt_holes = hole(body.top, at: bolt_at, d: 4.4 mm)
+  sketch nut_plan on body.top { nuts = repeat(ngon(6, across: 7.4 mm), at: [[bolt_r * cos(20 deg), bolt_r * sin(20 deg)], [bolt_r * cos(110 deg), bolt_r * sin(110 deg)], [bolt_r * cos(195 deg), bolt_r * sin(195 deg)], [bolt_r * cos(300 deg), bolt_r * sin(300 deg)]]) }
+  nut_pockets = cut(nut_plan, depth: 4.2 mm)
+  // 分型面上夹住血管芯三个端头的半圆槽
+  groove_in = cut(along: [[(rw - 1 mm) * cos(156 deg), (rw - 1 mm) * sin(156 deg), 0], [(rm + 2 mm) * cos(156 deg), (rm + 2 mm) * sin(156 deg), 0]], d: 3.6 mm)
+  groove_b1 = cut(along: [[(rw - 1 mm) * cos(229 deg), (rw - 1 mm) * sin(229 deg), 0], [(rm + 2 mm) * cos(229 deg), (rm + 2 mm) * sin(229 deg), 0]], d: 3.6 mm)
+  groove_b2 = cut(along: [[(rw - 1 mm) * cos(265 deg), (rw - 1 mm) * sin(265 deg), 0], [(rm + 2 mm) * cos(265 deg), (rm + 2 mm) * sin(265 deg), 0]], d: 3.6 mm)
+
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

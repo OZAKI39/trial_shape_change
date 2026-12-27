@@ -1,0 +1,34 @@
+partdown 3
+part "水槽" {
+  material "PMMA" (density: 1180 kg/m3)
+  color "#dff2fa"
+  made by laser then glue
+  or made by machine
+
+  param inner = 150 mm in 130..200 mm "内部边长"
+  param inner_h = 90 mm in 80..120 mm "内部高度"
+  param wall = 5 mm in 3..8 mm "板厚"
+  // why: 槽底定在块中心下方 40，下环底面离槽底还有约 9
+  param floor_drop = 40 mm in 36..60 mm "槽底在块中心下方多少"
+
+  // 外形：底板加四壁，按一整块画
+  sketch outer_plan on xy(-floor_drop - wall) { outline = rect(inner + 2 * wall, inner + 2 * wall) }
+  body = extrude(outer_plan, inner_h + wall)
+  // 盛水的内腔
+  sketch inner_plan on body.end { inside = rect(inner, inner) }
+  basin = cut(inner_plan, depth: inner_h)
+  // 支座短轴的定位孔，粘接密封
+  post_hole = hole(basin.floor, at: [0, 0], d: 8.2 mm)
+  // 槽沿上卡住三根水管的缺口
+  sketch notch_plan on body.end {
+    notch_in = rect(wall + 2 mm, 4 mm, center: [-(inner + wall) / 2, 33.4 mm])
+    notch_b1 = rect(4 mm, wall + 2 mm, center: [-65.2 mm, -(inner + wall) / 2])
+    notch_b2 = rect(4 mm, wall + 2 mm, center: [-6.5 mm, -(inner + wall) / 2])
+  }
+  notches = cut(notch_plan, depth: 5 mm)
+
+  frame post_seat = place(origin: [0, 0, -floor_drop], z: [0, 0, 1], x: [1, 0, 0])
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: 吊板底面在 z = 66，整块高过固定的观察筒和它的支架，移动时两者之间没有会合拢的缝
+  frame carry_plane = place(origin: [0, 0, 66 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

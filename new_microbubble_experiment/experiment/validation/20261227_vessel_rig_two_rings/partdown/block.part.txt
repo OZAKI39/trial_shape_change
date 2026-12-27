@@ -1,0 +1,50 @@
+partdown 3
+part "血管块" {
+  material "PDMS" (density: 970 kg/m3)
+  color "#cfe9f3"
+  made by cast
+
+  // why: 外形由用户选定：两个锥台底对底，锥面垂直于上下两圈声束，取代原来的球；外廓不超过原来的 40 球
+  param face_d = 18 mm in 17..21 mm "锥面到块中心的距离"
+  param tilt = 35.264 deg in 30..40 deg "声束的仰角（锥面垂直于它）"
+  param waist_d = 40 mm in 38..44 mm "中腰直径"
+  param flat_d = 20 mm in 12..22 mm "上下平面的直径"
+  param lumen_d = 1.26 mm in 0.8..2 mm "血管内径"
+  param socket_d = 3.2 mm in 2..4 mm "管接口孔径"
+  param socket_depth = 6 mm in 4..7 mm "管接口深度"
+  let r = waist_d / 2
+  let rf = flat_d / 2
+  let h = (face_d - rf * cos(tilt)) / sin(tilt)
+  let zb = (face_d - r * cos(tilt)) / sin(tilt)
+
+  // 双锥体：上下各一个锥面迎着声束，中腰一圈直边放接口；上平面是观察面，下平面落在支座上
+  sketch half on xz { outline = polygon([[0, -h], [rf, -h], [r, -zb], [r, zb], [rf, h], [0, h]]) }
+  body = revolve(half, axis: y)
+
+  // why: 管腔中心线取自所选血管段（子支朝下），坐标相对块中心；头两个点是通向进口接口的引出段
+  // 主路：进口接口 → 直段 → 弯 → 分叉
+  lumen_main = cut(along: spline([[-15.530 mm, 6.915 mm, 0], [-11.876 mm, 5.288 mm, 0], [-8.041 mm, 4.028 mm, 0.196 mm], [-6.454 mm, 3.406 mm, 0.267 mm], [-4.816 mm, 2.944 mm, 0.236 mm], [-3.117 mm, 2.970 mm, 0.142 mm], [-1.444 mm, 3.291 mm, 0.044 mm], [0.211 mm, 3.697 mm, -0.018 mm], [1.848 mm, 3.406 mm, 0.094 mm], [2.529 mm, 1.910 mm, 0.335 mm], [2.610 mm, 0.211 mm, 0.437 mm], [2.484 mm, -1.484 mm, 0.301 mm], [2.280 mm, -3.130 mm, -0.093 mm]]), d: lumen_d)
+  // 子支 1，末端缓弯到赤道上的接口
+  lumen_b1 = cut(along: spline([[2.280 mm, -3.130 mm, -0.093 mm], [1.741 mm, -4.954 mm, 0.328 mm], [0.986 mm, -6.804 mm, 0.109 mm], [-0.251 mm, -8.192 mm, -0.643 mm], [-1.859 mm, -8.983 mm, -1.567 mm], [-8.529 mm, -9.811 mm, 0], [-11.153 mm, -12.830 mm, 0]]), d: lumen_d)
+  // 子支 2，末端缓弯到赤道上的接口
+  lumen_b2 = cut(along: spline([[2.280 mm, -3.130 mm, -0.093 mm], [2.306 mm, -4.690 mm, -2.920 mm], [1.870 mm, -7.039 mm, -5.035 mm], [1.024 mm, -10.095 mm, -4.790 mm], [-1.307 mm, -14.943 mm, 0], [-1.569 mm, -17.932 mm, 0]]), d: lumen_d)
+
+  // 分叉点补一个小球形空腔，三段管腔的端面之间不留薄片
+  sketch fork_plan on xz(3.130 mm) { blob = path([2.280 mm, -0.093 mm - lumen_d / 2], arc([2.280 mm, -0.093 mm + lumen_d / 2], through: [2.280 mm + lumen_d / 2, -0.093 mm])) }
+  fork_room = cut(fork_plan, axis: y, at: 2.280 mm)
+
+  // why: 三个接口都在中腰的直边上水平引出，那里上下两圈声束都照不到
+  frame port_in = place(origin: [r * cos(156.0 deg), r * sin(156.0 deg), 0], z: [cos(156.0 deg), sin(156.0 deg), 0], x: [0, 0, 1])
+  socket_in = hole(port_in, at: [0, 0], d: socket_d, depth: socket_depth)
+  frame port_b1 = place(origin: [r * cos(229.0 deg), r * sin(229.0 deg), 0], z: [cos(229.0 deg), sin(229.0 deg), 0], x: [0, 0, 1])
+  socket_b1 = hole(port_b1, at: [0, 0], d: socket_d, depth: socket_depth)
+  frame port_b2 = place(origin: [r * cos(265.0 deg), r * sin(265.0 deg), 0], z: [cos(265.0 deg), sin(265.0 deg), 0], x: [0, 0, 1])
+  socket_b2 = hole(port_b2, at: [0, 0], d: socket_d, depth: socket_depth)
+
+  // 底面的定位孔和防转孔，套在支座的两个销上
+  seat_hole = hole(body.bottom, at: [0, 0], d: 6.2 mm, depth: 4 mm)
+  key_hole = hole(body.bottom, at: [6 mm, 0], d: 3.2 mm, depth: 4 mm)
+
+  frame seat = place(origin: [0, 0, -h], z: [0, 0, -1], x: [1, 0, 0])
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
