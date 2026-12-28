@@ -39,6 +39,12 @@
                              tone_leak_probability 的机会改从全部音调里取（现在取 0，不用，留着以后好调）。不乘 u：不加扰动的段里
                              音调照样每步抽
 旋钮（command）：planner/pairs.pair_commands 出声阱的旋钮，加上扰动以后再按竖通道里声压的上限调一次（helmet.within_cap）。
+配置的 designed.setting 定声阱的旋钮照哪一种开法出（2026-12-28 起，README 第 65 节；不写 = 上面这个配方，和以前逐位相同）：
+    "copied_below"   上下两圈的阵列：只把上圈的各片当成一个 helmet 交给配方，下圈每一片照抄它正上方那一片（强弱、先后都相同）
+    "solved"         按需要求解（planner/pits.py）：声阱写成“要一个什么样的坑”——坑底在对准点上，点形是圆的坑、线形是长条的坑，
+                     长条的零线取这一步动作表里的 zero_line_rad（严格的角度，clean_hold 写的；不再取最近的一对喇叭），陡度取
+                     designed.solve.slopes 里这种声阱的那个数（line、point 各两个：只开一对、三对合成）× 这一步的强弱——再在这份
+                     圆片清单上解出来。动作表里的 trap_pair 这时只是记录，不用
 动作表里的几步也可以事后换成一段指定的干净声阱（clean_hold；generate.py 的读档分叉用它在同一个状态下换动作，2026-12-19 起；
 2026-12-20 起可以另给强弱，“改动清单（第三轮）”改动 2）。
 
@@ -48,7 +54,7 @@
 
 import numpy as np
 
-from ..planner import pairs
+from ..planner import pairs, pits
 from . import camera, helmet
 
 RANDOM, DESIGNED, RESCUE = 0, 1, 2             # 一步的类别
@@ -164,7 +170,7 @@ def draw_plan(seed, cfg, plates):
         target_particles=None, target_kept=np.zeros(steps, int), substep_halvings=np.zeros(steps, int))
 
 
-def clean_hold(plan, first, steps, tone_Hz, trap_kind, trap_fan, trap_pair, aim_offset_um, aim_direction_rad, level=1.0):
+def clean_hold(plan, first, steps, tone_Hz, trap_kind, trap_fan, trap_pair, aim_offset_um, aim_direction_rad, level=1.0, zero_line_rad=None):
     """把动作表 plan 里第 first 步起的 steps 步原地换成一段干净的设计步（读档分叉换动作用，generate.py 的 fork）：
     同一种声阱保持 steps 步，高音调的那一类，音调固定 tone_Hz，强弱 level（不写 = 1；声力按强弱的平方算），不加扰动
     （先后不加随机量、不多开喇叭）；
@@ -172,8 +178,12 @@ def clean_hold(plan, first, steps, tone_Hz, trap_kind, trap_fan, trap_pair, aim_
     方向 aim_direction_rad（0 = 横跨通道的正方向，π/2 = 沿竖通道的正方向；同 command）。
     trap_kind：KINDS 里的序号（这里线形用哪一对由 trap_pair 直接给，不分 line、cross）；trap_fan：0 只开这一对，1 三对合成；
     trap_pair：声阱用的那一对喇叭（点形是头一对）。线形声阱要按通道的方向定时（零线横跨通道或者顺着通道），用哪一对由
-    planner/pairs.py 的 channel_pairs 给。"""
+    planner/pairs.py 的 channel_pairs 给。
+    zero_line_rad：线形声阱的零线朝哪（水平面里从 +x 起逆时针的角度），按需要求解时用（见本文件开头的 designed.setting）；
+    给了才写进动作表的 zero_line_rad 一列（表里原来没有这一列时先补上，别的步是空值）。"""
     rows = slice(first, first + steps)
+    if zero_line_rad is not None:
+        plan.setdefault("zero_line_rad", np.full(len(plan["step_class"]), np.nan))[rows] = zero_line_rad
     plan["step_class"][rows], plan["trap_kind"][rows], plan["trap_fan"][rows], plan["trap_pair"][rows] = DESIGNED, trap_kind, trap_fan, trap_pair
     plan["hold_step"][rows], plan["hold_length"][rows], plan["high_tone_hold"][rows] = np.arange(steps), steps, 1
     plan["keep_target"][rows], plan["target_pick"][first] = False, 0.0
@@ -199,18 +209,37 @@ def unaimed(plan, n):
         plan[name][n] = 0
 
 
+def pit_of(plan, n, aim_m, solve):
+    """按需要求解时，第 n 步的声阱是一个什么样的坑（planner/pits.py 开头的四样）：坑底在对准点 aim_m 上；点形是圆的坑，线形是长条的坑、
+    零线取动作表里的 zero_line_rad；陡度 = solve.slopes 里这种声阱的那个数（line、point 各两个：只开一对、三对合成）× 这一步的强弱。
+    solve：配置的 designed.solve。"""
+    family = "point" if KINDS[plan["trap_kind"][n]] == "point" else "line"
+    return dict(bottom_m=aim_m, round=family == "point", zero_line_rad=None if family == "point" else float(plan["zero_line_rad"][n]),
+                slope=float(plan["trap_level"][n]) * solve["slopes"][family][int(plan["trap_fan"][n])])
+
+
 def command(plan, n, centre_m, discs, stem, cfg, unit):
     """第 n 步（设计步，或者捞回来的那一步）的旋钮：声阱对准“团此刻的中心 centre_m（米）+ 这一步的偏移”。
     unit(音调) → helmet.unit_sound 给的这个音调的两样数（算过的留着）。
     返回 (这一步的旋钮：tone_Hz、on、strength、timing_rad、amplitude_Pa_eq、stem_peak_Pa、scale，同 helmet.draw_knobs 的一步；对准点)。"""
-    pair_list = pairs.pair_axes(discs)[0]
     kind, tone_Hz, level = KINDS[plan["trap_kind"][n]], float(plan["trap_tone_Hz"][n]), float(plan["trap_level"][n])
     turn = plan["aim_direction_rad"][n]
     aim_m = centre_m + plan["aim_offset_um"][n] * 1e-6 * np.array([np.cos(turn), np.sin(turn), 0.0])
-    every = pairs.pair_commands(discs, pair_list, tone_Hz, aim_m[None], stem, cfg["helmet"], level, unit(tone_Hz),
-                                point=cfg["designed"]["point"] if kind == "point" else 0.0, fan=int(plan["trap_fan"][n]))
-    strength, timing_rad = (values[0].copy() for values in next(one for one in every if one[:2] == (int(plan["trap_pair"][n]), 1))[2:4])
-    capped = strength.max() / level                              # pair_commands 已经按上限调过一次
+    setting = cfg["designed"].get("setting")                     # 照哪一种开法出（见本文件开头）；不写 = 配方
+    if setting == "solved":
+        made = pits.solve(discs, tone_Hz, pit_of(plan, n, aim_m, cfg["designed"]["solve"]), *unit(tone_Hz), cfg["helmet"], cfg["designed"]["solve"])
+        strength, timing_rad, capped = made["strength"], made["timing_rad"], 1.0
+    else:
+        ring, sound, rows = discs, unit(tone_Hz), np.arange(len(discs))[None]    # 交给配方的圆片、它们的单位声音、各是清单里的第几片
+        if setting == "copied_below":                            # 只把上圈交给配方：一片的单位声音 = 它和正下方那一片的相加
+            upper, below = pairs.columns(discs)
+            ring, sound, rows = [discs[k] for k in upper], (sound[0][upper], sound[1][upper] + sound[1][below]), np.array([upper, below])
+        every = pairs.pair_commands(ring, pairs.pair_axes(ring)[0], tone_Hz, aim_m[None], stem, cfg["helmet"], level, sound,
+                                    point=cfg["designed"]["point"] if kind == "point" else 0.0, fan=int(plan["trap_fan"][n]))
+        one = next(one for one in every if one[:2] == (int(plan["trap_pair"][n]), 1))
+        strength, timing_rad = np.zeros(len(discs)), np.zeros(len(discs))
+        strength[rows], timing_rad[rows] = one[2][0], one[3][0]
+        capped = strength.max() / level                          # pair_commands 已经按上限调过一次
     # 扰动：声阱用的那几片，先后各加一个随机量；另外从关着的里面随机多开几片
     timing_rad = np.where(strength > 0, np.mod(timing_rad + plan["timing_noise_rad"][n], 2 * np.pi), 0.0)
     more = [k for k in plan["extra_order"][n] if strength[k] == 0][:int(plan["extra_plates"][n])]

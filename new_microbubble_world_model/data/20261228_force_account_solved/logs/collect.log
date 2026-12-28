@@ -1,0 +1,116 @@
+{
+ "table": [
+  {
+   "place": "W1",
+   "distance_mm": 0.0,
+   "slope_deg": -3.1100435247512914,
+   "need_buoyancy_pN": 287.64700861092604,
+   "need_drag_pN": 226.51357252415886,
+   "need_pN": 488.3361473418912,
+   "slide_mm_s": [
+    -0.2980045463653676,
+    -0.22552318242247224
+   ],
+   "hold_offset_um": 4.248196590997606,
+   "hold_offset_direct_um": 8.04657405161913,
+   "give_hold_pN": 696319.5171781443,
+   "give_hold_direct_pN": 2494.6045617886866,
+   "give_transport_pN": 859006.6109303666,
+   "give_transport_direct_pN": 2585.037761652766,
+   "margin_hold": 1454.574936604031,
+   "margin_hold_direct": 5.211098041630187,
+   "margin_transport": 1794.4197395185404,
+   "margin_transport_direct": 5.293562181959355,
+   "pressure_times_to_pass": {
+    "hold": 0.6195129310438507,
+    "transport": 0.6146685438748651
+   }
+  },
+  {
+   "place": "W2",
+   "distance_mm": 4.224982544747263,
+   "slope_deg": 9.164796951131956,
+   "need_buoyancy_pN": 844.4539643121825,
+   "need_drag_pN": 234.60728665807312,
+   "need_pN": 1050.1087435004565,
+   "slide_mm_s": [
+    0.6281930237309742,
+    0.8735574482631807
+   ],
+   "hold_offset_um": 12.324128993833268,
+   "hold_offset_direct_um": 24.39862276732285,
+   "give_hold_pN": 646008.6959584565,
+   "give_hold_direct_pN": 2282.002261113787,
+   "give_transport_pN": 798955.8865578956,
+   "give_transport_direct_pN": 2555.7652750393154,
+   "margin_hold": 625.0667226040422,
+   "margin_hold_direct": 2.208025500667777,
+   "margin_transport": 773.0557508595306,
+   "margin_transport_direct": 2.472913807830192,
+   "pressure_times_to_pass": {
+    "hold": 0.9517282386922163,
+    "transport": 0.8993122476657366
+   }
+  },
+  {
+   "place": "W3",
+   "distance_mm": 10.99994950124018,
+   "slope_deg": 0.5536586525895525,
+   "need_buoyancy_pN": 51.232083028940785,
+   "need_drag_pN": 215.22633962154407,
+   "need_pN": 261.7988334224623,
+   "slide_mm_s": [
+    0.04154370459153795,
+    0.0508097145349936
+   ],
+   "hold_offset_um": 1.082373932083584,
+   "hold_offset_direct_um": 1.3369786482237265,
+   "give_hold_pN": 690577.9805513582,
+   "give_hold_direct_pN": 2482.8624241089583,
+   "give_transport_pN": 698463.1284406282,
+   "give_transport_direct_pN": 2404.4270656894823,
+   "margin_hold": 2637.8191664321857,
+   "margin_hold_direct": 9.911839054775013,
+   "margin_transport": 2729.913034321572,
+   "margin_transport_direct": 9.59871713496649,
+   "pressure_times_to_pass": {
+    "hold": 0.4491980653025406,
+    "transport": 0.45646596478501766
+   }
+  },
+  {
+   "place": "smallest margin",
+   "distance_mm": 5.224982544747263,
+   "slope_deg": 9.836253531358473,
+   "need_buoyancy_pN": 905.7347263626249,
+   "need_drag_pN": 227.51057915234674,
+   "need_pN": 1116.6240470288108,
+   "slide_mm_s": [
+    0.6947971849154071,
+    0.9121071389150484
+   ],
+   "hold_offset_um": 12.090032289100595,
+   "hold_offset_direct_um": 24.2465952297768,
+   "give_hold_pN": 609822.3308606042,
+   "give_hold_direct_pN": 2126.968851931576,
+   "give_transport_pN": 701980.3500457834,
+   "give_transport_direct_pN": 2233.2625812993533,
+   "margin_hold": 546.1303940957218,
+   "margin_hold_direct": 2.1092205089006733,
+   "margin_transport": 638.2943117719263,
+   "margin_transport_direct": 2.2146272776676215,
+   "pressure_times_to_pass": {
+    "hold": 0.9737646511442525,
+    "transport": 0.9503086347906236
+   }
+  }
+ ],
+ "passes": {
+  "hold": true,
+  "hold_direct": true,
+  "transport": true,
+  "transport_direct": true,
+  "hold_offset_um": true,
+  "hold_offset_direct_um": false
+ }
+}

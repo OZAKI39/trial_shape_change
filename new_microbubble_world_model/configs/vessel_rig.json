@@ -1,55 +1,214 @@
 {
- "purpose": "血管环境第二步“把团放进这段血管里”用到的全部数（README 第 64 节；worldmodel/vessel/force_account.py）。前半是用户 2026-12-27 定下的装置和规矩，只记录、程序照着用；后半是这一步 A（力的账：不跑动力学，在冻结的团上直接求力）要用的数，和 B（闭环跑一遍）在跑之前定下的过关线。仿真器、默认模型 models/20261222_unit_tolerance、18 个候选、控制逻辑和各份默认配置都不动。",
-
+ "purpose": "血管环境第二步“把团放进这段血管里”和它之后定下的几件事用到的全部数（README 第 64、65 节；worldmodel/vessel/force_account.py）。前半是用户 2026-12-27、12-28 定下的装置和规矩，只记录、程序照着用；后半是力的账（不跑动力学，在冻结的团上直接求力）要用的数，和血管里的闭环（B，已推迟）在跑之前定下的过关线。仿真器的方程、默认模型 models/20261222_unit_tolerance、18 个候选的含义、控制逻辑和各份默认配置都不动。",
  "scene_dir": "data/20261227_vessel_scene/branches_descend",
  "scene_use": "场景：第 63 节选定的一段血管，z 的取法定为“子支往下走”（branches_descend）。血管和块不动。",
-
  "helmet": {
   "file": "inputs/helmet_vessel_rig_two_rings.json",
   "geometry_json": "../new_microbubble_experiment/experiment/validation/20261227_vessel_rig_two_rings/GEOMETRY.json",
-  "block_centre_in_scene_mm": [-1.8482, -3.4057, -0.0944],
-  "travel_from_block_centre_mm": {"x": [-4.5, 4.5], "y": [-4.5, 4.5]},
+  "block_centre_in_scene_mm": [
+   -1.8482,
+   -3.4057,
+   -0.0944
+  ],
+  "travel_from_block_centre_mm": {
+   "x": [
+    -4.5,
+    4.5
+   ],
+   "y": [
+    -4.5,
+    4.5
+   ]
+  },
   "turns": false
  },
  "helmet_use": "helmet = 第 63.4 节的 L1（上下两圈各 8 片，发声面离对准点 35 毫米，仰角 ±35.264°），不用 L3。16 片的位置和朝向以 geometry_json 的 helmet.discs 里“相对对准点”的那一列为准（tools/make_helmet_input.py 把它换成 file）；它和 L1 只差整圈的转角（上圈第一片在方位角 6°，L1 里是 21°，为的是让开三根水管），Q3 不再算。helmet 整体平移跟着团走，三个方向都可以平移，不转（turns）。block_centre_in_scene_mm：块中心 = W1、W3（中心线上）的正中，在场景坐标里的位置。travel_from_block_centre_mm：对准点在水平方向能到的范围（相对块中心）。竖直方向：装置模型里还没有画竖直移动，仿真里高度照 follow 的规矩走，以仿真为准。",
-
  "block": {
-  "material": "PDMS", "shape": "double cone", "face_to_centre_mm": 18.0, "face_tilt_deg": 35.264, "waist_diameter_mm": 40.0,
-  "flat_diameter_mm": 20.0, "height_mm": 34.07, "lumen_diameter_mm": 1.26, "in_sound_field": false
+  "material": "PDMS",
+  "shape": "double cone",
+  "face_to_centre_mm": 18.0,
+  "face_tilt_deg": 35.264,
+  "waist_diameter_mm": 40.0,
+  "flat_diameter_mm": 20.0,
+  "height_mm": 34.07,
+  "lumen_diameter_mm": 1.26,
+  "in_sound_field": false
  },
  "block_use": "块体只记成常数（geometry_json 的 block），不进声场计算（in_sound_field）：声场仍按均匀的水算，块的折射和衰减留到真机标定。lumen_diameter_mm 另用在一处：算团的阻力时仿真器的“通道壁修正”里，通道的高换成它（见 account_use）。",
-
  "water": "still",
  "water_use": "静水，不加流动。",
-
- "cameras": {"top": "团心的水平位置和原来的六个状态量，做法不变", "side": "只给团心的高度：按和俯视同样的做法取团心，取它的 z，不加噪声；只用于 helmet 跟随，不进默认模型的输入"},
+ "cameras": {
+  "top": "团心的水平位置和原来的六个状态量，做法不变",
+  "side": "只给团心的高度：按和俯视同样的做法取团心，取它的 z，不加噪声；只用于 helmet 跟随，不进默认模型的输入"
+ },
  "cameras_use": "观察用两台相机（用户 2026-12-27 定，实物参考现有的 Ti-U 侧视 setup）。",
-
- "follow": {"each_control_step": "helmet 平移到对准团心，三个方向都跟：水平位置用俯视相机看到的团心，高度用侧视相机量到的团心高度",
-            "actions": "控制器照旧在 helmet 自己的坐标里挑动作；候选的模板不变，喇叭设置照新阵列现算",
-            "vertical_sound": "竖直方向的声场不主动用：做声阱时让团心处竖直方向的声压斜率为 0；团在竖直方向靠浮力和管顶"},
+ "follow": {
+  "each_control_step": "helmet 平移到对准团心，三个方向都跟：水平位置用俯视相机看到的团心，高度用侧视相机量到的团心高度",
+  "actions": "控制器照旧在 helmet 自己的坐标里挑动作；18 个候选的含义不变，喇叭设置照 traps 的开法在新阵列上现算，方向相对通道方向定义（traps_use）",
+  "vertical_sound": "竖直方向的声场不主动用：做声阱时让团心处竖直方向的声压斜率为 0；团在竖直方向靠浮力和管顶"
+ },
  "follow_use": "跟随的规矩（这一步的默认；通用的写法，以后进子支也用它）。",
-
- "check": {"design_json": "data/20261227_helmet_design/HELMET_DESIGN.json", "design_config": "configs/helmet_design.json",
-           "layout": "L1", "point": "W2", "tolerance": 0.02},
+ "traps": {
+  "setting": "solved",
+  "control_setting": "copied_below",
+  "solve": {
+   "slopes": {
+    "line": [
+     1.803508766645322,
+     4.302353062672005
+    ],
+    "point": [
+     1.8035087666453227,
+     3.4759342647529436
+    ]
+   },
+   "cap_radius_m": 0.0004,
+   "cap_step_m": 2.5e-05,
+   "rounds": 50
+  },
+  "rounds_scan": {
+   "rounds": [0, 10, 20, 50, 100, 200, 400],
+   "off_aim_um": [0.0, 100.0, 200.0, 300.0],
+   "zero_line_deg": [0.0, 45.0, 90.0, 135.0],
+   "ring_um": 40.0
+  },
+  "check": {
+   "zero_line_deg": [
+    0.0,
+    180.0,
+    7.5
+   ],
+   "expected": {
+    "long": [
+     3.92,
+     4.04
+    ],
+    "round": 3.51,
+    "limit": 4.08
+   },
+   "tolerance": 0.05
+  },
+  "table": {
+   "off_aim_um": [
+    0.0,
+    100.0
+   ]
+  }
+ },
+ "traps_use": "新阵列上圆片怎么开（用户 2026-12-28 定；README 第 65 节）。setting = 用的开法，写进运行配置的 designed.setting（datagen/designed.py 开头）：solved = 按需要求解（planner/pits.py）；control_setting = 留作对照的那一种：copied_below =“下圈照抄上圈”（上圈的 8 片当成一个 8 片的 helmet 交给原来的配方 planner/pairs.py，下圈每一片照抄它正上方那一片），第 64 节的账就是按它算的，不删。按需要求解：每个候选先翻译成“要一个什么样的坑”，只用四样描述——坑底（声压为 0 的点）放在哪、坑是长条还是圆、长条的零线朝哪、坑有多陡；固定的要求：坑底处竖直方向的声压斜率为 0，声压上限照旧（运行配置 helmet.largest_pressure_in_stem_Pa = 30 kPa，取法照旧：“竖通道点网”上最大的声压；这张点网直接放在求解里，求解以后照旧再查一遍），每片的强弱不超过 1。18 个候选的含义不变，只换实现：线形的候选零线过坑底、角度严格取候选规定的角度（相对团的长轴 0°、45°、90°、135°），不再取最近的一对喇叭；点形的候选两个垂直方向一样陡、错开四分之一拍；搬运的候选两步的做法不变，零线严格垂直于搬运方向；对准点偏开的四个点形候选和搬运的四个方向一律相对“通道方向”定义（沿通道往前、往后，横跨往左、往右）：通道方向在芯片上是竖通道，在血管里是管顶那条线的切向（俯视）。solve.slopes：要的陡度 = 这种声阱在芯片的 helmet 上原来的陡度（data/20261227_force_account/SLOPES.json 的 chip_helmet 一列；line、point 各两个数：只开一对、三对合成），单位是波数 × 单片在对准点的声压；这个阵列上做不到时取能做到的最大值，差多少记在 PITS.json。solve.cap_radius_m、cap_step_m：求解时“声压不超过上限”除了“竖通道点网”，另管坑底周围这么大的一个水平圆面（按这个间隔取点；用户试算时只管这个圆面，核对三个数时也只管它）；rounds：求解迭代的轮数（Lawson 的迭代加权最小二乘）。轮数不是越多越好：50 轮时能做到的最大陡度已经到头（闭环实际用的长条的坑 3.90–3.92，比 400 轮少不到 0.003），坑周围的声场是干净的（对准平面上离坑底 40 微米的一圈漩涡数最大 0.016）；再往下迭代，陡度几乎不涨，解却在一大片几乎一样好的解里乱走，坑周围的声场变乱（同一圈上 100 轮 0.034，200 轮以上 0.19，超过闭环 0.05 的检查线）。取 50。rounds_scan：定轮数用的那张表怎么算（force_account.py 的 pits，结果在 PITS.json 的 rounds_scan）——轮数取 rounds 里的每一个时，核对的几个数，和闭环实际用的长条的坑（坑底在团的高度、沿通道离开对准点 off_aim_um 的各处，零线取 zero_line_deg 的各个方向）能做到的最大陡度、对准平面上离坑底 ring_um 的一圈上最大的漩涡数。求解对任何圆片清单都是同一段程序，同样的输入给同样的输出。check：求解的核对（force_account.py 的 pits；均匀的水、hold 的音调 2.5 MHz、新阵列 16 片、坑底在对准点上）——长条的坑零线取 zero_line_deg（从、到、间隔，度）里每个方向时能做到的最大陡度的范围、圆的坑能做到的最大陡度、这个仰角和 30 kPa 上限下的理论极限，应和 expected（用户试算的数）相差不超过 tolerance，超过就停下报告。table.off_aim_um：18 个候选的表里，团心除了放在对准点上，另放在沿通道离开对准点这么远的地方各算一遍（芯片上 helmet 不跟着团走，团不在对准点上是常事）。",
+ "check": {
+  "design_json": "data/20261227_helmet_design/HELMET_DESIGN.json",
+  "design_config": "configs/helmet_design.json",
+  "layout": "L1",
+  "point": "W2",
+  "tolerance": 0.02
+ },
  "check_use": "读入 geometry_json 以后先核对的一个数：对准 W2（中心线上）时，W2 处的 Q1（三个方向）、Q2 应和 design_json 里 layout 这个布置在 point 这一栏的数相差不超过 tolerance；算法和取“两处、三个音调里最小的”都同第 63.4 节（vessel/helmet_design.py 的 scores、worst）。超过就停下报告。",
-
- "route": {"work_points": ["W1", "W2", "W3"], "first_node": 72, "last_node": 79, "step_mm": 0.25, "cluster_below_lumen_top_um": 65.0, "tangent_half_window_mm": 0.25},
+ "route": {
+  "work_points": [
+   "W1",
+   "W2",
+   "W3"
+  ],
+  "first_node": 72,
+  "last_node": 79,
+  "step_mm": 0.25,
+  "cluster_below_lumen_top_um": 65.0,
+  "tangent_half_window_mm": 0.25
+ },
  "route_use": "路线：沿中心线 W1 → W2 → W3，每 step_mm 取一个点（每一段从它开头的工作点数起，所以三个工作点都在点里；每段最后一步不满 step_mm）。first_node、last_node：路线所在的那一串中心线点（场景的 centreline.csv）。每个点上团心取这一处管腔顶下 cluster_below_lumen_top_um（和 work_points.json 的团心处同一取法：在截面里朝上走到管壁，再退回来）；helmet 对准这个团心。截面的方向要用中心线在这一点的切向：取这一点前后各 tangent_half_window_mm 处两个中心线点的连线方向（到了这一串点的头或尾就只取到头或尾）。“管顶的切向”= 前后两个团心的连线方向（两头只用一边）。",
-
  "account": {
-  "starts_dir": "data/20261220_large_test_starts", "starts": [130055, 130063, 130071, 130079],
-  "closed_loop_json": "configs/closed_loop_expected.json", "fork_json": "configs/fork_test.json",
-  "traps": "upper_ring_mirrored",
-  "hold_candidates": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "transport_candidates": [23, 24, 25, 26],
-  "transport_speed_mm_s": 0.2, "displacements_um": [-125.0, 125.0, 12.5], "margin_min": 2.0
+  "starts_dir": "data/20261220_large_test_starts",
+  "starts": [
+   130055,
+   130063,
+   130071,
+   130079
+  ],
+  "closed_loop_json": "configs/closed_loop_expected.json",
+  "fork_json": "configs/fork_test.json",
+  "hold_candidates": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "transport_candidates": [
+   23,
+   24,
+   25,
+   26
+  ],
+  "transport_speed_mm_s": 0.2,
+  "displacements_um": [
+   -125.0,
+   125.0,
+   12.5
+  ],
+  "margin_min": 2.0,
+  "hold_offset_max_um": 20.0
  },
- "account_use": "A：力的账。团：starts_dir 里 starts 这 4 个考试起点（130 微米一档，只用来算，不进训练）在起点那一刻的粒子，原样冻结，团心（按每个粒子代表的泡数加权的平均位置）放在 helmet 的对准点上。需要的力 = 浮力沿管顶切向的分量 + 以 transport_speed_mm_s 搬运时的阻力，都用仿真器自己的参数：浮力是仿真器力函数交出的那一项；阻力用仿真器算“没有接触时粒子走多快”的那个函数（hydrodynamics.interaction_force，设置同起点自己的配置：粘成一块的粒子按整块算、阻力半径用接触半径），通道壁的修正照起点自己的强弱（wall_strength）、通道的高换成 block.lumen_diameter_mm。能给的力：候选的喇叭设置由闭环自己的程序算（planner/closed_loop.py 的 knobs_at，候选由 planner/fork_states.py 的 offered 出，音调是 fork_json 的 hold.tone_Hz，搬运的做法是 closed_loop_json 的 transport），声阱的中心放在团心上；把团沿管顶的切向从阱心挪开 displacements_um（从、到、间隔，微米）里的每一个距离，用仿真器的力函数（datagen/simulate.py 的 force_model）求整团受的声力，取它沿切向、指回阱心的分量；往前、往后两边各取最大值，再取两边里小的那个，就是这个声阱“能给的力”。声力的两部分分开存、两种读法并排报：整份声力（声场直接给每个泡的力 + 泡与泡之间的力，仿真器力函数的原样）；只算声场直接给的那一部分（结果里带 _direct 的）。hold_candidates：保持用的候选（阱心在团心上的那几个）；transport_candidates：搬运用的候选（头一步的线形声阱）。候选 10–13 是候选 9 的同一种声阱只是阱心偏开，不另算。余量 = 能给的 ÷ 需要的，过关线 margin_min（跑之前定，不改）。traps：这份账是按哪一种喇叭设置算的（只是记录，程序里现在只有这一种）。upper_ring_mirrored = 上圈的 8 片当成一个 8 片的 helmet 交给原来的程序（它们都在对准点的同一侧，和旧 helmet 一样），下圈每一片照抄它正上方那一片的设置；这样上下对称，团心所在的水平面上竖直方向的声压斜率处处为 0。这是程序作者提的两种做法里的一种（另一种是只开上圈），等用户定（原因见 README 第 64.3 节：原来的写法按“相对的一对”套，新阵列上相对的一对是斜的，照原样算竖直斜率不为 0）；用户定了别的做法就重算。",
-
+ "account_use": "力的账。团：starts_dir 里 starts 这 4 个考试起点（130 微米一档，只用来算，不进训练）在起点那一刻的粒子，原样冻结，团心（按每个粒子代表的泡数加权的平均位置）放在 helmet 的对准点上。需要的力 = 浮力沿管顶切向的分量 + 以 transport_speed_mm_s 搬运时的阻力，都用仿真器自己的参数：浮力是仿真器力函数交出的那一项；阻力用仿真器算“没有接触时粒子走多快”的那个函数（hydrodynamics.interaction_force，设置同起点自己的配置：粘成一块的粒子按整块算、阻力半径用接触半径），通道壁的修正照起点自己的强弱（wall_strength）、通道的高换成 block.lumen_diameter_mm。能给的力：候选的喇叭设置由闭环自己的程序算（planner/closed_loop.py 的 knobs_at，候选由 planner/fork_states.py 的 offered 出，音调是 fork_json 的 hold.tone_Hz，搬运的做法是 closed_loop_json 的 transport），圆片照 traps.setting 的开法开，声阱的中心放在团心上；按需要求解时通道方向取这一处管顶的切向（俯视），路线上每个点各算各的。把团沿管顶的切向从阱心挪开 displacements_um（从、到、间隔，微米）里的每一个距离，用仿真器的力函数（datagen/simulate.py 的 force_model）求整团受的声力，取它沿切向、指回阱心的分量；往前、往后两边各取最大值，再取两边里小的那个，就是这个声阱“能给的力”。声力的两部分分开存：声场直接给每个泡的力；泡与泡之间的力（仿真器里它带传播时延，整团加起来不为 0）。用户 2026-12-28 定：“能给的力”只算声场直接给的那一部分（结果里带 _direct 的；整份声力照旧并排报，只作对照）。hold_candidates：保持用的候选（阱心在团心上的那几个）；transport_candidates：搬运用的候选（头一步的线形声阱）。候选 10–13 是候选 9 的同一种声阱只是阱心偏开，不另算。两条过关线（跑之前定，不改）：余量 = 能给的 ÷ 需要的，只算声场直接给的，全程不低于 margin_min；“抵住浮力团要离阱心多远”（保持用的声阱里，团离阱心最少多远，指回阱心的力才抵得住浮力沿管顶的分量；闭环里每一步声阱都重新对准团心，这就是每一步让出去的距离）全程不超过 hold_offset_max_um，这是更贴近实际的那个指标。弯处搬运余量不够的地方不加声压，靠“方向跟着通道走”解决。",
+ "known_gaps": [
+  "仿真器里没有泡贴壁的声学吸力（镜像泡）",
+  "仿真器里没有贴壁以后的粘附和摩擦"
+ ],
+ "known_gaps_use": "已知的缺口（用户 2026-12-28 记）：所以团沿管壁滑动的速度是“不粘壁”时的估计，留到真机标定；这一步不补。",
  "closed_loop": {
-  "sequence": ["hold W1", "move to W2", "hold W2", "move to W3", "hold W3"], "hold_steps": 20, "waypoint_step_mm": 0.2, "move_steps_nominal": 10, "move_steps_max": 20,
-  "pass": {"hold_drift_max_um": 20.0, "reach_tolerance_um": 20.0, "events": 0, "split_max": 0.1},
-  "report_only": ["每一步模型预测和实际的差落在第 59 节范围（搬运 22.5 微米、其余 7.9 微米）里的比例", "团心的高度沿路线怎么变、离管顶多远"]
+  "sequence": [
+   "hold W1",
+   "move to W2",
+   "hold W2",
+   "move to W3",
+   "hold W3"
+  ],
+  "hold_steps": 20,
+  "waypoint_step_mm": 0.2,
+  "move_steps_nominal": 10,
+  "move_steps_max": 20,
+  "pass": {
+   "hold_drift_max_um": 20.0,
+   "reach_tolerance_um": 20.0,
+   "events": 0,
+   "split_max": 0.1
+  },
+  "report_only": [
+   "每一步模型预测和实际的差落在第 59 节范围（搬运 22.5 微米、其余 7.9 微米）里的比例",
+   "团心的高度沿路线怎么变、离管顶多远"
+  ]
  },
- "closed_loop_use": "B：闭环跑一遍（等用户看过 A 和 B 的说明再开始；这里只把跑之前定下的数记下来）。模型和控制器原样：W1 稳住 hold_steps 步 → 搬到 W2 → 稳住 → 搬到 W3 → 稳住。团从 W1 的团心处（管腔顶下 65 微米）放下开始，之后在哪由仿真决定，helmet 按 follow 跟着它。路标沿管顶那条线每 waypoint_step_mm 一个（名义上 move_steps_nominal 步走完，上限 move_steps_max 步）；4 个考试起点各一条。过关线：每次稳住结束时团心离开始处不超过 hold_drift_max_um（俯视）；到 W2、W3 都进 reach_tolerance_um 的圈；全程没有出事（分裂的容差 split_max 照旧）。report_only：只报告、不设线的两样。"
+ "closed_loop_use": "B：血管里的闭环跑一遍——用户 2026-12-28 定：推迟，管壁的程序先不写；这里只留着当初跑之前定下的数。先在薄片芯片上做两个小试验，一次只换一样（small_tests）。当初的设计：模型和控制器原样，W1 稳住 hold_steps 步 → 搬到 W2 → 稳住 → 搬到 W3 → 稳住。团从 W1 的团心处（管腔顶下 65 微米）放下开始，之后在哪由仿真决定，helmet 按 follow 跟着它。路标沿管顶那条线每 waypoint_step_mm 一个（名义上 move_steps_nominal 步走完，上限 move_steps_max 步）；4 个考试起点各一条。过关线：每次稳住结束时团心离开始处不超过 hold_drift_max_um（俯视）；到 W2、W3 都进 reach_tolerance_um 的圈；全程没有出事（分裂的容差 split_max 照旧）。report_only：只报告、不设线的两样。",
+ "small_tests": {
+  "configs": "data/20261228_run_scripts/small_tests/make_configs.py",
+  "slope_only": {
+   "tilt_deg": [
+    0.0,
+    5.0,
+    10.0
+   ],
+   "tasks_per_tilt": 12,
+   "steps_max": 20,
+   "move_um": 200.0,
+   "reach_tolerance_um": 20.0,
+   "reached_min_at_each_tilted_setting": 11,
+   "events": 0
+  },
+  "array_only": {
+   "settings": [
+    "copied_below",
+    "solved"
+   ],
+   "tasks_per_setting": 18,
+   "reached_min_at_each_setting": 16,
+   "events": 0,
+   "reference": "data/20261224_closed_loop_exam_group_gpu"
+  }
+ },
+ "small_tests_use": "两个小试验（用户 2026-12-28 定，过关线跑之前定；README 第 65 节；配置由 configs 那个脚本写）。都在薄片芯片上，默认模型和控制器原样，只跑 model，显卡开关照旧。slope_only“只加坡”：芯片的 helmet、配方全部原样，只把芯片斜过来——重力方向绕横跨通道的那条轴转 tilt_deg（运行配置的 simulation.tilt_deg；0° 是平放，先做回归），让浮力有一个沿通道的分量；4 个考试起点各三条任务：稳住 steps_max 步、顺着推力的方向搬 move_um、逆着推力的方向搬 move_um；每个坡度 tasks_per_tilt 条。过关线：5° 和 10° 各自到位（结束时团心离目标不超过 reach_tolerance_um）不少于 reached_min_at_each_tilted_setting 条，没有出事。不过线时不动手改。array_only“只换阵列”：平放，把圆片清单换成新阵列（helmet.file），对准点在芯片中心不动，两种开法（settings）各跑一遍第 60 节的 18 条任务；参照是 reference（第 61 节打开显卡开关的那一遍，18 条到位 17 条）。过关线：每种开法到位不少于 reached_min_at_each_setting 条，没有出事。两个试验都只报告、不设线的：模型预测和实际的差落在第 59 节范围里的比例、每个候选被挑中的次数；只加坡的另报稳住时每一步团心挪了多少。"
 }

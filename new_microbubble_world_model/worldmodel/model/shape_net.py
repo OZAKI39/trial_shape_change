@@ -177,8 +177,10 @@ class WithShapeNet(nn.Module):
         return dict(out, inside=shaped, **extra)
 
 
-def load_model(model_dir):
+def load_model(model_dir, field_discs=None):
     """读一个模型文件夹 → (模型（eval 状态）, 配置, 音调表)。三个检验程序（以后的规划器也）都用它。
+    field_discs：给了（一份圆片清单的路径，相对工程根目录）就把大模型的声场公式层换成这份清单（features.local_field.discs；
+    2026-12-28 起，换了阵列的闭环用，README 第 65 节）；圆片的数不存在模型文件里，权重一个不动，返回的配置里也是换过的。
     文件夹里有 shape_net.pt 时是组合模型：按 BASE.json 读出大模型、包上小网络（读哪几个输入按 shape_net.pt 存的 inputs，
     没存就是 FIRST_INPUTS），配置和音调表是大模型的；
     另有 level_head.pt 时（2026-12-18 起）再接上档次头（模型的 levels；头的配置在 levels.config 里）：它存的五档界线要和
@@ -188,6 +190,9 @@ def load_model(model_dir):
     combined = (model_dir / "shape_net.pt").exists()
     base_dir = HERE / json.loads((model_dir / "BASE.json").read_text())["base_dir"] if combined else model_dir
     saved = torch.load(base_dir / "model.pt", weights_only=True)
+    if field_discs is not None:
+        features = saved["config"]["features"]
+        saved["config"] = dict(saved["config"], features=dict(features, local_field=dict(features["local_field"], discs=field_discs)))
     model = ResponseModel(saved["config"], len(saved["tones_Hz"]))
     model.load_state_dict(saved["state"])
     if combined:

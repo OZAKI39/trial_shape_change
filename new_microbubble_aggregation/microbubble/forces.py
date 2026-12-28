@@ -604,6 +604,8 @@ class CPUForces:
        算完，结果先存着）：调用者用这组力推动泡之前，必须调用 wait_for_singular_value_check()。
     g. gravity_m_s2 > 0（2026-11-13 起，用户决定）：每个泡受浮力 ρ g (4/3)π R_i³，沿 +z 向上（芯片平放，
        z 竖直向上），R_i 为静止半径，气体密度相对水忽略；0 时没有浮力，与以前相同。
+       up_direction（2026-12-28 起，运行开关）：浮力的方向（“上”在本程序坐标里的单位向量）；不写 = +z，与以前逐位相同。
+       芯片斜放时“上”不再是 +z，浮力就有一个沿通道的分量。
     h. threads（2026-11-15 起，策略 "force_threads"）：泡间距离、F2（编译库）和集体耦合矩阵 M 的组装（Numba）
        用的线程数，结果与它无关。泡间距离矩阵和 M 各分配一次、每步重复使用（泡数在一个对象里不变）。
     i. coupling_reuse（2026-12-13 起，运行开关，默认 None = 不用，和以前逐位相同）：集体耦合的“旧分解 + 迭代修正”，
@@ -626,6 +628,7 @@ class CPUForces:
         gravity_m_s2=0.0,
         threads=1,
         coupling_reuse=None,
+        up_direction=(0.0, 0.0, 1.0),
     ):
         """
         先检查传进来的设置是否合理，再把它们存起来，并算好一个后面每步都要用的量
@@ -663,9 +666,8 @@ class CPUForces:
         self.distance_workspace = np.empty((n, n))
         self.coupling_workspace = np.empty((n, n), dtype=complex, order="F") if coupling == "collective" else None
 
-        # 浮力（2026-11-13 起）：每个泡 ρ g (4/3)π R_i³，沿 +z；gravity_m_s2 = 0 时为 0（不加进合力）
-        self.buoyancy_N = np.zeros((len(self.radii_m), 3))
-        self.buoyancy_N[:, 2] = physics.density_kg_m3 * gravity_m_s2 * (4 / 3) * np.pi * self.radii_m ** 3
+        # 浮力（2026-11-13 起）：每个泡 ρ g (4/3)π R_i³，沿 up_direction（不写 = +z）；gravity_m_s2 = 0 时为 0（不加进合力）
+        self.buoyancy_N = np.outer(physics.density_kg_m3 * gravity_m_s2 * (4 / 3) * np.pi * self.radii_m ** 3, up_direction)
         self.gravity_m_s2 = float(gravity_m_s2)
 
         # 存下圆片声场模型，并按频率选好积分点数（5 MHz 以下是 96）

@@ -264,6 +264,19 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
                   只有一步的动作才能拿重答和当时比。每个动作记 step、candidate、steps、
                   state（动作之前）、measured（动作之后量到的；任务不是正常结束时最后一个动作没有）、told（每份模型答的 along_um、
                   across_um、ratio_ln、每一步的失败把握 failure、答不答得出团 answered）。
+
+任务自带的改动、稳住的任务（2026-12-28，“对第 64 节三件待定事项的答复”的两个小试验；README 第 65 节）。都是配置里写了才起作用，
+不写 = 和以前逐位相同。
+    run_changes   {节名: {数名: 值}}（同 generate.load 的 changes_json）：这一遍闭环的每条任务从起点分出来以后，运行的配置 = 起点那条
+                  运行自己的配置盖上这些改动（run_config；tasks 把它抄进 TASK.json）。起点的存档只认配置没变的运行，所以分出来的那一刻
+                  把存档里记的配置换成改过的这一份（起点自己的存档不改）；任务的 run/RUN.json 里记的也是改过的。用到的三样：
+                  simulation.tilt_deg 芯片斜放（datagen/simulate.py）；helmet.file 换一份圆片清单——这时模型的声场公式层也换成同一份
+                  清单（field_discs；权重不动：公式层算的是这一步旋钮在团所在位置产生的声场，要用真正出声的那个阵列）；
+                  designed.setting 声阱的旋钮照哪一种开法出（datagen/designed.py 开头："copied_below" 下圈照抄上圈、"solved" 按需要
+                  求解）。按需要求解时候选另带严格的方向（fork_states.py 开头“严格的方向”；团的长轴取相机此刻看到的朝向，通道方向
+                  是竖通道 CHANNEL_RAD），OFFER.json 另记 exact；“下圈照抄上圈”时各对喇叭的连线只按上圈的各片算（recipe_axes）。
+    tasks.goals 的一个目标里写 stay: true = 稳住的任务：到了目标不结束，一直做到步数上限；success = 结束时在不在目标范围里
+                  （reached_by），ended 是 steps used up（出事、被甩、出画面的规则不变）。控制器每一步照原样挑。
 """
 
 import copy
@@ -280,6 +293,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[2]
 AIMS = np.array([[0.0, 1.0], [1.0, 0.0], [0.0, -1.0], [-1.0, 0.0]])    # 搬运的四个候选的对准方向（沿、横），同 planner/fork_test.py
+CHANNEL_RAD = np.pi / 2                                           # 芯片上通道的方向（竖通道 = +y）：水平面里从 +x 起逆时针的角度
 SILENT = ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa")   # 全关的一步里清零的几样旋钮
 CARRIED = ("before_inside", "before_mask", "before_move", "before_has_move", "last_tone", "last_knobs", "has_history", "wall",
            "held_steps")                                          # 模型接着往下推要带着的几项输入（下一步的旋钮以外的全部）
@@ -293,7 +307,8 @@ def tasks(config_json, states_json, out_dir):
     """列任务：清单里 cfg.tiers_um 那几档的每个起点 × 两个任务 × 每种控制器，各建一个文件夹、写 TASK.json；全部任务的名字写进
     OUT_DIR/TASKS.json。已经有的文件夹不动。配置的 tasks 里那几项可以不写的（见本文件开头的两个任务）在这里起作用：只列哪几个起点、
     哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。配置的 tasks 里有 goals 时每个起点改成照它的目标清单列搬运任务，
-    一个目标一条；controllers 里有 model_explore 时把它的随机数种子写进 TASK.json（都见本文件末尾“补偏离中心的闭环数据”）。"""
+    一个目标一条；controllers 里有 model_explore 时把它的随机数种子写进 TASK.json（都见本文件末尾“补偏离中心的闭环数据”）。目标里写了
+    stay 的是稳住的任务（见本文件末尾“任务自带的改动、稳住的任务”）。"""
     cfg, listed = json.loads(Path(config_json).read_text()), json.loads(Path(states_json).read_text())
     out_dir, names = Path(out_dir), []
     shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
@@ -310,7 +325,7 @@ def tasks(config_json, states_json, out_dir):
         if "goals" in cfg["tasks"]:                               # 照目标清单列：一个目标一条搬运任务，位置相对起点，形状是数本身
             wanted = [("move", f"move_{one['seed']}_{index:02d}",
                        dict(ratio_ln=aim["ratio_ln"], along_um=start["along_um"] + aim["along_um"], across_um=start["across_um"] + aim["across_um"],
-                            steps=move["steps"]), dict(goal_index=index))
+                            steps=move["steps"], **({"stay": True} if aim.get("stay") else {})), dict(goal_index=index))
                       for index, aim in enumerate(cfg["tasks"]["goals"]["by_start"][str(one["seed"])])]
         for count, (kind, stem, goal, more) in enumerate(wanted):
             for controller in cfg["controllers"]:
@@ -334,10 +349,39 @@ def start_task(cfg, listed, one):
     task = dict(seed=one["seed"], tier_um=one["tier_um"], long=one["long"], run_folder=one["run_folder"], fork_step=one["step"],
                 tone_Hz=listed["hold"]["tone_Hz"], aim_offset_um=listed["config"]["hold"]["aim_offset_um"],
                 start=dict(ratio_ln=seen["ratio_ln"], along_um=seen["along_um"], across_um=seen["across_um"], diameter_um=seen["diameter_um"]))
-    for name in ("transport", "parameters"):
+    for name in ("transport", "parameters", "run_changes"):
         if name in cfg:
             task[name] = cfg[name]
     return task
+
+
+def run_config(task, record):
+    """这条任务的运行用的配置：起点那条运行自己的配置（record = 它的 RUN.json），盖上任务自带的改动（TASK.json 的 run_changes；见本文件
+    末尾“任务自带的改动”）。没有改动时就是起点的配置。"""
+    cfg = copy.deepcopy(record["config"])
+    for section, values in task.get("run_changes", {}).items():
+        cfg[section].update(values)
+    return cfg
+
+
+def recipe_axes(discs, cfg):
+    """配方里各对喇叭连线的方向（pairs.pair_axes 的第二项）：“下圈照抄上圈”的开法只把上圈的各片交给配方，别的开法是全部圆片。"""
+    from . import pairs
+
+    return pairs.pair_axes([discs[k] for k in pairs.columns(discs)[0]] if cfg["designed"].get("setting") == "copied_below" else discs)[1]
+
+
+def exact_of(cfg, angle_deg):
+    """按需要求解时候选要带的两个方向（fork_states.offered 的 exact）：团的长轴朝哪（angle_deg = 相机看到的朝向，0 = 沿竖通道）、
+    通道朝哪。不是这种开法时是 None。"""
+    if cfg["designed"].get("setting") != "solved":
+        return None
+    return dict(long_axis_rad=float(np.pi / 2 - np.radians(float(angle_deg))), channel_rad=CHANNEL_RAD)
+
+
+def field_discs(cfg):
+    """模型的声场公式层用哪一份圆片清单：闭环的配置 cfg 的 run_changes 换了 helmet.file 时是那一份，否则 None（模型自己存的那一份）。"""
+    return cfg.get("run_changes", {}).get("helmet", {}).get("file")
 
 
 def choices_of(task_dir):
@@ -350,14 +394,14 @@ def simulate(site_json, task_dir, config_json=None):
     """仿真器的环境：有新的选择就照它走一步（见本文件开头），然后写 SAMPLES.npz 和下一步的候选 OFFER.npz、OFFER.json。
     config_json：闭环的配置；只有搬运的提前量自动调时（任务的 transport 里有 ahead_min_um，见本文件末尾“规划只出状态”）才读它。"""
     from ..datagen import chip, designed, generate
-    from . import fork_states, pairs
+    from . import fork_states
 
     begin = time.perf_counter()
     task_dir, site = Path(task_dir), json.loads(Path(site_json).read_text())
     task = json.loads((task_dir / "TASK.json").read_text())
     source, folder = Path(task["run_folder"]), task_dir / "run"
     record = json.loads((source / "RUN.json").read_text())
-    cfg, seed = record["config"], record["seed"]
+    cfg, seed = run_config(task, record), record["seed"]
     choices, taken = choices_of(task_dir)
     step = task["fork_step"] + taken                              # 下一步的步号；有选择时先把最后一个选择的那几步走完
     cavity, discs = generate.apparatus(site, cfg)
@@ -371,6 +415,7 @@ def simulate(site_json, task_dir, config_json=None):
                 saved = pickle.load(handle)
         else:                                                     # 第一步：从起点的存档分出来
             saved = generate.branch(source, folder)
+            saved["config"] = generate.identity(cfg)              # 任务自带的改动：从这里起这条运行照改过的配置算
             generate.lengthen(saved, task["fork_step"] + task["goal"]["steps"])   # 起点只留了 steps_after_fork 步的位置：不够任务的步数上限时加长
         choice = choices[-1]
         if choice["candidate"] is None:                           # 全关的一步
@@ -405,8 +450,11 @@ def simulate(site_json, task_dir, config_json=None):
     if target.any() and len(last) and rows["after_mask"][last[0], 0] and step < len(saved["plan"]["step_class"]):   # 动作表里还有位置
         bubbles = np.bincount(start["member_group"], minlength=len(start["radii_m"]))
         centre_m = np.average(saved["now_m"][target], axis=0, weights=bubbles[target])
-        axes = pairs.pair_axes(discs)[1]
+        axes = recipe_axes(discs, cfg)
         zero_pair = zero_pair_at(axes, rows["after"][last[0], 0, 5])
+        exact = exact_of(cfg, rows["after"][last[0], 0, 5])
+        if exact is not None:
+            offer["exact"] = exact
         turn = transports_done(task, choices)[1]
         ahead_um = None                                           # 搬运的四个候选各自的提前量；None = 都是 transport.ahead_um
         if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") in LIKE_MODEL:   # 提前量自动调（见本文件末尾）
@@ -416,7 +464,8 @@ def simulate(site_json, task_dir, config_json=None):
                 history = json.loads((task_dir / "HISTORY.json").read_text()) if choices else []
                 ahead_um = leads_to(task["transport"], waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0], seen[:2])
                 offer["ahead_um"] = ahead_um
-        numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um)
+        numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um,
+                                            exact)
         offers, follow = [steps[0] for steps in each], [steps[1:] for steps in each]
         made = knobs_at(saved["plan"], step, task["tone_Hz"], each, centre_m, discs, stem, cfg, unit_sounds(discs, stem, cfg, site))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
@@ -486,25 +535,26 @@ def zero_pair_at(axes, angle_deg):
 def knob_maker(site_json, task_dir):
     """仿真器的环境：备好“给这条任务此刻的候选换一个团心重算旋钮”要用的东西（芯片、单位声音、存档里的动作表）。返回
     (task, offer, choices, axes, at)：TASK.json、OFFER.json、已经写下的各个选择、各对喇叭连线的方向，和函数
-    at(move_um, zero_pair, turn, ahead_um) = 全部候选按“团此刻的中心 + move_um（沿、横，微米）”算的旋钮（knobs_at 的各项）；zero_pair：
-    0° 的那一对喇叭；turn：到那时为止做过几次搬运的动作；ahead_um：搬运的四个候选各自的提前量，不给 = 都是 transport.ahead_um。
-    ahead 和 knobs 用。"""
+    at(move_um, zero_pair, turn, ahead_um, angle_deg) = 全部候选按“团此刻的中心 + move_um（沿、横，微米）”算的旋钮（knobs_at 的各项）；
+    zero_pair：0° 的那一对喇叭；turn：到那时为止做过几次搬运的动作；ahead_um：搬运的四个候选各自的提前量，不给 = 都是
+    transport.ahead_um；angle_deg：团的朝向（按需要求解时定各个候选的严格方向用）。ahead 和 knobs 用。"""
     from ..datagen import chip, generate
-    from . import fork_states, pairs
+    from . import fork_states
 
     task_dir, site = Path(task_dir), json.loads(Path(site_json).read_text())
     task, offer = json.loads((task_dir / "TASK.json").read_text()), json.loads((task_dir / "OFFER.json").read_text())
     choices = choices_of(task_dir)[0]
-    cfg = json.loads((Path(task["run_folder"]) / "RUN.json").read_text())["config"]
+    cfg = run_config(task, json.loads((Path(task["run_folder"]) / "RUN.json").read_text()))
     cavity, discs = generate.apparatus(site, cfg)
-    stem, axes = chip.walled_stem(cavity), pairs.pair_axes(discs)[1]
+    stem, axes = chip.walled_stem(cavity), recipe_axes(discs, cfg)
     unit = unit_sounds(discs, stem, cfg, site)
     with open((task_dir / "run" if choices else Path(task["run_folder"])) / generate.CHECKPOINT, "rb") as handle:
         plan = pickle.load(handle)["plan"]
 
-    def at(move_um, zero_pair, turn, ahead_um=None):
+    def at(move_um, zero_pair, turn, ahead_um, angle_deg):
         centre_m = np.array(offer["centre_m"]) + 1e-6 * np.array([move_um[1], move_um[0], 0.0])   # 芯片上 x 横跨通道、y 沿竖通道
-        each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um)[1]
+        each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um,
+                                   exact_of(cfg, angle_deg))[1]
         return knobs_at(plan, offer["step"], task["tone_Hz"], each, centre_m, discs, stem, cfg, unit)
 
     return task, offer, choices, axes, at
@@ -514,12 +564,13 @@ def ahead(site_json, task_dir):
     """仿真器的环境：控制器多看一个动作时（见本文件末尾 plan.depth），按它给的团心算第二个动作的旋钮。读 steps/ahead_XX.json
     （first：留下的各个第一个动作在这份候选里的位置；move_um：模型说的它做完以后团心的位移，沿、横；提前量自动调时另有 ahead_um：
     每个第一个动作以后搬运的四个候选各自的提前量），写 steps/ahead_XX.npz：first，和 knobs_at 的各项前面多一维（第一个动作）——
-    第二个动作的全部候选按“团此刻的中心 + 这个位移”算的旋钮。"""
+    第二个动作的全部候选按“团此刻的中心 + 这个位移”算的旋钮。候选相对长轴的方向仍按相机此刻看到的长轴定。"""
     task, offer, choices, _, at = knob_maker(site_json, task_dir)
     asked = Path(task_dir) / "steps" / f"ahead_{offer['step']:02d}.json"
     ask = json.loads(asked.read_text())
     moving, turn = transports_done(task, choices)
-    made = [at(move_um, offer["zero_pair"], turn + (offer["numbers"][first] in moving), ahead_um)
+    seen_deg = 90.0 - np.degrees(offer["exact"]["long_axis_rad"]) if "exact" in offer else None   # 相机此刻看到的朝向（exact_of 的反算）
+    made = [at(move_um, offer["zero_pair"], turn + (offer["numbers"][first] in moving), ahead_um, seen_deg)
             for first, move_um, ahead_um in zip(ask["first"], ask["move_um"], ask.get("ahead_um") or [None] * len(ask["first"]))]
     np.savez_compressed(asked.with_suffix(".npz"), first=np.array(ask["first"]), **{name: np.array([one[name] for one in made]) for name in made[0]})
 
@@ -534,7 +585,7 @@ def knobs(site_json, task_dir):
     for line in sys.stdin:
         ask = json.loads(line)
         zero = [zero_pair_at(axes, one["angle_deg"]) for one in ask["ask"]]
-        made = [at(one["move_um"], pair, one["turn"]) for one, pair in zip(ask["ask"], zero)]
+        made = [at(one["move_um"], pair, one["turn"], None, one["angle_deg"]) for one, pair in zip(ask["ask"], zero)]
         np.savez(ask["out"], zero_pair=np.array(zero), zero_pair_models=np.array([[zero_pair_at(axes, angle) for angle in one["angles_deg"]] for one in ask["ask"]]),
                  **{name: np.array([one[name] for one in made]) for name in made[0]})
         print(KNOBS_DONE, flush=True)
@@ -617,7 +668,7 @@ def predicted(cfg, rows, last, made, now):
     count = len(made["tone_Hz"])
     shape, move, good = [], [], np.ones(count, bool)
     for model_dir in cfg["model_dirs"]:
-        model, model_cfg, tones_Hz = load_model(HERE / model_dir)
+        model, model_cfg, tones_Hz = load_model(HERE / model_dir, field_discs(cfg))
         torch.set_num_threads(model_cfg["training"]["threads"])
         x = first_inputs(model_cfg, np.asarray(tones_Hz, float), rows, last, made, now)
         with torch.no_grad():
@@ -645,7 +696,7 @@ def rolled(cfg, rows, last, made, now, steps):
     steps = np.asarray(steps)
     made_all = dict(ratio_ln=[], place_um=[], failure=[], answered=[])
     for model_dir in cfg["model_dirs"]:
-        model, model_cfg, tones_Hz = load_model(HERE / model_dir)
+        model, model_cfg, tones_Hz = load_model(HERE / model_dir, field_discs(cfg))
         torch.set_num_threads(model_cfg["training"]["threads"])
         tones_Hz = np.asarray(tones_Hz, float)
         one = rolled_on(model, model_cfg, tones_Hz, first_inputs(model_cfg, tones_Hz, rows, last, made, now), made, steps)
@@ -708,7 +759,7 @@ def offer_swirl(cfg, made, now, steps):
 
     from ..model.shape_net import load_model
 
-    field = load_model(HERE / cfg["model_dirs"][0])[0].base.field
+    field = load_model(HERE / cfg["model_dirs"][0], field_discs(cfg))[0].base.field
     tone, drive, owner = [made["tone_Hz"]], [made["strength"] * np.exp(1j * made["timing_rad"])], [np.arange(len(steps))]
     for c, count in enumerate(steps):                             # 头一步以后的各步，接在全部候选的头一步后面
         tone.append(made["follow_tone_Hz"][c, :count - 1])
@@ -884,7 +935,7 @@ def searched(cfg, site_json, task_dir, task, offer, rows, last, made, now, walke
     numbers, lengths = offer["numbers"], np.array([1 + len(rest) for rest in offer["follow"]])
     count, left_steps = len(numbers), goal["steps"] - walked
     moving, turned = transports_done(task, choices_of(task_dir)[0])
-    loaded = [load_model(HERE / model_dir) for model_dir in cfg["model_dirs"]]
+    loaded = [load_model(HERE / model_dir, field_discs(cfg)) for model_dir in cfg["model_dirs"]]
     torch.set_num_threads(loaded[0][1]["training"]["threads"])
 
     # 每个找到的状态一项，第 0 个是起点：三份模型平均的形状和位置、从哪个状态经哪个候选来的、到它为止的步数、做过几次搬运、
@@ -1077,7 +1128,7 @@ def control(config_json, task_dir, site_json=None):
     reached = False
     if ended is None:
         reached = reached_by(task["kind"], kinds, goal, state["ratio_ln"], place)
-        if reached:
+        if reached and not goal.get("stay"):                      # 稳住的任务到了目标不结束（见本文件末尾）
             ended = "reached"
         elif walked >= goal["steps"]:
             ended = "steps used up"
@@ -1300,7 +1351,7 @@ def retold(config_json, out_dir, out_json):
     from ..model.shape_net import load_model
 
     cfg, out_dir = json.loads(Path(config_json).read_text()), Path(out_dir)
-    loaded = [load_model(HERE / model_dir) for model_dir in cfg["model_dirs"]]
+    loaded = [load_model(HERE / model_dir, field_discs(cfg)) for model_dir in cfg["model_dirs"]]
     torch.set_num_threads(loaded[0][1]["training"]["threads"])
     record = dict(model_dirs=cfg["model_dirs"], closed_loop=str(out_dir), tasks=[])
     for name in json.loads((out_dir / "TASKS.json").read_text()):

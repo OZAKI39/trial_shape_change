@@ -35,6 +35,9 @@ cfg["simulation"] 里或者站点设置 site 里写了 group_solve: "gpu" 时（
 和以前逐位相同）：每组泡组内联立解的那一步放到这台机器的显卡（site["device"]）上算（仿真器 gpu.GPUGroupSolve），和处理器上算的只差舍入。
 写在站点设置里 = 用这份站点设置的运行都这样算，运行自己的配置不变——从已有的存档接着算的运行（读档分叉、闭环）要用这一种写法：
 存档只认配置没变的运行（generate.identity），而“在哪里算”和声场一样（site["field"]）不算进配置。两处都写了时用运行自己配置里的。
+cfg["simulation"] 里写了 tilt_deg 时（2026-12-28 起的运行开关，README 第 65 节；不写 = 芯片平放，和以前逐位相同）：芯片绕横跨通道的
+那条轴（x）斜过这么多度，浮力的方向从 +z 变成（0, sin, cos）——正的角度让浮力多出一个沿竖通道正方向（+y）的分量；通道、壁、声场都
+还在芯片自己的坐标里。原样交给仿真器（任务的 up_direction，仿真器 forces.CPUForces 的同名参数）；0 度就是平放。
 
 force_model 不推进时间：交出仿真器在一条运行里算力用的那个对象（设置同 run），给它粒子位置就得到这一刻每个粒子受的力。
 """
@@ -67,6 +70,12 @@ def libraries(site):
     return str(root / contact["library"]), str(root / pairs["library"])
 
 
+def up_direction(sim):
+    """浮力的方向（“上”在芯片坐标里的单位向量）：芯片绕横跨通道的那条轴斜过 sim["tilt_deg"] 度（见本文件开头）。"""
+    tilt = np.radians(sim["tilt_deg"])
+    return [0.0, float(np.sin(tilt)), float(np.cos(tilt))]
+
+
 def particle_response(site, sim, start, source, physics):
     """每个粒子（一组泡）的振动：成员泡各查共用的大表，组内的泡互相影响，合成一个粒子的振动（仿真器的 GroupedResponse）。
     source：这个音调下的声源（acoustics.WaterDiscs），只用它的音调和波数。sim 或 site 里写了 group_solve: "gpu" 时组内联立在显卡上算。"""
@@ -94,7 +103,7 @@ def force_model(site, cfg, discs, start, adhesion_force_N, tone_Hz):
                      wavenumber_rad_m=host.k if sim["propagation_delay"] else 0.0, adhesion_force_N=adhesion_force_N,
                      adhesion_range_m=policy["adhesion"]["range_m"], pair_library=libraries(site)[1], radii_m=start["radii_m"],
                      gravity_m_s2=policy["gravity_m_s2"] if sim["buoyancy"] else 0.0, threads=sim.get("force_threads", 1),
-                     coupling_reuse=sim.get("coupling_reuse"))
+                     coupling_reuse=sim.get("coupling_reuse"), **(dict(up_direction=up_direction(sim)) if "tilt_deg" in sim else {}))
 
 
 def remaining(start, here, positions_m):
@@ -147,6 +156,8 @@ def run(site, cfg, cavity, discs, start, adhesion_force_N, knobs, out_dir, name,
         task["contact_candidates"] = sim["contact_candidates"]
     if "group_solve" in sim or "group_solve" in site:  # 组内联立在哪里算（2026-12-24 起的运行开关；只是记进任务，仿真器的积分循环不读它）
         task["group_solve"] = sim.get("group_solve", site.get("group_solve"))
+    if "tilt_deg" in sim:  # 芯片斜放：浮力的方向（仿真器 2026-12-28 起的运行开关；不写 = 平放，和以前逐位相同）
+        task["up_direction"] = up_direction(sim)
     context.response = particle_response(site, sim, start, source, context.physics)
     second = {}
     if "second_tone_Hz" in knobs:  # 有的段同时出第二个音调（仿真器 2026-12-14 起的运行开关；旋钮里没有它 = 和以前逐位相同）

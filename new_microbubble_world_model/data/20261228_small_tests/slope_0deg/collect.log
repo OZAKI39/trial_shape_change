@@ -1,0 +1,141 @@
+{
+ "tasks": 12,
+ "finished": 12,
+ "by_controller": {
+  "model": {
+   "shape": {
+    "tasks": 0,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {},
+    "simulation_ended": 0,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": null,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [],
+     "point": [],
+     "move": []
+    }
+   },
+   "move": {
+    "tasks": 12,
+    "successes": 11,
+    "steps_of_successes": [
+     20,
+     10,
+     20,
+     20,
+     10,
+     12,
+     11,
+     11,
+     20,
+     11,
+     13
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "0": 10,
+     "1": 11,
+     "23": 9,
+     "24": 22,
+     "25": 1,
+     "26": 19,
+     "3": 13,
+     "4": 3,
+     "5": 17,
+     "7": 3,
+     "8": 1,
+     "None": 18
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 4,
+    "end_ratio_error_ln_median": 0.02458518556493998,
+    "end_position_error_um_median": 13.598167525706627,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "decision_seconds": {
+  "model": {
+   "decisions": 127,
+   "median": 1.5240724780596793,
+   "largest": 2.568778741871938
+  }
+ },
+ "compared": {
+  "success.model": {
+   "value": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "cost.model": {
+   "value": 0.7012186280657873,
+   "low": 0.17663545690261334,
+   "high": 1.2258017992289614
+  }
+ },
+ "cost_when_the_cluster_is_gone": 5.928306146515451,
+ "criteria": {
+  "model_not_failing": {
+   "model_tasks": 12,
+   "ended_by_event_flung_or_simulation_end": [],
+   "allowed": 0,
+   "passed": true
+  },
+  "model_moves": {
+   "successes": 11,
+   "needed": 0,
+   "passed": true
+  }
+ }
+}

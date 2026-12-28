@@ -1,0 +1,82 @@
+4e10157fa9e5a423a977fdb869f1747b  worldmodel/planner/closed_loop.py
+5b16ccc4e13c5572daf54994ad9fa832  worldmodel/planner/fork_states.py
+c8fbba99c9eeafe8a453ac135ac41d4e  worldmodel/planner/pairs.py
+14fc69ff8bb208ca429605b16edaf340  worldmodel/planner/pits.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+59ebd346cf7bd3c26106e4e2022059f8  worldmodel/datagen/simulate.py
+9250567f786c312d35d781ba81bddbab  worldmodel/datagen/generate.py
+e06c6eb244f821abfee6cf5b965df567  worldmodel/model/shape_net.py
+33b153bf05c85ab20cf804b020cb9c6c  configs/closed_loop_slope_0deg.json
+0c473fe08c42d367b0ab61a15410c6e5  configs/closed_loop_slope_10deg.json
+945ecd87d30af18ba64c2b4f60414d83  configs/closed_loop_slope_5deg.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+c5aff82c4ce7ac2e8a96083482d1f957  configs/closed_loop_array_copied_below_across.json
+3d0da34c86409284b772168b190d85b2  configs/closed_loop_array_copied_below_back.json
+200b515857088be3edb22c63bf6c69e2  configs/closed_loop_array_copied_below_far.json
+0350f56decbc65f7bea0664ce27ef03b  configs/closed_loop_array_copied_below_move_reshape.json
+48d33644b93f1923ee57a4fd770f51d0  configs/closed_loop_array_copied_below_rounder.json
+a856920e55208ae3be1b822604f93803  configs/closed_loop_array_solved_across.json
+a4df1c0c5e565b1ec5503b0a4d4d27f2  configs/closed_loop_array_solved_back.json
+2fcfe59c5b60dca551b1023421e66f6c  configs/closed_loop_array_solved_far.json
+0bbc593e1ee815a64f882e4161453732  configs/closed_loop_array_solved_move_reshape.json
+4bc7d2be6dc2101704c97704fb7a2f79  configs/closed_loop_array_solved_rounder.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_small_tests/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+96b9ace7f3d4286beebc9d444eba011e  /workspace/new_microbubble_aggregation/microbubble/forces.py
+6821d4e941c4c22dc401fc1bbc858da9  /workspace/new_microbubble_aggregation/microbubble/integration.py
+TESTS_START workers=12 2026-12-28T01:52:30Z load 0.38 0.26 0.20
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+1 tasks
+BATCH slope_regression exit 0 finished 1 2026-12-28T01:54:04Z
+COLLECT slope_regression exit 0 2026-12-28T01:54:04Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_small_tests/slope_regression/tasks/move_130055_model",
+ "old": "data/20261224_closed_loop_exam_group_gpu/back/tasks/move_130055_model",
+ "decisions": 5,
+ "steps": 10,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_SAME 2026-12-28T01:54:04Z
+12 tasks
+BATCH slope_0deg exit 0 finished 12 2026-12-28T01:59:07Z
+COLLECT slope_0deg exit 0 2026-12-28T01:59:08Z
+12 tasks
+BATCH slope_5deg exit 0 finished 12 2026-12-28T02:04:27Z
+COLLECT slope_5deg exit 0 2026-12-28T02:04:28Z
+12 tasks
+BATCH slope_10deg exit 0 finished 12 2026-12-28T02:09:46Z
+COLLECT slope_10deg exit 0 2026-12-28T02:09:47Z
+4 tasks
+4 tasks
+BATCH array_copied_below/back exit 0 finished 4 2026-12-28T02:11:45Z
+COLLECT array_copied_below/back exit 0 2026-12-28T02:11:46Z
+4 tasks
+BATCH array_copied_below/far exit 0 finished 4 2026-12-28T02:12:44Z
+COLLECT array_copied_below/far exit 0 2026-12-28T02:12:45Z
+4 tasks
+BATCH array_copied_below/across exit 0 finished 4 2026-12-28T02:13:35Z
+COLLECT array_copied_below/across exit 0 2026-12-28T02:13:36Z
+2 tasks
+BATCH array_solved/back exit 0 finished 4 2026-12-28T02:13:51Z
+COLLECT array_solved/back exit 0 2026-12-28T02:13:52Z
+4 tasks
+BATCH array_copied_below/rounder exit 0 finished 2 2026-12-28T02:15:06Z
+COLLECT array_copied_below/rounder exit 0 2026-12-28T02:15:07Z
+4 tasks
+BATCH array_copied_below/move_reshape exit 0 finished 4 2026-12-28T02:16:14Z
+COLLECT array_copied_below/move_reshape exit 0 2026-12-28T02:16:15Z
+BATCH array_solved/far exit 0 finished 4 2026-12-28T02:19:58Z
+COLLECT array_solved/far exit 0 2026-12-28T02:19:59Z
+4 tasks
+BATCH array_solved/across exit 0 finished 4 2026-12-28T02:21:56Z
+COLLECT array_solved/across exit 0 2026-12-28T02:21:57Z
+2 tasks
+BATCH array_solved/rounder exit 0 finished 2 2026-12-28T02:22:53Z
+COLLECT array_solved/rounder exit 0 2026-12-28T02:22:54Z
+4 tasks
+BATCH array_solved/move_reshape exit 0 finished 4 2026-12-28T02:28:31Z
+COLLECT array_solved/move_reshape exit 0 2026-12-28T02:28:32Z
+TESTS_DONE 2026-12-28T02:28:32Z

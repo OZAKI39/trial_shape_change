@@ -8,9 +8,13 @@
     python -m worldmodel.vessel.force_account slopes RIG_JSON SITE_JSON OUT_DIR
         几种声阱在团心处的声压斜率：水平的有多陡、竖直的是不是 0；原来的写法直接用在 16 片上、只开上圈、“下圈照抄上圈”各算一遍。
         写 OUT_DIR/SLOPES.json
-    python -m worldmodel.vessel.force_account forces RIG_JSON SITE_JSON OUT_DIR NUMBER
-        一个起点（运行的编号 NUMBER）的团：浮力、阻力，和每个声阱在路线每个点上把团挪开各个距离时的声力。
-        写 OUT_DIR/FORCES_NUMBER.npz（约 20 分钟一个起点，几个起点可以同时算）
+    python -m worldmodel.vessel.force_account pits RIG_JSON SITE_JSON OUT_DIR
+        按需要求解（planner/pits.py；README 第 65 节）：先核对新阵列上长条的坑、圆的坑能做到的最大陡度和理论极限（配置的 traps.check，
+        差得超过容差就报错停下），再列一张表——18 个候选各自翻译成了什么坑，在芯片的 helmet 和新阵列上各做到多少。写 OUT_DIR/PITS.json
+    python -m worldmodel.vessel.force_account forces RIG_JSON SITE_JSON OUT_DIR NUMBER [SETTING]
+        一个起点（运行的编号 NUMBER）的团：浮力、阻力，和每个候选的声阱在路线每个点上把团挪开各个距离时的声力。
+        SETTING：圆片照哪一种开法（不写 = 配置的 traps.setting；写 copied_below 就是对照的“下圈照抄上圈”）。
+        写 OUT_DIR/FORCES_NUMBER.npz（约半小时一个起点，几个起点可以同时算）
     python -m worldmodel.vessel.force_account collect RIG_JSON OUT_DIR
         把各个起点的结果合成一张账：需要的力、能给的力、余量。写 OUT_DIR/FORCE_ACCOUNT.json
 
@@ -24,7 +28,8 @@
                             照起点自己的通道壁修正的强弱、通道的高换成管腔直径（mobility）；不加通道壁修正（mobility_open）
     不开声场时顺坡滑的速度   浮力的切向分量 × 上面那个速度
 能给的力（每个起点、每个声阱、路线上每个点）：见配置的 account_use。声阱的喇叭设置由闭环自己的程序出（closed_loop.knobs_at），
-只把阱心放在团心上；新阵列上怎么算由配置的 account.traps 定（column_knobs）。
+只把阱心放在团心上；圆片照哪一种开法由配置的 traps.setting 定（trap_knobs；datagen/designed.py 的 designed.setting）。按需要求解时
+“通道方向”取管顶的切向在俯视图里的方向，路线上每个点各算各的：搬运的声阱零线严格垂直于它。
 
 FORCES_NUMBER.npz：
     displacement_um                     团从阱心沿切向挪开的各个距离（正 = 往 W3 那一头）
@@ -33,16 +38,20 @@ FORCES_NUMBER.npz：
                                         （仿真器里它带传播时延，整团加起来不为 0）
     buoyancy_N（3）                     整团的浮力
     mobility、mobility_open（点）       见上（米每秒每牛）
-    trap_candidates（声阱 × 候选）       每个声阱是哪几个候选（设置逐位相同的候选并成一个声阱，只算一次）；candidates 是候选号
-    strength、timing_rad、amplitude_Pa_eq（声阱 × 片）、peak_Pa、uncapped（声阱）
-                                        每个声阱的喇叭设置；按上限调小以后“竖通道点网”（相对对准点的同一张网）里最大的声压；
-                                        调小以前的强弱是现在的几倍的倒数（1 = 没被调小）
+    trap_candidates（声阱 × 候选）       每个声阱是哪几个候选；candidates 是候选号。一个候选一个声阱（第 64 节的那一批文件里，
+                                        设置逐位相同的候选并成了一个声阱）
+    strength、timing_rad、amplitude_Pa_eq（点 × 声阱 × 片）、peak_Pa（点 × 声阱）
+                                        每个声阱在路线每个点上的喇叭设置；按上限调小以后“竖通道点网”（相对对准点的同一张网）里
+                                        最大的声压。第 64 节的那一批文件里没有“点”这一维（各点相同）
+    setting、channel_deg（点）          圆片照哪一种开法；每个点的通道方向（管顶的切向在俯视图里从 +x 起逆时针的角度）
     zero_pair、angle_deg、bubbles、particles、blocks   0° 的那一对、团的朝向、泡数、粒子数、粘成几块
 FORCE_ACCOUNT.json：route（路线各点）；starts[编号]：need_buoyancy_pN、need_drag_pN、need_pN、slide_mm_s、give_hold_pN、
-    give_transport_pN、hold_candidate、transport_candidate、margin_hold、margin_transport、vertical_share（各点）；
-    table：三个工作点和余量最小的那一处；traps：每个声阱的最大声压；passes：两条余量各过没过线。
+    give_transport_pN、hold_candidate、transport_candidate、margin_hold、margin_transport、vertical_share、hold_offset_um（各点；
+    带 _direct 的 = 只算声场直接给的那一部分）；table：三个工作点和余量最小的那一处；traps：每个声阱的最大声压；
+    passes：各条余量、“抵住浮力要离阱心多远”各过没过线。
 """
 
+import copy
 import csv
 import json
 import sys
@@ -55,12 +64,11 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 import workflows.f10ag as f10ag
-from microbubble.acoustics import WaterDiscs
 from microbubble.hydrodynamics import interaction_force
 from microbubble.parameters import Physics
 
 from ..datagen import chip, designed, helmet, simulate
-from ..planner import closed_loop, fork_states, pairs
+from ..planner import closed_loop, fork_states, pairs, pits
 from . import helmet_design, scene
 
 HERE = Path(__file__).resolve().parents[2]
@@ -154,76 +162,50 @@ def write_route(config_json, out_dir):
 
 
 def frozen_cluster(cfg, number):
-    """一个考试起点在起点那一刻的团：(运行的记录, 起点那一刻的状态, 起始状态的各项, 粒子相对团心的位置（米）, 每个粒子代表几个泡)。
-    团心 = 粒子的位置按每个粒子代表的泡数加权的平均（同生成器对准一个团时的取法）。"""
+    """一个考试起点在起点那一刻的团：(运行的记录, 起点那一刻的状态, 起始状态的各项, 粒子相对团心的位置（米）, 每个粒子代表几个泡,
+    团心在芯片上的位置（米）)。团心 = 粒子的位置按每个粒子代表的泡数加权的平均（同生成器对准一个团时的取法）。"""
     folder = HERE / cfg["account"]["starts_dir"] / "prefix" / f"run_{number:06d}"
     record = json.loads((folder / "RUN.json").read_text())
     state = json.loads((folder / "PREFIX.json").read_text())["state"]
     start = dict(np.load(folder / "start.npz"))
     positions_m = np.load(folder / "trajectory.npz")["positions_m"][-1].astype(float)
     bubbles = np.bincount(start["member_group"], minlength=len(positions_m))
-    return record, state, start, positions_m - bubbles @ positions_m / bubbles.sum(), bubbles
+    centre_m = bubbles @ positions_m / bubbles.sum()
+    return record, state, start, positions_m - centre_m, bubbles, centre_m
 
 
-def columns(discs):
-    """上圈的各片和它们正下方的那一片：(上圈各片的序号, 正下方那一片的序号)。正下方 = 位置只有高度反号的那一片。"""
-    centres = np.array([disc["center_local_m"] for disc in discs])
-    upper = np.flatnonzero(centres[:, 2] > 0)
-    below = np.array([int(np.linalg.norm(centres - one * [1, 1, -1], axis=1).argmin()) for one in centres[upper]])
-    return upper, below
+def with_setting(cfg, record_cfg, setting):
+    """起点那条运行自己的配置，换上一种圆片的开法（designed.setting；按需要求解时另带配置的 traps.solve）。"""
+    more = dict(setting=setting, **(dict(solve=cfg["traps"]["solve"]) if setting == "solved" else {}))
+    return dict(record_cfg, designed=dict(record_cfg["designed"], **more))
 
 
-def column_unit(discs, upper, below, stem, record_cfg, site):
-    """designed.command 要的那个函数（同 closed_loop.unit_sounds），给“上圈 8 片、下圈照抄”用：unit(音调) → 上圈每片每单位声源
-    幅值在对准点的声压，和这一片连同它正下方那一片一起在“竖通道点网”各点的声压（两片的设置相同，所以直接相加）。"""
-    sounds = {}
+def trap_knobs(cfg, run_cfg, site, discs, stem, number, angle_deg, channel_rad):
+    """这个团上各个候选的声阱（阱心在团心上）的喇叭设置，路线上每个点一份：候选由闭环自己的程序出（fork_states.offered），设置也是
+    （closed_loop.knobs_at → designed.command）；圆片照 run_cfg 的 designed.setting 开。channel_rad（点）：每个点的通道方向。
+    按需要求解时候选的方向跟着通道走，每个点各算各的；别的开法和通道方向无关，只算一次。
 
-    def unit(tone_Hz):
-        if tone_Hz not in sounds:
-            at_aim, in_stem = helmet.unit_sound(discs, tone_Hz, stem, record_cfg["helmet"], site["field"], site["device"])
-            sounds[tone_Hz] = at_aim[upper], in_stem[upper] + in_stem[below]
-        return sounds[tone_Hz]
-
-    return unit
-
-
-def column_knobs(cfg, record_cfg, site, discs, stem, number, angle_deg):
-    """这个团上各个候选的声阱（阱心在团心上）在新阵列上的喇叭设置：上圈的 8 片当成一个 8 片的 helmet 交给闭环自己的程序
-    （fork_states.offered 出候选，closed_loop.knobs_at 出设置），下圈每一片照抄它正上方那一片。设置逐位相同的候选并成一个声阱。
-
-    返回 dict：candidates（候选号）、trap_candidates（声阱 × 候选，bool）、strength、timing_rad、amplitude_Pa_eq（声阱 × 片）、
-    peak_Pa、uncapped（声阱）、zero_pair、tone_Hz、pair_axes_deg（各对连线的方位角）。"""
+    返回 dict：candidates（候选号）、trap_candidates（声阱 × 候选，一个候选一个声阱）、strength、timing_rad、amplitude_Pa_eq
+    （点 × 声阱 × 片）、peak_Pa（点 × 声阱）、zero_pair、tone_Hz、setting、channel_deg（点）。"""
     account = cfg["account"]
     loop, fork = (json.loads((HERE / account[key]).read_text()) for key in ("closed_loop_json", "fork_json"))
-    upper, below = columns(discs)
-    ring = [discs[k] for k in upper]
-    axes = pairs.pair_axes(ring)[1]
+    axes = closed_loop.recipe_axes(discs, run_cfg)
     zero_pair = closed_loop.zero_pair_at(axes, angle_deg)
-    numbers, each = fork_states.offered(zero_pair, axes, fork["hold"]["aim_offset_um"], loop["transport"], None, 0)
-    wanted = account["hold_candidates"] + account["transport_candidates"]
-    centred = [[dict(each[numbers.index(number)][0], aim_offset_um=0.0, aim_direction_rad=0.0)] for number in wanted]
-    unit, tone_Hz = column_unit(discs, upper, below, stem, record_cfg, site), fork["hold"]["tone_Hz"]
-    made = closed_loop.knobs_at(designed.draw_plan(number, record_cfg, len(ring)), 0, tone_Hz, centred, np.zeros(3), ring, stem, record_cfg, unit)
-
-    kept, same = np.unique(np.round(np.hstack([made["strength"], made["timing_rad"]]), 9), axis=0, return_index=True, return_inverse=True)[1:]
-    order = np.argsort(kept)                                          # 声阱按头一个用它的候选排
-    strength, timing_rad = (np.zeros((len(kept), len(discs))) for _ in range(2))
-    for values, source in ((strength, made["strength"]), (timing_rad, made["timing_rad"])):
-        values[:, upper] = values[:, below] = source[kept[order]]
-    _, amplitude, peak, _ = helmet.within_cap(made["strength"][kept[order]], made["timing_rad"][kept[order]], *unit(tone_Hz), record_cfg["helmet"])
-    amplitude_Pa_eq = np.zeros_like(strength)
-    amplitude_Pa_eq[:, upper] = amplitude_Pa_eq[:, below] = amplitude
-    return dict(candidates=np.array(wanted), trap_candidates=same.ravel()[None, :] == order[:, None], strength=strength, timing_rad=timing_rad,
-                amplitude_Pa_eq=amplitude_Pa_eq, peak_Pa=peak, uncapped=strength.max(axis=1), zero_pair=zero_pair, tone_Hz=tone_Hz,
-                pair_axes_deg=np.degrees(np.arctan2(axes[:, 1], axes[:, 0])))
-
-
-def slope_at_centre(discs, tone_Hz, amplitude_Pa_eq, timing_rad):
-    """这一组喇叭设置在对准点的声压（帕）和声压的斜率（帕每米，复数，x、y、z）。"""
-    source = WaterDiscs(discs, tone_Hz)
-    pressure, slope = source.evaluate(np.zeros((1, 3)), source.quadrature_order(tone_Hz))
-    drive = amplitude_Pa_eq * np.exp(1j * timing_rad)
-    return complex(drive @ pressure[:, 0]), drive @ slope[:, 0]
+    wanted, tone_Hz = account["hold_candidates"] + account["transport_candidates"], fork["hold"]["tone_Hz"]
+    unit, plan = closed_loop.unit_sounds(discs, stem, run_cfg, site), designed.draw_plan(number, run_cfg, len(discs))
+    solved = run_cfg["designed"]["setting"] == "solved"
+    rows = []
+    for channel in channel_rad if solved else channel_rad[:1]:
+        exact = dict(closed_loop.exact_of(run_cfg, angle_deg), channel_rad=float(channel)) if solved else None
+        numbers, each = fork_states.offered(zero_pair, axes, fork["hold"]["aim_offset_um"], loop["transport"], None, 0, exact=exact)
+        centred = [[dict(each[numbers.index(number)][0], aim_offset_um=0.0, aim_direction_rad=0.0)] for number in wanted]
+        made = closed_loop.knobs_at(plan, 0, tone_Hz, centred, np.zeros(3), discs, stem, run_cfg, unit)
+        _, amplitude, peak, _ = helmet.within_cap(made["strength"], made["timing_rad"], *unit(tone_Hz), run_cfg["helmet"])
+        rows.append(dict(strength=made["strength"], timing_rad=made["timing_rad"], amplitude_Pa_eq=amplitude, peak_Pa=peak))
+    every = lambda name: np.repeat(np.array([row[name] for row in rows]), len(channel_rad) // len(rows), axis=0)
+    return dict(candidates=np.array(wanted), trap_candidates=np.eye(len(wanted), dtype=bool), zero_pair=zero_pair, tone_Hz=tone_Hz,
+                setting=run_cfg["designed"]["setting"], channel_deg=np.degrees(channel_rad),
+                **{name: every(name) for name in ("strength", "timing_rad", "amplitude_Pa_eq", "peak_Pa")})
 
 
 def slopes(config_json, site_json, out_dir):
@@ -238,23 +220,20 @@ def slopes(config_json, site_json, out_dir):
     discs = helmet.load_discs(HERE / cfg["helmet"]["file"])
     tone_Hz = json.loads((HERE / cfg["account"]["fork_json"]).read_text())["hold"]["tone_Hz"]
     single, point = record_cfg["helmet"]["single_disc_pressure_at_aim_Pa"], record_cfg["designed"]["point"]
-    wavenumber = WaterDiscs(discs, tone_Hz).k
-    upper, below = columns(discs)
+    upper, below = pairs.columns(discs)
     kinds = dict(line_one_pair=dict(fan=0), line_three_pairs=dict(fan=1), point_one_pair=dict(fan=0, point=point), point_three_pairs=dict(fan=1, point=point))
 
     def measured(some, amplitude, timing_rad, peak):
-        pressure, slope = slope_at_centre(some, tone_Hz, amplitude, timing_rad)
-        # 水平方向最陡的斜率：斜率的水平两个分量（复数）拼成的 2 × 2 实矩阵的最大奇异值
-        level = float(np.linalg.svd(np.array([slope[:2].real, slope[:2].imag]), compute_uv=False)[0])
-        return dict(pressure_at_centre=abs(pressure) / single, horizontal=level / (wavenumber * single), vertical=float(abs(slope[2])) / (wavenumber * single),
-                    vertical_over_horizontal=float(abs(slope[2])) / level, discs_on=int((amplitude > 0).sum()), peak_Pa=float(peak),
+        seen = pits.measured(some, tone_Hz, amplitude, timing_rad, np.zeros(3), single)
+        return dict(pressure_at_centre=seen["pressure"], horizontal=seen["horizontal"], vertical=seen["vertical"],
+                    vertical_over_horizontal=seen["vertical"] / seen["horizontal"], discs_on=int((amplitude > 0).sum()), peak_Pa=float(peak),
                     amplitude_Pa_eq=amplitude.tolist(), timing_rad=timing_rad.tolist())
 
     out = dict(chip_helmet={}, direct={}, upper_ring={}, mirrored={})
     chip_discs = helmet.load_discs(HERE / record_cfg["helmet"]["file"])
     chip_unit = helmet.unit_sound(chip_discs, tone_Hz, stem, record_cfg["helmet"], site["field"], site["device"])
     whole = helmet.unit_sound(discs, tone_Hz, stem, record_cfg["helmet"], site["field"], site["device"])
-    ring, ring_unit = [discs[k] for k in upper], column_unit(discs, upper, below, stem, record_cfg, site)(tone_Hz)
+    ring, ring_unit = [discs[k] for k in upper], (whole[0][upper], whole[1][upper] + whole[1][below])   # 一片的单位声音 = 它和正下方那一片的相加
     for name, switches in kinds.items():
         trough = lambda some, unit: next(one for one in pairs.pair_commands(
             some, pairs.pair_axes(some)[0], tone_Hz, np.zeros((1, 3)), stem, record_cfg["helmet"], 1.0, unit, **switches) if one[:2] == (0, 1))
@@ -280,23 +259,142 @@ def slopes(config_json, site_json, out_dir):
             print(way, name, {key: round(value, 4) for key, value in one.items() if not isinstance(value, list)})
 
 
-def forces(config_json, site_json, out_dir, number):
+def pit_table(config_json, site_json, out_dir):
+    """按需要求解的核对，和“18 个候选各自翻译成了什么坑、在两种阵列上各做到多少”的表（见本文件开头的 pits）。
+    核对（配置的 traps.check）：新阵列、坑底在对准点上——长条的坑零线取 zero_line_deg（从、到、间隔）里每一个方向时能做到的最大陡度
+    的范围、圆的坑能做到的最大陡度、理论极限（相对的两束平面波合成驻波、波腹的声压正好是上限时的水平斜率 = 上限 ÷ 单片的声压 ×
+    cos(仰角)），各和 expected 里的数相差不超过 tolerance；超过就报错停下。核对时上限只管坑底周围那一圈（同用户试算的做法）；
+    下面的表里“竖通道点网”也在求解里（同闭环实际用的）。
+    轮数怎么定的（配置的 traps.rounds_scan；记在 PITS.json 的 rounds_scan）：求解迭代的轮数取 rounds 里的每一个时，上面核对的
+    几个数（long_at_aim、round_at_aim），和闭环实际用的长条的坑——坑底在团的高度、沿通道离开对准点 off_aim_um 的各处，零线取
+    zero_line_deg 的各个方向，点网也在求解里——能做到的最大陡度的范围（long_in_use）、坑底正下方对准平面上离坑底 ring_um 的一圈
+    （8 个方向）上最大的漩涡数（swirl_max；闭环挑候选前查的就是对准平面上团心处的漩涡数，线是 candidates.swirl_max）。
+    表：团取 account.starts 的头一个起点的朝向和它在芯片里的高度（团浮在通道顶，团心比对准点高几十微米），通道方向取竖通道；团心的
+    水平位置放在对准点上，和沿通道离开对准点 traps.table.off_aim_um 的各处。每个候选的每一步一行：坑底相对团心在哪、圆还是长条、
+    零线的角度、要的陡度；在每种阵列、每一处：这个坑上能做到的最大陡度（largest）、按“竖通道点网”查过上限以后在坑底
+    量到的（pits.measured 的各项：水平陡度 horizontal、和它垂直的方向 horizontal_least、竖直陡度 vertical、坑底的声压 pressure、
+    最陡的方向 steepest_deg、漩涡数 swirl）、坑底正下方对准平面（z = 0，模型的声场公式层看的那个平面）上量到的同样几项
+    （in_aim_plane）、最大的强弱、点网里最大的声压、为了不超上限调小到几成（scale），和坑底的位置、各片的设置（bottom_m、
+    amplitude_Pa_eq、timing_rad；画声场用）。"""
+    cfg, site = json.loads(Path(config_json).read_text()), json.loads(Path(site_json).read_text())
+    traps, account = cfg["traps"], cfg["account"]
+    record, state, _, _, _, cluster_m = frozen_cluster(cfg, account["starts"][0])
+    run_cfg = with_setting(cfg, record["config"], "solved")
+    stem = chip.walled_stem(chip.load_cavity(Path(site["simulator_root"]), run_cfg["chip"]["apparatus"]))
+    loop, fork = (json.loads((HERE / account[key]).read_text()) for key in ("closed_loop_json", "fork_json"))
+    tone_Hz, single = fork["hold"]["tone_Hz"], run_cfg["helmet"]["single_disc_pressure_at_aim_Pa"]
+    arrays = dict(chip_helmet=helmet.load_discs(HERE / run_cfg["helmet"]["file"]), new_array=helmet.load_discs(HERE / cfg["helmet"]["file"]))
+    units = {name: closed_loop.unit_sounds(discs, stem, run_cfg, site) for name, discs in arrays.items()}
+
+    # 核对：新阵列，坑底在对准点上
+    check, discs, (at_aim, in_stem) = traps["check"], arrays["new_array"], units["new_array"](tone_Hz)
+    angles = np.arange(*check["zero_line_deg"])
+    flattest = max(np.hypot(*disc["center_local_m"][:2]) / np.linalg.norm(disc["center_local_m"]) for disc in discs)   # 各片里最小的仰角的余弦
+    steepest = lambda solve_cfg, in_cap, bottom_m, zero_line_deg: pits.solve(discs, tone_Hz, dict(
+        bottom_m=bottom_m, round=zero_line_deg is None, zero_line_rad=None if zero_line_deg is None else float(np.radians(zero_line_deg)), slope=np.inf),
+        at_aim, in_cap, run_cfg["helmet"], solve_cfg)
+    long = [steepest(traps["solve"], None, np.zeros(3), angle) for angle in angles]
+    seen = [pits.measured(discs, tone_Hz, one["strength"] * single / at_aim, one["timing_rad"], np.zeros(3), single) for one in long]
+    got = dict(long=[min(one["largest_slope"] for one in long), max(one["largest_slope"] for one in long)],
+               round=steepest(traps["solve"], None, np.zeros(3), None)["largest_slope"],
+               limit=run_cfg["helmet"]["largest_pressure_in_stem_Pa"] / single * float(flattest))
+    gaps = dict(long=[got["long"][k] - check["expected"]["long"][k] for k in range(2)], round=got["round"] - check["expected"]["round"],
+                limit=got["limit"] - check["expected"]["limit"])
+    passed = max(abs(gap) for gap in (*gaps["long"], gaps["round"], gaps["limit"])) <= check["tolerance"]
+    checked = dict(tone_Hz=tone_Hz, zero_line_deg=angles.tolist(), long_by_angle=[one["largest_slope"] for one in long],
+                   vertical_by_angle=[one["vertical"] for one in seen], pressure_by_angle=[one["pressure"] for one in seen],
+                   along_the_zero_line_by_angle=[one["horizontal_least"] for one in seen], got=got, expected=check["expected"],
+                   difference=gaps, tolerance=check["tolerance"], passed=bool(passed))
+    print(json.dumps({key: checked[key] for key in ("got", "expected", "difference", "passed")}, indent=1))
+    if not passed:
+        raise SystemExit("the solver's slopes differ from the expected numbers by more than the tolerance")
+
+    exact = closed_loop.exact_of(run_cfg, state["angle_deg"])
+    along = np.array([np.cos(exact["channel_rad"]), np.sin(exact["channel_rad"]), 0.0])
+
+    # 轮数怎么定的：各个轮数下核对的几个数、闭环实际用的长条的坑的最大陡度、对准平面上离坑底一圈的漩涡数
+    scan, by_rounds = traps["rounds_scan"], []
+    around = [1e-6 * scan["ring_um"] * np.array([np.cos(turn), np.sin(turn), 0.0]) for turn in np.arange(8) * np.pi / 4]
+    for rounds in scan["rounds"]:
+        some = dict(traps["solve"], rounds=rounds)
+        at_the_aim = [steepest(some, None, np.zeros(3), angle)["largest_slope"] for angle in angles]
+        in_use, swirl = [], []
+        for off_um in scan["off_aim_um"]:
+            bottom_m = np.array([0.0, 0.0, cluster_m[2]]) + 1e-6 * off_um * along
+            for angle in scan["zero_line_deg"]:
+                made = steepest(some, in_stem, bottom_m, angle)
+                in_use.append(made["largest_slope"])
+                swirl.append(max(pits.measured(discs, tone_Hz, made["strength"] * single / at_aim, made["timing_rad"], (bottom_m + way) * [1.0, 1.0, 0.0],
+                                               single)["swirl"] for way in around))
+        by_rounds.append(dict(rounds=rounds, long_at_aim=[min(at_the_aim), max(at_the_aim)], round_at_aim=steepest(some, None, np.zeros(3), None)["largest_slope"],
+                              long_in_use=[min(in_use), max(in_use)], swirl_max=max(swirl)))
+        print("rounds", rounds, {key: np.round(value, 4).tolist() for key, value in by_rounds[-1].items() if key != "rounds"}, flush=True)
+
+    # 表：每个候选的每一步
+    rows = []
+    for name, discs in arrays.items():
+        axes = closed_loop.recipe_axes(discs, run_cfg)
+        numbers, each = fork_states.offered(closed_loop.zero_pair_at(axes, state["angle_deg"]), axes, fork["hold"]["aim_offset_um"], loop["transport"],
+                                            None, 0, exact=exact)
+        plan, unit, count = designed.draw_plan(account["starts"][0], run_cfg, len(discs)), units[name], 0
+        for number, steps in zip(numbers, each):
+            for k, trap in enumerate(steps):
+                if name == "chip_helmet":                             # 头一种阵列时建这一行；坑的描述两种阵列相同
+                    rows.append(dict(candidate=number, step=k + 1, got={}))
+                row = rows[count]
+                count += 1
+                table = copy.deepcopy(plan)
+                designed.clean_hold(table, 0, 1, tone_Hz=tone_Hz, **trap)
+                for off_um in traps["table"]["off_aim_um"]:
+                    centre_m = np.array([0.0, 0.0, cluster_m[2]]) + 1e-6 * off_um * along
+                    knobs, aim_m = designed.command(table, 0, centre_m, discs, stem, run_cfg, unit)
+                    pit = designed.pit_of(table, 0, aim_m, traps["solve"])
+                    most = pits.solve(discs, tone_Hz, dict(pit, slope=np.inf), *unit(tone_Hz), run_cfg["helmet"], traps["solve"])
+                    there, below = (pits.measured(discs, tone_Hz, knobs["amplitude_Pa_eq"], knobs["timing_rad"], point, single)
+                                    for point in (aim_m, aim_m * [1.0, 1.0, 0.0]))
+                    row.update(bottom_from_cluster_um=(1e6 * (aim_m - centre_m)[:2]).tolist(), round=bool(pit["round"]),
+                               zero_line_deg=None if pit["round"] else float(np.degrees(pit["zero_line_rad"]) % 180.0), wanted=pit["slope"])
+                    row["got"].setdefault(name, {})[f"{off_um:g}"] = dict(
+                        largest=most["largest_slope"], **there, in_aim_plane=below, strength_max=float(knobs["strength"].max()),
+                        discs_on=int(knobs["on"].sum()), peak_Pa=knobs["stem_peak_Pa"], scale=knobs["scale"], bottom_m=aim_m.tolist(),
+                        amplitude_Pa_eq=knobs["amplitude_Pa_eq"].tolist(), timing_rad=knobs["timing_rad"].tolist())
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    (Path(out_dir) / "PITS.json").write_text(json.dumps(dict(
+        what="按需要求解（worldmodel/planner/pits.py；README 第 65 节）：check = 新阵列上能做到的最大陡度和试算的数的核对；rounds_scan = "
+             "求解迭代的轮数取各个数时的陡度和漩涡数（新阵列）；table = 18 个候选各自翻译成了什么坑、在芯片的 helmet（chip_helmet）和"
+             "新阵列（new_array）上各做到多少。陡度都除以波数 × 单片在对准点的声压。",
+        discs=dict(chip_helmet=run_cfg["helmet"]["file"], new_array=cfg["helmet"]["file"]), solve=traps["solve"], check=checked,
+        rounds_scan=dict(scan, swirl_line=loop["candidates"]["swirl_max"], by_rounds=by_rounds),
+        cluster=dict(start=account["starts"][0], angle_deg=state["angle_deg"], long_axis_deg=float(np.degrees(exact["long_axis_rad"])),
+                     channel_deg=float(np.degrees(exact["channel_rad"])), height_um=1e6 * float(cluster_m[2]), off_aim_um=traps["table"]["off_aim_um"]),
+        table=rows), indent=1, ensure_ascii=False) + "\n")
+    for row in rows:
+        print(row["candidate"], row["step"], "round" if row["round"] else f"long {row['zero_line_deg']:.1f} deg", np.round(row["bottom_from_cluster_um"], 1),
+              f"wanted {row['wanted']:.3f}")
+        for name, places in row["got"].items():
+            print("     ", name, " | ".join(f"{off}: {one['horizontal']:.3f} (largest {one['largest']:.3f}, vertical {one['vertical']:.1e}; z = 0: "
+                                            f"{one['in_aim_plane']['horizontal']:.3f}, swirl {one['in_aim_plane']['swirl']:.3f})" for off, one in places.items()))
+
+
+def forces(config_json, site_json, out_dir, number, setting=None):
     cfg, site, number = json.loads(Path(config_json).read_text()), json.loads(Path(site_json).read_text()), int(number)
     account, began = cfg["account"], time.perf_counter()
-    record, state, start, relative_m, bubbles = frozen_cluster(cfg, number)
+    record, state, start, relative_m, bubbles, _ = frozen_cluster(cfg, number)
     record_cfg, sim = record["config"], record["config"]["simulation"]
     stem = chip.walled_stem(chip.load_cavity(Path(site["simulator_root"]), record_cfg["chip"]["apparatus"]))
     discs = helmet.load_discs(HERE / cfg["helmet"]["file"])
-    traps = column_knobs(cfg, record_cfg, site, discs, stem, number, state["angle_deg"])
     tangent = route(cfg)["tangent"]
+    traps = trap_knobs(cfg, with_setting(cfg, record_cfg, setting or cfg["traps"]["setting"]), site, discs, stem, number, state["angle_deg"],
+                       np.arctan2(tangent[:, 1], tangent[:, 0]))
+    print(f"start {number}: trap settings ({traps['setting']}) ready, {time.perf_counter() - began:.0f} s", flush=True)
     low, high, step = account["displacements_um"]
     displacement_um = np.arange(low, high + step / 2, step)
 
     model = simulate.force_model(site, record_cfg, discs, start, record["start"]["adhesion_force_N"], traps["tone_Hz"])
-    primary_N, secondary_N = (np.zeros((len(tangent), len(displacement_um), len(traps["strength"]), 3)) for _ in range(2))
+    primary_N, secondary_N = (np.zeros((len(tangent), len(displacement_um), len(traps["candidates"]), 3)) for _ in range(2))
     for p, way in enumerate(tangent):
         for d, moved_um in enumerate(displacement_um):
-            for t, (amplitude, timing_rad) in enumerate(zip(traps["amplitude_Pa_eq"], traps["timing_rad"])):
+            for t, (amplitude, timing_rad) in enumerate(zip(traps["amplitude_Pa_eq"][p], traps["timing_rad"][p])):
                 model.control(amplitude, timing_rad)
                 out = model(relative_m + 1e-6 * moved_um * way)
                 model.wait_for_singular_value_check()
@@ -381,9 +479,10 @@ def collect(config_json, out_dir):
                 one[f"{family}{tag}_candidate"] = named(family, best)
                 one[f"margin_{family}{tag}"] = give[points, best] / need
         # 保持用的声阱里，团离阱心最少要多远，声力才抵得住浮力沿管顶的分量（闭环里每一步声阱都重新对准团心，这就是每一步让出去的距离）
-        offset = reach_um(back[""], moved_um, np.abs(uphill))[:, used["hold"]]
-        one["hold_offset_um"] = offset.min(axis=1)
-        one["hold_offset_candidate"] = named("hold", np.flatnonzero(used["hold"])[offset.argmin(axis=1)])
+        for tag, values in back.items():
+            offset = reach_um(values, moved_um, np.abs(uphill))[:, used["hold"]]
+            one[f"hold_offset{tag}_um"] = offset.min(axis=1)
+            one[f"hold_offset{tag}_candidate"] = named("hold", np.flatnonzero(used["hold"])[offset.argmin(axis=1)])
         # 竖直方向的声力最大有多大，是浮力的几分之几（核对“团在竖直方向靠浮力和管顶”）：整个范围、阱心两侧 25 微米以内、只算声场直接给的
         near = np.abs(moved_um) <= 25.0
         for name, values in (("vertical_share", parts[""]), ("vertical_share_near", parts[""][:, near]), ("vertical_share_direct", parts["_direct"])):
@@ -396,9 +495,10 @@ def collect(config_json, out_dir):
                                    particles=int(data["particles"]), blocks=int(data["blocks"]), zero_pair=int(data["zero_pair"]),
                                    give_by_trap_pN=(1e12 * largest(back[""], moved_um)).tolist(),
                                    give_by_trap_direct_pN=(1e12 * largest(back["_direct"], moved_um)).tolist())
-        traps[str(number)] = [dict(candidates=data["candidates"][row].tolist(), discs_on=int((strength > 0).sum()), strength=float(strength.max()),
-                                   peak_kPa=1e-3 * float(peak), uncapped=float(uncapped))
-                              for row, strength, peak, uncapped in zip(data["trap_candidates"], data["strength"], data["peak_Pa"], data["uncapped"])]
+        strength, peak = data["strength"].reshape(-1, *data["strength"].shape[-2:]), data["peak_Pa"].reshape(-1, data["peak_Pa"].shape[-1])   # 点 × 声阱 …
+        traps[str(number)] = [dict(candidates=data["candidates"][row].tolist(), discs_on=int((strength[:, t] > 0).sum(axis=1).max()),
+                                   strength=float(strength[:, t].max()), peak_kPa=1e-3 * float(peak[:, t].max()))
+                              for t, row in enumerate(data["trap_candidates"])]
 
     # 一张表：三个工作点和余量最小的那一处。每一格取 4 个起点里最差的那个；余量最小的那一处按“只算声场直接给的”那种读法找。
     every = lambda key: np.array([starts[str(number)][key] for number in account["starts"]])
@@ -410,25 +510,27 @@ def collect(config_json, out_dir):
     table = [dict(place=name, distance_mm=float(way["distance_mm"][p]), slope_deg=float(way["slope_deg"][p]),
                   need_buoyancy_pN=float(every("need_buoyancy_pN")[:, p].max()), need_drag_pN=float(every("need_drag_pN")[:, p].max()),
                   need_pN=float(every("need_pN")[:, p].max()), slide_mm_s=[float(every("slide_mm_s")[:, p].min()), float(every("slide_mm_s")[:, p].max())],
-                  hold_offset_um=float(every("hold_offset_um")[:, p].max()),
+                  hold_offset_um=float(every("hold_offset_um")[:, p].max()), hold_offset_direct_um=float(every("hold_offset_direct_um")[:, p].max()),
                   **{f"give_{key}_pN": float(every(f"give_{key}_pN")[:, p].min()) for key in margin},
                   **{f"margin_{key}": float(values[:, p].min()) for key, values in margin.items()},
                   pressure_times_to_pass={family: times(margin[f"{family}_direct"][:, p].min()) for family in families})
              for name, p in rows]
     passes = {key: bool(values.min() >= account["margin_min"]) for key, values in margin.items()}
+    passes.update({name: bool(every(name).max() <= account["hold_offset_max_um"]) for name in ("hold_offset_um", "hold_offset_direct_um")})
     (out_dir / "FORCE_ACCOUNT.json").write_text(json.dumps(dict(
-        what="力的账（worldmodel/vessel/force_account.py；README 第 64 节）：路线上每一处需要的力、候选的声阱能给的力、余量。力的单位皮牛。"
-             "不带 _direct 的 = 整份声力（仿真器力函数的原样）；带 _direct 的 = 只算声场直接给的那一部分。",
+        what="力的账（worldmodel/vessel/force_account.py；README 第 64、65 节）：路线上每一处需要的力、候选的声阱能给的力、余量。力的单位皮牛。"
+             "不带 _direct 的 = 整份声力（仿真器力函数的原样）；带 _direct 的 = 只算声场直接给的那一部分。setting = 圆片照哪一种开法。",
         config=cfg, route={name: values.tolist() for name, values in way.items()}, starts=starts, traps=traps, table=table,
         smallest_margin={key: dict(value=float(values.min()), start=account["starts"][int(values.min(axis=1).argmin())],
                                    distance_mm=float(way["distance_mm"][int(values.min(axis=0).argmin())]),
                                    share_of_route_passing=float((values.min(axis=0) >= account["margin_min"]).mean())) for key, values in margin.items()},
         pressure_times_to_pass={family: times(margin[f"{family}_direct"].min()) for family in families},
-        largest_hold_offset_um=float(every("hold_offset_um").max()),
+        largest_hold_offset_um=float(every("hold_offset_um").max()), largest_hold_offset_direct_um=float(every("hold_offset_direct_um").max()),
+        setting=str(np.load(out_dir / f"FORCES_{account['starts'][0]:06d}.npz")["setting"]),
         vertical_share={name: float(every(name).max()) for name in ("vertical_share", "vertical_share_near", "vertical_share_direct")},
         passes=passes), indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(dict(table=table, passes=passes), indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    dict(check=check, route=write_route, slopes=slopes, forces=forces, collect=collect)[sys.argv[1]](*sys.argv[2:])
+    dict(check=check, route=write_route, slopes=slopes, pits=pit_table, forces=forces, collect=collect)[sys.argv[1]](*sys.argv[2:])

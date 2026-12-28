@@ -1,0 +1,93 @@
+{
+ "tasks": 2,
+ "finished": 2,
+ "by_controller": {
+  "model": {
+   "shape": {
+    "tasks": 2,
+    "successes": 2,
+    "steps_of_successes": [
+     3,
+     5
+    ],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {
+     "2": 2,
+     "23": 1,
+     "26": 2
+    },
+    "simulation_ended": 0,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": 0.04100897802708525,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [
+      1.0,
+      1.0
+     ],
+     "point": [
+      1.0,
+      1.0
+     ],
+     "move": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "move": {
+    "tasks": 0,
+    "successes": 0,
+    "steps_of_successes": [],
+    "events": 0,
+    "flung": 0,
+    "out_of_view": 0,
+    "picked": {},
+    "simulation_ended": 0,
+    "steps_used_up": 0,
+    "end_ratio_error_ln_median": null,
+    "end_position_error_um_median": null,
+    "gains_at_the_end": {
+     "line": [],
+     "point": [],
+     "move": []
+    }
+   }
+  }
+ },
+ "decision_seconds": {
+  "model": {
+   "decisions": 5,
+   "median": 1.0159047730267048,
+   "largest": 1.0331012699753046
+  }
+ },
+ "compared": {
+  "success.model": {
+   "value": 1.0,
+   "low": 1.0,
+   "high": 1.0
+  },
+  "cost.model": {
+   "value": 0.19917417099755028,
+   "low": 0.054765392843690384,
+   "high": 0.3435829491514102
+  }
+ },
+ "cost_when_the_cluster_is_gone": 0.3435829491514102,
+ "criteria": {
+  "model_not_failing": {
+   "model_tasks": 2,
+   "ended_by_event_flung_or_simulation_end": [],
+   "allowed": 0,
+   "passed": true
+  },
+  "model_moves": {
+   "successes": 0,
+   "needed": 0,
+   "passed": true
+  }
+ }
+}

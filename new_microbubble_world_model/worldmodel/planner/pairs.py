@@ -61,6 +61,15 @@ def pair_axes(discs):
     return [(k, k + half) for k in range(half)], flat / np.linalg.norm(flat, axis=1, keepdims=True)
 
 
+def columns(discs):
+    """上下两圈的阵列：上圈的各片和它们正下方的那一片 —— (上圈各片的序号, 正下方那一片的序号)。正下方 = 位置只有高度反号的那一片。
+    “下圈照抄上圈”的开法用它（datagen/designed.py 的 command；README 第 64.3 节）。"""
+    centres = np.array([disc["center_local_m"] for disc in discs])
+    upper = np.flatnonzero(centres[:, 2] > 0)
+    below = np.array([int(np.linalg.norm(centres - one * [1, 1, -1], axis=1).argmin()) for one in centres[upper]])
+    return upper, below
+
+
 def channel_pairs(axes, zero_line_across):
     """线形声阱按通道的方向定时用哪一对（“改动清单（第三轮）”改动 2）。axes：pair_axes 给的各对连线的方向（横、沿）。
     zero_line_across 为真 = 声压为零的那条线横跨通道（团被沿着通道拉向零线）：连线最顺着竖通道的那一对；否则零线顺着通道

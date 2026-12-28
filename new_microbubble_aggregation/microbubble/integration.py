@@ -66,6 +66,9 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
     PRETRAIN_WALL_GUARD 停下。开了以后不报错：这一次计算在这个小步之前正常结束（这个小步不接受，轨迹里最后一个时刻是它之前
     已接受的状态），status 是 "PARTICLES_AT_END"，摘要里的 particles_at_end 是这个小步里到了尽头的粒子的编号。调用的一方把这些
     粒子拿掉、用剩下的粒子接着算（世界模型工程的 datagen/generate.py）；小步循环里不增减粒子。
+    浮力的方向（2026-12-28 起的运行开关，任务里写 "up_direction": [x, y, z] 才起作用，不写 = +z，与以前逐位相同）：“上”在本程序
+    坐标里的单位向量，开了浮力（"buoyancy": true）时每个泡的浮力沿它（forces.CPUForces 的 up_direction）。芯片斜放时用：
+    通道和壁仍在原来的坐标里，只有浮力多出一个沿通道的分量。
     接触步的候选对按每对粒子的相对位移取（2026-12-15 起的运行开关，任务里写 "contact_candidates": "relative" 才开，不写与以前
     逐位相同；只用于 C++ 版接触步）：接触步挑“这一小步里可能碰上”的对时，范围是按全场走得最快的那个粒子定的，低音调的步里一个
     粒子走得快，所有的对都跟着放宽，候选对是真正顶着的对的几十倍，求解器都要处理。开了以后，这份宽名单照旧找、照旧用来做各道
@@ -166,6 +169,7 @@ def integrate_pretrain(t, c, initial, radii_m, segments, policy, out, ident, dra
         pair_library=t["pair_library"],
         radii_m=radii,
         gravity_m_s2=policy["gravity_m_s2"] if t.get("buoyancy") else 0.0,  # 浮力（2026-11-13 起）
+        up_direction=t.get("up_direction", (0.0, 0.0, 1.0)),  # 浮力的方向（2026-12-28 起的运行开关；不写 = +z，和以前逐位相同）
         threads=t["force_threads"],  # 泡间距离、F2、M 组装的线程数（2026-11-15 起）
         coupling_reuse=t.get("coupling_reuse"),  # 集体耦合的“旧分解 + 迭代修正”（2026-12-13 起；不写 = 每步重新分解）
     )

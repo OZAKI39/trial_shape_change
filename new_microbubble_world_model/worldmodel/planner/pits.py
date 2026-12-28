@@ -1,0 +1,110 @@
+"""按需要求解：把一个声阱写成“要一个什么样的坑”，再解出每片圆片的强弱和先后（2026-12-28，README 第 65 节）。
+
+原来的配方（planner/pairs.py 的 pair_commands）是照着“一圈 16 片、相对的两片一对”写的：线形声阱的零线只能取各对连线的垂直方向
+（每 22.5° 一个），直接用到上下两圈的阵列上时坑底的竖直斜率不是 0（README 第 64.3 节）。这里不看圆片怎么排，只说要一个什么样的坑，
+由程序在这份圆片清单上解出来：对任何圆片清单都是同一段程序，没有为哪个阵列写的分支，同样的输入得到同样的输出。
+
+一个坑（pit）用四样东西描述：
+    bottom_m        坑底（声压为 0 的那一点）在哪：helmet 自己的坐标，米
+    round           圆的坑（点形声阱）还是长条的坑（线形声阱）
+    zero_line_rad   长条的坑的零线朝哪：水平面里从 +x 起逆时针的角度（圆的坑不用）
+    slope           坑有多陡：坑底处水平方向的声压斜率 ÷（波数 × 单片在对准点的声压），不带单位（同 SLOPES.json）
+要求（解的时候都是等式）：
+    坑底处声压为 0；坑底处竖直方向的声压斜率为 0；
+    长条的坑：沿零线的斜率为 0，垂直于零线的斜率为 slope；
+    圆的坑：两个垂直的水平方向（x、y）一样陡，y 方向比 x 方向晚四分之一拍（同原来的点形声阱：垂直的那一对晚四分之一拍）。
+限制：每片的强弱不超过 1；坑底周围 cap_radius_m 以内的声压不超过 helmet.largest_pressure_in_stem_Pa（查的点：过坑底的水平面上
+每 cap_step_m 一个，cap_points）；调用的一方自己查上限的那张点网（“竖通道点网”，helmet.unit_sound 的第二项）上的声压也不超过它
+（solve 的 in_cap）。上限的取法没有变：调用的一方照旧再按那张点网查一遍（helmet.within_cap），因为点网已经在求解里，这一遍不会
+再把坑调小。只管坑底周围那一圈、不把点网放进来时，解出来的坑在竖通道别处会超上限，照旧查一遍就被整体调小到六到九成（新阵列、
+薄片芯片上实测）；放进来以后能做到的最大陡度不变。
+
+解法（solve）：未知数是每片的“强弱 × e^(i × 先后)”（每片一个复数）。先把陡度定成 1，在上面的等式下让“各片的强弱”和“各点的
+声压 ÷ 上限”里最大的那个尽量小（least_largest）；这个最小值的倒数就是这份圆片清单在这个坑上能做到的最大陡度。要的陡度不超过它时
+把解按比例缩到要的陡度，超过时取最大陡度（差多少由调用的一方报告）。
+least_largest 是“让最大的那个尽量小”的标准算法——Lawson 的迭代加权最小二乘（Lawson 1961；用在复数上见 Ellacott 和 Williams
+1976）：每一轮解一个加权最小二乘，再把每一行的权乘上这一行这一轮的大小，大的那几行越来越重；固定迭代 rounds 轮，取其中
+“最大的那个”最小的一轮。轮数固定、每一步都是确定的线性代数，所以同样的输入得到同样的输出。
+轮数不是越多越好。上面的要求只管坑底那一点，团却有一百多微米宽、几十微米厚。头一轮（各行的权相同）是“各片的强弱和各点的
+声压的平方和最小”的那个解，声场最平滑；几十轮以后“最大的那个”已经到头，再迭代下去只在一大片几乎一样好的解里换来换去，坑底
+那一点上的要求照样满足，坑周围几十微米的声场却越来越乱（零线转了方向、带上漩涡）。新阵列、薄片芯片上实测（vessel/force_account.py
+的 pits，数在 PITS.json 的 rounds_scan：坑底比对准平面高 33.5 微米、沿通道离开对准点 0–300 微米的 4 处，4 个零线方向）：不迭代时
+最大陡度 3.45–3.52，10 轮 3.82–3.88，50 轮 3.90–3.92、对准平面上离坑底 40 微米的一圈漩涡数最大 0.016；100 轮陡度不变、漩涡数
+0.034；200 轮以上陡度只多 0.002，漩涡数到 0.19（闭环的检查线是 0.05）。所以轮数取 50。
+配置（rounds、cap_radius_m、cap_step_m 和各种声阱要的陡度 slopes）在调用的一方的 designed.solve（configs/vessel_rig.json 的
+traps.solve 是定下来的那一份）。
+"""
+
+import numpy as np
+
+from ..datagen import helmet
+
+
+def cap_points(solve_cfg):
+    """坑底周围查声压上限的那些点（相对坑底，米；点 × 3）：过坑底的水平面上、离坑底不超过 cap_radius_m 的方格点，间隔 cap_step_m。"""
+    radius, step = solve_cfg["cap_radius_m"], solve_cfg["cap_step_m"]
+    line = np.arange(-radius, radius + step / 2, step)
+    x, y = (values.ravel() for values in np.meshgrid(line, line, indexing="ij"))
+    near = np.hypot(x, y) <= radius + step * 1e-6
+    return np.column_stack([x[near], y[near], np.zeros(near.sum())])
+
+
+def least_largest(equal, value, limited, rounds):
+    """在 equal @ a = value 的各个 a（复数的一列）里，找让 |limited @ a| 的各行里最大的那个尽量小的一个。
+    equal（等式 × 片）、value（等式）、limited（行 × 片）都是复数。返回 (a, 最大的那个)。Lawson 的迭代加权最小二乘，固定 rounds 轮。"""
+    start = np.linalg.lstsq(equal, value, rcond=None)[0]              # 满足等式的解里最短的那个
+    _, sizes, turned = np.linalg.svd(equal)
+    free = turned[int((sizes > sizes[0] * 1e-12).sum()):].conj().T    # 不动等式的各个方向（片 × 自由度）
+    rows, fixed = limited @ free, limited @ start
+    weight = np.full(len(rows), 1.0 / len(rows))
+    best, largest = start, np.abs(fixed).max()
+    for _ in range(rounds):
+        weighted = rows.conj().T * weight
+        step = np.linalg.lstsq(weighted @ rows, -(weighted @ fixed), rcond=None)[0]   # 权集中到少数几行以后这个方程组会缺秩，取最短的解
+        size = np.abs(fixed + rows @ step)
+        if size.max() < largest:
+            best, largest = start + free @ step, size.max()
+        weight = weight * size
+        weight = weight / weight.sum()
+    return best, float(largest)
+
+
+def solve(discs, tone_Hz, pit, at_aim, in_cap, helmet_cfg, solve_cfg):
+    """在这份圆片清单上解出一个坑的喇叭设置。pit：见本文件开头；at_aim、in_cap：helmet.unit_sound 给的两样——每片每单位声源幅值在
+    对准点的声压（强弱 1 = 对准点处 single_disc_pressure_at_aim_Pa），和在调用的一方查上限的那张点网各点的声压（片 × 点）；in_cap
+    给 None 时只管坑底周围那一圈（核对用户试算的数时这样用）。
+    返回 dict：strength、timing_rad（片）、slope（做到的陡度）、largest_slope（这个坑上能做到的最大陡度）。"""
+    single, cap = helmet_cfg["single_disc_pressure_at_aim_Pa"], helmet_cfg["largest_pressure_in_stem_Pa"]
+    source = helmet.sound_source(discs, tone_Hz, "cpu", None)         # 同 pairs.pair_commands：在处理器上算
+    bottom = np.asarray(pit["bottom_m"], float)
+    pressure, slope = source.evaluate(np.vstack([bottom[None], bottom + cap_points(solve_cfg)]), source.quadrature_order(tone_Hz))
+    unit = single / at_aim                                            # 每片：强弱 1 时的声源幅值
+    at_bottom = pressure[:, 0] * unit / single                        # 每片强弱 1 时坑底的声压、斜率，都除成不带单位的数
+    steep = slope[:, 0] * unit[:, None] / (source.k * single)
+    if pit["round"]:
+        equal, value = np.array([at_bottom, steep[:, 0], steep[:, 1], steep[:, 2]]), np.array([0.0, 1.0, 1.0j, 0.0])
+    else:
+        line = np.array([np.cos(pit["zero_line_rad"]), np.sin(pit["zero_line_rad"]), 0.0])
+        across = np.array([-line[1], line[0], 0.0])
+        equal, value = np.array([at_bottom, steep @ line, steep[:, 2], steep @ across]), np.array([0.0, 0.0, 0.0, 1.0 + 0.0j])
+    limited = [np.eye(len(discs)), (pressure[:, 1:] * unit[:, None]).T / cap] + ([] if in_cap is None else [(in_cap * unit[:, None]).T / cap])
+    drive, largest = least_largest(equal, value, np.vstack(limited), solve_cfg["rounds"])
+    made = min(pit["slope"], 1.0 / largest)
+    drive = drive * made
+    return dict(strength=np.abs(drive), timing_rad=np.mod(np.angle(drive), 2 * np.pi), slope=made, largest_slope=1.0 / largest)
+
+
+def measured(discs, tone_Hz, amplitude_Pa_eq, timing_rad, point_m, single):
+    """一组喇叭设置在一个点上量到的：声压、水平方向最陡的斜率 horizontal、和它垂直的方向上的斜率 horizontal_least、竖直方向的斜率
+    （都除以单片在对准点的声压；斜率再除以波数），水平方向最陡的那个方向（从 +x 起逆时针的角度，度，0–180），和漩涡数的大小 swirl
+    （model/field.py 的 swirl 的绝对值：0 = 单独一条线形声阱，1 = 点形声阱；斜率全是 0 时记 0）。画表、核对用。"""
+    source = helmet.sound_source(discs, tone_Hz, "cpu", None)
+    pressure, slope = source.evaluate(np.asarray(point_m, float)[None], source.quadrature_order(tone_Hz))
+    drive = amplitude_Pa_eq * np.exp(1j * timing_rad)
+    got = drive @ slope[:, 0]
+    # 水平方向最陡的斜率：斜率的水平两个分量（复数）拼成的 2 × 2 实矩阵的最大奇异值，方向是对应的那个右奇异向量
+    _, sizes, turned = np.linalg.svd(np.array([got[:2].real, got[:2].imag]))
+    return dict(pressure=float(abs(drive @ pressure[:, 0])) / single, horizontal=float(sizes[0]) / (source.k * single),
+                horizontal_least=float(sizes[1]) / (source.k * single), vertical=float(abs(got[2])) / (source.k * single),
+                swirl=float(2 * sizes[0] * sizes[1] / (sizes ** 2).sum()) if sizes[0] > 0 else 0.0,
+                steepest_deg=float(np.degrees(np.arctan2(turned[0, 1], turned[0, 0])) % 180.0))

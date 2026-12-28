@@ -87,7 +87,9 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          各遍量出来的数都在带着的 CANDIDATES.json、RESULT.json 和每个小步的记录 records.npz 里；
                          第 63 节“血管环境”第一步的场景文件（data/20261227_vessel_scene：两种 z 的取法各一份中心线、管壁、工作点）
                          和 helmet 声场设计研究的结果（data/20261227_helmet_design）全带，一共约 0.7 MB；它们的程序要用的
-                         worldmodel/figures/vessel.py 和 12-26 画的血管模型三维图（figures/20261226_vessel_model/）从这一次起也带
+                         worldmodel/figures/vessel.py 和 12-26 画的血管模型三维图（figures/20261226_vessel_model/）从这一次起也带；
+                         第 65 节两个小试验的 73 条闭环任务（data/20261228_small_tests/<文件夹>，“只换阵列”的是 …/<开法>/<组名>）
+                         照第 60 节的规则：每条运行只带这三个小文件，每条任务的决策记录全带；这一节没有做例子动画
     仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
@@ -144,7 +146,7 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261220_new_action_forks", "20261220_large_test_starts", "20261220_large_train_starts",
                         "20261221_two_step_forks", "20261221_picked_forks",
                         "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop",
-                        "20261224_closed_loop", "20261225_closed_loop")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261224_closed_loop", "20261225_closed_loop", "20261228_small_tests")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
