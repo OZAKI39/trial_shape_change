@@ -100,7 +100,7 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
                          两步各自的强弱 levels。强弱经 designed.clean_hold 的 level 进旋钮。
     candidates.swirl_max 出候选以后核一次漩涡数：control 第一次读到一份候选时，用声场公式层（model/field.py 的 swirl）算每个候选每一步在团心
                          处（相机看到的团心）的漩涡数，记进 OFFER.json 的 swirl；candidates.line 里的候选（压、搬两族）有哪一步的绝对值超过
-                         swirl_max 就报错。
+                         swirl_max 就报错（配置里另写了 candidates.swirl_blocks 时只挡掉这些候选，见本文件末尾“漩涡检查只挡候选”）。
     criteria             model_ended_badly_max、model_move_successes_min（collect 的判据 2-1、2-2）：model 的任务里因为出事、被甩或仿真提前
                          结束而结束的不多于几条；model 的搬运任务成功不少于几条。
 两份闭环成对比较（versus；判据 3-1、3-2）：
@@ -316,6 +316,16 @@ drift.held：偏移量只管那几个候选，清单里是三对的长条坑 5�
     记录        simulate 出候选时算 c，写在 OFFER.json 的 integral_um；control 记进 HISTORY.json 每一项的 integral_um（这一次决策用的 c）。
     稳下来时    设坑偏开团心 d（沿 n）时团一个动作朝它走 g × d − s（s = 被推力顶回来的那一截）：稳下来时团在路标上、c = s ÷ g，不要求
                 g = 1；gain = 0.5 时 0 < g < 1.6 不会越荡越大（两个状态“团的偏差、c”的线性递推，特征方程 λ² −（2 − 1.5 g）λ +（1 − g）= 0）。
+
+漩涡检查只挡候选（2026-12-28，“对第 67 节的答复，和下一步”第二部分的改动二；README 第 68 节）。配置里写了 candidates.swirl_blocks
+（true）才起作用，不写 = 照旧报错停下，和以前逐位相同。为什么：第 67 节的排练里 153 步被这条检查拦停 3 次，每次整条任务都停了；
+血管里一条任务名义上 610 步，照这个频率跑不完。安全检查该挡掉的是那个不安全的动作，不是整条任务。
+    做法    control 挑候选之前照旧核漩涡数，线照旧是 candidates.swirl_max。过线的候选（candidates.line 里的，有哪一步的绝对值超过线）
+            这一步不参加挑选，和被 hazard_max 挡掉的同样对待；任务继续。压、搬两族全被挡掉时，照现有的规矩在剩下的候选里挑
+            （没有比“全关”近的就全关）。模型照样把被挡掉的候选答一遍、记下来。
+    记录    HISTORY.json 的每一项另记 swirl（这一次决策里每个候选各步的漩涡数，次序同 numbers；OFFER.json 里的那一份每一步都被
+            下一步的盖掉）和 swirl_blocked（被挡掉的各个候选的候选号 candidate 和它各步的漩涡数 swirl；没有被挡掉的是空的一列）。
+    范围    只有照“一条界线”挑的控制器（配置里有 hazard_max，不是手工规则）有“不参加”这回事；别的控制器遇到过线的候选照旧报错。
 """
 
 import copy
@@ -1263,12 +1273,14 @@ def control(config_json, task_dir, site_json=None):
     follow = offer.get("follow") or [[] for _ in numbers]
     permitted = cfg["candidates"].get("allowed")
     entry = dict(step=step, state=state, gains=gains)
+    swirling = {}                                                 # 压、搬两族里漩涡数过线的候选：候选号 → 它各步的漩涡数
+    swirl_blocks = cfg["candidates"].get("swirl_blocks", False) and task["controller"] != "hand" and "hazard_max" in cfg   # 过线的只挡掉（见本文件末尾）
     if "swirl_max" in cfg["candidates"]:                          # 核一次这份候选的漩涡数（见本文件开头）
         offer["swirl"] = offer_swirl(cfg, made, now, [1 + len(rest) for rest in follow])
         (task_dir / "OFFER.json").write_text(json.dumps(offer, indent=1) + "\n")
         swirling = {number: values for number, values in zip(numbers, offer["swirl"])
                     if number in cfg["candidates"]["line"] and max(abs(value) for value in values) > cfg["candidates"]["swirl_max"]}
-        if swirling:
+        if swirling and not swirl_blocks:
             raise ValueError(f"{task['name']} 第 {step} 步：压、搬两族的候选里有漩涡数超过 {cfg['candidates']['swirl_max']} 的：{swirling}")
     if task["controller"] == "hand":
         pick = numbers.index(by_hand(cfg, task, state["ratio_ln"], place))
@@ -1276,7 +1288,8 @@ def control(config_json, task_dir, site_json=None):
         lengths = [1 + len(rest) for rest in follow]
         answers = rolled(cfg, rows, last, made, now, lengths)
         left_out = [permitted is not None and number not in permitted for number in numbers]   # 不在 candidates.allowed 里的不参加
-        unfit = [out or length > goal["steps"] - walked for out, length in zip(left_out, lengths)]   # 再加上任务剩下的步数装不下的：都不参加挑选
+        unfit = [out or length > goal["steps"] - walked or number in swirling                    # 再加上任务剩下的步数装不下的、漩涡数过线的：都不参加挑选
+                 for out, length, number in zip(left_out, lengths, numbers)]
         aim, led = goal, {}                                       # 当前路标（没有全局规划时就是任务的目标）；HISTORY.json 里多记的几项
         if mode == "two_stage":                                   # 照路标表走（见本文件末尾“规划只出状态”）
             aim, which, pointer = waypoint_at(cfg, task, history, state["ratio_ln"], place)
@@ -1347,6 +1360,8 @@ def control(config_json, task_dir, site_json=None):
                      **led)
         if permitted is not None:
             entry["not_allowed"] = left_out
+        if swirl_blocks:
+            entry.update(swirl=offer["swirl"], swirl_blocked=[dict(candidate=number, swirl=values) for number, values in swirling.items()])
         if "ahead_um" in offer:
             entry["ahead_um"] = offer["ahead_um"]
         if looked is not None:

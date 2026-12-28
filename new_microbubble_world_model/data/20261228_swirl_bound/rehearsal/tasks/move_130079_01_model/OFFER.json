@@ -1,0 +1,247 @@
+{
+ "step": 24,
+ "offers": [
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 0,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0,
+   "zero_line_rad": 1.4278295337457934
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 2,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0,
+   "zero_line_rad": 2.2132276971432416
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 4,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0,
+   "zero_line_rad": 2.99862586054069
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 6,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0,
+   "zero_line_rad": 3.784024023938138
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 0,
+   "trap_pair": 0,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 19.091352204101913,
+   "aim_direction_rad": -1.6384311257877362,
+   "zero_line_rad": 1.4278295337457934
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 19.091352204101913,
+   "aim_direction_rad": -1.6384311257877362,
+   "zero_line_rad": 2.2132276971432416
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 4,
+   "aim_offset_um": 19.091352204101913,
+   "aim_direction_rad": -1.6384311257877362,
+   "zero_line_rad": 2.99862586054069
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 6,
+   "aim_offset_um": 19.091352204101913,
+   "aim_direction_rad": -1.6384311257877362,
+   "zero_line_rad": 3.784024023938138
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 1.5707963267948966
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 3.141592653589793
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 4.71238898038469
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 10.0,
+   "aim_direction_rad": 0.0,
+   "zero_line_rad": 1.5707963267948966
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 1.5707963267948966,
+   "zero_line_rad": 3.141592653589793
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 3.141592653589793,
+   "zero_line_rad": 4.71238898038469
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 36.14987345233271,
+   "aim_direction_rad": 4.71238898038469,
+   "zero_line_rad": 6.283185307179586
+  }
+ ],
+ "zero_pair": 0,
+ "exact": {
+  "long_axis_rad": 1.4278295337457934,
+  "channel_rad": 1.5707963267948966
+ },
+ "drift_um": [
+  8.550800622285657,
+  1.7885378778446475
+ ],
+ "integral_um": [
+  -0.0005697314445664015,
+  5.511869615751531
+ ],
+ "held_at": [
+  19.091352204101913,
+  -1.6384311257877362
+ ],
+ "ahead_um": [
+  10.0,
+  40.0,
+  40.0,
+  36.14987345233271
+ ],
+ "numbers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  23,
+  24,
+  25,
+  26
+ ],
+ "follow": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 4,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0,
+    "zero_line_rad": 0.0
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 6,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0,
+    "zero_line_rad": 1.5707963267948966
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 4,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0,
+    "zero_line_rad": 3.141592653589793
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 6,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0,
+    "zero_line_rad": 4.71238898038469
+   }
+  ]
+ ],
+ "centre_m": [
+  -2.4211829951599856e-05,
+  0.00021409602076695108,
+  3.092891569812976e-05
+ ]
+}

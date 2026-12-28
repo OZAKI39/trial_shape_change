@@ -1,0 +1,59 @@
+STAGE_START tests 12 2026-12-28T15:45:59Z load 0.09 0.16 0.17
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+f560eed0fb9dc119c6edc804a8de6138  worldmodel/planner/closed_loop.py
+21f9aafef44cb59cd2bf6b2524e19300  worldmodel/planner/fork_states.py
+3358aa789662945d304cc45f0580f9c4  worldmodel/planner/pits.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+7dbed46112a7aa0c13bd309b8a1ce391  configs/closed_loop_swirl_bound_exam_across.json
+ae2ae5df87590bdf9cfe51a7b9a89d06  configs/closed_loop_swirl_bound_exam_back.json
+3c9831ed89043c4c043af385c8f87e35  configs/closed_loop_swirl_bound_exam_far.json
+d7523eee69e08e494b5349e821f626c7  configs/closed_loop_swirl_bound_exam_move_reshape.json
+7ca0e0d2bac634c66d7e800264b41bd5  configs/closed_loop_swirl_bound_exam_rounder.json
+a4b2dff767109208a146c80cc7930826  configs/closed_loop_swirl_bound_plain_exam_across.json
+f01520e3546037009bf37bdb420a5cb4  configs/closed_loop_swirl_bound_plain_exam_back.json
+c56bf67c4152923aad5efd89a1c4766c  configs/closed_loop_swirl_bound_plain_exam_far.json
+c51d0390454b2430b6615fd0297b62e0  configs/closed_loop_swirl_bound_plain_exam_move_reshape.json
+358496b429fea6f9c0cbe533c0c76540  configs/closed_loop_swirl_bound_plain_exam_rounder.json
+cb150876ce3989c207a7124d894c1e1a  configs/closed_loop_swirl_bound_rehearsal.json
+a6f09da596557b50520eb8d269066f27  configs/closed_loop_drift_slope_5deg.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_swirl_bound/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+1 tasks
+BATCH regression exit 0 finished 1 2026-12-28T15:47:32Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_swirl_bound/regression/tasks/move_130055_model",
+ "old": "data/20261224_closed_loop_exam_group_gpu/back/tasks/move_130055_model",
+ "decisions": 5,
+ "steps": 10,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_SAME 2026-12-28T15:47:32Z
+12 tasks
+BATCH regression_drift exit 0 finished 1 2026-12-28T15:50:43Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_swirl_bound/regression_drift/tasks/move_130055_00_model",
+ "old": "data/20261228_drift_tests/slope_5deg/tasks/move_130055_00_model",
+ "decisions": 19,
+ "steps": 20,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_DRIFT_SAME 2026-12-28T15:50:43Z
+4 tasks
+12 tasks
+BATCH exam/back exit 0 finished 4 2026-12-28T15:54:45Z
+4 tasks
+BATCH rehearsal exit 0 finished 12 2026-12-28T15:58:13Z
+BATCH exam/far exit 0 finished 4 2026-12-28T15:59:21Z
+4 tasks
+BATCH exam/across exit 0 finished 4 2026-12-28T16:00:53Z
+2 tasks
+BATCH exam/rounder exit 0 finished 2 2026-12-28T16:01:48Z
+4 tasks
+BATCH exam/move_reshape exit 0 finished 4 2026-12-28T16:05:56Z
+STAGE_DONE tests 12 2026-12-28T16:05:56Z

@@ -70,6 +70,10 @@
    "chip_helmet": 0.01,
    "new_array": 0.0
   },
+  "swirl_max": {
+   "chip_helmet": 0.0,
+   "new_array": 0.015
+  },
   "rounds_scan": {
    "rounds": [
     0,
@@ -117,7 +121,7 @@
    ]
   }
  },
- "traps_use": "新阵列上圆片怎么开（用户 2026-12-28 定；README 第 65 节）。setting = 用的开法，写进运行配置的 designed.setting（datagen/designed.py 开头）：solved = 按需要求解（planner/pits.py）；control_setting = 留作对照的那一种：copied_below =“下圈照抄上圈”（上圈的 8 片当成一个 8 片的 helmet 交给原来的配方 planner/pairs.py，下圈每一片照抄它正上方那一片），第 64 节的账就是按它算的，不删。按需要求解：每个候选先翻译成“要一个什么样的坑”，只用四样描述——坑底（声压为 0 的点）放在哪、坑是长条还是圆、长条的零线朝哪、坑有多陡；固定的要求：坑底处竖直方向的声压斜率为 0，声压上限照旧（运行配置 helmet.largest_pressure_in_stem_Pa = 30 kPa，取法照旧：“竖通道点网”上最大的声压；这张点网直接放在求解里，求解以后照旧再查一遍），每片的强弱不超过 1。18 个候选的含义不变，只换实现：线形的候选零线过坑底、角度严格取候选规定的角度（相对团的长轴 0°、45°、90°、135°），不再取最近的一对喇叭；点形的候选两个垂直方向一样陡、错开四分之一拍；搬运的候选两步的做法不变，零线严格垂直于搬运方向；对准点偏开的四个点形候选和搬运的四个方向一律相对“通道方向”定义（沿通道往前、往后，横跨往左、往右）：通道方向在芯片上是竖通道，在血管里是管顶那条线的切向（俯视）。solve.slopes：要的陡度 = 这种声阱在芯片的 helmet 上原来的陡度（data/20261227_force_account/SLOPES.json 的 chip_helmet 一列；line、point 各两个数：只开一对、三对合成），单位是波数 × 单片在对准点的声压；这个阵列上做不到时取能做到的最大值，差多少记在 PITS.json。solve.cap_radius_m、cap_step_m：求解时“声压不超过上限”除了“竖通道点网”，另管坑底周围这么大的一个水平圆面（按这个间隔取点；用户试算时只管这个圆面，核对三个数时也只管它）；rounds：求解迭代的轮数（Lawson 的迭代加权最小二乘）。轮数不是越多越好：50 轮时能做到的最大陡度已经到头（闭环实际用的长条的坑 3.90–3.92，比 400 轮少不到 0.003），坑周围的声场是干净的（对准平面上离坑底 40 微米的一圈漩涡数最大 0.016）；再往下迭代，陡度几乎不涨，解却在一大片几乎一样好的解里乱走，坑周围的声场变乱（同一圈上 100 轮 0.034，200 轮以上 0.19，超过闭环 0.05 的检查线）。取 50。rounds_scan：定轮数用的那张表怎么算（force_account.py 的 pits，结果在 PITS.json 的 rounds_scan）——轮数取 rounds 里的每一个时，核对的几个数，和闭环实际用的长条的坑（坑底在团的高度、沿通道离开对准点 off_aim_um 的各处，零线取 zero_line_deg 的各个方向）能做到的最大陡度、对准平面上离坑底 ring_um 的一圈上最大的漩涡数。求解对任何圆片清单都是同一段程序，同样的输入给同样的输出。vertical_max：坑底处竖直方向的声压斜率最多是水平陡度的几成（求解的可设项 designed.solve.vertical_max，用户 2026-12-28 定，README 第 66 节）——只有一圈的芯片 helmet 用 0.01：坑底一离开对准点，严格为 0 就把能做到的陡度压到 0.01–0.27，原来的配方在这些地方本来也不是严格的 0；上下两圈的新阵列仍用 0（就是上面“竖直方向的声压斜率为 0”那条固定的要求，和第 65 节逐位相同）。force_account.py 的 pits 出表时每种阵列照这里的数求解。check：求解的核对（force_account.py 的 pits；均匀的水、hold 的音调 2.5 MHz、新阵列 16 片、坑底在对准点上）——长条的坑零线取 zero_line_deg（从、到、间隔，度）里每个方向时能做到的最大陡度的范围、圆的坑能做到的最大陡度、这个仰角和 30 kPa 上限下的理论极限，应和 expected（用户试算的数）相差不超过 tolerance，超过就停下报告。求解里“声压上限也管竖通道点网”“迭代固定 50 轮”这两处是程序作者定的，用户 2026-12-28 同意；记一笔：50 轮是靠提前停把漩涡压在线下的，以后漩涡检查开始拦候选时，再考虑把“漩涡不超过 0.05”写成求解自己的条件，现在不做。新阵列上三对的线形和搬运的坑比要的陡度少 9 %：记下，不处理。table.off_aim_um：18 个候选的表里，团心除了放在对准点上，另放在沿通道离开对准点这么远的地方各算一遍（芯片上 helmet 不跟着团走，团不在对准点上是常事）。",
+ "traps_use": "新阵列上圆片怎么开（用户 2026-12-28 定；README 第 65 节）。setting = 用的开法，写进运行配置的 designed.setting（datagen/designed.py 开头）：solved = 按需要求解（planner/pits.py）；control_setting = 留作对照的那一种：copied_below =“下圈照抄上圈”（上圈的 8 片当成一个 8 片的 helmet 交给原来的配方 planner/pairs.py，下圈每一片照抄它正上方那一片），第 64 节的账就是按它算的，不删。按需要求解：每个候选先翻译成“要一个什么样的坑”，只用四样描述——坑底（声压为 0 的点）放在哪、坑是长条还是圆、长条的零线朝哪、坑有多陡；固定的要求：坑底处竖直方向的声压斜率为 0，声压上限照旧（运行配置 helmet.largest_pressure_in_stem_Pa = 30 kPa，取法照旧：“竖通道点网”上最大的声压；这张点网直接放在求解里，求解以后照旧再查一遍），每片的强弱不超过 1。18 个候选的含义不变，只换实现：线形的候选零线过坑底、角度严格取候选规定的角度（相对团的长轴 0°、45°、90°、135°），不再取最近的一对喇叭；点形的候选两个垂直方向一样陡、错开四分之一拍；搬运的候选两步的做法不变，零线严格垂直于搬运方向；对准点偏开的四个点形候选和搬运的四个方向一律相对“通道方向”定义（沿通道往前、往后，横跨往左、往右）：通道方向在芯片上是竖通道，在血管里是管顶那条线的切向（俯视）。solve.slopes：要的陡度 = 这种声阱在芯片的 helmet 上原来的陡度（data/20261227_force_account/SLOPES.json 的 chip_helmet 一列；line、point 各两个数：只开一对、三对合成），单位是波数 × 单片在对准点的声压；这个阵列上做不到时取能做到的最大值，差多少记在 PITS.json。solve.cap_radius_m、cap_step_m：求解时“声压不超过上限”除了“竖通道点网”，另管坑底周围这么大的一个水平圆面（按这个间隔取点；用户试算时只管这个圆面，核对三个数时也只管它）；rounds：求解迭代的轮数（Lawson 的迭代加权最小二乘）。轮数不是越多越好：50 轮时能做到的最大陡度已经到头（闭环实际用的长条的坑 3.90–3.92，比 400 轮少不到 0.003），坑周围的声场是干净的（对准平面上离坑底 40 微米的一圈漩涡数最大 0.016）；再往下迭代，陡度几乎不涨，解却在一大片几乎一样好的解里乱走，坑周围的声场变乱（同一圈上 100 轮 0.034，200 轮以上 0.19，超过闭环 0.05 的检查线）。取 50。rounds_scan：定轮数用的那张表怎么算（force_account.py 的 pits，结果在 PITS.json 的 rounds_scan）——轮数取 rounds 里的每一个时，核对的几个数，和闭环实际用的长条的坑（坑底在团的高度、沿通道离开对准点 off_aim_um 的各处，零线取 zero_line_deg 的各个方向）能做到的最大陡度、对准平面上离坑底 ring_um 的一圈上最大的漩涡数。求解对任何圆片清单都是同一段程序，同样的输入给同样的输出。vertical_max：坑底处竖直方向的声压斜率最多是水平陡度的几成（求解的可设项 designed.solve.vertical_max，用户 2026-12-28 定，README 第 66 节）——只有一圈的芯片 helmet 用 0.01：坑底一离开对准点，严格为 0 就把能做到的陡度压到 0.01–0.27，原来的配方在这些地方本来也不是严格的 0；上下两圈的新阵列仍用 0（就是上面“竖直方向的声压斜率为 0”那条固定的要求，和第 65 节逐位相同）。force_account.py 的 pits 出表时每种阵列照这里的数求解。swirl_max：长条的坑的“漩涡数的要求”（求解的可设项 designed.solve.swirl_max，用户 2026-12-28 定，README 第 68 节；planner/pits.py 开头）——在闭环量漩涡数的那个平面（对准平面）上、坑底正对处和它周围半径 20、40 微米的两圈共 17 个点上，沿零线方向的声压斜率不超过坑的陡度的这么多成；新阵列用 0.015（漩涡数最多约 0.03，在闭环 0.05 的检查线以内），0 = 没有这条要求（芯片的 helmet：它那里同时有 vertical_max，两种“不超过”一起用还没有做）。这一项不在 solve 里：solve 是两种阵列共用的那几项，第 64–67 节的脚本和表照它原样重算；闭环的配置把新阵列的这个数写进 run_changes.designed.solve.swirl_max（data/20261228_run_scripts/swirl_bound/make_configs.py）。check：求解的核对（force_account.py 的 pits；均匀的水、hold 的音调 2.5 MHz、新阵列 16 片、坑底在对准点上）——长条的坑零线取 zero_line_deg（从、到、间隔，度）里每个方向时能做到的最大陡度的范围、圆的坑能做到的最大陡度、这个仰角和 30 kPa 上限下的理论极限，应和 expected（用户试算的数）相差不超过 tolerance，超过就停下报告。求解里“声压上限也管竖通道点网”“迭代固定 50 轮”这两处是程序作者定的，用户 2026-12-28 同意；50 轮是靠提前停把漩涡压在线下的，只在阵列的对称方向上管用：零线离 45° 的整数倍 15° 以上时一部分坑过线，有坡的排练里被检查拦停了 3 条任务（README 第 67.6 节）；所以 2026-12-28 把漩涡的要求写成了求解自己的条件（上面的 swirl_max），轮数不动。新阵列上三对的线形和搬运的坑比要的陡度少 9 %：记下，不处理。table.off_aim_um：18 个候选的表里，团心除了放在对准点上，另放在沿通道离开对准点这么远的地方各算一遍（芯片上 helmet 不跟着团走，团不在对准点上是常事）。",
  "check": {
   "design_json": "data/20261227_helmet_design/HELMET_DESIGN.json",
   "design_config": "configs/helmet_design.json",
@@ -194,6 +198,11 @@
   "waypoint_step_mm": 0.2,
   "move_steps_nominal": 10,
   "move_steps_max": 20,
+  "on_slopes": {
+   "method": "integral",
+   "swirl_max": "new_array",
+   "swirl_blocks": true
+  },
   "pass": {
    "hold_drift_max_um": 20.0,
    "reach_tolerance_um": 20.0,
@@ -205,7 +214,7 @@
    "团心的高度沿路线怎么变、离管顶多远"
   ]
  },
- "closed_loop_use": "B：血管里的闭环跑一遍——用户 2026-12-28 定：推迟，管壁的程序先不写；这里只留着当初跑之前定下的数。先在薄片芯片上做两个小试验，一次只换一样（small_tests）。当初的设计：模型和控制器原样，W1 稳住 hold_steps 步 → 搬到 W2 → 稳住 → 搬到 W3 → 稳住。团从 W1 的团心处（管腔顶下 65 微米）放下开始，之后在哪由仿真决定，helmet 按 follow 跟着它。路标沿管顶那条线每 waypoint_step_mm 一个（名义上 move_steps_nominal 步走完，上限 move_steps_max 步）；4 个考试起点各一条。过关线：每次稳住结束时团心离开始处不超过 hold_drift_max_um（俯视）；到 W2、W3 都进 reach_tolerance_um 的圈；全程没有出事（分裂的容差 split_max 照旧）。report_only：只报告、不设线的两样。",
+ "closed_loop_use": "B：血管里的闭环跑一遍——用户 2026-12-28 定：推迟，管壁的程序先不写；这里只留着当初跑之前定下的数。先在薄片芯片上做两个小试验，一次只换一样（small_tests）。当初的设计：模型和控制器原样，W1 稳住 hold_steps 步 → 搬到 W2 → 稳住 → 搬到 W3 → 稳住。团从 W1 的团心处（管腔顶下 65 微米）放下开始，之后在哪由仿真决定，helmet 按 follow 跟着它。路标沿管顶那条线每 waypoint_step_mm 一个（名义上 move_steps_nominal 步走完，上限 move_steps_max 步）；4 个考试起点各一条。过关线：每次稳住结束时团心离开始处不超过 hold_drift_max_um（俯视）；到 W2、W3 都进 reach_tolerance_um 的圈；全程没有出事（分裂的容差 split_max 照旧）。report_only：只报告、不设线的两样。on_slopes：有坡时控制器的默认做法——用户 2026-12-28 事先说好“排练和新阵列上平放的考试都过线，就定丁”，两个都过了（README 第 68 节）。method = hold_tests.methods 里的哪一种（integral = 漂移量 b + 只开一对的坑不偏开团心 + 三对的长条坑带积分控制）；swirl_max = 求解带 traps.swirl_max 里哪一种阵列的数；swirl_blocks = 闭环的漩涡检查只挡掉过线的候选（candidates.swirl_blocks）。这一项现在只是记录，B 的闭环配置到时照它写。",
  "small_tests": {
   "configs": "data/20261228_run_scripts/small_tests/make_configs.py",
   "slope_only": {
@@ -315,5 +324,43 @@
    "events": 0
   }
  },
- "hold_tests_use": "hold_tests：README 第 67 节三个闭环试验的数（用户 2026-12-28 “对第 66 节的答复，和下一步”第二、四部分；配置由 configs 那个脚本写）。methods：两种做法各自的 drift 一节（planner/closed_loop.py 末尾“漂移量”“积分控制”）——lines（清单里的“丙”）= 漂移量 b 照第 66 节的甲（mix 0.5，初值 0），只多 held：保持用的候选里只有 5–8（三对的长条坑）可以偏开团心，一对的坑和两种圆坑一律过团心；integral（“丁”）= 再加 integral：三对的长条坑稳住时摆在“路标 − 偏移量 c”，c 按“团心离路标多远”累加，gain = 清单的 Ki = 0.5，c 的长度和“离路标多远以内才累加”都用 transport.ahead_um（40 微米）。slope（试验一“只加坡，再做一遍”）：芯片的 helmet、配方，36 条任务照第 66.5 节，两种做法各跑一遍；against_steps = 逆着推力搬的任务的步数上限（用户看了第 66 节没到的那一条：一直在往回走，只是慢），counted_steps = 过关线按第几步时到没到位来数；过关线：两种做法各自看，0°、5°、10° 各 tasks_per_tilt 条里到位（团心离目标位置不超过 reach_tolerance_um）不少于 reached_min 条，没有出事。exam（试验二“平放的考试”）：第 60 节的 18 条任务，两种做法各一遍，到位不少于 reached_min 条，没有出事；reference 是参照的那一遍。rehearsal（试验三“排练”）：某一种做法在试验一的 5°、10° 都过线、并且它的试验二也过线才跑（都满足用到位条数多的，一样多用 lines）；新阵列 + 按需要求解 + 斜 tilt_deg + 那一种做法，试验一的 12 条任务，到位不少于 reached_min 条，没有出事。这些线和数都是跑之前定的；没过线时不换做法，不调 gain、mix、40 微米这些数再跑。"
+ "hold_tests_use": "hold_tests：README 第 67 节三个闭环试验的数（用户 2026-12-28 “对第 66 节的答复，和下一步”第二、四部分；配置由 configs 那个脚本写）。methods：两种做法各自的 drift 一节（planner/closed_loop.py 末尾“漂移量”“积分控制”）——lines（清单里的“丙”）= 漂移量 b 照第 66 节的甲（mix 0.5，初值 0），只多 held：保持用的候选里只有 5–8（三对的长条坑）可以偏开团心，一对的坑和两种圆坑一律过团心；integral（“丁”）= 再加 integral：三对的长条坑稳住时摆在“路标 − 偏移量 c”，c 按“团心离路标多远”累加，gain = 清单的 Ki = 0.5，c 的长度和“离路标多远以内才累加”都用 transport.ahead_um（40 微米）。slope（试验一“只加坡，再做一遍”）：芯片的 helmet、配方，36 条任务照第 66.5 节，两种做法各跑一遍；against_steps = 逆着推力搬的任务的步数上限（用户看了第 66 节没到的那一条：一直在往回走，只是慢），counted_steps = 过关线按第几步时到没到位来数；过关线：两种做法各自看，0°、5°、10° 各 tasks_per_tilt 条里到位（团心离目标位置不超过 reach_tolerance_um）不少于 reached_min 条，没有出事。exam（试验二“平放的考试”）：第 60 节的 18 条任务，两种做法各一遍，到位不少于 reached_min 条，没有出事；reference 是参照的那一遍。rehearsal（试验三“排练”）：某一种做法在试验一的 5°、10° 都过线、并且它的试验二也过线才跑（都满足用到位条数多的，一样多用 lines）；新阵列 + 按需要求解 + 斜 tilt_deg + 那一种做法，试验一的 12 条任务，到位不少于 reached_min 条，没有出事。这些线和数都是跑之前定的；没过线时不换做法，不调 gain、mix、40 微米这些数再跑。",
+ "swirl_tests": {
+  "configs": "data/20261228_run_scripts/swirl_bound/make_configs.py",
+  "offline": {
+   "swirl_max": 0.03,
+   "slope_loss_max": 0.02,
+   "disc_step_um": 10.0,
+   "user_setting": {
+    "bottom_above_aim_um": 30.0,
+    "rounds": [
+     0,
+     20,
+     50
+    ],
+    "at_aim_zero_line_deg": [
+     0.0,
+     22.5,
+     45.0,
+     90.0
+    ]
+   }
+  },
+  "rehearsal": {
+   "tilt_deg": 10.0,
+   "tasks": 12,
+   "reached_min": 10,
+   "events": 0,
+   "stopped_by_error": 0,
+   "reach_tolerance_um": 20.0,
+   "against_steps": 40,
+   "counted_steps": 20
+  },
+  "exam": {
+   "tasks": 18,
+   "reached_min": 16,
+   "events": 0
+  }
+ },
+ "swirl_tests_use": "README 第 68 节（用户 2026-12-28 “对第 67 节的答复，和下一步”）的核对和两个闭环试验用的数；过关线都是跑之前定的，没过线时不换做法、不调 swirl_max、轮数、检查线、Ki、mix、40 微米。这一轮改两处：求解里加“漩涡数的要求”（traps.swirl_max；planner/pits.py），闭环的漩涡检查从“整条任务报错停下”改成“只挡掉过线的候选”（闭环配置的 candidates.swirl_blocks；planner/closed_loop.py 末尾）。offline：离线核对（data/20261228_run_scripts/swirl_bound/swirl_check.py，不跑仿真）——照第 67.6 节的同一套扫描（36 个零线方向 × 8 个位置的 288 个长条坑，加排练里被拦停的三次决策上长条坑的 24 个候选），带 swirl_max 重解：坑底正对处和离它 40 微米的一圈上漩涡数最大都不超过 swirl_max；能做到的最大陡度和现在的 50 轮比，降低不超过 slope_loss_max。两条都过才跑闭环。另报（不设线）：坑底正对处 40 微米以内、间隔 disc_step_um 的各点上最大的漩涡数（要求只加在 17 个点上，这些点大多不在其中）；user_setting = 照用户试算的设置在本程序里重算一遍（上限只管坑底周围那一圈、不放竖通道点网；坑底在对准点正上方 bottom_above_aim_um；轮数取 rounds 里各个数；坑底在对准点上时 at_aim_zero_line_deg 各方向的最大陡度），和用户报的数并排。两个闭环试验用的做法是第 67 节的“丁”（hold_tests.methods.integral），用户定为过线以后有坡时的默认。rehearsal：试验一“排练，重跑”——新阵列 + 按需要求解（带 swirl_max）+ 斜 tilt_deg + 丁 + 只挡候选，第 67.4 节试验三的 12 条任务；到位（团心离目标位置不超过 reach_tolerance_um；步数上限超过 counted_steps 的任务按第 counted_steps 步以后的位置数）不少于 reached_min 条，没有出事，并且 12 条都跑到底、没有报错停下的。exam：试验二“新阵列上平放的考试”——第 65.6 节的 18 条考试任务，新阵列 + 按需要求解（带 swirl_max）+ 丁 + 只挡候选，平放；到位（RESULT.json 的 success，定义同第 60 节）不少于 reached_min 条，没有出事。试验二不过时，另把第 65.6 节的那一遍（不带 b、不带积分控制）照新的求解重跑 18 条，分清是求解的事还是做法的事。"
 }

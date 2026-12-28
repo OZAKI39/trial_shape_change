@@ -1,0 +1,79 @@
+regressions same: True True
+rehearsal now {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 9, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 179, 'picked': {'1': 1, '5': 69, '6': 12, '7': 13, '8': 10, '24': 13, '26': 21, 'off': 6}, 'one_pair_picked': 1} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 145, "inside": 12, "inside_with_b": 111}
+   swirl: {'decisions': 145, 'line': 0.05, 'largest': 0.023820635156946095, 'blocked_decisions': 0}
+   zero line off a multiple of 45 deg: decisions 145 median 4.5 at least 10 deg 41 at least 15 deg 11 largest 22.1
+   b: {"mix": 0.5, "end_um": {"mean": [12.158520301333207, -1.9549605185061154], "least": [7.220268468062086, -9.458498081336074], "most": [17.315175933809464, 2.3862029275236036]}, "tasks": 10, "steady": 7} | held: {"picked": 105, "off_centre": 104, "off_centre_clearly": 103, "at_limit": 31, "offset_um": {"mean": 26.403055644934497, "most": 40.0}, "by_candidate": {"5": 69, "6": 12, "7": 13, "8": 10}}
+   c: {"gain": 0.5, "tasks": 10, "steady": 8, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 8, 'end_um': [4.3, 4.8], 'largest_um': 8.4, 'capped': 0, 'updated': 2}
+       move_130055_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_02_model {'steady': False, 'since': 9, 'end_um': [6.0, -3.0], 'largest_um': 14.5, 'capped': 0, 'updated': 2}
+       move_130063_00_model {'steady': True, 'since': 9, 'end_um': [14.5, -2.8], 'largest_um': 16.5, 'capped': 0, 'updated': 14}
+       move_130063_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_02_model {'steady': False, 'since': 9, 'end_um': [3.5, -0.8], 'largest_um': 14.3, 'capped': 0, 'updated': 1}
+       move_130071_00_model {'steady': True, 'since': 13, 'end_um': [13.6, -2.0], 'largest_um': 14.2, 'capped': 0, 'updated': 12}
+       move_130071_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_02_model {'steady': True, 'since': 17, 'end_um': [12.3, 2.7], 'largest_um': 17.0, 'capped': 0, 'updated': 12}
+       move_130079_00_model {'steady': True, 'since': 13, 'end_um': [11.8, 2.5], 'largest_um': 14.5, 'capped': 0, 'updated': 13}
+       move_130079_01_model {'steady': True, 'since': 6, 'end_um': [-0.3, 8.9], 'largest_um': 9.7, 'capped': 0, 'updated': 5}
+       move_130079_02_model {'steady': True, 'since': 13, 'end_um': [10.8, 6.6], 'largest_um': 13.0, 'capped': 0, 'updated': 9}
+   stay move_130055_00_model 28.5 18.0 12 of 20
+   stay move_130063_00_model 46.6 46.6 10 of 20
+   stay move_130071_00_model 32.4 2.8 16 of 20
+   stay move_130079_00_model 28.8 1.1 17 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 10, 'transports': 1, 'net_um': 8.2}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 10, 'transports': 1, 'net_um': -6.9}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 22, 'transports': 1, 'net_um': 13.8}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 18, 'transports': 1, 'net_um': 13.5}
+   not reached move_130063_00_model steps used up steps 20 end error along / across: 46.4 -4.9 shape -0.059 | at the counted step: None None
+rehearsal before {'total': 12, 'reached': 9, 'reached_at_end': 9, 'success': 8, 'ended_badly': [], 'errors': {'move_130063_00_model': 'ValueError: move_130063_00_model 第 14 步：压、搬两族的候选里有漩涡数超过 0.05 的：{3: [0.06292647859552683]}', 'move_130079_01_model': 'ValueError: move_130079_01_model 第 18 步：压、搬两族的候选里有漩涡数超过 0.05 的：{0: [-0.058348417025182765], 1: [0.050895695752605496], 6: [0.05266076872012257]}', 'move_130079_02_model': 'ValueError: move_130079_02_model 第 22 步：压、搬两族的候选里有漩涡数超过 0.05 的：{3: [-0.06391176089194085]}'}, 'not_reached': [], 'steps': 114, 'picked': {'1': 1, '5': 41, '6': 2, '7': 8, '8': 4, '24': 9, '26': 18, 'off': 4}, 'one_pair_picked': 1} passed: False {'stay': 3, 'with': 3, 'against': 3}
+   predictions: {"actions": 87, "inside": 13, "inside_with_b": 76}
+   zero line off a multiple of 45 deg: decisions 120 median 5.0 at least 10 deg 30 at least 15 deg 9 largest 22.1
+   b: {"mix": 0.5, "end_um": {"mean": [11.664322541578862, -1.092667902539014], "least": [6.989381055037182, -5.53568937505285], "most": [16.468380744568996, 1.3639413517278933]}, "tasks": 7, "steady": 6} | held: {"picked": 56, "off_centre": 55, "off_centre_clearly": 54, "at_limit": 22, "offset_um": {"mean": 25.674738916092757, "most": 40.0}, "by_candidate": {"5": 41, "6": 2, "7": 8, "8": 4}}
+   c: {"gain": 0.5, "tasks": 7, "steady": 3, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 10, 'end_um': [8.6, 3.6], 'largest_um': 9.8, 'capped': 0, 'updated': 6}
+       move_130055_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_02_model {'steady': False, 'since': 8, 'end_um': [2.7, -0.2], 'largest_um': 11.0, 'capped': 0, 'updated': 1}
+       move_130063_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_02_model {'steady': False, 'since': 10, 'end_um': [6.5, -0.9], 'largest_um': 14.1, 'capped': 0, 'updated': 2}
+       move_130071_00_model {'steady': False, 'since': 14, 'end_um': [12.3, -3.4], 'largest_um': 14.4, 'capped': 0, 'updated': 12}
+       move_130071_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_02_model {'steady': True, 'since': 8, 'end_um': [11.3, 8.8], 'largest_um': 15.1, 'capped': 0, 'updated': 4}
+       move_130079_00_model {'steady': False, 'since': 15, 'end_um': [3.8, 1.2], 'largest_um': 9.4, 'capped': 0, 'updated': 8}
+   stay move_130055_00_model 22.4 18.6 17 of 20
+   stay move_130071_00_model 29.9 14.0 16 of 20
+   stay move_130079_00_model 29.2 6.8 15 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 9, 'transports': 1, 'net_um': 8.2}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 1, 'net_um': -6.9}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 1, 'net_um': 13.8}
+exam now {'total': 18, 'reached': 18, 'reached_at_end': 16, 'success': 18, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 176, 'picked': {'2': 2, '5': 60, '6': 8, '7': 17, '8': 3, '23': 7, '24': 29, '26': 7}, 'one_pair_picked': 2} passed: True {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 4}}
+   predictions: {"actions": 133, "inside": 108, "inside_with_b": 120}
+   swirl: {'decisions': 133, 'line': 0.05, 'largest': 0.023076242598138095, 'blocked_decisions': 0}
+   zero line off a multiple of 45 deg: decisions 133 median 5.5 at least 10 deg 38 at least 15 deg 12 largest 21.3
+   b: {"mix": 0.5, "end_um": {"mean": [-0.04585058336777882, 0.4354085578603128], "least": [-7.27590617910027, -7.582033389247952], "most": [4.888200998306274, 9.953008079447804]}, "tasks": 14, "steady": 9} | held: {"picked": 90, "off_centre": 88, "off_centre_clearly": 82, "at_limit": 45, "offset_um": {"mean": 27.42357018752431, "most": 40.0}, "by_candidate": {"5": 60, "6": 8, "7": 17, "8": 3}}
+   c: {"gain": 0.5, "tasks": 14, "steady": 3, "capped": 0}
+       back/move_130055_model {'steady': False, 'since': 4, 'end_um': [4.6, -0.1], 'largest_um': 18.3, 'capped': 0, 'updated': 1}
+       back/move_130063_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       back/move_130071_model {'steady': False, 'since': 8, 'end_um': [3.0, 4.6], 'largest_um': 8.1, 'capped': 0, 'updated': 3}
+       back/move_130079_model {'steady': False, 'since': 7, 'end_um': [4.0, -2.5], 'largest_um': 7.2, 'capped': 0, 'updated': 3}
+       far/move_130055_model {'steady': False, 'since': 10, 'end_um': [-1.5, 1.0], 'largest_um': 7.1, 'capped': 0, 'updated': 1}
+       far/move_130063_model {'steady': False, 'since': 10, 'end_um': [0.2, -2.6], 'largest_um': 10.5, 'capped': 0, 'updated': 1}
+       far/move_130071_model {'steady': False, 'since': 11, 'end_um': [-1.9, 2.3], 'largest_um': 6.7, 'capped': 0, 'updated': 2}
+       far/move_130079_model {'steady': False, 'since': 13, 'end_um': [-9.3, 5.3], 'largest_um': 15.8, 'capped': 0, 'updated': 3}
+       across/move_130055_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 14.1, 'capped': 0, 'updated': 1}
+       across/move_130063_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 12.1, 'capped': 0, 'updated': 1}
+       across/move_130071_model {'steady': False, 'since': 5, 'end_um': [-1.1, -6.4], 'largest_um': 10.4, 'capped': 0, 'updated': 3}
+       across/move_130079_model {'steady': False, 'since': 5, 'end_um': [3.1, -3.6], 'largest_um': 9.8, 'capped': 0, 'updated': 2}
+       rounder/shape_130071_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       rounder/shape_130079_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_reshape/move_130055_model {'steady': True, 'since': 8, 'end_um': [-1.9, -1.8], 'largest_um': 4.9, 'capped': 0, 'updated': 11}
+       move_reshape/move_130063_model {'steady': True, 'since': 10, 'end_um': [1.4, -0.7], 'largest_um': 3.6, 'capped': 0, 'updated': 13}
+       move_reshape/move_130071_model {'steady': False, 'since': 5, 'end_um': [-3.9, -0.2], 'largest_um': 15.7, 'capped': 0, 'updated': 1}
+       move_reshape/move_130079_model {'steady': False, 'since': 5, 'end_um': [-4.1, 0.3], 'largest_um': 16.3, 'capped': 0, 'updated': 1}
+exam before {'total': 18, 'reached': 16, 'reached_at_end': 15, 'success': 16, 'ended_badly': [], 'errors': {}, 'not_reached': ['back/move_130063_model: steps used up', 'move_reshape/move_130063_model: steps used up'], 'steps': 259, 'picked': {'2': 2, '5': 21, '23': 26, '24': 65, '25': 7, '26': 20}, 'one_pair_picked': 2} passed: None {'back': {'tasks': 4, 'reached': 3}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 3}}
+   predictions: {"actions": 141, "inside": 140}
+   zero line off a multiple of 45 deg: decisions 141 median 2.5 at least 10 deg 14 at least 15 deg 0 largest 13.9
+   not reached back/move_130063_model steps used up steps 20 end error along / across: -26.7 -1.6 shape -0.115 | at the counted step: None None
+   not reached move_reshape/move_130063_model steps used up steps 30 end error along / across: -5.7 -17.1 shape -0.33 | at the counted step: None None
+stopped before: {"move_130063_00_model": {"ended": "steps used up", "steps": 20, "reached": false, "reached_at_end": false, "position_error_um": 46.631655348405964, "error_along_um": 46.37434857042736, "error_across_um": -4.891939819848604, "shape_error_ln": -0.058681964617236515, "blocked_decisions": 0, "from_goal_um": {"now": [3.051738289206991e-07, 32.73355227025766, 20.390151947444906, 19.894191456684677, 4.115494013154183, 22.326162283214572, 20.271901261045727, 7.433449708373095, 7.9379994091443455, 3.8941979650713776, 22.59442071250004, 23.801910587276428, 5.204662629703458, 10.115320064796428, 2.3722002271194036, 8.052543385794769, 6.0810637212708585, 22.912217183673647, 33.98631927778384, 32.52303420778206, 46.631655348405964], "before": [3.051738289206991e-07, 32.73355227025766, 20.390151947444906, 19.894191456684677, 4.115494013154183, 21.59319366215062, 18.350691034103, 13.016577468065508, 16.028162535786613, 18.85168775251704, 5.941596740699307, 22.224684419041115]}}, "move_130079_01_model": {"ended": "reached", "steps": 18, "reached": true, "reached_at_end": true, "position_error_um": 19.51047666044399, "error_along_um": 19.048272207761386, "error_across_um": -4.221614077193102, "shape_error_ln": -0.1443591073078737, "blocked_decisions": 0, "from_goal_um": {"now": [199.99999992511215, 163.3707820344162, 153.87378998094917, 117.10370052659059, 106.22641708652549, 70.59933306783408, 60.89659350780921, 27.539586426614694, 20.81448014059721, 14.385615671254413, 14.453454159729096, 24.740048342198584, 11.196632244201112, 15.59890530679782, 19.10854635527795, 28.462181901083, 3.9209700037295088, 10.68987985207718, 19.51047666044399], "before": [199.99999992511215, 163.3707820344162, 153.92448226368893, 115.95295923150083, 105.23323820647099, 66.5935256169665, 56.19369061013708, 22.082361365507207, 14.356902379430926, 8.64318657482742, 16.772760683258966, 28.20346686911807, 16.165492246699234]}}, "move_130079_02_model": {"ended": "reached", "steps": 18, "reached": true, "reached_at_end": true, "position_error_um": 4.648445832992252, "error_along_um": 0.9522486481910732, "error_across_um": -4.549864962202868, "shape_error_ln": -0.10666331201025103, "blocked_decisions": 0, "from_goal_um": {"now": [200.00000007488785, 176.76705837432135, 186.59015931539943, 162.7135916300039, 141.0720735271926, 118.92960828013824, 93.488767287655, 68.42423131117448, 44.60053926149889, 25.40898769679141, 17.8858309087573, 19.9753946578027, 23.455827600302054, 12.964795393344664, 18.95218948432253, 26.97161093443018, 1.6393261180235648, 2.3263222602593796, 4.648445832992252], "before": [200.00000007488785, 176.76705837432135, 186.76882242944134, 162.9935789549132, 140.98068194572483, 119.19085836566246, 98.78553883543599, 83.27716789739176, 63.043256240750566, 48.783858173341116, 31.598187229605337, 14.550019878024024, 20.676361983356696, 12.460586634997371, 17.834731454331777, 24.786388502598875, 30.860494581950327]}}}
+LINES rehearsal passed: True | exam passed: True
