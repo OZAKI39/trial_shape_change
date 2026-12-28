@@ -63,24 +63,28 @@ TURNS = 4                                                    # 线形试几个�
 AIMS = ("across +", "along +", "across -", "along -")        # 搬运的四个候选，对准点依次偏向哪边（方向 = 第几个 × 90°）
 
 
-def candidates(zero_pair, half, offset_um, exact=None, held_at=None):
+def candidates(zero_pair, half, offset_um, exact=None, held_at=None, held=None):
     """一个起点的 14 个候选，候选号固定（configs/fork_test.json 的 hold）：每个是交给 designed.clean_hold 的几个数。
     zero_pair：0° 的那一对喇叭；half：一共几对；offset_um：搬运的候选对准点离团的中心多远；exact：见本文件开头“严格的方向”；
     held_at：保持用的候选（0–9）的零线／对准点过哪里 =（离团心多远（微米）, 朝哪边（从“横跨往右”起逆时针的角度，弧度））；
-    不给 = 过团心，和以前逐项相同（闭环里记着漂移量时给，planner/closed_loop.py 末尾“漂移量”）。"""
+    不给 = 过团心，和以前逐项相同（闭环里记着漂移量时给，planner/closed_loop.py 末尾“漂移量”）。
+    held：held_at 管哪几个候选号；不给 = 保持用的 10 个都管，给了就只有这几个偏开，别的仍过团心（同上，“一对的坑不偏开”）。"""
     line, point = designed.KINDS.index("line"), designed.KINDS.index("point")
     right = 0.0 if exact is None else exact["channel_rad"] - np.pi / 2    # 对准点偏向的头一个方向（横跨往右）
     centred = dict(aim_offset_um=0.0, aim_direction_rad=0.0)
-    if held_at is not None:
-        centred = dict(aim_offset_um=held_at[0], aim_direction_rad=right + held_at[1])
+    moved = centred if held_at is None else dict(aim_offset_um=held_at[0], aim_direction_rad=right + held_at[1])
+    aims = [moved if held is None or number in held else centred for number in range(2 * (TURNS + 1))]   # 候选 0–9 各自的对准点
     turned = [(zero_pair + turn * half // TURNS) % half for turn in range(TURNS)]
-    lines = [dict(trap_pair=pair, **centred) for pair in turned]
-    if exact is not None:
-        lines = [dict(one, zero_line_rad=exact["long_axis_rad"] + turn * np.pi / TURNS) for turn, one in enumerate(lines)]
-    return ([dict(trap_kind=line, trap_fan=0, **one) for one in lines]
-            + [dict(trap_kind=point, trap_fan=0, trap_pair=zero_pair, **centred)]
-            + [dict(trap_kind=line, trap_fan=1, **one) for one in lines]
-            + [dict(trap_kind=point, trap_fan=1, trap_pair=zero_pair, **centred)]
+
+    def lines(fan):
+        """开一对（fan = 0，候选 0–3）或三对（fan = 1，候选 5–8）的四个线形声阱。"""
+        made = [dict(trap_kind=line, trap_fan=fan, trap_pair=pair, **aims[fan * (TURNS + 1) + turn]) for turn, pair in enumerate(turned)]
+        if exact is not None:
+            made = [dict(one, zero_line_rad=exact["long_axis_rad"] + turn * np.pi / TURNS) for turn, one in enumerate(made)]
+        return made
+
+    return (lines(0) + [dict(trap_kind=point, trap_fan=0, trap_pair=zero_pair, **aims[TURNS])]
+            + lines(1) + [dict(trap_kind=point, trap_fan=1, trap_pair=zero_pair, **aims[2 * TURNS + 1])]
             + [dict(trap_kind=point, trap_fan=1, trap_pair=zero_pair, aim_offset_um=offset_um, aim_direction_rad=right + k * np.pi / 2)
                for k in range(len(AIMS))])
 
@@ -206,14 +210,14 @@ def parameter_offers(parameters, zero_pair, axes, turn, exact=None):
     return made
 
 
-def offered(zero_pair, axes, offset_um, transport, parameters, turn, ahead_um=None, exact=None, held_at=None):
+def offered(zero_pair, axes, offset_um, transport, parameters, turn, ahead_um=None, exact=None, held_at=None, held=None):
     """一个状态上能挑的全部候选（不含“全关”）：返回（候选号的一列, 每个候选的各步的一列：[头一步, 接着走的几步 …]，每一步是交给
     designed.clean_hold 的几个数）。依次是 candidates 的 14 种（各一步）、transport 的搬运候选（配置的 transport，没有就是 None；
     then_cross_trough 为真时两步）、parameters 的参数表里新加的候选（没有就是 None）。turn：已经做过几次搬运的动作；ahead_um：
     搬运的四个候选各自的提前量（闭环里提前量自动调时给，planner/closed_loop.py 的 leads_to），不给 = 都是 transport.ahead_um；
-    exact：见本文件开头“严格的方向”；held_at：保持用的候选的零线／对准点过哪里（candidates），不给 = 过团心。闭环出候选
-    （planner/closed_loop.py 的 simulate）和模型挑分叉（planner/pick.py）都用它。"""
-    each = [[one] for one in candidates(zero_pair, len(axes), offset_um, exact, held_at)]
+    exact：见本文件开头“严格的方向”；held_at：保持用的候选的零线／对准点过哪里，held：它管哪几个候选号（都见 candidates），
+    不给 held_at = 过团心。闭环出候选（planner/closed_loop.py 的 simulate）和模型挑分叉（planner/pick.py）都用它。"""
+    each = [[one] for one in candidates(zero_pair, len(axes), offset_um, exact, held_at, held)]
     numbers = list(range(len(each)))
     if transport:
         for direction, number in enumerate(transport["numbers"]):

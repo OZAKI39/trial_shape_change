@@ -1,0 +1,118 @@
+STAGE_START tests 12 2026-12-28T13:15:03Z load 0.26 0.20 0.25
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+564f621e2b72e5dc366a6a31830f5fbd  worldmodel/planner/closed_loop.py
+21f9aafef44cb59cd2bf6b2524e19300  worldmodel/planner/fork_states.py
+1ac2cee685a36e0d36e3ee5e2628c8db  worldmodel/planner/pits.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+2b12049ce81818a4b2d1d3503801da90  configs/closed_loop_drift_lines_exam_across.json
+868c1f73541680a2c4216710a49803f2  configs/closed_loop_drift_lines_exam_back.json
+0ef5d1d79ab1e314eb7f30515f5882e2  configs/closed_loop_drift_lines_exam_far.json
+770be9ab5176156d04573dbb02c3bbc5  configs/closed_loop_drift_lines_exam_move_reshape.json
+28fbd3fa649e87e0842512b999aaffa2  configs/closed_loop_drift_lines_exam_rounder.json
+d2d1c25a66bc47eb75e7577d89238d28  configs/closed_loop_drift_lines_rehearsal.json
+74154c2415234510469aaff6410c0b78  configs/closed_loop_drift_lines_slope_0deg.json
+eab68d023c84dd84e375410cac101210  configs/closed_loop_drift_lines_slope_10deg.json
+d4df3195c82be4ee5f407647e7d27cbc  configs/closed_loop_drift_lines_slope_5deg.json
+b39a5362b008ec3c8c1c7598695a246f  configs/closed_loop_drift_integral_exam_across.json
+8b54b8df9127fb913c00c96488262741  configs/closed_loop_drift_integral_exam_back.json
+baf5624dff5f7b1498bc7f63e24964fb  configs/closed_loop_drift_integral_exam_far.json
+0b65815458e7d4d4390474d4929b8f6c  configs/closed_loop_drift_integral_exam_move_reshape.json
+dcb59ae1062a4c05e95c95e2d68e0894  configs/closed_loop_drift_integral_exam_rounder.json
+7700e1478e159d9d74eda110270f546c  configs/closed_loop_drift_integral_rehearsal.json
+e7d49e68d132aaf990a84bd49bdc9f42  configs/closed_loop_drift_integral_slope_0deg.json
+4348a4fedaa041a8d839ff1071dde33f  configs/closed_loop_drift_integral_slope_10deg.json
+a1dc27baea8c8cb669dc79551b6f75f8  configs/closed_loop_drift_integral_slope_5deg.json
+a6f09da596557b50520eb8d269066f27  configs/closed_loop_drift_slope_5deg.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_integral_hold/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+1 tasks
+BATCH regression exit 0 finished 1 2026-12-28T13:16:36Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_integral_hold/regression/tasks/move_130055_model",
+ "old": "data/20261224_closed_loop_exam_group_gpu/back/tasks/move_130055_model",
+ "decisions": 5,
+ "steps": 10,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_SAME 2026-12-28T13:16:36Z
+12 tasks
+BATCH regression_drift exit 0 finished 1 2026-12-28T13:19:47Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_integral_hold/regression_drift/tasks/move_130055_00_model",
+ "old": "data/20261228_drift_tests/slope_5deg/tasks/move_130055_00_model",
+ "decisions": 19,
+ "steps": 20,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_DRIFT_SAME 2026-12-28T13:19:47Z
+4 tasks
+12 tasks
+BATCH lines/exam/back exit 0 finished 4 2026-12-28T13:23:24Z
+4 tasks
+BATCH lines/slope_0deg exit 0 finished 12 2026-12-28T13:26:07Z
+12 tasks
+BATCH lines/exam/far exit 0 finished 4 2026-12-28T13:28:33Z
+4 tasks
+BATCH lines/exam/across exit 0 finished 4 2026-12-28T13:30:52Z
+2 tasks
+BATCH integral/slope_0deg exit 0 finished 12 2026-12-28T13:31:26Z
+12 tasks
+BATCH lines/exam/rounder exit 0 finished 2 2026-12-28T13:32:05Z
+4 tasks
+BATCH lines/exam/move_reshape exit 0 finished 4 2026-12-28T13:36:27Z
+4 tasks
+BATCH lines/slope_5deg exit 0 finished 12 2026-12-28T13:37:30Z
+12 tasks
+BATCH integral/exam/back exit 0 finished 4 2026-12-28T13:38:45Z
+4 tasks
+BATCH integral/exam/far exit 0 finished 4 2026-12-28T13:42:44Z
+4 tasks
+BATCH integral/slope_5deg exit 0 finished 12 2026-12-28T13:42:52Z
+12 tasks
+BATCH integral/exam/across exit 0 finished 4 2026-12-28T13:44:29Z
+2 tasks
+BATCH integral/exam/rounder exit 0 finished 2 2026-12-28T13:46:02Z
+4 tasks
+BATCH integral/exam/move_reshape exit 0 finished 4 2026-12-28T13:49:42Z
+BATCH lines/slope_10deg exit 0 finished 12 2026-12-28T13:52:01Z
+12 tasks
+BATCH integral/slope_10deg exit 0 finished 12 2026-12-28T13:56:54Z
+STAGE_DONE tests 12 2026-12-28T13:56:54Z
+STAGE_START rehearsal integral 12 2026-12-28T13:58:22Z load 1.49 6.22 9.11
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+564f621e2b72e5dc366a6a31830f5fbd  worldmodel/planner/closed_loop.py
+21f9aafef44cb59cd2bf6b2524e19300  worldmodel/planner/fork_states.py
+1ac2cee685a36e0d36e3ee5e2628c8db  worldmodel/planner/pits.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+2b12049ce81818a4b2d1d3503801da90  configs/closed_loop_drift_lines_exam_across.json
+868c1f73541680a2c4216710a49803f2  configs/closed_loop_drift_lines_exam_back.json
+0ef5d1d79ab1e314eb7f30515f5882e2  configs/closed_loop_drift_lines_exam_far.json
+770be9ab5176156d04573dbb02c3bbc5  configs/closed_loop_drift_lines_exam_move_reshape.json
+28fbd3fa649e87e0842512b999aaffa2  configs/closed_loop_drift_lines_exam_rounder.json
+d2d1c25a66bc47eb75e7577d89238d28  configs/closed_loop_drift_lines_rehearsal.json
+74154c2415234510469aaff6410c0b78  configs/closed_loop_drift_lines_slope_0deg.json
+eab68d023c84dd84e375410cac101210  configs/closed_loop_drift_lines_slope_10deg.json
+d4df3195c82be4ee5f407647e7d27cbc  configs/closed_loop_drift_lines_slope_5deg.json
+b39a5362b008ec3c8c1c7598695a246f  configs/closed_loop_drift_integral_exam_across.json
+8b54b8df9127fb913c00c96488262741  configs/closed_loop_drift_integral_exam_back.json
+baf5624dff5f7b1498bc7f63e24964fb  configs/closed_loop_drift_integral_exam_far.json
+0b65815458e7d4d4390474d4929b8f6c  configs/closed_loop_drift_integral_exam_move_reshape.json
+dcb59ae1062a4c05e95c95e2d68e0894  configs/closed_loop_drift_integral_exam_rounder.json
+7700e1478e159d9d74eda110270f546c  configs/closed_loop_drift_integral_rehearsal.json
+e7d49e68d132aaf990a84bd49bdc9f42  configs/closed_loop_drift_integral_slope_0deg.json
+4348a4fedaa041a8d839ff1071dde33f  configs/closed_loop_drift_integral_slope_10deg.json
+a1dc27baea8c8cb669dc79551b6f75f8  configs/closed_loop_drift_integral_slope_5deg.json
+a6f09da596557b50520eb8d269066f27  configs/closed_loop_drift_slope_5deg.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_integral_hold/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+12 tasks
+BATCH integral/rehearsal exit 0 finished 9 2026-12-28T14:03:28Z
+STAGE_DONE rehearsal integral 12 2026-12-28T14:03:28Z

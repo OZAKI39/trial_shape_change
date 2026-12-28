@@ -1,0 +1,242 @@
+regressions same: True True
+slope 0 lines {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 11, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130071_00_model: steps used up'], 'steps': 167, 'picked': {'0': 14, '1': 8, '3': 11, '4': 3, '5': 15, '6': 2, '7': 5, '8': 4, '23': 6, '24': 17, '25': 1, '26': 19, 'off': 19}, 'one_pair_picked': 36} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 124, "inside": 110, "inside_with_b": 108} {'off': {'actions': 19, 'inside': 19, 'per_step_um': [-0.01, 0.09], 'inside_with_b': 19, 'per_step_with_b_um': [-0.38, 0.11]}, 'hold': {'actions': 62, 'inside': 53, 'per_step_um': [-0.98, -0.64], 'inside_with_b': 54, 'per_step_with_b_um': [-0.31, -0.46]}, 'transport': {'actions': 43, 'inside': 38, 'per_step_um': [-1.16, -2.14], 'inside_with_b': 35, 'per_step_with_b_um': [-0.3, -0.24]}}
+   b: {"mix": 0.5, "end_um": {"mean": [-1.4651997345253633, -0.6518577850144739], "least": [-9.69627216458321, -4.476356188456219], "most": [8.616707608103757, 2.922895445117926]}, "tasks": 12, "steady": 5} | held: {"picked": 62, "off_centre": 26, "off_centre_clearly": 18, "at_limit": 0, "offset_um": {"mean": 14.96105902440584, "most": 36.95193701550803}, "by_candidate": {"5": 15, "6": 2, "7": 5, "8": 4}}
+   stay move_130055_00_model 14.6 14.6 20 of 20
+   stay move_130063_00_model 34.9 10.3 16 of 20
+   stay move_130071_00_model 26.0 26.0 19 of 20
+   stay move_130079_00_model 1.9 0.7 20 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 14, 'transports': 7, 'net_um': 27.9}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 5, 'net_um': 44.0}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 5, 'net_um': 39.5}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 10, 'transports': 4, 'net_um': 42.5}
+   not reached move_130071_00_model end error along / across: -23.2 11.9 | at the counted step: None None
+slope 0 integral {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 11, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 141, 'picked': {'0': 17, '1': 9, '2': 1, '3': 12, '4': 2, '5': 38, '6': 3, '7': 9, '8': 7, '24': 9, '25': 1, '26': 3, 'off': 17}, 'one_pair_picked': 41} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 128, "inside": 101, "inside_with_b": 106} {'off': {'actions': 17, 'inside': 17, 'per_step_um': [-0.12, 0.04], 'inside_with_b': 17, 'per_step_with_b_um': [-0.19, 0.01]}, 'hold': {'actions': 98, 'inside': 72, 'per_step_um': [-1.48, -1.84], 'inside_with_b': 77, 'per_step_with_b_um': [-0.67, -0.29]}, 'transport': {'actions': 13, 'inside': 12, 'per_step_um': [1.57, -0.31], 'inside_with_b': 12, 'per_step_with_b_um': [3.09, -1.11]}}
+   b: {"mix": 0.5, "end_um": {"mean": [-0.4445517274728999, -2.910634880194518], "least": [-5.5798007498184905, -16.52424575885137], "most": [5.282924806078281, 2.4648022217055163]}, "tasks": 12, "steady": 4} | held: {"picked": 98, "off_centre": 57, "off_centre_clearly": 45, "at_limit": 28, "offset_um": {"mean": 24.811390776828908, "most": 40.0}, "by_candidate": {"5": 38, "6": 3, "7": 9, "8": 7}}
+   c: {"gain": 0.5, "tasks": 12, "steady": 9, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_02_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_00_model {'steady': True, 'since': 15, 'end_um': [-3.6, 0.5], 'largest_um': 5.1, 'capped': 0, 'updated': 8}
+       move_130063_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_02_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_00_model {'steady': True, 'since': 11, 'end_um': [-0.7, -3.4], 'largest_um': 5.3, 'capped': 0, 'updated': 6}
+       move_130071_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_02_model {'steady': False, 'since': 7, 'end_um': [-2.8, -4.2], 'largest_um': 6.0, 'capped': 0, 'updated': 4}
+       move_130079_00_model {'steady': True, 'since': 0, 'end_um': [0.9, -0.9], 'largest_um': 1.5, 'capped': 0, 'updated': 5}
+       move_130079_01_model {'steady': False, 'since': 7, 'end_um': [0.7, 0.1], 'largest_um': 2.8, 'capped': 0, 'updated': 1}
+       move_130079_02_model {'steady': False, 'since': 7, 'end_um': [7.7, 1.5], 'largest_um': 16.4, 'capped': 0, 'updated': 2}
+   stay move_130055_00_model 14.6 14.6 20 of 20
+   stay move_130063_00_model 30.4 23.3 15 of 20
+   stay move_130071_00_model 17.9 16.6 20 of 20
+   stay move_130079_00_model 4.1 4.1 20 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 5, 'transports': 0, 'net_um': None}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 5, 'transports': 0, 'net_um': None}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 14, 'transports': 4, 'net_um': 28.3}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 7, 'transports': 0, 'net_um': None}
+   not reached move_130063_00_model end error along / across: -22.2 -6.9 | at the counted step: None None
+slope 0 feedback {'total': 12, 'reached': 12, 'reached_at_end': 12, 'success': 12, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 167, 'picked': {'0': 14, '1': 11, '3': 9, '4': 5, '5': 20, '7': 6, '8': 2, '23': 6, '24': 17, '25': 1, '26': 18, 'off': 16}, 'one_pair_picked': 39} passed: True {'stay': 4, 'with': 4, 'against': 4}
+   predictions: {"actions": 125, "inside": 110, "inside_with_b": 103} {'off': {'actions': 16, 'inside': 16, 'per_step_um': [0.03, 0.1], 'inside_with_b': 16, 'per_step_with_b_um': [-0.01, -0.26]}, 'hold': {'actions': 67, 'inside': 57, 'per_step_um': [-0.78, -0.84], 'inside_with_b': 54, 'per_step_with_b_um': [-0.41, -0.58]}, 'transport': {'actions': 42, 'inside': 37, 'per_step_um': [-1.38, -1.89], 'inside_with_b': 33, 'per_step_with_b_um': [-0.33, 0.05]}}
+   b: {"mix": 0.5, "end_um": {"mean": [-2.003350795886162, -0.9111038797607559], "least": [-11.928033841500412, -4.476356188456219], "most": [8.616707608103757, 2.6334101483225822]}, "tasks": 12, "steady": 6} | held: {"picked": 67, "off_centre": 67, "off_centre_clearly": 43, "at_limit": 0, "offset_um": {"mean": 8.945591996176109, "most": 36.95193701550803}, "by_candidate": {"0": 14, "1": 11, "3": 9, "4": 5, "5": 20, "7": 6, "8": 2}}
+   stay move_130055_00_model 12.3 5.5 20 of 20
+   stay move_130063_00_model 32.2 2.4 18 of 20
+   stay move_130071_00_model 31.1 8.2 19 of 20
+   stay move_130079_00_model 38.3 16.7 19 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 14, 'transports': 7, 'net_um': 27.9}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 5, 'net_um': 44.0}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 5, 'net_um': 39.5}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 10, 'transports': 4, 'net_um': 42.5}
+slope 0 without {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 11, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130071_00_model: steps used up'], 'steps': 178, 'picked': {'0': 10, '1': 11, '3': 13, '4': 3, '5': 17, '7': 3, '8': 1, '23': 9, '24': 22, '25': 1, '26': 19, 'off': 18}, 'one_pair_picked': 37} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 127, "inside": 116} {'off': {'actions': 18, 'inside': 18, 'per_step_um': [0.02, 0.07]}, 'hold': {'actions': 58, 'inside': 54, 'per_step_um': [-0.45, 0.09]}, 'transport': {'actions': 51, 'inside': 44, 'per_step_um': [-2.19, -2.45]}}
+   stay move_130055_00_model 14.6 14.6 20 of 20
+   stay move_130063_00_model 24.3 8.9 17 of 20
+   stay move_130071_00_model 24.0 24.0 18 of 20
+   stay move_130079_00_model 17.9 17.7 20 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 20, 'transports': 10, 'net_um': 20.7}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 12, 'transports': 6, 'net_um': 35.4}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 5, 'net_um': 41.3}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 6, 'net_um': 35.0}
+   not reached move_130071_00_model end error along / across: -12.2 20.7 | at the counted step: None None
+slope 5 lines {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 11, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 174, 'picked': {'0': 9, '1': 3, '2': 1, '4': 2, '5': 28, '6': 4, '7': 12, '8': 5, '23': 4, '24': 14, '25': 2, '26': 27, 'off': 16}, 'one_pair_picked': 15} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 127, "inside": 80, "inside_with_b": 104} {'off': {'actions': 16, 'inside': 7, 'per_step_um': [8.77, 0.01], 'inside_with_b': 13, 'per_step_with_b_um': [4.81, 0.15]}, 'hold': {'actions': 64, 'inside': 33, 'per_step_um': [4.77, -0.79], 'inside_with_b': 49, 'per_step_with_b_um': [-0.8, -0.34]}, 'transport': {'actions': 47, 'inside': 40, 'per_step_um': [4.41, -1.77], 'inside_with_b': 42, 'per_step_with_b_um': [1.1, -0.59]}}
+   b: {"mix": 0.5, "end_um": {"mean": [4.472389295939242, -2.1001483614989214], "least": [-4.445528556903199, -10.810322636384322], "most": [9.823260843753811, 3.2132757802804317]}, "tasks": 12, "steady": 3} | held: {"picked": 64, "off_centre": 49, "off_centre_clearly": 44, "at_limit": 0, "offset_um": {"mean": 18.428949631569452, "most": 36.8365576058773}, "by_candidate": {"5": 28, "6": 4, "7": 12, "8": 5}}
+   stay move_130055_00_model 28.7 16.1 16 of 20
+   stay move_130063_00_model 41.7 26.4 15 of 20
+   stay move_130071_00_model 20.8 8.5 18 of 20
+   stay move_130079_00_model 24.0 6.3 17 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 6, 'net_um': 35.2}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 16, 'transports': 8, 'net_um': 25.9}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 6, 'net_um': 30.5}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 7, 'net_um': 29.2}
+   not reached move_130063_00_model end error along / across: -13.9 -22.5 | at the counted step: None None
+slope 5 integral {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 10, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 144, 'picked': {'0': 6, '1': 2, '2': 2, '4': 1, '5': 45, '6': 5, '7': 16, '8': 6, '23': 1, '24': 11, '25': 2, '26': 10, 'off': 13}, 'one_pair_picked': 11} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 120, "inside": 68, "inside_with_b": 91} {'off': {'actions': 13, 'inside': 6, 'per_step_um': [8.75, 0.06], 'inside_with_b': 10, 'per_step_with_b_um': [4.79, 0.6]}, 'hold': {'actions': 83, 'inside': 43, 'per_step_um': [5.84, -0.92], 'inside_with_b': 59, 'per_step_with_b_um': [0.34, -0.35]}, 'transport': {'actions': 24, 'inside': 19, 'per_step_um': [6.44, -1.5], 'inside_with_b': 22, 'per_step_with_b_um': [1.76, -0.84]}}
+   b: {"mix": 0.5, "end_um": {"mean": [5.96334738152089, -1.6185002853441501], "least": [-1.2404901981353798, -6.639715457955996], "most": [16.24666229883829, 3.1321650712440414]}, "tasks": 12, "steady": 9} | held: {"picked": 83, "off_centre": 72, "off_centre_clearly": 69, "at_limit": 22, "offset_um": {"mean": 24.197540504038006, "most": 40.0}, "by_candidate": {"5": 45, "6": 5, "7": 16, "8": 6}}
+   c: {"gain": 0.5, "tasks": 12, "steady": 9, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 0, 'end_um': [0.3, -0.8], 'largest_um': 2.2, 'capped': 0, 'updated': 5}
+       move_130055_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_02_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_00_model {'steady': True, 'since': 0, 'end_um': [1.1, 1.5], 'largest_um': 2.3, 'capped': 0, 'updated': 4}
+       move_130063_01_model {'steady': True, 'since': 0, 'end_um': [1.1, 0.5], 'largest_um': 2.6, 'capped': 0, 'updated': 2}
+       move_130063_02_model {'steady': False, 'since': 7, 'end_um': [0.8, 0.1], 'largest_um': 3.1, 'capped': 0, 'updated': 1}
+       move_130071_00_model {'steady': True, 'since': 14, 'end_um': [2.4, 0.1], 'largest_um': 4.9, 'capped': 0, 'updated': 14}
+       move_130071_01_model {'steady': False, 'since': 5, 'end_um': [-1.3, -0.3], 'largest_um': 5.5, 'capped': 0, 'updated': 1}
+       move_130071_02_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130079_00_model {'steady': True, 'since': 12, 'end_um': [4.6, -4.1], 'largest_um': 10.1, 'capped': 0, 'updated': 11}
+       move_130079_01_model {'steady': False, 'since': 9, 'end_um': [4.4, -1.8], 'largest_um': 7.8, 'capped': 0, 'updated': 5}
+       move_130079_02_model {'steady': True, 'since': 0, 'end_um': [1.2, 0.2], 'largest_um': 2.9, 'capped': 0, 'updated': 2}
+   stay move_130055_00_model 28.7 16.1 16 of 20
+   stay move_130063_00_model 41.7 28.6 17 of 20
+   stay move_130071_00_model 22.7 0.9 18 of 20
+   stay move_130079_00_model 24.0 14.0 16 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 5, 'transports': 0, 'net_um': None}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 7, 'transports': 0, 'net_um': None}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 8, 'transports': 2, 'net_um': 37.5}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 9, 'transports': 1, 'net_um': 36.9}
+   not reached move_130063_00_model end error along / across: 28.0 -6.0 | at the counted step: None None
+slope 5 feedback {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 10, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 178, 'picked': {'0': 14, '1': 2, '2': 3, '3': 4, '4': 7, '5': 28, '6': 4, '7': 2, '8': 6, '23': 5, '24': 17, '25': 2, '26': 26, 'off': 8}, 'one_pair_picked': 30} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 128, "inside": 74, "inside_with_b": 85} {'off': {'actions': 8, 'inside': 5, 'per_step_um': [8.2, 0.04], 'inside_with_b': 5, 'per_step_with_b_um': [6.21, -0.54]}, 'hold': {'actions': 70, 'inside': 25, 'per_step_um': [5.29, -1.75], 'inside_with_b': 42, 'per_step_with_b_um': [-0.62, -0.53]}, 'transport': {'actions': 50, 'inside': 44, 'per_step_um': [4.08, -1.72], 'inside_with_b': 38, 'per_step_with_b_um': [1.58, -0.25]}}
+   b: {"mix": 0.5, "end_um": {"mean": [2.965627152802187, -3.3946899822204966], "least": [-17.020812435524782, -16.756817224467945], "most": [16.03261818985144, 3.2132757802804317]}, "tasks": 12, "steady": 3} | held: {"picked": 70, "off_centre": 67, "off_centre_clearly": 64, "at_limit": 0, "offset_um": {"mean": 19.296205313465904, "most": 39.67303305878812}, "by_candidate": {"0": 13, "1": 2, "2": 3, "3": 4, "4": 7, "5": 27, "6": 3, "7": 2, "8": 6}}
+   stay move_130055_00_model 33.8 11.2 15 of 20
+   stay move_130063_00_model 44.6 37.7 8 of 20
+   stay move_130071_00_model 39.7 5.4 18 of 20
+   stay move_130079_00_model 38.4 9.7 17 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 6, 'net_um': 35.2}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 16, 'transports': 8, 'net_um': 25.9}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 6, 'net_um': 30.5}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 7, 'net_um': 29.2}
+   not reached move_130063_00_model end error along / across: -15.9 -34.2 | at the counted step: None None
+slope 5 without {'total': 12, 'reached': 8, 'reached_at_end': 8, 'success': 8, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_00_model: steps used up', 'move_130071_00_model: steps used up', 'move_130079_00_model: steps used up'], 'steps': 202, 'picked': {'0': 6, '1': 1, '3': 1, '5': 20, '6': 1, '7': 1, '23': 10, '24': 15, '25': 4, '26': 52, 'off': 10}, 'one_pair_picked': 8} passed: False {'stay': 0, 'with': 4, 'against': 4}
+   predictions: {"actions": 121, "inside": 94} {'off': {'actions': 10, 'inside': 4, 'per_step_um': [9.41, 0.06]}, 'hold': {'actions': 30, 'inside': 26, 'per_step_um': [5.71, 0.25]}, 'transport': {'actions': 81, 'inside': 64, 'per_step_um': [5.76, -1.36]}}
+   stay move_130055_00_model 36.0 36.0 10 of 20
+   stay move_130063_00_model 41.2 28.7 12 of 20
+   stay move_130071_00_model 25.3 25.3 16 of 20
+   stay move_130079_00_model 25.0 22.6 15 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 14, 'transports': 7, 'net_um': 30.4}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 16, 'transports': 8, 'net_um': 24.5}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 6, 'net_um': 35.0}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 7, 'net_um': 29.2}
+   not reached move_130055_00_model end error along / across: 35.5 6.0 | at the counted step: None None
+   not reached move_130063_00_model end error along / across: 26.5 -11.0 | at the counted step: None None
+   not reached move_130071_00_model end error along / across: 23.6 -9.3 | at the counted step: None None
+   not reached move_130079_00_model end error along / across: 18.6 -12.8 | at the counted step: None None
+slope 10 lines {'total': 12, 'reached': 9, 'reached_at_end': 9, 'success': 9, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up', 'move_130063_02_model: steps used up', 'move_130071_00_model: steps used up'], 'steps': 205, 'picked': {'0': 1, '2': 3, '3': 4, '5': 34, '6': 3, '7': 10, '8': 5, '23': 7, '24': 11, '25': 4, '26': 47, 'off': 7}, 'one_pair_picked': 8} passed: False {'stay': 2, 'with': 4, 'against': 3}
+   predictions: {"actions": 136, "inside": 44, "inside_with_b": 97} {'off': {'actions': 7, 'inside': 0, 'per_step_um': [15.1, -0.07], 'inside_with_b': 3, 'per_step_with_b_um': [12.56, -0.52]}, 'hold': {'actions': 60, 'inside': 13, 'per_step_um': [10.1, 1.11], 'inside_with_b': 37, 'per_step_with_b_um': [0.32, 0.82]}, 'transport': {'actions': 69, 'inside': 31, 'per_step_um': [11.16, -1.43], 'inside_with_b': 57, 'per_step_with_b_um': [2.07, -0.08]}}
+   b: {"mix": 0.5, "end_um": {"mean": [9.105118160364201, 1.2073621427189207], "least": [0.27808212737242965, -7.1027777110709085], "most": [13.112177848815918, 11.605582743650302]}, "tasks": 11, "steady": 3} | held: {"picked": 60, "off_centre": 51, "off_centre_clearly": 51, "at_limit": 0, "offset_um": {"mean": 23.774592432164873, "most": 39.98736447045357}, "by_candidate": {"5": 33, "6": 3, "7": 10, "8": 5}}
+   stay move_130055_00_model 30.6 7.7 11 of 20
+   stay move_130063_00_model 48.3 22.7 5 of 20
+   stay move_130071_00_model 42.5 42.5 12 of 20
+   stay move_130079_00_model 26.3 10.1 16 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 20, 'transports': 10, 'net_um': 18.7}
+   against move_130063_02_model {'reached_at_counted': False, 'reached_at_end': False, 'steps': 40, 'transports': 20, 'net_um': 8.4}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 6, 'net_um': 27.6}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 17, 'transports': 7, 'net_um': 24.2}
+   not reached move_130063_00_model end error along / across: 22.7 -0.6 | at the counted step: None None
+   not reached move_130063_02_model end error along / across: 33.0 -21.8 | at the counted step: 69.72879879625745 -42.49200314382321
+   not reached move_130071_00_model end error along / across: 31.2 29.0 | at the counted step: None None
+slope 10 integral {'total': 12, 'reached': 11, 'reached_at_end': 11, 'success': 10, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 158, 'picked': {'0': 4, '1': 3, '2': 1, '3': 2, '5': 48, '6': 11, '7': 18, '8': 9, '24': 11, '26': 17, 'off': 6}, 'one_pair_picked': 10} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 130, "inside": 37, "inside_with_b": 77} {'off': {'actions': 6, 'inside': 0, 'per_step_um': [15.98, 0.2], 'inside_with_b': 2, 'per_step_with_b_um': [13.79, -0.04]}, 'hold': {'actions': 96, 'inside': 21, 'per_step_um': [10.75, -2.73], 'inside_with_b': 51, 'per_step_with_b_um': [1.33, -0.9]}, 'transport': {'actions': 28, 'inside': 16, 'per_step_um': [9.91, -0.52], 'inside_with_b': 24, 'per_step_with_b_um': [1.63, -0.53]}}
+   b: {"mix": 0.5, "end_um": {"mean": [10.524691499245415, -5.353319639328927], "least": [0.20189374685287254, -16.380496736222995], "most": [22.609900148328354, 1.4939237962147063]}, "tasks": 12, "steady": 1} | held: {"picked": 96, "off_centre": 86, "off_centre_clearly": 85, "at_limit": 30, "offset_um": {"mean": 27.11593470315294, "most": 40.0}, "by_candidate": {"5": 48, "6": 11, "7": 18, "8": 9}}
+   c: {"gain": 0.5, "tasks": 12, "steady": 4, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 5, 'end_um': [0.9, -3.3], 'largest_um': 4.2, 'capped': 0, 'updated': 5}
+       move_130055_01_model {'steady': False, 'since': 4, 'end_um': [-2.8, -1.9], 'largest_um': 13.6, 'capped': 0, 'updated': 1}
+       move_130055_02_model {'steady': False, 'since': 7, 'end_um': [3.1, 0.5], 'largest_um': 6.5, 'capped': 0, 'updated': 2}
+       move_130063_00_model {'steady': False, 'since': 17, 'end_um': [10.7, -1.5], 'largest_um': 11.9, 'capped': 0, 'updated': 10}
+       move_130063_01_model {'steady': False, 'since': 6, 'end_um': [2.6, -0.8], 'largest_um': 6.0, 'capped': 0, 'updated': 2}
+       move_130063_02_model {'steady': False, 'since': 8, 'end_um': [3.9, -2.6], 'largest_um': 18.8, 'capped': 0, 'updated': 1}
+       move_130071_00_model {'steady': True, 'since': 14, 'end_um': [2.7, 2.0], 'largest_um': 7.1, 'capped': 0, 'updated': 14}
+       move_130071_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_02_model {'steady': False, 'since': 7, 'end_um': [5.9, 1.2], 'largest_um': 13.3, 'capped': 0, 'updated': 2}
+       move_130079_00_model {'steady': True, 'since': 13, 'end_um': [10.2, 2.5], 'largest_um': 11.1, 'capped': 0, 'updated': 12}
+       move_130079_01_model {'steady': False, 'since': 14, 'end_um': [-13.5, 3.7], 'largest_um': 18.8, 'capped': 0, 'updated': 7}
+       move_130079_02_model {'steady': False, 'since': 10, 'end_um': [13.7, 8.3], 'largest_um': 18.2, 'capped': 0, 'updated': 3}
+   stay move_130055_00_model 25.8 15.1 12 of 20
+   stay move_130063_00_model 39.1 29.0 8 of 20
+   stay move_130071_00_model 29.7 14.7 13 of 20
+   stay move_130079_00_model 28.3 4.1 15 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 8, 'transports': 1, 'net_um': 44.0}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 8, 'transports': 0, 'net_um': None}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 8, 'transports': 1, 'net_um': 29.7}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 1, 'net_um': 23.3}
+   not reached move_130063_00_model end error along / across: 28.9 2.9 | at the counted step: None None
+slope 10 feedback {'total': 12, 'reached': 9, 'reached_at_end': 9, 'success': 9, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_02_model: steps used up', 'move_130071_00_model: steps used up'], 'steps': 185, 'picked': {'0': 3, '2': 4, '3': 2, '4': 4, '5': 36, '6': 2, '7': 6, '8': 3, '23': 5, '24': 11, '25': 3, '26': 41, 'off': 5}, 'one_pair_picked': 13} passed: False {'stay': 2, 'with': 4, 'against': 3}
+   predictions: {"actions": 125, "inside": 45, "inside_with_b": 91} {'off': {'actions': 5, 'inside': 0, 'per_step_um': [17.51, 0.11], 'inside_with_b': 1, 'per_step_with_b_um': [15.98, -0.28]}, 'hold': {'actions': 60, 'inside': 16, 'per_step_um': [8.51, 1.23], 'inside_with_b': 41, 'per_step_with_b_um': [-0.54, 0.68]}, 'transport': {'actions': 60, 'inside': 29, 'per_step_um': [11.19, -1.6], 'inside_with_b': 49, 'per_step_with_b_um': [2.58, -0.93]}}
+   b: {"mix": 0.5, "end_um": {"mean": [9.507085879846196, -0.6506198567744329], "least": [0.27808212737242965, -11.762927509960718], "most": [21.595194065176962, 5.468744165884949]}, "tasks": 11, "steady": 2} | held: {"picked": 60, "off_centre": 57, "off_centre_clearly": 57, "at_limit": 0, "offset_um": {"mean": 21.55565676269978, "most": 39.843736564209955}, "by_candidate": {"0": 3, "2": 4, "3": 1, "4": 4, "5": 35, "6": 2, "7": 6, "8": 2}}
+   stay move_130055_00_model 48.7 48.7 9 of 20
+   stay move_130063_00_model 48.3 1.8 8 of 20
+   stay move_130071_00_model 42.5 42.5 12 of 20
+   stay move_130079_00_model 25.8 11.1 18 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 20, 'transports': 10, 'net_um': 18.7}
+   against move_130063_02_model {'reached_at_counted': False, 'reached_at_end': False, 'steps': 20, 'transports': 10, 'net_um': 13.0}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 15, 'transports': 6, 'net_um': 27.6}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 17, 'transports': 7, 'net_um': 24.2}
+   not reached move_130055_00_model end error along / across: 31.3 -37.3 | at the counted step: None None
+   not reached move_130063_02_model end error along / across: 69.7 -42.5 | at the counted step: None None
+   not reached move_130071_00_model end error along / across: 31.2 29.0 | at the counted step: None None
+slope 10 without {'total': 12, 'reached': 5, 'reached_at_end': 5, 'success': 4, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130055_01_model: steps used up', 'move_130063_00_model: steps used up', 'move_130063_02_model: steps used up', 'move_130071_00_model: steps used up', 'move_130071_01_model: steps used up', 'move_130079_00_model: steps used up'], 'steps': 212, 'picked': {'0': 2, '2': 3, '3': 1, '5': 16, '8': 1, '23': 9, '24': 12, '25': 5, '26': 66, 'off': 5}, 'one_pair_picked': 6} passed: False {'stay': 0, 'with': 2, 'against': 3}
+   predictions: {"actions": 120, "inside": 57} {'off': {'actions': 5, 'inside': 0, 'per_step_um': [19.58, 0.05]}, 'hold': {'actions': 23, 'inside': 7, 'per_step_um': [10.27, 0.1]}, 'transport': {'actions': 92, 'inside': 50, 'per_step_um': [10.4, -0.79]}}
+   stay move_130055_00_model 39.7 25.6 8 of 20
+   stay move_130063_00_model 120.6 120.6 1 of 20
+   stay move_130071_00_model 31.3 30.0 9 of 20
+   stay move_130079_00_model 29.4 28.7 13 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 20, 'transports': 10, 'net_um': 19.6}
+   against move_130063_02_model {'reached_at_counted': False, 'reached_at_end': False, 'steps': 20, 'transports': 10, 'net_um': 13.0}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 20, 'transports': 9, 'net_um': 23.7}
+   against move_130079_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 19, 'transports': 9, 'net_um': 22.1}
+   not reached move_130055_00_model end error along / across: 21.4 -14.1 | at the counted step: None None
+   not reached move_130055_01_model end error along / across: 96.7 -1.9 | at the counted step: None None
+   not reached move_130063_00_model end error along / across: 116.6 31.0 | at the counted step: None None
+   not reached move_130063_02_model end error along / across: 69.7 -42.5 | at the counted step: None None
+   not reached move_130071_00_model end error along / across: 23.3 18.8 | at the counted step: None None
+   not reached move_130071_01_model end error along / across: 37.9 2.0 | at the counted step: None None
+   not reached move_130079_00_model end error along / across: 26.7 10.5 | at the counted step: None None
+exam lines {'total': 18, 'reached': 18, 'reached_at_end': 16, 'success': 18, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 177, 'picked': {'2': 2, '5': 21, '6': 2, '7': 6, '8': 4, '23': 16, '24': 41, '25': 2, '26': 12}, 'one_pair_picked': 2} passed: True {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 4}}
+   predictions: {"actions": 106, "inside": 87, "inside_with_b": 87} {'off': {'actions': 0, 'inside': 0, 'inside_with_b': 0}, 'hold': {'actions': 35, 'inside': 23, 'per_step_um': [1.35, 1.42], 'inside_with_b': 26, 'per_step_with_b_um': [0.7, 0.34]}, 'transport': {'actions': 71, 'inside': 64, 'per_step_um': [-0.29, -1.64], 'inside_with_b': 61, 'per_step_with_b_um': [-0.14, -0.2]}}
+   b: {"mix": 0.5, "end_um": {"mean": [0.7961057446621067, 0.26119425364218024], "least": [-4.817622025807704, -5.8998376075178385], "most": [9.671496438793831, 7.464766641457873]}, "tasks": 15, "steady": 2} | held: {"picked": 35, "off_centre": 32, "off_centre_clearly": 30, "at_limit": 0, "offset_um": {"mean": 18.9908726519129, "most": 38.12867685683668}, "by_candidate": {"5": 21, "6": 2, "7": 5, "8": 4}}
+exam integral {'total': 18, 'reached': 18, 'reached_at_end': 16, 'success': 18, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 126, 'picked': {'0': 13, '2': 2, '5': 46, '6': 3, '7': 15, '8': 3, '23': 4, '24': 14, '26': 4}, 'one_pair_picked': 15} passed: True {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 4}}
+   predictions: {"actions": 104, "inside": 82, "inside_with_b": 78} {'off': {'actions': 0, 'inside': 0, 'inside_with_b': 0}, 'hold': {'actions': 82, 'inside': 61, 'per_step_um': [0.07, 0.11], 'inside_with_b': 58, 'per_step_with_b_um': [0.03, 0.19]}, 'transport': {'actions': 22, 'inside': 21, 'per_step_um': [0.43, 0.03], 'inside_with_b': 20, 'per_step_with_b_um': [0.19, -1.3]}}
+   b: {"mix": 0.5, "end_um": {"mean": [0.0477339364394244, -0.3987672856162165], "least": [-4.611228704452515, -4.700266485412916], "most": [6.596513509750366, 3.6959918737411495]}, "tasks": 13, "steady": 4} | held: {"picked": 82, "off_centre": 66, "off_centre_clearly": 62, "at_limit": 47, "offset_um": {"mean": 32.571073169916744, "most": 40.0}, "by_candidate": {"5": 46, "6": 3, "7": 14, "8": 3}}
+   c: {"gain": 0.5, "tasks": 13, "steady": 7, "capped": 0}
+       back/move_130055_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       back/move_130063_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       back/move_130071_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.2], 'largest_um': 0.7, 'capped': 0, 'updated': 1}
+       back/move_130079_model {'steady': False, 'since': 8, 'end_um': [4.0, 2.7], 'largest_um': 13.5, 'capped': 0, 'updated': 4}
+       far/move_130055_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       far/move_130063_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       far/move_130071_model {'steady': True, 'since': 0, 'end_um': [-0.6, 0.1], 'largest_um': 2.3, 'capped': 0, 'updated': 1}
+       far/move_130079_model {'steady': False, 'since': 11, 'end_um': [-3.4, 5.0], 'largest_um': 8.6, 'capped': 0, 'updated': 3}
+       across/move_130055_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 13.1, 'capped': 0, 'updated': 1}
+       across/move_130063_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       across/move_130071_model {'steady': False, 'since': 4, 'end_um': [-1.3, -6.6], 'largest_um': 13.4, 'capped': 0, 'updated': 1}
+       across/move_130079_model {'steady': False, 'since': 4, 'end_um': [1.7, -8.5], 'largest_um': 17.6, 'capped': 0, 'updated': 2}
+       rounder/shape_130071_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       rounder/shape_130079_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_reshape/move_130055_model {'steady': False, 'since': 10, 'end_um': [-4.8, -2.6], 'largest_um': 12.0, 'capped': 0, 'updated': 6}
+       move_reshape/move_130063_model {'steady': True, 'since': 3, 'end_um': [-7.9, -1.6], 'largest_um': 8.0, 'capped': 0, 'updated': 1}
+       move_reshape/move_130071_model {'steady': False, 'since': 4, 'end_um': [-4.1, -0.8], 'largest_um': 16.5, 'capped': 0, 'updated': 1}
+       move_reshape/move_130079_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+exam feedback {'total': 18, 'reached': 18, 'reached_at_end': 16, 'success': 18, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 185, 'picked': {'2': 2, '4': 1, '5': 22, '6': 2, '7': 5, '8': 5, '23': 16, '24': 42, '25': 3, '26': 13}, 'one_pair_picked': 3} passed: None {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 4}}
+   predictions: {"actions": 111, "inside": 91, "inside_with_b": 88} {'off': {'actions': 0, 'inside': 0, 'inside_with_b': 0}, 'hold': {'actions': 37, 'inside': 24, 'per_step_um': [1.08, 1.37], 'inside_with_b': 26, 'per_step_with_b_um': [0.35, 0.62]}, 'transport': {'actions': 74, 'inside': 67, 'per_step_um': [-0.11, -1.76], 'inside_with_b': 62, 'per_step_with_b_um': [-0.01, -0.48]}}
+   b: {"mix": 0.5, "end_um": {"mean": [0.6603002638552818, -0.19670170419569238], "least": [-4.817622025807704, -5.8998376075178385], "most": [7.226997784270983, 7.464766641457873]}, "tasks": 15, "steady": 2} | held: {"picked": 37, "off_centre": 33, "off_centre_clearly": 31, "at_limit": 0, "offset_um": {"mean": 19.72768460788408, "most": 38.12867685683668}, "by_candidate": {"4": 1, "5": 21, "6": 2, "7": 4, "8": 5}}
+exam reference {'total': 18, 'reached': 17, 'reached_at_end': 16, 'success': 17, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_reshape/move_130063_model: steps used up'], 'steps': 212, 'picked': {'2': 2, '5': 23, '7': 1, '23': 23, '24': 45, '25': 4, '26': 21}, 'one_pair_picked': 2} passed: None {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 3}}
+   predictions: {"actions": 119, "inside": 102} {'off': {'actions': 0, 'inside': 0}, 'hold': {'actions': 26, 'inside': 23, 'per_step_um': [0.75, 0.37]}, 'transport': {'actions': 93, 'inside': 79, 'per_step_um': [0.05, -1.64]}}
+rehearsal integral {'total': 12, 'reached': 9, 'reached_at_end': 9, 'success': 8, 'ended_badly': [], 'errors': {'move_130063_00_model': 'ValueError: move_130063_00_model 第 14 步：压、搬两族的候选里有漩涡数超过 0.05 的：{3: [0.06292647859552683]}', 'move_130079_01_model': 'ValueError: move_130079_01_model 第 18 步：压、搬两族的候选里有漩涡数超过 0.05 的：{0: [-0.058348417025182765], 1: [0.050895695752605496], 6: [0.05266076872012257]}', 'move_130079_02_model': 'ValueError: move_130079_02_model 第 22 步：压、搬两族的候选里有漩涡数超过 0.05 的：{3: [-0.06391176089194085]}'}, 'not_reached': [], 'steps': 114, 'picked': {'1': 1, '5': 41, '6': 2, '7': 8, '8': 4, '24': 9, '26': 18, 'off': 4}, 'one_pair_picked': 1} passed: False {'stay': 3, 'with': 3, 'against': 3}
+   predictions: {"actions": 87, "inside": 13, "inside_with_b": 76} {'off': {'actions': 4, 'inside': 0, 'per_step_um': [13.38, 0.34], 'inside_with_b': 1, 'per_step_with_b_um': [11.33, -0.06]}, 'hold': {'actions': 56, 'inside': 4, 'per_step_um': [11.51, -1.47], 'inside_with_b': 53, 'per_step_with_b_um': [0.69, -0.59]}, 'transport': {'actions': 27, 'inside': 9, 'per_step_um': [13.38, 0.35], 'inside_with_b': 22, 'per_step_with_b_um': [5.32, 0.53]}}
+   b: {"mix": 0.5, "end_um": {"mean": [11.664322541578862, -1.092667902539014], "least": [6.989381055037182, -5.53568937505285], "most": [16.468380744568996, 1.3639413517278933]}, "tasks": 7, "steady": 6} | held: {"picked": 56, "off_centre": 55, "off_centre_clearly": 54, "at_limit": 22, "offset_um": {"mean": 25.674738916092757, "most": 40.0}, "by_candidate": {"5": 41, "6": 2, "7": 8, "8": 4}}
+   c: {"gain": 0.5, "tasks": 7, "steady": 3, "capped": 0}
+       move_130055_00_model {'steady': True, 'since': 10, 'end_um': [8.6, 3.6], 'largest_um': 9.8, 'capped': 0, 'updated': 6}
+       move_130055_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130055_02_model {'steady': False, 'since': 8, 'end_um': [2.7, -0.2], 'largest_um': 11.0, 'capped': 0, 'updated': 1}
+       move_130063_01_model {'steady': None, 'since': None, 'end_um': None, 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130063_02_model {'steady': False, 'since': 10, 'end_um': [6.5, -0.9], 'largest_um': 14.1, 'capped': 0, 'updated': 2}
+       move_130071_00_model {'steady': False, 'since': 14, 'end_um': [12.3, -3.4], 'largest_um': 14.4, 'capped': 0, 'updated': 12}
+       move_130071_01_model {'steady': True, 'since': 0, 'end_um': [0.0, 0.0], 'largest_um': 0.0, 'capped': 0, 'updated': 0}
+       move_130071_02_model {'steady': True, 'since': 8, 'end_um': [11.3, 8.8], 'largest_um': 15.1, 'capped': 0, 'updated': 4}
+       move_130079_00_model {'steady': False, 'since': 15, 'end_um': [3.8, 1.2], 'largest_um': 9.4, 'capped': 0, 'updated': 8}
+   stay move_130055_00_model 22.4 18.6 17 of 20
+   stay move_130071_00_model 29.9 14.0 16 of 20
+   stay move_130079_00_model 29.2 6.8 15 of 20
+   against move_130055_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 9, 'transports': 1, 'net_um': 8.2}
+   against move_130063_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 11, 'transports': 1, 'net_um': -6.9}
+   against move_130071_02_model {'reached_at_counted': True, 'reached_at_end': True, 'steps': 13, 'transports': 1, 'net_um': 13.8}

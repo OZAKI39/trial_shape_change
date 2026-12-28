@@ -277,6 +277,8 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
                   是竖通道 CHANNEL_RAD），OFFER.json 另记 exact；“下圈照抄上圈”时各对喇叭的连线只按上圈的各片算（recipe_axes）。
     tasks.goals 的一个目标里写 stay: true = 稳住的任务：到了目标不结束，一直做到步数上限；success = 结束时在不在目标范围里
                   （reached_by），ended 是 steps used up（出事、被甩、出画面的规则不变）。控制器每一步照原样挑。
+    tasks.goals 的一个目标里写 steps = 这一条任务自己的步数上限（2026-12-28 起，README 第 67 节：逆着推力搬的任务放到 40 步）；
+                  不写 = tasks.move.steps。
 
 漂移量（2026-12-28，“对第 65 节的答复，和下一步”第二部分；README 第 66 节）。配置里写了 drift 一节才起作用，不写 = 和以前逐位相同。
 只有 model 这种控制器用，并且要提前量自动调（transport.ahead_min_um）、只看一个动作（plan.depth = 1）、不规划或者照路标表走。
@@ -294,10 +296,26 @@ b（沿、横两个数，微米/步），用两次。
                 路标的位置，ahead_min_um、ahead_um 的限制照旧，第二步（零线过团心）不动。保持用的候选（0–9，一步）：瞄的位置离
                 团心不超过 transport.ahead_um 时，零线／对准点过瞄的位置（held_at；用声阱现成的 aim_offset_um、aim_direction_rad
                 表达），超过时照旧过团心。候选 10–13、当前路标不管位置时：照旧。OFFER.json 和 HISTORY.json 的每一项另记 held_at
-                （[离团心多远, 朝哪边]；过团心时是 null）。
+                （[离团心多远, 朝哪边]；过团心时是 null）。drift.held（2026-12-28 起，README 第 67 节）：保持用的候选里哪几个号
+                可以这样偏开，别的一律过团心；写 [5, 6, 7, 8] = 只有三对的长条坑偏开（一对的坑、两种圆坑都过团心），不写 =
+                0–9 都可以（第 66 节的做法）。搬运的候选不受它管。
     为什么这样就够  声阱放在“路标 − b”，团停在“声阱 + 被推偏的那一段 e”；模型原本说团停在声阱处，差 = e，b 收敛到 e，团就停在
                 路标上。不用知道推力多大、声阱多硬。前提是“模型说一个动作以后团就到了声阱处”：模型只说走到一部分（比例 f）时，
                 团停的地方离路标还差 e ×（1 − f）。
+
+积分控制（2026-12-28，“对第 66 节的答复，和下一步”第二部分的改动二；README 第 67 节）。drift 一节里写了 integral 才起作用（要同时写
+drift.held：偏移量只管那几个候选，清单里是三对的长条坑 5–8）。为什么：上面“声阱瞄哪里”用的 b 来自“相机看到的 − 模型说的”，模型对
+偏开的坑说不准时 b 被带偏；积分控制只用“团心离路标多远”，不经过模型，只要求“坑往哪边挪，团就往哪边去”。
+    偏移量 c    两个数（沿、横，微米），每条任务开始时（0, 0）。每次决策开始时（integral_now），如果刚做完的动作是 drift.held 里的候选、
+                当前路标管位置、团心离当前路标不超过 transport.ahead_um：c ← c + drift.integral.gain ×（（团心 − 路标的位置）· n）× n，
+                n = 那个坑零线的法向（zero_line_normal；长条的坑只在这个方向上拉得动团）；其余情况 c 不变（全关、一对的坑、圆坑、
+                搬运之后都不累加）。抗饱和：c 的长度不超过 transport.ahead_um，超过就缩回到它。
+    用          drift.held 里的候选的零线过“路标的位置 − c”；这个点离团心超过 transport.ahead_um 时，零线放在从团心朝它
+                transport.ahead_um 远的地方，不退回过团心（held_at 的 capped）。当前路标不管位置时照旧过团心。
+    不动的      搬运的候选：提前量仍按“路标的位置 − b × 步数”定；b 的更新和“用处一：预测”都不动。
+    记录        simulate 出候选时算 c，写在 OFFER.json 的 integral_um；control 记进 HISTORY.json 每一项的 integral_um（这一次决策用的 c）。
+    稳下来时    设坑偏开团心 d（沿 n）时团一个动作朝它走 g × d − s（s = 被推力顶回来的那一截）：稳下来时团在路标上、c = s ÷ g，不要求
+                g = 1；gain = 0.5 时 0 < g < 1.6 不会越荡越大（两个状态“团的偏差、c”的线性递推，特征方程 λ² −（2 − 1.5 g）λ +（1 − g）= 0）。
 """
 
 import copy
@@ -329,7 +347,7 @@ def tasks(config_json, states_json, out_dir):
     OUT_DIR/TASKS.json。已经有的文件夹不动。配置的 tasks 里那几项可以不写的（见本文件开头的两个任务）在这里起作用：只列哪几个起点、
     哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。配置的 tasks 里有 goals 时每个起点改成照它的目标清单列搬运任务，
     一个目标一条；controllers 里有 model_explore 时把它的随机数种子写进 TASK.json（都见本文件末尾“补偏离中心的闭环数据”）。目标里写了
-    stay 的是稳住的任务（见本文件末尾“任务自带的改动、稳住的任务”）。"""
+    stay 的是稳住的任务，写了 steps 的用它自己的步数上限（见本文件末尾“任务自带的改动、稳住的任务”）。"""
     cfg, listed = json.loads(Path(config_json).read_text()), json.loads(Path(states_json).read_text())
     out_dir, names = Path(out_dir), []
     shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
@@ -346,7 +364,7 @@ def tasks(config_json, states_json, out_dir):
         if "goals" in cfg["tasks"]:                               # 照目标清单列：一个目标一条搬运任务，位置相对起点，形状是数本身
             wanted = [("move", f"move_{one['seed']}_{index:02d}",
                        dict(ratio_ln=aim["ratio_ln"], along_um=start["along_um"] + aim["along_um"], across_um=start["across_um"] + aim["across_um"],
-                            steps=move["steps"], **({"stay": True} if aim.get("stay") else {})), dict(goal_index=index))
+                            steps=aim.get("steps", move["steps"]), **({"stay": True} if aim.get("stay") else {})), dict(goal_index=index))
                       for index, aim in enumerate(cfg["tasks"]["goals"]["by_start"][str(one["seed"])])]
         for count, (kind, stem, goal, more) in enumerate(wanted):
             for controller in cfg["controllers"]:
@@ -487,14 +505,19 @@ def simulate(site_json, task_dir, config_json=None):
                 aim = waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0]
                 if "drift" in task and task["controller"] == "model":   # 漂移量（见本文件末尾）：声阱瞄“路标的位置 − b × 候选的步数”
                     drift = drift_now(task["drift"], history, rows, step, seen[:2])
+                    offer["drift_um"] = drift
+                    steady = "integral" in task["drift"]          # 积分控制（见本文件末尾）：三对的长条坑瞄“路标的位置 − 偏移量 c”
+                    if steady:
+                        integral = integral_now(task["drift"], task["transport"], history, choices[-1]["trap"] if choices else None, axes, aim, seen[:2])
+                        offer["integral_um"] = integral
                     if "along_um" in aim:
-                        held = held_at(task["transport"], aimed_at(aim, drift, 1), seen[:2])
+                        held = held_at(task["transport"], aimed_at(aim, integral if steady else drift, 1), seen[:2], capped=steady)
                         aim = aimed_at(aim, drift, 1 + task["transport"]["then_cross_trough"])
-                    offer.update(drift_um=drift, held_at=held)
+                    offer["held_at"] = held
                 ahead_um = leads_to(task["transport"], aim, seen[:2])
                 offer["ahead_um"] = ahead_um
         numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um,
-                                            exact, held)
+                                            exact, held, task.get("drift", {}).get("held"))
         offers, follow = [steps[0] for steps in each], [steps[1:] for steps in each]
         made = knobs_at(saved["plan"], step, task["tone_Hz"], each, centre_m, discs, stem, cfg, unit_sounds(discs, stem, cfg, site))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
@@ -945,13 +968,44 @@ def aimed_at(aim, drift_um, steps):
     return dict(aim, along_um=aim["along_um"] - drift_um[0] * steps, across_um=aim["across_um"] - drift_um[1] * steps)
 
 
-def held_at(transport, aim, place_um):
-    """保持用的候选（0–9）的零线／对准点过哪里（fork_states.candidates 的 held_at）：瞄的位置 aim（aimed_at 给的）离团心 place_um
+def held_at(transport, aim, place_um, capped=False):
+    """保持用的候选的零线／对准点过哪里（fork_states.candidates 的 held_at）：瞄的位置 aim（aimed_at 给的）离团心 place_um
     不超过 transport.ahead_um 时是 [离团心多远（微米）, 朝哪边（从“横跨往右”起逆时针的角度，弧度；π/2 = 沿通道往前）]；
-    超过时是 None，照旧过团心。"""
+    超过时：capped 为假是 None，照旧过团心；为真（积分控制）是从团心朝它 transport.ahead_um 远的地方，不退回过团心。"""
     away = np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
     far = float(np.hypot(*away))
-    return [far, float(np.arctan2(away[0], away[1]))] if far <= transport["ahead_um"] else None
+    if far > transport["ahead_um"] and not capped:
+        return None
+    return [min(far, transport["ahead_um"]), float(np.arctan2(away[0], away[1]))]
+
+
+def zero_line_normal(trap, axes):
+    """线形声阱零线的法向（单位向量，沿、横）：长条的坑只在这个方向上拉得动团。trap：这个声阱交给 designed.clean_hold 的几个数——
+    带 zero_line_rad（按需要求解时零线朝哪，水平面里从 +x 起逆时针的角度；x 横跨通道、y 沿通道）时垂直于它，否则是这一对喇叭的
+    连线方向（axes：pairs.pair_axes 给的各对喇叭的连线，横、沿）。"""
+    if "zero_line_rad" in trap:
+        return np.array([np.cos(trap["zero_line_rad"]), -np.sin(trap["zero_line_rad"])])
+    return np.array(axes[trap["trap_pair"]], float)[::-1]
+
+
+def integral_now(drift, transport, history, trap, axes, aim, place_um):
+    """这一次决策用的偏移量 c（沿、横，微米；见本文件末尾“积分控制”）。任务的头一次决策是（0, 0）；以后是上一次决策的 c（history
+    最后一项的 integral_um），下面三条都成立时累加一次，否则不变：刚做完的动作是 drift.held 里的候选（三对的长条坑）、当前路标 aim
+    管位置、团心 place_um 离它不超过 transport.ahead_um。累加：c ← c + drift.integral.gain ×（（团心 − 路标的位置）· n）× n，
+    n = 那个坑零线的法向（zero_line_normal；trap：刚做完的那个声阱，axes 同它）；累加以后 c 的长度超过 transport.ahead_um 就缩回到
+    它（抗饱和）。drift：任务的 drift 一节。"""
+    if not history:
+        return [0.0, 0.0]
+    offset = np.array(history[-1]["integral_um"], float)
+    if history[-1]["candidate"] in drift["held"] and "along_um" in aim:
+        away = np.array([place_um[0] - aim["along_um"], place_um[1] - aim["across_um"]])
+        if np.hypot(*away) <= transport["ahead_um"]:
+            normal = zero_line_normal(trap, axes)
+            offset = offset + drift["integral"]["gain"] * (away @ normal) * normal
+            length = float(np.hypot(*offset))
+            if length > transport["ahead_um"]:
+                offset = offset * (transport["ahead_um"] / length)
+    return offset.tolist()
 
 
 def followed(task_dir, step, history, state, tolerance_um, tolerance_ln):
@@ -1252,6 +1306,8 @@ def control(config_json, task_dir, site_json=None):
             told = dict(answers, place_um=answers["place_um"] + np.array(lengths)[None, :, None] * np.array(drift))
             rested = (place[0] + drift[0], place[1] + drift[1])
             led.update(drift_um=drift, held_at=offer["held_at"])
+            if "integral_um" in offer:                            # 积分控制的偏移量 c（见本文件末尾）
+                led["integral_um"] = offer["integral_um"]
         scored = weighed(told, aim, cfg["cost"])
         stay = cost_of(state["ratio_ln"], rested, aim, cfg["cost"])
         blocked = [p > cfg["hazard_max"] for p in scored["failure"]]
