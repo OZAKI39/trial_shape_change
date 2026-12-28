@@ -1,0 +1,86 @@
+regression same: True
+slope 0 before {'total': 12, 'reached': 11, 'success': 11, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130071_00_model: steps used up'], 'steps': 178, 'picked': {'0': 10, '1': 11, '3': 13, '4': 3, '5': 17, '7': 3, '8': 1, '23': 9, '24': 22, '25': 1, '26': 19, 'off': 18}} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 127, "inside": 116} {'off': {'actions': 18, 'inside': 18, 'per_step_um': [0.02, 0.07]}, 'hold': {'actions': 58, 'inside': 54, 'per_step_um': [-0.45, 0.09]}, 'transport': {'actions': 51, 'inside': 44, 'per_step_um': [-2.19, -2.45]}}
+   stay move_130055_00_model 14.6 14.6
+   stay move_130063_00_model 24.3 8.9
+   stay move_130071_00_model 24.0 24.0
+   stay move_130079_00_model 17.9 17.7
+   overshoot: {'move_130055_01_model': 0.0, 'move_130055_02_model': 28.9, 'move_130063_01_model': 3.6, 'move_130063_02_model': 20.2, 'move_130071_01_model': 5.5, 'move_130071_02_model': 8.9, 'move_130079_01_model': 0.0, 'move_130079_02_model': 15.0}
+slope 0 feedback {'total': 12, 'reached': 12, 'success': 12, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 167, 'picked': {'0': 14, '1': 11, '3': 9, '4': 5, '5': 20, '7': 6, '8': 2, '23': 6, '24': 17, '25': 1, '26': 18, 'off': 16}} passed: True {'stay': 4, 'with': 4, 'against': 4}
+   predictions: {"actions": 125, "inside": 110, "inside_with_b": 103} {'off': {'actions': 16, 'inside': 16, 'per_step_um': [0.03, 0.1], 'inside_with_b': 16, 'per_step_with_b_um': [-0.01, -0.26]}, 'hold': {'actions': 67, 'inside': 57, 'per_step_um': [-0.78, -0.84], 'inside_with_b': 54, 'per_step_with_b_um': [-0.41, -0.58]}, 'transport': {'actions': 42, 'inside': 37, 'per_step_um': [-1.38, -1.89], 'inside_with_b': 33, 'per_step_with_b_um': [-0.33, 0.05]}}
+   drift: {"start_um": [0.0, 0.0], "mix": 0.5, "end_um": {"mean": [-2.003350795886162, -0.9111038797607559], "least": [-11.928033841500412, -4.476356188456219], "most": [8.616707608103757, 2.6334101483225822]}} settled after 6.0 19 | held: {"picked": 67, "off_centre": 67, "off_centre_clearly": 43, "aimed_too_far": 0, "no_position": 0, "offset_um": {"mean": 8.945591996176109, "most": 36.95193701550803}}
+      toward the pit ÷ offset, long pit, one pair 20 said 0.20 [0.07, 0.28] seen 0.08 [0.03, 0.2]
+      toward the pit ÷ offset, round pit, one pair 2 said 0.39 [0.37, 0.4] seen 1.57 [1.15, 2.0]
+      toward the pit ÷ offset, long pit, three pairs 21 said 0.57 [0.13, 0.93] seen 0.46 [-0.07, 0.91]
+   stay move_130055_00_model 12.3 5.5
+   stay move_130063_00_model 32.2 2.4
+   stay move_130071_00_model 31.1 8.2
+   stay move_130079_00_model 38.3 16.7
+   overshoot: {'move_130055_01_model': 0.0, 'move_130055_02_model': 0.0, 'move_130063_01_model': 7.8, 'move_130063_02_model': 20.2, 'move_130071_01_model': 1.7, 'move_130071_02_model': 0.0, 'move_130079_01_model': 1.5, 'move_130079_02_model': 5.5}
+slope 5 before {'total': 12, 'reached': 8, 'success': 8, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_00_model: steps used up', 'move_130071_00_model: steps used up', 'move_130079_00_model: steps used up'], 'steps': 202, 'picked': {'0': 6, '1': 1, '3': 1, '5': 20, '6': 1, '7': 1, '23': 10, '24': 15, '25': 4, '26': 52, 'off': 10}} passed: False {'stay': 0, 'with': 4, 'against': 4}
+   predictions: {"actions": 121, "inside": 94} {'off': {'actions': 10, 'inside': 4, 'per_step_um': [9.41, 0.06]}, 'hold': {'actions': 30, 'inside': 26, 'per_step_um': [5.71, 0.25]}, 'transport': {'actions': 81, 'inside': 64, 'per_step_um': [5.76, -1.36]}}
+   stay move_130055_00_model 36.0 36.0
+   stay move_130063_00_model 41.2 28.7
+   stay move_130071_00_model 25.3 25.3
+   stay move_130079_00_model 25.0 22.6
+   overshoot: {'move_130055_01_model': 46.6, 'move_130055_02_model': 12.9, 'move_130063_01_model': 38.3, 'move_130063_02_model': 0.0, 'move_130071_01_model': 31.5, 'move_130071_02_model': 10.9, 'move_130079_01_model': 38.1, 'move_130079_02_model': 4.3}
+slope 5 feedback {'total': 12, 'reached': 11, 'success': 10, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130063_00_model: steps used up'], 'steps': 178, 'picked': {'0': 14, '1': 2, '2': 3, '3': 4, '4': 7, '5': 28, '6': 4, '7': 2, '8': 6, '23': 5, '24': 17, '25': 2, '26': 26, 'off': 8}} passed: True {'stay': 3, 'with': 4, 'against': 4}
+   predictions: {"actions": 128, "inside": 74, "inside_with_b": 85} {'off': {'actions': 8, 'inside': 5, 'per_step_um': [8.2, 0.04], 'inside_with_b': 5, 'per_step_with_b_um': [6.21, -0.54]}, 'hold': {'actions': 70, 'inside': 25, 'per_step_um': [5.29, -1.75], 'inside_with_b': 42, 'per_step_with_b_um': [-0.62, -0.53]}, 'transport': {'actions': 50, 'inside': 44, 'per_step_um': [4.08, -1.72], 'inside_with_b': 38, 'per_step_with_b_um': [1.58, -0.25]}}
+   drift: {"start_um": [0.0, 0.0], "mix": 0.5, "end_um": {"mean": [2.965627152802187, -3.3946899822204966], "least": [-17.020812435524782, -16.756817224467945], "most": [16.03261818985144, 3.2132757802804317]}} settled after 7.5 18 | held: {"picked": 70, "off_centre": 67, "off_centre_clearly": 64, "aimed_too_far": 3, "no_position": 0, "offset_um": {"mean": 19.296205313465904, "most": 39.67303305878812}}
+      toward the pit ÷ offset, long pit, one pair 21 said 0.35 [0.17, 0.38] seen -0.25 [-0.34, -0.16]
+      toward the pit ÷ offset, round pit, one pair 6 said 0.49 [0.43, 0.57] seen 1.74 [1.1, 2.28]
+      toward the pit ÷ offset, long pit, three pairs 37 said 0.78 [0.37, 1.01] seen 0.56 [0.02, 0.89]
+   stay move_130055_00_model 33.8 11.2
+   stay move_130063_00_model 44.6 37.7
+   stay move_130071_00_model 39.7 5.4
+   stay move_130079_00_model 38.4 9.7
+   overshoot: {'move_130055_01_model': 1.9, 'move_130055_02_model': 11.3, 'move_130063_01_model': 15.3, 'move_130063_02_model': 7.1, 'move_130071_01_model': 7.3, 'move_130071_02_model': 0.0, 'move_130079_01_model': 3.1, 'move_130079_02_model': 4.3}
+slope 5 planned {'total': 12, 'reached': 10, 'success': 9, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_00_model: steps used up'], 'steps': 173, 'picked': {'0': 16, '1': 2, '2': 2, '3': 1, '4': 9, '5': 26, '6': 2, '7': 7, '8': 4, '23': 4, '24': 15, '25': 3, '26': 27, 'off': 6}} passed: False {'stay': 2, 'with': 4, 'against': 4}
+   predictions: {"actions": 124, "inside": 79, "inside_with_b": 87} {'off': {'actions': 6, 'inside': 3, 'per_step_um': [10.17, 0.13], 'inside_with_b': 4, 'per_step_with_b_um': [4.42, 1.84]}, 'hold': {'actions': 69, 'inside': 32, 'per_step_um': [3.76, -2.1], 'inside_with_b': 42, 'per_step_with_b_um': [-1.89, -0.7]}, 'transport': {'actions': 49, 'inside': 44, 'per_step_um': [4.43, -1.38], 'inside_with_b': 41, 'per_step_with_b_um': [0.43, -0.05]}}
+   drift: {"start_um": [5.2, 0.0], "mix": 0.5, "end_um": {"mean": [6.182476079044107, -1.0821601786450021], "least": [-4.3642785569032, -6.905405993262927], "most": [13.722918528598289, 1.977709958121219]}} settled after 6.5 19 | held: {"picked": 69, "off_centre": 69, "off_centre_clearly": 64, "aimed_too_far": 0, "no_position": 0, "offset_um": {"mean": 19.2284717040378, "most": 37.489499152309754}}
+      toward the pit ÷ offset, long pit, one pair 20 said 0.25 [0.05, 0.36] seen -0.22 [-0.28, -0.11]
+      toward the pit ÷ offset, round pit, one pair 8 said 0.52 [0.45, 0.58] seen 1.55 [0.6, 1.83]
+      toward the pit ÷ offset, long pit, three pairs 36 said 0.71 [0.38, 1.04] seen 0.66 [0.09, 0.9]
+   stay move_130055_00_model 31.8 31.8
+   stay move_130063_00_model 30.5 29.1
+   stay move_130071_00_model 39.3 13.1
+   stay move_130079_00_model 38.8 2.8
+   overshoot: {'move_130055_01_model': 1.4, 'move_130055_02_model': 11.3, 'move_130063_01_model': 16.1, 'move_130063_02_model': 7.1, 'move_130071_01_model': 3.8, 'move_130071_02_model': 5.9, 'move_130079_01_model': 0.0, 'move_130079_02_model': 4.3}
+slope 10 before {'total': 12, 'reached': 5, 'success': 4, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130055_01_model: steps used up', 'move_130063_00_model: steps used up', 'move_130063_02_model: steps used up', 'move_130071_00_model: steps used up', 'move_130071_01_model: steps used up', 'move_130079_00_model: steps used up'], 'steps': 212, 'picked': {'0': 2, '2': 3, '3': 1, '5': 16, '8': 1, '23': 9, '24': 12, '25': 5, '26': 66, 'off': 5}} passed: False {'stay': 0, 'with': 2, 'against': 3}
+   predictions: {"actions": 120, "inside": 57} {'off': {'actions': 5, 'inside': 0, 'per_step_um': [19.58, 0.05]}, 'hold': {'actions': 23, 'inside': 7, 'per_step_um': [10.27, 0.1]}, 'transport': {'actions': 92, 'inside': 50, 'per_step_um': [10.4, -0.79]}}
+   stay move_130055_00_model 39.7 25.6
+   stay move_130063_00_model 120.6 120.6
+   stay move_130071_00_model 31.3 30.0
+   stay move_130079_00_model 29.4 28.7
+   overshoot: {'move_130055_01_model': 96.7, 'move_130055_02_model': 0.0, 'move_130063_01_model': 0.0, 'move_130063_02_model': 0.0, 'move_130071_01_model': 44.4, 'move_130071_02_model': 0.0, 'move_130079_01_model': 13.9, 'move_130079_02_model': 0.0}
+slope 10 feedback {'total': 12, 'reached': 9, 'success': 9, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_02_model: steps used up', 'move_130071_00_model: steps used up'], 'steps': 185, 'picked': {'0': 3, '2': 4, '3': 2, '4': 4, '5': 36, '6': 2, '7': 6, '8': 3, '23': 5, '24': 11, '25': 3, '26': 41, 'off': 5}} passed: False {'stay': 2, 'with': 4, 'against': 3}
+   predictions: {"actions": 125, "inside": 45, "inside_with_b": 91} {'off': {'actions': 5, 'inside': 0, 'per_step_um': [17.51, 0.11], 'inside_with_b': 1, 'per_step_with_b_um': [15.98, -0.28]}, 'hold': {'actions': 60, 'inside': 16, 'per_step_um': [8.51, 1.23], 'inside_with_b': 41, 'per_step_with_b_um': [-0.54, 0.68]}, 'transport': {'actions': 60, 'inside': 29, 'per_step_um': [11.19, -1.6], 'inside_with_b': 49, 'per_step_with_b_um': [2.58, -0.93]}}
+   drift: {"start_um": [0.0, 0.0], "mix": 0.5, "end_um": {"mean": [9.507085879846196, -0.6506198567744329], "least": [0.27808212737242965, -11.762927509960718], "most": [21.595194065176962, 5.468744165884949]}} settled after 6.5 19 | held: {"picked": 60, "off_centre": 57, "off_centre_clearly": 57, "aimed_too_far": 3, "no_position": 0, "offset_um": {"mean": 21.55565676269978, "most": 39.843736564209955}}
+      toward the pit ÷ offset, long pit, one pair 8 said 0.16 [0.09, 0.31] seen -0.32 [-0.48, -0.15]
+      toward the pit ÷ offset, round pit, one pair 4 said 0.54 [0.52, 0.59] seen 0.90 [0.14, 1.73]
+      toward the pit ÷ offset, long pit, three pairs 45 said 0.60 [0.15, 0.92] seen 0.04 [-0.26, 0.66]
+   stay move_130055_00_model 48.7 48.7
+   stay move_130063_00_model 48.3 1.8
+   stay move_130071_00_model 42.5 42.5
+   stay move_130079_00_model 25.8 11.1
+   overshoot: {'move_130055_01_model': 2.5, 'move_130055_02_model': 0.0, 'move_130063_01_model': 0.0, 'move_130063_02_model': 0.0, 'move_130071_01_model': 20.3, 'move_130071_02_model': 2.0, 'move_130079_01_model': 11.6, 'move_130079_02_model': 0.0}
+slope 10 planned {'total': 12, 'reached': 9, 'success': 7, 'ended_badly': ['move_130063_00_model'], 'errors': {}, 'not_reached': ['move_130055_00_model: steps used up', 'move_130063_00_model: flung', 'move_130063_02_model: steps used up'], 'steps': 184, 'picked': {'0': 2, '2': 2, '3': 1, '4': 2, '5': 38, '7': 12, '8': 3, '23': 5, '24': 11, '25': 4, '26': 40, 'off': 4}} passed: False {'stay': 2, 'with': 4, 'against': 3}
+   predictions: {"actions": 124, "inside": 56, "inside_with_b": 92} {'off': {'actions': 4, 'inside': 0, 'per_step_um': [16.41, 0.0], 'inside_with_b': 3, 'per_step_with_b_um': [7.49, 0.61]}, 'hold': {'actions': 60, 'inside': 25, 'per_step_um': [8.22, 0.68], 'inside_with_b': 38, 'per_step_with_b_um': [-0.28, 1.21]}, 'transport': {'actions': 60, 'inside': 31, 'per_step_um': [10.58, -1.12], 'inside_with_b': 51, 'per_step_with_b_um': [-1.16, 0.03]}}
+   drift: {"start_um": [10.4, 0.0], "mix": 0.5, "end_um": {"mean": [9.702696158521478, -2.9725526269498412], "least": [-0.12896859844524977, -18.16842381345729], "most": [18.312177848815917, 5.380337944564721]}} settled after 9.0 20 | held: {"picked": 60, "off_centre": 60, "off_centre_clearly": 60, "aimed_too_far": 0, "no_position": 0, "offset_um": {"mean": 22.94768867333246, "most": 39.32754618070692}}
+      toward the pit ÷ offset, long pit, one pair 5 said 0.40 [0.21, 0.41] seen -0.18 [-0.34, -0.12]
+      toward the pit ÷ offset, round pit, one pair 2 said 0.57 [0.51, 0.63] seen 2.34 [2.06, 2.61]
+      toward the pit ÷ offset, long pit, three pairs 53 said 0.25 [0.05, 0.93] seen -0.07 [-0.37, 0.75]
+   stay move_130055_00_model 37.2 20.1
+   stay move_130063_00_model 103.9 103.9
+   stay move_130071_00_model 26.8 17.1
+   stay move_130079_00_model 29.0 16.9
+   overshoot: {'move_130055_01_model': 2.5, 'move_130055_02_model': 0.0, 'move_130063_01_model': 0.0, 'move_130063_02_model': 0.0, 'move_130071_01_model': 23.5, 'move_130071_02_model': 3.1, 'move_130079_01_model': 11.6, 'move_130079_02_model': 0.0}
+exam {'total': 18, 'reached': 18, 'success': 18, 'ended_badly': [], 'errors': {}, 'not_reached': [], 'steps': 185, 'picked': {'2': 2, '4': 1, '5': 22, '6': 2, '7': 5, '8': 5, '23': 16, '24': 42, '25': 3, '26': 13}} passed: True {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 4}}
+   predictions: {"actions": 111, "inside": 91, "inside_with_b": 88} {'off': {'actions': 0, 'inside': 0, 'inside_with_b': 0}, 'hold': {'actions': 37, 'inside': 24, 'per_step_um': [1.08, 1.37], 'inside_with_b': 26, 'per_step_with_b_um': [0.35, 0.62]}, 'transport': {'actions': 74, 'inside': 67, 'per_step_um': [-0.11, -1.76], 'inside_with_b': 62, 'per_step_with_b_um': [-0.01, -0.48]}}
+   drift: {"start_um": [0.0, 0.0], "mix": 0.5, "end_um": {"mean": [0.6603002638552818, -0.19670170419569238], "least": [-4.817622025807704, -5.8998376075178385], "most": [7.226997784270983, 7.464766641457873]}} settled after 3.0 14 | held: {"picked": 37, "off_centre": 33, "off_centre_clearly": 31, "aimed_too_far": 1, "no_position": 3, "offset_um": {"mean": 19.72768460788408, "most": 38.12867685683668}}
+      toward the pit ÷ offset, round pit, one pair 1 said 0.45 [0.45, 0.45] seen 0.87 [0.87, 0.87]
+      toward the pit ÷ offset, long pit, three pairs 30 said 0.59 [0.09, 0.97] seen 0.40 [-0.03, 0.89]
+   overshoot: {'back/move_130055_model': 5.9, 'back/move_130063_model': 0.7, 'back/move_130071_model': 0.0, 'back/move_130079_model': 0.0, 'far/move_130055_model': 11.7, 'far/move_130063_model': 21.3, 'far/move_130071_model': 32.8, 'far/move_130079_model': 0.0, 'across/move_130055_model': 1.5, 'across/move_130063_model': 27.8, 'across/move_130071_model': 2.7, 'across/move_130079_model': 7.0, 'move_reshape/move_130055_model': 23.6, 'move_reshape/move_130063_model': 15.8, 'move_reshape/move_130071_model': 0.0, 'move_reshape/move_130079_model': 0.0}
+reference {'total': 18, 'reached': 17, 'success': 17, 'ended_badly': [], 'errors': {}, 'not_reached': ['move_reshape/move_130063_model: steps used up'], 'steps': 212, 'picked': {'2': 2, '5': 23, '7': 1, '23': 23, '24': 45, '25': 4, '26': 21}} passed: None {'back': {'tasks': 4, 'reached': 4}, 'far': {'tasks': 4, 'reached': 4}, 'across': {'tasks': 4, 'reached': 4}, 'rounder': {'tasks': 2, 'reached': 2}, 'move_reshape': {'tasks': 4, 'reached': 3}}
+   predictions: {"actions": 119, "inside": 102} {'off': {'actions': 0, 'inside': 0}, 'hold': {'actions': 26, 'inside': 23, 'per_step_um': [0.75, 0.37]}, 'transport': {'actions': 93, 'inside': 79, 'per_step_um': [0.05, -1.64]}}
+   overshoot: {'back/move_130055_model': 1.3, 'back/move_130063_model': 0.7, 'back/move_130071_model': 0.0, 'back/move_130079_model': 6.0, 'far/move_130055_model': 11.7, 'far/move_130063_model': 34.0, 'far/move_130071_model': 1.1, 'far/move_130079_model': 8.4, 'across/move_130055_model': 0.0, 'across/move_130063_model': 19.3, 'across/move_130071_model': 5.1, 'across/move_130079_model': 19.4, 'move_reshape/move_130055_model': 15.5, 'move_reshape/move_130063_model': 49.1, 'move_reshape/move_130071_model': 0.0, 'move_reshape/move_130079_model': 8.1}

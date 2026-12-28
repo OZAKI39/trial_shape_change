@@ -13,6 +13,10 @@
     坑底处声压为 0；坑底处竖直方向的声压斜率为 0；
     长条的坑：沿零线的斜率为 0，垂直于零线的斜率为 slope；
     圆的坑：两个垂直的水平方向（x、y）一样陡，y 方向比 x 方向晚四分之一拍（同原来的点形声阱：垂直的那一对晚四分之一拍）。
+竖直斜率那一条可以放宽（2026-12-28，README 第 66 节）：配置里写了 vertical_max（比如 0.01）时，要求改成“坑底处竖直方向的声压
+斜率不超过水平陡度的这么多成”，不写 = 0，就是上面的等式，和以前逐位相同。只有一圈的阵列（芯片的 helmet）上，坑底一离开对准点，
+竖直斜率严格为 0 就把能做到的陡度压到 0.01–0.27；原来的配方在这些地方本来也不是严格的 0（最大是水平的 0.83 %）。上下两圈的
+新阵列仍用 0。
 限制：每片的强弱不超过 1；坑底周围 cap_radius_m 以内的声压不超过 helmet.largest_pressure_in_stem_Pa（查的点：过坑底的水平面上
 每 cap_step_m 一个，cap_points）；调用的一方自己查上限的那张点网（“竖通道点网”，helmet.unit_sound 的第二项）上的声压也不超过它
 （solve 的 in_cap）。上限的取法没有变：调用的一方照旧再按那张点网查一遍（helmet.within_cap），因为点网已经在求解里，这一遍不会
@@ -22,6 +26,12 @@
 解法（solve）：未知数是每片的“强弱 × e^(i × 先后)”（每片一个复数）。先把陡度定成 1，在上面的等式下让“各片的强弱”和“各点的
 声压 ÷ 上限”里最大的那个尽量小（least_largest）；这个最小值的倒数就是这份圆片清单在这个坑上能做到的最大陡度。要的陡度不超过它时
 把解按比例缩到要的陡度，超过时取最大陡度（差多少由调用的一方报告）。
+放宽竖直斜率时（least_largest_within）：竖直斜率是“不超过一个固定的数”，别的各行是“最大的那个尽量小”，两种要求不能直接放进同一个
+least_largest。做法：把竖直斜率乘上一个倍数当成多出来的一行，解出来以后“最大的那个 ÷ 倍数”就是竖直斜率的上界；倍数越小竖直斜率
+放得越开。对倍数做固定 HALVINGS 次二分（上端 = 竖直斜率严格为 0 的那个解，下端 = 完全不管竖直斜率的那个解），只留竖直斜率在
+限内的解，取其中“最大的那个”最小的一个；完全不管时竖直斜率已经在限内，就直接用那个解。每一步仍是确定的线性代数。
+两种阵列、坑底离开对准点 0–300 微米、三个零线方向和圆的坑上试过二分 6、12、20 次：能做到的最大陡度到小数第三位都相同，取 6。
+芯片的 helmet 上放宽到 1 % 时，这些坑都是“完全不管时已经在限内”（竖直斜率最多是水平的 0.7 %），不用二分。
 least_largest 是“让最大的那个尽量小”的标准算法——Lawson 的迭代加权最小二乘（Lawson 1961；用在复数上见 Ellacott 和 Williams
 1976）：每一轮解一个加权最小二乘，再把每一行的权乘上这一行这一轮的大小，大的那几行越来越重；固定迭代 rounds 轮，取其中
 “最大的那个”最小的一轮。轮数固定、每一步都是确定的线性代数，所以同样的输入得到同样的输出。
@@ -31,13 +41,15 @@ least_largest 是“让最大的那个尽量小”的标准算法——Lawson �
 的 pits，数在 PITS.json 的 rounds_scan：坑底比对准平面高 33.5 微米、沿通道离开对准点 0–300 微米的 4 处，4 个零线方向）：不迭代时
 最大陡度 3.45–3.52，10 轮 3.82–3.88，50 轮 3.90–3.92、对准平面上离坑底 40 微米的一圈漩涡数最大 0.016；100 轮陡度不变、漩涡数
 0.034；200 轮以上陡度只多 0.002，漩涡数到 0.19（闭环的检查线是 0.05）。所以轮数取 50。
-配置（rounds、cap_radius_m、cap_step_m 和各种声阱要的陡度 slopes）在调用的一方的 designed.solve（configs/vessel_rig.json 的
+配置（rounds、cap_radius_m、cap_step_m、可以不写的 vertical_max，和各种声阱要的陡度 slopes）在调用的一方的 designed.solve（configs/vessel_rig.json 的
 traps.solve 是定下来的那一份）。
 """
 
 import numpy as np
 
 from ..datagen import helmet
+
+HALVINGS = 6                                                          # 放宽竖直斜率时对倍数二分几次（见本文件开头）
 
 
 def cap_points(solve_cfg):
@@ -69,6 +81,27 @@ def least_largest(equal, value, limited, rounds):
     return best, float(largest)
 
 
+def least_largest_within(equal, value, limited, bounded, bound, rounds):
+    """同 least_largest，另要求 |bounded @ a| 不超过 bound（一个固定的数；bounded 是一行）：见本文件开头“放宽竖直斜率时”。
+    返回 (a, |limited @ a| 的各行里最大的那个)。"""
+    largest_of = lambda a: float(np.abs(limited @ a).max())
+    loose = least_largest(equal, value, limited, rounds)[0]           # 完全不管这一行
+    if abs(bounded @ loose) <= bound:
+        return loose, largest_of(loose)
+    best = least_largest(np.vstack([equal, bounded]), np.append(value, 0.0), limited, rounds)[0]   # 这一行严格为 0
+    low, high = largest_of(loose) / bound, largest_of(best) / bound   # 倍数的下端、上端
+    for _ in range(HALVINGS):
+        times = float(np.sqrt(low * high))
+        a, largest = least_largest(equal, value, np.vstack([limited, times * bounded]), rounds)
+        if largest <= times * bound:                                  # 这时 |bounded @ a| ≤ largest ÷ times ≤ bound
+            high = times
+            if largest_of(a) < largest_of(best):
+                best = a
+        else:
+            low = times
+    return best, largest_of(best)
+
+
 def solve(discs, tone_Hz, pit, at_aim, in_cap, helmet_cfg, solve_cfg):
     """在这份圆片清单上解出一个坑的喇叭设置。pit：见本文件开头；at_aim、in_cap：helmet.unit_sound 给的两样——每片每单位声源幅值在
     对准点的声压（强弱 1 = 对准点处 single_disc_pressure_at_aim_Pa），和在调用的一方查上限的那张点网各点的声压（片 × 点）；in_cap
@@ -82,13 +115,17 @@ def solve(discs, tone_Hz, pit, at_aim, in_cap, helmet_cfg, solve_cfg):
     at_bottom = pressure[:, 0] * unit / single                        # 每片强弱 1 时坑底的声压、斜率，都除成不带单位的数
     steep = slope[:, 0] * unit[:, None] / (source.k * single)
     if pit["round"]:
-        equal, value = np.array([at_bottom, steep[:, 0], steep[:, 1], steep[:, 2]]), np.array([0.0, 1.0, 1.0j, 0.0])
+        equal, value, upright = np.array([at_bottom, steep[:, 0], steep[:, 1], steep[:, 2]]), np.array([0.0, 1.0, 1.0j, 0.0]), 3
     else:
         line = np.array([np.cos(pit["zero_line_rad"]), np.sin(pit["zero_line_rad"]), 0.0])
         across = np.array([-line[1], line[0], 0.0])
-        equal, value = np.array([at_bottom, steep @ line, steep[:, 2], steep @ across]), np.array([0.0, 0.0, 0.0, 1.0 + 0.0j])
-    limited = [np.eye(len(discs)), (pressure[:, 1:] * unit[:, None]).T / cap] + ([] if in_cap is None else [(in_cap * unit[:, None]).T / cap])
-    drive, largest = least_largest(equal, value, np.vstack(limited), solve_cfg["rounds"])
+        equal, value, upright = np.array([at_bottom, steep @ line, steep[:, 2], steep @ across]), np.array([0.0, 0.0, 0.0, 1.0 + 0.0j]), 2
+    limited = np.vstack([np.eye(len(discs)), (pressure[:, 1:] * unit[:, None]).T / cap] + ([] if in_cap is None else [(in_cap * unit[:, None]).T / cap]))
+    if solve_cfg.get("vertical_max", 0.0) > 0:                        # 竖直斜率（equal 的第 upright 行）放宽：不超过水平陡度（这里定成 1）的这么多成
+        rest = np.arange(len(value)) != upright
+        drive, largest = least_largest_within(equal[rest], value[rest], limited, equal[upright], solve_cfg["vertical_max"], solve_cfg["rounds"])
+    else:
+        drive, largest = least_largest(equal, value, limited, solve_cfg["rounds"])
     made = min(pit["slope"], 1.0 / largest)
     drive = drive * made
     return dict(strength=np.abs(drive), timing_rad=np.mod(np.angle(drive), 2 * np.pi), slope=made, largest_slope=1.0 / largest)

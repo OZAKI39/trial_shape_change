@@ -1,0 +1,55 @@
+STAGE_START tests 12 2026-12-28T11:23:45Z load 0.20 0.21 0.18
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+796f05e35871679b90b7aea3da6480af  worldmodel/planner/closed_loop.py
+3a4409e3df5faa6affc76a6b27f48789  worldmodel/planner/fork_states.py
+1ac2cee685a36e0d36e3ee5e2628c8db  worldmodel/planner/pits.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+9ed36ea8e04c55b327f1eb46f61b2186  configs/closed_loop_drift_exam_across.json
+f24dc2565601c02e1aefb639968371ee  configs/closed_loop_drift_exam_back.json
+cdfa8ff92938b5f3a89f7cd6b2a8be47  configs/closed_loop_drift_exam_far.json
+a0331a78077b31cb2bd2de7a0acd6977  configs/closed_loop_drift_exam_move_reshape.json
+0d748531fb6e0595c30d1d00246445d2  configs/closed_loop_drift_exam_rounder.json
+7c1d5973d52287596aa73a174b13332e  configs/closed_loop_drift_rehearsal.json
+59958be3e8c3c95d7d626d53dd5f94ef  configs/closed_loop_drift_rehearsal_planned.json
+cae7b2d49168efa3700f421a78ed4bf4  configs/closed_loop_drift_slope_0deg.json
+bfa0b72617069f2a6dbd1109c47d72ee  configs/closed_loop_drift_slope_10deg.json
+64fdccae9bdc22762686d275533ab7b5  configs/closed_loop_drift_slope_10deg_planned.json
+a6f09da596557b50520eb8d269066f27  configs/closed_loop_drift_slope_5deg.json
+ea27cf392057c2535822b38dd62bb4fe  configs/closed_loop_drift_slope_5deg_planned.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_drift_tests/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+1 tasks
+BATCH regression exit 0 finished 1 2026-12-28T11:25:18Z
+{
+ "what": "重跑的一遍（new）和原来的记录（old）逐项比：ended、success、steps、结束时的 state，每次决策的 candidate、state、seen、said、failure、distance、steps",
+ "new": "data/20261228_drift_tests/regression/tasks/move_130055_model",
+ "old": "data/20261224_closed_loop_exam_group_gpu/back/tasks/move_130055_model",
+ "decisions": 5,
+ "steps": 10,
+ "same": true,
+ "first_differences": []
+}
+REGRESSION_SAME 2026-12-28T11:25:18Z
+12 tasks
+4 tasks
+BATCH exam/back exit 0 finished 4 2026-12-28T11:28:43Z
+4 tasks
+BATCH slope_0deg exit 0 finished 12 2026-12-28T11:31:34Z
+12 tasks
+BATCH exam/far exit 0 finished 4 2026-12-28T11:36:05Z
+4 tasks
+BATCH slope_5deg exit 0 finished 12 2026-12-28T11:37:18Z
+12 tasks
+BATCH exam/across exit 0 finished 4 2026-12-28T11:38:52Z
+2 tasks
+BATCH exam/rounder exit 0 finished 2 2026-12-28T11:40:20Z
+4 tasks
+BATCH slope_5deg_planned exit 0 finished 12 2026-12-28T11:43:11Z
+12 tasks
+BATCH exam/move_reshape exit 0 finished 4 2026-12-28T11:43:53Z
+BATCH slope_10deg exit 0 finished 12 2026-12-28T11:48:31Z
+12 tasks
+BATCH slope_10deg_planned exit 0 finished 12 2026-12-28T11:53:49Z
+STAGE_DONE tests 12 2026-12-28T11:53:49Z

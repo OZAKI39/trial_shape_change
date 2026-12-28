@@ -275,7 +275,8 @@ def pit_table(config_json, site_json, out_dir):
     量到的（pits.measured 的各项：水平陡度 horizontal、和它垂直的方向 horizontal_least、竖直陡度 vertical、坑底的声压 pressure、
     最陡的方向 steepest_deg、漩涡数 swirl）、坑底正下方对准平面（z = 0，模型的声场公式层看的那个平面）上量到的同样几项
     （in_aim_plane）、最大的强弱、点网里最大的声压、为了不超上限调小到几成（scale），和坑底的位置、各片的设置（bottom_m、
-    amplitude_Pa_eq、timing_rad；画声场用）。"""
+    amplitude_Pa_eq、timing_rad；画声场用）。出表时“坑底处竖直斜率最多是水平陡度的几成”每种阵列照配置的 traps.vertical_max
+    求解（2026-12-28 起，README 第 66 节：芯片的 helmet 0.01，新阵列 0；第 65 节的那一份 PITS.json 两种阵列都是 0）。"""
     cfg, site = json.loads(Path(config_json).read_text()), json.loads(Path(site_json).read_text())
     traps, account = cfg["traps"], cfg["account"]
     record, state, _, _, _, cluster_m = frozen_cluster(cfg, account["starts"][0])
@@ -333,6 +334,8 @@ def pit_table(config_json, site_json, out_dir):
     # 表：每个候选的每一步
     rows = []
     for name, discs in arrays.items():
+        solve_cfg = dict(traps["solve"], vertical_max=traps["vertical_max"][name])     # 竖直斜率放宽多少，每种阵列各用各的
+        array_cfg = dict(run_cfg, designed=dict(run_cfg["designed"], solve=solve_cfg))
         axes = closed_loop.recipe_axes(discs, run_cfg)
         numbers, each = fork_states.offered(closed_loop.zero_pair_at(axes, state["angle_deg"]), axes, fork["hold"]["aim_offset_um"], loop["transport"],
                                             None, 0, exact=exact)
@@ -347,9 +350,9 @@ def pit_table(config_json, site_json, out_dir):
                 designed.clean_hold(table, 0, 1, tone_Hz=tone_Hz, **trap)
                 for off_um in traps["table"]["off_aim_um"]:
                     centre_m = np.array([0.0, 0.0, cluster_m[2]]) + 1e-6 * off_um * along
-                    knobs, aim_m = designed.command(table, 0, centre_m, discs, stem, run_cfg, unit)
-                    pit = designed.pit_of(table, 0, aim_m, traps["solve"])
-                    most = pits.solve(discs, tone_Hz, dict(pit, slope=np.inf), *unit(tone_Hz), run_cfg["helmet"], traps["solve"])
+                    knobs, aim_m = designed.command(table, 0, centre_m, discs, stem, array_cfg, unit)
+                    pit = designed.pit_of(table, 0, aim_m, solve_cfg)
+                    most = pits.solve(discs, tone_Hz, dict(pit, slope=np.inf), *unit(tone_Hz), run_cfg["helmet"], solve_cfg)
                     there, below = (pits.measured(discs, tone_Hz, knobs["amplitude_Pa_eq"], knobs["timing_rad"], point, single)
                                     for point in (aim_m, aim_m * [1.0, 1.0, 0.0]))
                     row.update(bottom_from_cluster_um=(1e6 * (aim_m - centre_m)[:2]).tolist(), round=bool(pit["round"]),
@@ -363,7 +366,8 @@ def pit_table(config_json, site_json, out_dir):
         what="按需要求解（worldmodel/planner/pits.py；README 第 65 节）：check = 新阵列上能做到的最大陡度和试算的数的核对；rounds_scan = "
              "求解迭代的轮数取各个数时的陡度和漩涡数（新阵列）；table = 18 个候选各自翻译成了什么坑、在芯片的 helmet（chip_helmet）和"
              "新阵列（new_array）上各做到多少。陡度都除以波数 × 单片在对准点的声压。",
-        discs=dict(chip_helmet=run_cfg["helmet"]["file"], new_array=cfg["helmet"]["file"]), solve=traps["solve"], check=checked,
+        discs=dict(chip_helmet=run_cfg["helmet"]["file"], new_array=cfg["helmet"]["file"]), solve=traps["solve"], vertical_max=traps["vertical_max"],
+        check=checked,
         rounds_scan=dict(scan, swirl_line=loop["candidates"]["swirl_max"], by_rounds=by_rounds),
         cluster=dict(start=account["starts"][0], angle_deg=state["angle_deg"], long_axis_deg=float(np.degrees(exact["long_axis_rad"])),
                      channel_deg=float(np.degrees(exact["channel_rad"])), height_um=1e6 * float(cluster_m[2]), off_aim_um=traps["table"]["off_aim_um"]),

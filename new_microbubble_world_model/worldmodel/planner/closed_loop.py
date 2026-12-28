@@ -277,6 +277,27 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
                   是竖通道 CHANNEL_RAD），OFFER.json 另记 exact；“下圈照抄上圈”时各对喇叭的连线只按上圈的各片算（recipe_axes）。
     tasks.goals 的一个目标里写 stay: true = 稳住的任务：到了目标不结束，一直做到步数上限；success = 结束时在不在目标范围里
                   （reached_by），ended 是 steps used up（出事、被甩、出画面的规则不变）。控制器每一步照原样挑。
+
+漂移量（2026-12-28，“对第 65 节的答复，和下一步”第二部分；README 第 66 节）。配置里写了 drift 一节才起作用，不写 = 和以前逐位相同。
+只有 model 这种控制器用，并且要提前量自动调（transport.ahead_min_um）、只看一个动作（plan.depth = 1）、不规划或者照路标表走。
+为什么：芯片斜放时浮力有一个沿通道的分量，模型的输入里没有它，位置预测每一步都朝同一侧差同样多；控制器在步与步之间又不留任何
+修正量，同一个错每步犯一次。保持用的候选零线每步重新放在团心上，团漂到哪儿它跟到哪儿。改法：记住“模型每一步没算到的那一截”
+b（沿、横两个数，微米/步），用两次。
+    更新        每条任务开始时 b = drift.expected_um（规划给的“预计的漂移”，可以不写 = 0、0；tasks 把 drift 一节抄进 TASK.json）。每个
+                动作做完、下一次决策开始时（drift_now、drift_after）：差 = 相机看到的位移 − 模型原本说的位移（三份模型的平均，不带 b：
+                HISTORY.json 的 said.move_um；全关的步按 0），b ← b + drift.mix ×（差 ÷ 这个动作的步数 − b）。b 由 simulate 出候选时
+                算（它要用 b 定声阱瞄哪里），写在 OFFER.json 的 drift_um；control 读它，记进 HISTORY.json 每一项的 drift_um（这一次决策
+                用的 b）。
+    用处一：预测  control 打分时每个候选的预测位置加上 b × 这个候选的步数，“全关”的预测位置 = 团心 + b。只动位置：形状、失败的把握、
+                hazard_max、代价的算法都不动；记录里 models、said 仍是模型原本说的（不带 b），distance、distance_of_staying 是带 b 的。
+    用处二：声阱瞄哪里  瞄的位置 = 当前路标的位置 − b × 这个候选的步数（aimed_at）。搬运的候选（两步）：leads_to 里用瞄的位置代替
+                路标的位置，ahead_min_um、ahead_um 的限制照旧，第二步（零线过团心）不动。保持用的候选（0–9，一步）：瞄的位置离
+                团心不超过 transport.ahead_um 时，零线／对准点过瞄的位置（held_at；用声阱现成的 aim_offset_um、aim_direction_rad
+                表达），超过时照旧过团心。候选 10–13、当前路标不管位置时：照旧。OFFER.json 和 HISTORY.json 的每一项另记 held_at
+                （[离团心多远, 朝哪边]；过团心时是 null）。
+    为什么这样就够  声阱放在“路标 − b”，团停在“声阱 + 被推偏的那一段 e”；模型原本说团停在声阱处，差 = e，b 收敛到 e，团就停在
+                路标上。不用知道推力多大、声阱多硬。前提是“模型说一个动作以后团就到了声阱处”：模型只说走到一部分（比例 f）时，
+                团停的地方离路标还差 e ×（1 − f）。
 """
 
 import copy
@@ -344,12 +365,12 @@ def tasks(config_json, states_json, out_dir):
 
 def start_task(cfg, listed, one):
     """一条任务里说起点和候选的那几项（simulate 只用这几项）：one = 清单 listed 里的一个起点。tasks 再加上名字、任务、控制器和目标；
-    planner/pick.py 给每个起点出候选时也用它。"""
+    planner/pick.py 给每个起点出候选时也用它。配置里有 transport、parameters、run_changes、drift 这几节时原样抄进任务。"""
     seen = json.loads((Path(one["run_folder"]) / "PREFIX.json").read_text())["state"]
     task = dict(seed=one["seed"], tier_um=one["tier_um"], long=one["long"], run_folder=one["run_folder"], fork_step=one["step"],
                 tone_Hz=listed["hold"]["tone_Hz"], aim_offset_um=listed["config"]["hold"]["aim_offset_um"],
                 start=dict(ratio_ln=seen["ratio_ln"], along_um=seen["along_um"], across_um=seen["across_um"], diameter_um=seen["diameter_um"]))
-    for name in ("transport", "parameters", "run_changes"):
+    for name in ("transport", "parameters", "run_changes", "drift"):
         if name in cfg:
             task[name] = cfg[name]
     return task
@@ -457,15 +478,23 @@ def simulate(site_json, task_dir, config_json=None):
             offer["exact"] = exact
         turn = transports_done(task, choices)[1]
         ahead_um = None                                           # 搬运的四个候选各自的提前量；None = 都是 transport.ahead_um
+        held = None                                               # 保持用的候选的零线／对准点过哪里；None = 过团心
         if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") in LIKE_MODEL:   # 提前量自动调（见本文件末尾）
             loop = json.loads(Path(config_json).read_text())
             if loop.get("plan", {}).get("global", "none") != "search":
                 seen = rows["after"][last[0] if choices else largest_now(rows, step), 0].astype(float)   # 控制器这一次决策看到的团（同 control；双精度，和它算的一致）
                 history = json.loads((task_dir / "HISTORY.json").read_text()) if choices else []
-                ahead_um = leads_to(task["transport"], waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0], seen[:2])
+                aim = waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0]
+                if "drift" in task and task["controller"] == "model":   # 漂移量（见本文件末尾）：声阱瞄“路标的位置 − b × 候选的步数”
+                    drift = drift_now(task["drift"], history, rows, step, seen[:2])
+                    if "along_um" in aim:
+                        held = held_at(task["transport"], aimed_at(aim, drift, 1), seen[:2])
+                        aim = aimed_at(aim, drift, 1 + task["transport"]["then_cross_trough"])
+                    offer.update(drift_um=drift, held_at=held)
+                ahead_um = leads_to(task["transport"], aim, seen[:2])
                 offer["ahead_um"] = ahead_um
         numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um,
-                                            exact)
+                                            exact, held)
         offers, follow = [steps[0] for steps in each], [steps[1:] for steps in each]
         made = knobs_at(saved["plan"], step, task["tone_Hz"], each, centre_m, discs, stem, cfg, unit_sounds(discs, stem, cfg, site))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
@@ -891,6 +920,40 @@ def leads_to(transport, aim, place_um):
     return [float(np.clip(d, transport["ahead_min_um"], transport["ahead_um"])) if d > 0 else transport["ahead_um"] for d in left]
 
 
+def drift_after(drift_um, mix, moved_um, said_um, steps):
+    """漂移量 b 在一个动作做完以后的新值（见本文件末尾“漂移量”）：差 = 相机看到的位移 moved_um − 模型原本说的位移 said_um（不带 b；
+    全关的步是 0），b ← b + mix ×（差 ÷ 这个动作的步数 − b）。位移、b 都是（沿、横）两个数，微米；b 是每步多少微米。"""
+    drift, gap = np.asarray(drift_um, float), np.asarray(moved_um, float) - np.asarray(said_um, float)
+    return (drift + mix * (gap / steps - drift)).tolist()
+
+
+def drift_now(drift, history, rows, step, place_um):
+    """这一次决策用的漂移量 b（沿、横，微米/步；见本文件末尾“漂移量”）。任务的头一次决策是初值 drift.expected_um（不写 = 0、0）；
+    以后是上一次决策的 b（history 最后一项的 drift_um）照上一个动作的结果更新一次（drift_after）：相机看到的位移 = 团此刻的位置
+    place_um − 那个动作开始时的位置（样本 rows 里它头一步的那一行），模型原本说的位移 = 那一项的 said.move_um，全关的步是 0。
+    drift：任务的 drift 一节；step：下一步的步号。"""
+    if not history:
+        return [float(value) for value in drift.get("expected_um", (0.0, 0.0))]
+    last = history[-1]
+    first = int(np.flatnonzero((rows["step"] == step - last["steps"]) & (rows["clump"] == 0))[0])
+    said = last["said"]["move_um"] if "said" in last else (0.0, 0.0)
+    return drift_after(last["drift_um"], drift["mix"], np.asarray(place_um) - rows["before"][first, 0, :2], said, last["steps"])
+
+
+def aimed_at(aim, drift_um, steps):
+    """声阱瞄的位置（见本文件末尾“漂移量”）：路标 aim 的一份拷贝，位置换成“路标的位置 − 漂移量 b × 这个候选的步数”。"""
+    return dict(aim, along_um=aim["along_um"] - drift_um[0] * steps, across_um=aim["across_um"] - drift_um[1] * steps)
+
+
+def held_at(transport, aim, place_um):
+    """保持用的候选（0–9）的零线／对准点过哪里（fork_states.candidates 的 held_at）：瞄的位置 aim（aimed_at 给的）离团心 place_um
+    不超过 transport.ahead_um 时是 [离团心多远（微米）, 朝哪边（从“横跨往右”起逆时针的角度，弧度；π/2 = 沿通道往前）]；
+    超过时是 None，照旧过团心。"""
+    away = np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
+    far = float(np.hypot(*away))
+    return [far, float(np.arctan2(away[0], away[1]))] if far <= transport["ahead_um"] else None
+
+
 def followed(task_dir, step, history, state, tolerance_um, tolerance_ln):
     """第二版规划器的规划走到哪儿了（见本文件末尾“先全局规划”）：返回（最新的一份规划，plans/plan_XX.json 的内容，还没有就是 None,
     这份规划下已经做过几次决策, 要重新规划的原因的一列（空 = 不用））。这里查三条：还没有规划、实际状态 state 和上一个路标差得超过
@@ -1183,8 +1246,14 @@ def control(config_json, task_dir, site_json=None):
             led = dict(waypoint=which, plan=route["index"], replanned=route["step"] == step, replan_reason=route["why"] if route["step"] == step else None)
         if led:
             led["waypoint"] = dict(index=led["waypoint"], along_um=aim.get("along_um"), across_um=aim.get("across_um"), ratio_ln=aim.get("ratio_ln"))
-        scored = weighed(answers, aim, cfg["cost"])
-        stay = cost_of(state["ratio_ln"], place, aim, cfg["cost"])
+        drift = offer.get("drift_um")                             # 漂移量 b（见本文件末尾）；simulate 出候选时算的，没有这一项 = 不用
+        told, rested = answers, place                             # 打分用的各个候选的回答、“全关”以后的位置
+        if drift is not None:                                     # 只动位置：每个候选的预测位置加上 b × 它的步数，“全关”是团心 + b
+            told = dict(answers, place_um=answers["place_um"] + np.array(lengths)[None, :, None] * np.array(drift))
+            rested = (place[0] + drift[0], place[1] + drift[1])
+            led.update(drift_um=drift, held_at=offer["held_at"])
+        scored = weighed(told, aim, cfg["cost"])
+        stay = cost_of(state["ratio_ln"], rested, aim, cfg["cost"])
         blocked = [p > cfg["hazard_max"] for p in scored["failure"]]
         open_ = [c for c in range(len(numbers)) if not blocked[c] and not unfit[c]]
         score, rest, looked = scored["distance"], stay, None      # 每个候选、“全关”各按什么数比：只看一个动作时是各自的 D
