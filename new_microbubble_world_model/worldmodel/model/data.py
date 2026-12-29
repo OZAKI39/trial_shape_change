@@ -50,6 +50,8 @@ failure.flung_um（和闭环的 flung_um 同一条界线；团心 = 主要的团
 分裂加一个容差：主要的团变成了不止一个团，并且掉出去的面积占比（split_share）超过 split_max，才算分裂；变成的团比样本里存得下的
 还多时（descendants_dropped 大于 0，占比只算得出下限）一律算分裂。丢泡、散开、挪得远三样不变。原因：130 微米的团（约 289 个粒子）
 掉出去 1 个粒子，相机上是 2 % 的面积，旧定义把它和团裂成两半记成同一类。不写 split_max = 没有容差，和以前逐位相同。
+配置的 features.free_drift 为真时（2026-12-28 起，README 第 67.7、69 节；net.py）x 里另有 free_drift（样本 × 团 × 2：沿、横，微米/步）：
+自由漂移 = 不开声场时这个团一步漂多少，见 free_drift。读样本时现算，不改样本文件；不写这一项时 x 里没有它，和以前一样。
 """
 
 import json
@@ -279,6 +281,23 @@ def largest_fraction(data):
     return now / start
 
 
+def free_drift(data):
+    """每条样本的自由漂移（样本 × 2：沿、横，微米/步）：不开声场时团一步漂多少，量出来的。样本文件的 free_drift_from 一列是量它的
+    那条“全关”分叉的编号（datagen/generate.py：同一个起点、同一个坡度下 16 片全关的那条分叉；−1 = 没量，平放的运行和分叉都是）。
+    取那条分叉的头一步（对着最大的团的那条样本，clump = 0）：主要的团变成的最大的团的中心 − 这一步开始时主要的团的中心，
+    和闭环里“关一步声，这一步团心挪了多少”是同一种量法（planner/closed_loop.py）。同一条分叉的各步、各个团都用这一个数。
+    没量的样本是 0；没有这一列的样本文件（更早造的，全是平放的）全是 0。"""
+    made = np.zeros((len(data["seed"]), 2))
+    if "free_drift_from" not in data:
+        return made
+    source = data["free_drift_from"]
+    for ident in np.unique(source[source >= 0]):
+        mine = np.flatnonzero((data["seed"] == ident) & (data["clump"] == 0))
+        first = mine[data["step"][mine].argmin()]
+        made[source == ident] = data["after"][first, 0, :2] - data["before"][first, 0, :2]
+    return made
+
+
 def parts(data, d):
     """样本按运行分成三份：{"train" / "validation" / "test": 样本序号}。data：样本文件的内容；d：配置的 data（seed_modulus、
     validation_remainder、test_remainder；有 fork_training 时点到的分叉的样本改归训练，见本文件开头）。不管 scope。"""
@@ -304,7 +323,7 @@ def load(data_dir, cfg):
     配置里有 features.local_field 时 x 里另有 field、field_place（见 local_field）；有 alive 时另有 alive_true（样本，1 = 主要的团还在）。
     配置里 features.shape_history 不是 0 时 x 里另有 before_shape_move、before_has_shape_move（见 shape_history）。
     配置里有 failure 时 x 里另有 failure_true（样本，1 = 这一步失败）；failure.size_weight 另给 failure_weight（样本，见 failure_weights）；
-    local_field.swirl 为真时另有 swirl。
+    local_field.swirl 为真时另有 swirl。features.free_drift 为真时另有 free_drift（样本 × 团 × 2，见 free_drift；一条样本里各个团同一个数）。
     """
     data = dict(np.load(Path(data_dir) / cfg["data"].get("file", "dataset.npz")))
     tones_Hz = tone_table(data_dir)
@@ -333,6 +352,8 @@ def load(data_dir, cfg):
         x["failure_true"] = number(failure_labels(data, cfg["failure"])[0])
         if cfg["failure"].get("size_weight"):
             x["failure_weight"] = number(failure_weights(data, cfg["failure"]["size_weight"]))
+    if cfg["features"].get("free_drift"):
+        x["free_drift"] = number(free_drift(data))[:, None].expand(-1, data["before"].shape[1], -1).contiguous()
     if cfg["features"].get("local_field"):
         x.update(local_field(data_dir, cfg, x))
     practice = None

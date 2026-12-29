@@ -58,6 +58,8 @@
 
 配置的 training.start_from 给了一个模型文件夹（从本工程根目录写起）时（2026-12-20 起，同一轮的改动 4）：不从头训练，网络的参数先取
     那个文件夹的 model.pt 里的，再照配置的遍数和学习率接着训；留下哪一遍看 training.keep。
+    这一版多了自由漂移这项输入（features.free_drift，net.py）、而上一版没有时：每个团的笔记第一层多出来的那 2 列权重从 0 开始，
+    其余参数照取。这样接着训之前，不管自由漂移是多少，网络的答案和上一版逐位相同。
 
 配置的 training 里另有三个开关（2026-12-21 起，“改动清单（第五轮）”改动 1、2；都不写 = 和以前一样）：
     keep    "last" = 留最后一遍的网络，不按验证误差挑（接着训用：验证样本里大团只有十几条，按它挑会挑中普通运行上最好的那一遍，
@@ -326,7 +328,11 @@ def main(config_json, data_dir, out_dir):
         print("no-change terms on the training runs:", ", ".join(f"{name} {value:.3f}" for name, value in still.items()), f"({pairs} pairs)", flush=True)
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
     if t.get("start_from"):                      # 接着训：参数先取上一版的
-        model.load_state_dict(torch.load(Path(t["start_from"]) / "model.pt", weights_only=True)["state"])
+        state = torch.load(Path(t["start_from"]) / "model.pt", weights_only=True)["state"]
+        first = state["note.0.weight"]
+        if first.shape[1] < model.note[0].in_features:            # 上一版没有自由漂移这项输入：多出来的 2 列从 0 开始
+            state["note.0.weight"] = torch.cat([first, torch.zeros(len(first), model.note[0].in_features - first.shape[1])], dim=1)
+        model.load_state_dict(state)
     if t.get("only"):                            # 只更新点到的几块，其余冻住
         model.requires_grad_(False)
         for name in t["only"]:

@@ -1,0 +1,55 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 3.43 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 2.28 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 5.09 ms  (cached)
+PRETRAIN run_1720130079_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_1720130079_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_1720130079_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_1720130079_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_1720130079_step_10 PARTICLES_AT_END 0.04845000000000001 steps 95
+PRETRAIN run_1720130079_step_10_c01 PARTICLES_AT_END 0.00204 steps 4
+PRETRAIN run_1720130079_step_10_c02 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_1720130079_step_10_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_1720130079_step_10_c04 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_1720130079_step_10_c05 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_1720130079_step_10_c06 PASS 0.0076500000000000005 steps 15
+PRETRAIN run_1720130079_step_10_c07 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_1720130079_step_10_c08 PARTICLES_AT_END 0.0066300000000000005 steps 13
+PRETRAIN run_1720130079_step_10_c09 PASS 0.013260000000000001 steps 26
+PRETRAIN run_1720130079_step_10_c10 PASS 0.0204 steps 40
+PRETRAIN run_1720130079_step_11 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130079,
+  "step": 6,
+  "state": 15,
+  "candidate": 214,
+  "id": 1720130079,
+  "run_changes": {
+   "simulation": {
+    "tilt_deg": 5.0
+   }
+  },
+  "free_drift_from": 1472130079
+ },
+ "steps_done": 12,
+ "events": {
+  "merge": 0,
+  "split": 0,
+  "appear": 6,
+  "lost": 1,
+  "enter": 1,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 3368.4137080600485,
+  "simulate": 836.3581926330226,
+  "camera_and_samples": 12.080918865161948
+ }
+}

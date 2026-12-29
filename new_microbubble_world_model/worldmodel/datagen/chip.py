@@ -15,7 +15,11 @@ def load_cavity(simulator_root, apparatus):
 
 def walled_stem(cavity):
     """有壁那一段的范围（米）：沿通道 y 从 y_low_m 到 y_high_m，横向半宽，上下半高。
-    T 形通道芯片的竖通道沿 +y（端口在 y 小的一头），所以直接用 y。"""
+    T 形通道芯片的竖通道沿 +y（端口在 y 小的一头），所以直接用 y。
+    腔体不是芯片（一段血管，vessel/lumen.py）时没有竖通道，返回 None：这时声压上限的点不能取竖通道点网（配置的 helmet.cap_points
+    要写 sphere 一类，datagen/helmet.py 的 cap_grid）。"""
+    if not isinstance(cavity, YChannelCavity):
+        return None
     trunk = next(s for s in cavity.lumen.segments if s["id"] == "trunk")
     y_low_m = float(trunk["port"][1])
     return dict(

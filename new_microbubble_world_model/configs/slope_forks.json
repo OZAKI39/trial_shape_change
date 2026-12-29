@@ -1,0 +1,159 @@
+{
+ "what": "带推力的分叉：芯片朝各个方向斜放、通道壁的减慢倍数也换着取时，各种声阱和全关各走 6 步，给模型补“换环境”的数据（planner/thrust.py 取组合，planner/fork_states.py 的 slopes 出清单；README 第 70 节）",
+ "purpose": "用户 2026-12-28 的清单“这一轮换一个做法”：不按某一段血管的坡度取，按“推力相对坑能拉住的力有多大、朝哪边”和“通道壁把团减慢几倍”取，范围由声场拉不拉得住来定。模型多一项输入“自由漂移”（不开声场时团一步漂多少），通道壁修正的强弱（wall_strength）本来就是输入。每个（起点, 组合）做一组读档分叉，每条 6 步、每一步声阱重新相对团心摆；同一个（起点, 组合）下“全关”的那一条的头一步用来量自由漂移。四套起点：large_a、large_b 合起来是 12 个进训练的 130 微米起点，small 是第 48 节 96 个起点里取的 24 个，exam 是 4 个考试用的起点（只检验，不进训练）。",
+ "first_number": 183,
+ "numbers_use": "候选号 = first_number + 43 × slot（这个起点的第几个组合，planner/thrust.py）+ 第几种分叉（fork_states.SLOPE_KINDS 的次序）：接在已有的 0–182 后面。大团的起点 slot 是 0–4；小一些的团是 0–1，先试过的那个起点另有一个 6（先试的 8 条用的号，见 sets.small.kept）。",
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0,
+  "aim_offset_um": 40.0
+ },
+ "hold_use": "每条分叉走几步、音调，同以前各批分叉（configs/fork_test.json 的 hold）；aim_offset_um 只是 fork_states.candidates 要的一个数（候选 10–13 的对准点偏多远），这里不做候选 10–13。",
+ "offsets_um": [
+  10.0,
+  20.0,
+  30.0,
+  40.0
+ ],
+ "across_um": [
+  20.0,
+  40.0
+ ],
+ "ahead_um": [
+  20.0,
+  40.0
+ ],
+ "transport": {
+  "pairs": 3
+ },
+ "kinds_use": "43 种分叉：全关 1；候选 0–9 过团心 10；候选 0–9 的零线／对准点沿通道往前、往后各偏开一次 20（偏开多远从 offsets_um 里轮着取）；一对的圆坑（候选 4）横跨通道往右、往左各偏开 across_um 的两个距离 4；搬运的四个方向 × ahead_um 的两个提前量 8（三对合成，两步一个动作连做三次）。偏开的距离不超过 40 微米 = 闭环里声阱离团心最远放到的地方（transport.ahead_um）。",
+ "thrust": {
+  "seed": 20261229,
+  "ratio_bins": [
+   [
+    0.0,
+    0.1
+   ],
+   [
+    0.1,
+    0.2
+   ],
+   [
+    0.2,
+    0.4
+   ],
+   [
+    0.4,
+    0.6
+   ],
+   [
+    0.6,
+    1.0
+   ]
+  ],
+  "slow_bins": [
+   [
+    1.0,
+    1.7
+   ],
+   [
+    1.7,
+    2.9
+   ],
+   [
+    2.9,
+    4.9
+   ],
+   [
+    4.9,
+    8.3
+   ],
+   [
+    8.3,
+    14.0
+   ]
+  ],
+  "grid_starts": 12,
+  "particles": 289,
+  "vessel_rig_json": "configs/vessel_rig.json",
+  "pull": {
+   "closed_loop_json": "configs/closed_loop_expected.json",
+   "fork_json": "configs/slope_forks.json",
+   "hold_candidates": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "transport_candidates": [],
+   "displacements_um": [
+    12.5,
+    150.0,
+    12.5
+   ]
+  },
+  "use": "推力比 = 浮力沿芯片平面的分量 ÷ 这个团在推力的方向上三对的长条坑（pull.hold_candidates：候选 5–8，零线的四个方向）最大能给的拉力；0 = 平放，1 = 坑刚好拉不住。最大拉力只算声场直接给的那一部分，喇叭照分叉里实际用的开法（起点自己的配置：配方、声压上限 30 kPa；音调是本文件的 hold.tone_Hz，pull.fork_json 指回本文件就是为了取它；搬运的做法取 pull.closed_loop_json 的），团冻结、沿推力的方向从阱心挪开 pull.displacements_um（从、到、间隔，微米）里的每个距离，取指回阱心的力最大的那一个（planner/thrust.py 的 pull）。大团的坡度由它换出来：sin 坡度 = 推力比 × 最大拉力 ÷ 浮力，超过 1 的取 90° 并记下（小一些的团直接取 sin 坡度，见 sets_use）。ratio_bins：推力比的 5 档，档内均匀取。slow_bins：减慢倍数的 5 档，档内按对数均匀取；减慢倍数 = 1 + wall_strength ×（K − 1），K 是仿真器圆管公式的倍数，130 微米的团在 150 微米高的通道里都到了封顶的 10，所以 wall_strength =（倍数 − 1）÷ 9，最大 1.44，在模型见过的 0–1.5 以内。血管里这些团只减慢 1.05–1.34 倍（vessel_rig_json 的管腔直径），落在最低的一档。grid_starts：照 grid 取法的起点一共几个（方向的扇区按它 × 5 分）。particles：大团的各个起点应有的粒子数（开跑前的输入核对用，planner/thrust.py 的 inputs）。seed：取数用的随机种子，定了就不改。"
+ },
+ "sets": {
+  "large_a": {
+   "states_json": "data/20261219_large_targets_coarse_check/FORK_STATES.json",
+   "seeds": [
+    130023,
+    130031,
+    130039,
+    130047
+   ],
+   "data_dir": "data/20261219_large_targets_coarse_check",
+   "first_index": 0,
+   "combos": "grid",
+   "kinds": "all"
+  },
+  "large_b": {
+   "states_json": "data/20261220_large_train_starts/FORK_STATES.json",
+   "data_dir": "data/20261220_large_train_starts",
+   "first_index": 4,
+   "combos": "grid",
+   "kinds": "all"
+  },
+  "small": {
+   "states_json": "data/20261219_fork_test/FORK_STATES.json",
+   "count": 24,
+   "combos": "uniform",
+   "per_start": 2,
+   "kinds": "short",
+   "kept": {
+    "1335": {
+     "slot": 6,
+     "tilt_deg": 2.5
+    }
+   }
+  },
+  "exam": {
+   "states_json": "data/20261220_large_test_starts/FORK_STATES.json",
+   "data_dir": "data/20261220_large_test_starts",
+   "combos": "fixed",
+   "fixed": [
+    {
+     "tilt_deg": 5.0
+    },
+    {
+     "tilt_deg": 10.0
+    },
+    {
+     "tilt_deg": 10.0,
+     "toward_deg": 0.0
+    },
+    {
+     "tilt_deg": 3.0,
+     "wall": "vessel"
+    },
+    {
+     "tilt_deg": 10.0,
+     "wall": "vessel"
+    }
+   ],
+   "kinds": "all"
+  }
+ },
+ "sets_use": "large_a + large_b：12 个进训练的 130 微米起点（圆 6、长 6；存档在两批里，所以分成两套，first_index 接着数；130023、130031、130039、130047 用 289 个粒子的那一份存档 data/20261219_large_targets_coarse_check，和 12-20 以后每一轮造数据、默认模型的训练记录用的是同一份），每个起点 5 个组合 × 43 条 = 2 580 条。combos = grid：推力比的 5 档、减慢倍数的 5 档每个起点各占一次，两样错开配，12 个起点合起来 25 个格子都有；方向在一圈里分开取（planner/thrust.py 的 draw）。small：第 48 节的 96 个起点里长的、圆的各按大小排、各隔 4 个取 1 个，共 24 个，每个起点 2 个组合 × 25 条 = 1 200 条；combos = uniform：sin 坡度在 0–1 里、方向在一圈里分开取（坡度从平放到竖直都有），通道壁修正的强弱用起点自己的；存档由 generate forks 重算。小团不取推力比：它们太轻（浮力 18–1 601 皮牛，坑的最大拉力 908–3 080 皮牛），芯片竖起来推力比也只到 0.02–0.52，照推力比 0–1 取的话 48 个组合里 37 个要封顶在 90°；推力比照实反算、记在 COMBOS.json 里（用户 2026-12-29 定的）。kept：起点 1335 的头一个组合照先试时的写法（沿通道斜 2.5°，候选号从 183 + 43 × 6 起），先试算完的 8 条就是它的头 8 条，照常算数。exam：4 个考试用的起点（130055、130063、130071、130079）× 5 个指定的组合 × 43 条 = 860 条，写在另一个文件夹里，只用来检验，任何记录不进训练。fixed 的五个依次是：沿通道斜 5°、沿通道斜 10°、横着斜 10°（这三个用起点自己的 wall_strength）；沿通道斜 3°、沿通道斜 10°（wall = vessel：wall_strength 改成这个团在血管里的减慢倍数对应的值）。toward_deg 不写 = 沿通道往前（不带 tilt_toward_deg，和以前的带坡分叉同一种写法）。"
+}

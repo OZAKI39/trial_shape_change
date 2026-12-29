@@ -16,6 +16,15 @@ single_disc_pressure_at_aim_Pa ÷（这个音调下一片圆片每单位幅值�
 不一样（多半只在共振的音调附近出得响），所以到真机上要先有一张表：每个要用的音调，这一片每伏电压在对准点出多大的声压。然后
     强弱 = 这一片的电压 × 这个音调下每伏在对准点出的声压 ÷ single_disc_pressure_at_aim_Pa（6 kPa）
 某个音调上真机最多只能出到五分之一，对模型来说就是这个音调的强弱最多用到 0.2；样本里有总音量小的步，模型才见过这样的强弱。
+
+配置的 helmet 一节里另有两个运行开关（2026-12-28 起，README 第 69 节，进血管用；都不写 = 和以前逐位相同）：
+    follows      true = helmet 整体平移着跟团走（不转）：每一步开始时把对准点挪到团此刻的中心（aim_point；水平两个方向和高度都跟），
+                 算声场时每片圆片的中心加上对准点（moved），朝向不变；出旋钮的一方在 helmet 自己的坐标里算（坑底 = 声阱的对准点 −
+                 helmet 的对准点）。不写 = helmet 不动，对准点一直在芯片坐标的原点；两种情形走同一段程序
+    cap_points   查声压上限的那张点网取在哪（cap_grid）：不写 = 竖通道有壁那一段里的点网（stem_grid，在芯片的坐标里）；
+                 "sphere" = helmet 的对准点周围半径 cap_sphere_radius_m 的一个球里的方格点；"lower_half_sphere" = 只取这个球在
+                 对准平面以下的一半（含对准平面上的点）。后两种在 helmet 自己的坐标里是固定的，每个音调只算一次；间隔都是
+                 cap_grid_step_m。helmet 跟着团走时竖通道的点网相对 helmet 每一步都在变，所以 follows 要和后两种之一一起用
 """
 
 import json
@@ -56,9 +65,38 @@ def stem_grid(stem, helmet_cfg):
     return np.column_stack([x.ravel(), y.ravel(), z.ravel()])
 
 
+def sphere_grid(helmet_cfg, lower_half=False):
+    """helmet 的对准点周围一个球里的方格点（N × 3，米；helmet 自己的坐标）：半径 cap_sphere_radius_m，间隔 cap_grid_step_m。
+    lower_half 为真时只取对准平面以下的一半（z ≤ 0）。"""
+    radius, step = helmet_cfg["cap_sphere_radius_m"], helmet_cfg["cap_grid_step_m"]
+    line = np.arange(-radius, radius + step / 2, step)
+    x, y, z = (values.ravel() for values in np.meshgrid(line, line, line, indexing="ij"))
+    inside = (np.sqrt(x ** 2 + y ** 2 + z ** 2) <= radius + step * 1e-6) & ((z <= step * 1e-6) | (not lower_half))
+    return np.column_stack([x[inside], y[inside], z[inside]])
+
+
+def cap_grid(stem, helmet_cfg):
+    """查声压上限的那张点网（N × 3，米），照配置的 helmet.cap_points 取（见本文件开头）。"""
+    where = helmet_cfg.get("cap_points")
+    if where is None:
+        return stem_grid(stem, helmet_cfg)
+    return sphere_grid(helmet_cfg, lower_half=where == "lower_half_sphere")
+
+
+def aim_point(helmet_cfg, centre_m):
+    """这一步 helmet 的对准点在芯片坐标里的位置（米）：helmet 跟着团走时（helmet.follows）是团此刻的中心 centre_m，否则是原点。"""
+    return np.array(centre_m, float) if helmet_cfg.get("follows") else np.zeros(3)
+
+
+def moved(discs, at_m):
+    """整体平移到对准点 at_m（米）的圆片清单：每片的中心加上 at_m，朝向和别的各项不变。"""
+    return [dict(one, center_local_m=(np.array(one["center_local_m"], float) + at_m).tolist()) for one in discs]
+
+
 def unit_sound(discs, tone_Hz, stem, helmet_cfg, field, device):
-    """这个音调下每片圆片每单位声源幅值产生的声压：在对准点的大小（片），和在竖通道点网各点的值（片 × 点，复数）。"""
-    points = np.vstack([np.zeros((1, 3)), stem_grid(stem, helmet_cfg)])  # 第 0 个点是对准点
+    """这个音调下每片圆片每单位声源幅值产生的声压：在对准点的大小（片），和在查上限的那张点网（cap_grid；不写 cap_points 时是
+    竖通道点网）各点的值（片 × 点，复数）。都在 helmet 自己的坐标里算。"""
+    points = np.vstack([np.zeros((1, 3)), cap_grid(stem, helmet_cfg)])  # 第 0 个点是对准点
     source = sound_source(discs, tone_Hz, field, device)
     pressure = source.evaluate(points, source.quadrature_order(tone_Hz))[0]
     return np.abs(pressure[:, 0]), pressure[:, 1:]

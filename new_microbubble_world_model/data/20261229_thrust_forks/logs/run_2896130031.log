@@ -1,0 +1,47 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 4.66 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 0.86 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 1.94 ms  (cached)
+PRETRAIN run_2896130031_step_03 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2896130031_step_04 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2896130031_step_05 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2896130031_step_06 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2896130031_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2896130031_step_08 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130031,
+  "step": 3,
+  "state": 0,
+  "candidate": 361,
+  "id": 2896130031,
+  "run_changes": {
+   "simulation": {
+    "tilt_deg": 28.256271392571755,
+    "tilt_toward_deg": 258.4407578893139,
+    "wall_strength": 0.05739204506094667
+   }
+  },
+  "free_drift_from": 2848130031
+ },
+ "steps_done": 9,
+ "events": {
+  "merge": 0,
+  "split": 0,
+  "appear": 1,
+  "lost": 0,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 2015.7978420059662,
+  "simulate": 221.05114407482324,
+  "camera_and_samples": 9.602315724187065
+ }
+}

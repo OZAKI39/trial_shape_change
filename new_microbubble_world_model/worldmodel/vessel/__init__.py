@@ -3,7 +3,8 @@
     scene.py          场景的定义：从血管工程的模型里取出选定的一段，放进场景坐标，写出中心线、管壁、三个工作点
     helmet_design.py  helmet 的声场设计研究：几种 16 片圆片的布置，在三个工作点上各算“管得住的程度”“够不够得着”“放不放得下”
     force_account.py  力的账：团放进血管段以后，沿路线每一处需要多大的力、候选的声阱能给多大的力（在冻结的团上直接求力）
+    lumen.py          这一段血管在仿真里的腔体（管壁的三角面是硬接触），和闭环任务进血管时把它摆在哪（2026-12-28 起）
 
-图在 worldmodel/figures/helmet_design.py、worldmodel/figures/force_account.py。这里只算几何、声场和冻结的团上的力，
-不推进时间、不造数据、不训练。
+图在 worldmodel/figures/helmet_design.py、worldmodel/figures/force_account.py。前三个文件只算几何、声场和冻结的团上的力，
+不推进时间、不造数据、不训练；lumen.py 是给闭环（planner/closed_loop.py）在血管里推进时间用的。
 """

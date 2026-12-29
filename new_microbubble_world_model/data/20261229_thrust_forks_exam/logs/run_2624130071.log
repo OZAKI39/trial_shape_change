@@ -1,0 +1,55 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 27.91 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 6.99 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 11.84 ms  (cached)
+PRETRAIN run_2624130071_step_06 PARTICLES_AT_END 0.08211 steps 161
+PRETRAIN run_2624130071_step_06_c01 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c02 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c04 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c05 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c07 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2624130071_step_06_c08 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_2624130071_step_06_c09 PASS 0.015300000000000001 steps 30
+PRETRAIN run_2624130071_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2624130071_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2624130071_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2624130071_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2624130071_step_11 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130071,
+  "step": 6,
+  "state": 13,
+  "candidate": 327,
+  "id": 2624130071,
+  "run_changes": {
+   "simulation": {
+    "tilt_deg": 3.0,
+    "wall_strength": 0.01911515678506088
+   }
+  },
+  "free_drift_from": 2504130071
+ },
+ "steps_done": 12,
+ "events": {
+  "merge": 1,
+  "split": 0,
+  "appear": 5,
+  "lost": 1,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 3412.8153658010997,
+  "simulate": 874.4996983556775,
+  "camera_and_samples": 10.74047794204671
+ }
+}

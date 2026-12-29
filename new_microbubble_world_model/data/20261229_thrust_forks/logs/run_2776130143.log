@@ -1,0 +1,60 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 11.57 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 2.50 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 5.13 ms  (cached)
+PRETRAIN run_2776130143_step_06 PARTICLES_AT_END 0.08364 steps 164
+PRETRAIN run_2776130143_step_06_c01 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c02 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c04 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c05 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c07 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c08 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c09 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c10 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c11 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2776130143_step_06_c12 PARTICLES_AT_END 0.0015300000000000001 steps 3
+PRETRAIN run_2776130143_step_06_c13 PASS 0.01122 steps 22
+PRETRAIN run_2776130143_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2776130143_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2776130143_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2776130143_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2776130143_step_11 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130143,
+  "step": 6,
+  "state": 38,
+  "candidate": 346,
+  "id": 2776130143,
+  "run_changes": {
+   "simulation": {
+    "tilt_deg": 18.1245147876118,
+    "tilt_toward_deg": 173.31923707430258,
+    "wall_strength": 0.016258789980125643
+   }
+  },
+  "free_drift_from": 2504130143
+ },
+ "steps_done": 12,
+ "events": {
+  "merge": 1,
+  "split": 0,
+  "appear": 6,
+  "lost": 1,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 3077.4304969494697,
+  "simulate": 1271.5601677320665,
+  "camera_and_samples": 15.828494140529074
+ }
+}

@@ -1,0 +1,37 @@
+FORKS_START large_a workers=16 site=data/20261229_thrust_forks/site.json out=data/20261229_thrust_forks 2026-12-28T23:35:27Z load 1.16 5.07 3.14
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+f82a8d657b73ab79ad850384a95c550b  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+013d8002365360e8fbe9a2f67c713599  data/20261229_thrust_forks/lists/large_a.json
+FORKS_DONE large_a exit 0 runs 1722 2026-12-29T01:42:10Z
+FORKS_START large_b workers=16 site=data/20261229_thrust_forks/site.json out=data/20261229_thrust_forks 2026-12-29T01:42:10Z load 22.23 26.86 28.00
+NVIDIA GeForce RTX 4090, 5464 MiB, 12 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+07447df001809d60593d677daee7d1fa  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+1462362018ba37d03fbca6e2d2eba643  data/20261229_thrust_forks/lists/large_b.json
+FORKS_DONE large_b exit 0 runs 3780 2026-12-29T05:29:54Z
+FORKS_START exam workers=16 site=data/20261229_thrust_forks/site.json out=data/20261229_thrust_forks_exam 2026-12-29T05:29:54Z load 9.49 14.66 16.01
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+07447df001809d60593d677daee7d1fa  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+3088d59761154153f10f8f25e0b50891  data/20261229_thrust_forks/lists/exam.json
+FORKS_DONE exam exit 0 runs 860 2026-12-29T07:21:56Z
+CHAIN_DONE large_a large_b exam 2026-12-29T07:21:56Z

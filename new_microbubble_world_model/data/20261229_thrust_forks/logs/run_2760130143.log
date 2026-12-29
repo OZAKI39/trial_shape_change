@@ -1,0 +1,69 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/<user>/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 10.50 ms  (cached)
+Module microbubble._warp_groups 2dd81be load on device 'cuda:0' took 0.95 ms  (cached)
+Module microbubble._warp_discs aba4c62 load on device 'cuda:0' took 0.48 ms  (cached)
+PRETRAIN run_2760130143_step_06 PARTICLES_AT_END 0.04335 steps 85
+PRETRAIN run_2760130143_step_06_c01 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c02 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c03 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c04 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c05 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c06 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c07 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c08 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c09 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c10 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c11 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c12 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c13 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c14 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c15 PARTICLES_AT_END 0.00102 steps 2
+PRETRAIN run_2760130143_step_06_c16 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c17 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c18 PARTICLES_AT_END 0.0 steps 0
+PRETRAIN run_2760130143_step_06_c19 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c20 PARTICLES_AT_END 0.00051 steps 1
+PRETRAIN run_2760130143_step_06_c21 PASS 0.0076500000000000005 steps 15
+PRETRAIN run_2760130143_step_06_c22 PASS 0.0408 steps 80
+PRETRAIN run_2760130143_step_07 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2760130143_step_08 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2760130143_step_09 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2760130143_step_10 PASS 0.10200000000000001 steps 200
+PRETRAIN run_2760130143_step_11 PASS 0.10200000000000001 steps 200
+{
+ "fork": {
+  "seed": 130143,
+  "step": 6,
+  "state": 38,
+  "candidate": 344,
+  "id": 2760130143,
+  "run_changes": {
+   "simulation": {
+    "tilt_deg": 18.1245147876118,
+    "tilt_toward_deg": 173.31923707430258,
+    "wall_strength": 0.016258789980125643
+   }
+  },
+  "free_drift_from": 2504130143
+ },
+ "steps_done": 12,
+ "events": {
+  "merge": 1,
+  "split": 0,
+  "appear": 6,
+  "lost": 1,
+  "enter": 0,
+  "exit": 0
+ },
+ "seconds": {
+  "prepare": 3077.402965704212,
+  "simulate": 1235.038049903349,
+  "camera_and_samples": 15.220819524372928
+ }
+}

@@ -40,14 +40,17 @@ NUMBERS = ("along_um", "across_um", "area_um2", "length_um", "width_um", "angle_
 EXTRAS = ("circularity", "eq_diam_um", "bend_um", "at_edge")
 
 
-def device_units(objects, view_centre_y_m, camera):
-    """跟踪程序的表（像素）→ 设备上的单位，位置从对准点量起。返回 {列名: 数组}，行与 objects 相同。"""
+def device_units(objects, view_centre_y_m, camera, view_at_m=None):
+    """跟踪程序的表（像素）→ 设备上的单位，位置从对准点量起。返回 {列名: 数组}，行与 objects 相同。
+    view_at_m：每张画面拍的时候画面从原来的地方挪开了多少（画面数 × 3，米；画面跟着团走时 generate.view_of_frames 给的），
+    位置加上它才是固定坐标里的；不给 = 画面没有挪过。"""
     um = camera["um_per_px"]
     rows, cols = camera["shape_px"]
+    moved_um = np.zeros((len(objects["frame"]), 3)) if view_at_m is None else view_at_m[objects["frame"]] * 1e6
     return dict(
         frame=objects["frame"], id=objects["id"],
-        along_um=(objects["cx"] + 0.5 - cols / 2) * um + view_centre_y_m * 1e6,
-        across_um=(objects["cy"] + 0.5 - rows / 2) * um,
+        along_um=(objects["cx"] + 0.5 - cols / 2) * um + view_centre_y_m * 1e6 + moved_um[:, 1],
+        across_um=(objects["cy"] + 0.5 - rows / 2) * um + moved_um[:, 0],
         area_um2=objects["area"] * um**2, length_um=objects["major"] * um, width_um=objects["minor"] * um,
         angle_deg=objects["angle"], waist=objects["waist"], solidity=objects["solidity"],
         circularity=objects["circularity"], eq_diam_um=objects["eq_diam"] * um, bend_um=objects["bend_px"] * um,
@@ -94,7 +97,7 @@ def gone(owner_before, ids, bubbles, here_after, in_view_after):
     return left, outside
 
 
-def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, mains, neighbours, slots_out):
+def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, mains, neighbours, slots_out, view_at_m=None):
     """一条运行的"主要的团 + 近邻"样本。返回 {数组名: 数组}，第一维是样本（一步里每个主要的团一条）。
 
     主要的团：这一步开始那张画面里面积最大的 mains 个，各当一次（clump 记它是第几大，从 0 数）。
@@ -104,9 +107,9 @@ def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames
     after_from：要答的每个团里，来自交给模型的每一个团的泡占这个团的几成（slots_out × (1 + neighbours)）。
     lost、unseen_fraction 只说主要的团。split：主要的团变成了不止一个团；merge：要答的某个团里有来自近邻的泡；
     merge_with_other：要答的某个团里有来自没交给模型的团的泡。
-    owners、bubbles 同 from_run。
+    owners、bubbles、view_at_m 同 from_run。
     """
-    table = device_units(objects, view_centre_y_m, camera)
+    table = device_units(objects, view_centre_y_m, camera, view_at_m)
     nodes = 1 + neighbours
     columns = dict(step=[], clump=[], before=[], before_mask=[], before_id=[], before_has_move=[], before_extra=[], before_gap_um=[],
                    after=[], after_mask=[], after_id=[], after_from=[], after_extra=[], lost=[], unseen_fraction=[], split=[], merge=[],
@@ -176,12 +179,13 @@ def around_main(objects, owners, bubbles, view_centre_y_m, camera, steps, frames
     return {name: np.array(values, dtype=kinds.get(name)) for name, values in columns.items()}
 
 
-def from_run(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, clumps_in, slots_out):
+def from_run(objects, owners, bubbles, view_centre_y_m, camera, steps, frames_per_step, clumps_in, slots_out, view_at_m=None):
     """一条运行的样本（steps 步）。返回 {数组名: 数组}，第一维是步。
 
-    owners：（步数 + 1）× 粒子，每一步开始（也就是上一步结束）那张画面里每个粒子属于哪个团；bubbles：每个粒子代表几个泡。
+    owners：（步数 + 1）× 粒子，每一步开始（也就是上一步结束）那张画面里每个粒子属于哪个团；bubbles：每个粒子代表几个泡；
+    view_at_m：每张画面拍的时候画面挪开了多少（device_units）。
     """
-    table = device_units(objects, view_centre_y_m, camera)
+    table = device_units(objects, view_centre_y_m, camera, view_at_m)
     out = dict(
         before=np.zeros((steps, clumps_in, len(NUMBERS) + 2), np.float32), before_mask=np.zeros((steps, clumps_in), bool),
         before_id=np.zeros((steps, clumps_in), np.int32), before_has_move=np.zeros((steps, clumps_in), bool),

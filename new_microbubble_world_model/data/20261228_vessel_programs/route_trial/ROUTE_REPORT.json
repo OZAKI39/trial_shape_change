@@ -1,0 +1,231 @@
+{
+ "tasks": 2,
+ "criteria": {
+  "ran_to_the_end": {
+   "ended_badly": [],
+   "allowed": 0,
+   "passed": true
+  },
+  "last_waypoint": {
+   "missed": [],
+   "allowed": 0,
+   "passed": true
+  }
+ },
+ "rows": [
+  {
+   "name": "route_130055_00_model",
+   "seed": 130055,
+   "ended": "route finished",
+   "success": true,
+   "steps": 20,
+   "move_steps": 12,
+   "move_steps_max": 40,
+   "last_waypoint_entered": true,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 4,
+     "steps_inside": 3,
+     "away_at_the_end_um": 8.60408628811684
+    },
+    {
+     "leg": 3,
+     "point": 2,
+     "steps": 4,
+     "steps_inside": 3,
+     "away_at_the_end_um": 10.350951076460408
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 6
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 6
+    }
+   ],
+   "switches": [
+    {
+     "step": 7,
+     "from_leg": 0,
+     "leg": 1,
+     "beyond_um": 6.189492851628728,
+     "away_um": 8.60408628811684,
+     "drift_um": [
+      13.78022623558839,
+      0.48802932103474905
+     ],
+     "integral_before_um": [
+      5.9885189349271695,
+      -0.8122208953160857
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 13,
+     "from_leg": 1,
+     "leg": 2,
+     "beyond_um": -4.95273426161819,
+     "away_um": 10.460736487518114,
+     "drift_um": [
+      11.110936384027202,
+      -0.14110861221949256
+     ],
+     "integral_before_um": [
+      0.0,
+      0.0
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 19,
+     "from_leg": 2,
+     "leg": 3,
+     "beyond_um": -15.219198495016599,
+     "away_um": 15.239057742084793,
+     "drift_um": [
+      10.525761591969053,
+      3.2043784732619924
+     ],
+     "integral_before_um": [
+      0.0,
+      0.0
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "beyond_waypoint_largest_um": -4.95273426161819,
+   "beyond_hold_point_largest_um": 20.08341762436814,
+   "prediction_gap_um": {
+    "actions": 11,
+    "median": 21.50958364508491,
+    "largest": 32.674625665900564,
+    "median_with_drift": 5.625219689598563,
+    "largest_with_drift": 12.157579802698718
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130055_01_model",
+   "seed": 130055,
+   "ended": "route finished",
+   "success": true,
+   "steps": 28,
+   "move_steps": 20,
+   "move_steps_max": 40,
+   "last_waypoint_entered": true,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 4,
+     "steps_inside": 3,
+     "away_at_the_end_um": 8.60408628811684
+    },
+    {
+     "leg": 3,
+     "point": 2,
+     "steps": 4,
+     "steps_inside": 2,
+     "away_at_the_end_um": 23.01697147828023
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 9
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 11
+    }
+   ],
+   "switches": [
+    {
+     "step": 7,
+     "from_leg": 0,
+     "leg": 1,
+     "beyond_um": -6.189492851628728,
+     "away_um": 8.60408628811684,
+     "drift_um": [
+      13.78022623558839,
+      0.48802932103474905
+     ],
+     "integral_before_um": [
+      5.9885189349271695,
+      -0.8122208953160857
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 16,
+     "from_leg": 1,
+     "leg": 2,
+     "beyond_um": -2.9309479893583728,
+     "away_um": 8.128973279422642,
+     "drift_um": [
+      14.612649507519862,
+      -4.670595698369045
+     ],
+     "integral_before_um": [
+      22.4523434842721,
+      -2.1635513540914193
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 27,
+     "from_leg": 2,
+     "leg": 3,
+     "beyond_um": 5.656454354391599,
+     "away_um": 5.736940209562513,
+     "drift_um": [
+      15.839325405146624,
+      -1.3337476029472173
+     ],
+     "integral_before_um": [
+      17.31857598884857,
+      -2.825307244816192
+     ],
+     "integral_um": [
+      14.495458041099567,
+      -2.3180685716849587
+     ]
+    }
+   ],
+   "beyond_waypoint_largest_um": 8.214468270407224,
+   "beyond_hold_point_largest_um": 1.3566801844697238,
+   "prediction_gap_um": {
+    "actions": 25,
+    "median": 17.002270930220057,
+    "largest": 35.967797641229005,
+    "median_with_drift": 5.625219689598563,
+    "largest_with_drift": 14.374485385558616
+   },
+   "free_drift_oldest_steps": null
+  }
+ ]
+}

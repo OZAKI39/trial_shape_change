@@ -18,6 +18,15 @@
         （搬运的方向：0 横跨通道的正方向、1 沿竖通道的正方向、2 横跨的反方向、3 沿竖通道的反方向；不写 = 1）。
         MOVES_JSON 还可以是 configs/two_step_forks.json（2026-12-21 起，“改动清单（第五轮）”改动 3，README 第 53 节）：没有 protocols，
         做法由它的 two_step 展开（two_step_protocols）：先开一步线形声阱、再开一步点形声阱，每个分叉两步；清单的 what 取配置自己写的。
+    python -m worldmodel.planner.fork_states slopes SLOPES_JSON SET COMBOS_JSON OUT_JSON
+        带推力的分叉的清单（2026-12-28，README 第 67.7、69、70 节；仿真器的环境）：SLOPES_JSON = configs/slope_forks.json，SET = 它的
+        sets 里的哪一套起点，COMBOS_JSON = planner/thrust.py 的 combos 写的各个组合（推力多大、朝哪边、通道壁减慢几倍）。每个
+        （起点, 组合）在清单里是一个起点（generate.py 开头“带坡的分叉”：run_changes、free_drift_candidate），各条分叉都是
+        “逐步的一串”：每一步声阱重新相对团那一刻的中心摆，和闭环里一步一段的走法相同。见 slopes、slope_forks。
+    python -m worldmodel.planner.fork_states first LIST_JSON STATE COUNT OUT_JSON
+        先试用的清单：LIST_JSON（slopes 写的清单）里第 STATE 个起点的头 COUNT 条分叉。编号和正式的相同，正式成批跑时跳过它们。
+    python -m worldmodel.planner.fork_states archives SLOPES_JSON OUT_JSON
+        带推力的分叉的各套大团起点留着的存档里有几个粒子、停在第几步（开跑前的输入核对；在留着存档的那台机器上跑）。见 archives。
 CONFIG_JSON = configs/fork_test.json（规则和数都在它的 states、hold 两节，每个数的来历也写在那里）。
 OUT_JSON = 清单，交给 datagen/generate.py 的 forks（成批算 prefix 和 fork）和 planner/fork_test.py：
     hold        steps（每个候选保持几步）、tone_Hz（音调）
@@ -45,22 +54,32 @@ zero_line_rad（零线朝哪）：压的候选是长轴 + 0°、45°、90°、13
 63–110 “先压一步、再开点形”的两步分叉（two_step_protocols；只当训练数据，闭环里不出）；111–122 搬运的提前量 10、20、30 微米
 × 四个搬运方向（configs/lead_forks.json 的 protocols；“改动清单（第八轮）”改动 3 的分叉，只用来算能力表，闭环里不出）；
 123–182 不是声阱的编号：一遍闭环里的任务当成读档分叉并进训练数据时，每个起点的第几条任务占一个号（planner/closed_loop.py 的
-as_forks；“第 12 轮改动清单”改动点 3，README 第 62 节）。
+as_forks；“第 12 轮改动清单”改动点 3，README 第 62 节）；183–655 带推力的分叉（slopes；README 第 70 节）：候选号 = 183 + 43 ×
+这个起点的第几个组合（planner/thrust.py 的 slot：大团的起点 0–4；小一些的团 0–1，先试过的那个起点另有一个 6）+ 第几种分叉
+（SLOPE_KINDS 的次序，43 种）。同一个号在不同的起点上是同一种分叉，但不是同一个组合：组合的内容记在清单每个起点的 thrust 里。
 """
 
 import json
+import pickle
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from ..datagen import designed, helmet
+from ..datagen import designed, generate, helmet
 from ..datagen.samples import EXTRAS
 from . import pairs
 
 HERE = Path(__file__).resolve().parents[2]
 TURNS = 4                                                    # 线形试几个方向：一圈 180° 里每隔 45° 一个
 AIMS = ("across +", "along +", "across -", "along -")        # 搬运的四个候选，对准点依次偏向哪边（方向 = 第几个 × 90°）
+HELD = 2 * (TURNS + 1)                                       # 保持用的候选有几个（候选 0–9）
+# 带坡的分叉的 43 种（slope_forks；次序固定，候选号照它排）：全关；候选 0–9 过团心；候选 0–9 的零线／对准点沿通道往前、往后偏开；
+# 一对的圆坑（候选 4）横着偏开四种（往右两个距离、往左两个距离）；搬运的四个方向 × 两个提前量
+SLOPE_KINDS = (["all off"] + [f"candidate {c} centred" for c in range(HELD)] + [f"candidate {c} offset along +" for c in range(HELD)]
+               + [f"candidate {c} offset along -" for c in range(HELD)]
+               + [f"candidate {TURNS} offset across {side}, distance {k}" for side in "+-" for k in range(2)]
+               + [f"transport {aim}, lead {k}" for k in range(2) for aim in AIMS])
 
 
 def candidates(zero_pair, half, offset_um, exact=None, held_at=None, held=None):
@@ -313,10 +332,119 @@ def moves(moves_json, start_set, out_json, *codes):
     print(json.dumps(check, ensure_ascii=False))
 
 
+def slope_forks(cfg, axes, zero_pair, turn):
+    """一个起点在一个坡度下的 43 种分叉（SLOPE_KINDS 的次序），每种是“逐步的一串”：hold.steps 步，每步是交给 designed.clean_hold 的几个数
+    （全关的那一种每步是 "off"）。保持用的候选每一步都是同一个声阱（每一步重新对准团那一刻的中心）；搬运是两步一个动作连着做
+    hold.steps ÷ 2 次，头一步用的那一对照闭环的规矩轮着换（move_offer 的 turn）。
+    cfg：configs/slope_forks.json 的内容；zero_pair：这个起点 0° 的那一对喇叭；turn：轮着取时这个（起点, 坡度）排第几——
+    候选 c 往前偏开 offsets_um 里的第（c + turn）个，往后偏开第（c + turn + 1）个（都除以个数取余）。"""
+    hold, half = cfg["hold"], len(axes)
+    steps, far = hold["steps"], cfg["offsets_um"]
+    held = lambda number, distance, way: candidates(zero_pair, half, hold["aim_offset_um"], held_at=(distance, way), held=[number])[number]
+    made = [["off"] * steps] + [[one] * steps for one in candidates(zero_pair, half, hold["aim_offset_um"])[:HELD]]
+    for side, way in enumerate((np.pi / 2, 3 * np.pi / 2)):       # 沿通道往前、往后（从“横跨往右”起逆时针的角度）
+        made += [[held(c, far[(c + turn + side) % len(far)], way)] * steps for c in range(HELD)]
+    made += [[held(TURNS, distance, way)] * steps for way in (0.0, np.pi) for distance in cfg["across_um"]]
+    move = cfg["transport"]
+    made += [[one for k in range(steps // 2) for one in move_offer(axes, direction, ahead, move["pairs"], k)]
+             for ahead in cfg["ahead_um"] for direction in range(len(AIMS))]
+    return made
+
+
+def slope_starts(cfg, set_name):
+    """带推力的分叉的一套起点：(原来那份清单的内容, 取中的各个起点)。cfg：configs/slope_forks.json 的内容；它的 sets 里的一套：
+    states_json   起点取自哪一份现成的清单；seeds = 只取这几个起点；
+    count         取几个（小一些的团：长的、圆的各按面积从小到大排，各隔几个取一个，各档都有）。"""
+    chosen = cfg["sets"][set_name]
+    earlier = json.loads((HERE / chosen["states_json"]).read_text())
+    picked = [one for one in earlier["states"] if "seeds" not in chosen or one["seed"] in chosen["seeds"]]
+    if "count" in chosen:
+        size = lambda one: one["area_um2"]
+        each = len(picked) // chosen["count"]
+        picked = sorted([one for long in (True, False) for one in sorted((s for s in picked if s["long"] == long), key=size)[each // 4::each]],
+                        key=lambda one: one["state"])
+    return earlier, picked
+
+
+def slopes(slopes_json, set_name, combos_json, out_json):
+    """带推力的分叉的清单（见本文件开头）。SLOPES_JSON 的 sets 里的一套起点（取法见 slope_starts），另有：
+    data_dir      起点的存档在哪一批里（清单的 prefix_dir = data_dir/prefix；不写时由 generate forks 重算到这一批自己的 prefix/）。
+    first_index   这一套的头一个起点在轮着取的次序里排第几（几套起点接着数）。
+    kinds         "all" = 43 种都做；"short" = 25 种：全关、候选 0–9 过团心、候选 0–9 各偏开一次（往前、往后轮着）、搬运四个方向用
+                  ahead_um 里最后一个提前量。
+    COMBOS_JSON：planner/thrust.py 的 combos 写的，每个起点的各个组合（推力多大、朝哪边、通道壁减慢几倍）和它交给分叉的改动。
+    清单里每个（起点, 组合）是一个起点：run_changes = 这个组合的改动，free_drift_candidate = 它的“全关”那一条的候选号，
+    thrust = 这个组合的各项（slot、推力比、方向、坡度、减慢倍数……），kinds = 它的各条分叉依次是第几种；
+    candidate_numbers 见本文件开头的候选号总表。"""
+    cfg = json.loads(Path(slopes_json).read_text())
+    chosen, combos = cfg["sets"][set_name], json.loads(Path(combos_json).read_text())[set_name]
+    earlier, picked = slope_starts(cfg, set_name)
+    axes = np.array(earlier["pair_axes"])
+    states = []
+    for i, one in enumerate(picked):
+        index = chosen.get("first_index", 0) + i
+        short = ([0] + list(range(1, 1 + HELD)) + [1 + HELD * (1 + (c + index) % 2) + c for c in range(HELD)]
+                 + list(range(len(SLOPE_KINDS) - len(AIMS), len(SLOPE_KINDS))))
+        kinds = list(range(len(SLOPE_KINDS))) if chosen["kinds"] == "all" else short
+        for order, combo in enumerate(combos[str(one["seed"])]):
+            every = slope_forks(cfg, axes, one["zero_pair"], index + order)
+            first = cfg["first_number"] + len(SLOPE_KINDS) * combo["slot"]
+            states.append(dict({key: value for key, value in one.items() if key not in ("candidates", "candidate_numbers")}, state=len(states),
+                               run_changes=combo["run_changes"], free_drift_candidate=first,
+                               thrust={key: value for key, value in combo.items() if key != "run_changes"}, kinds=kinds,
+                               candidate_numbers=[first + kind for kind in kinds], candidates=[every[kind] for kind in kinds]))
+    seeds = sorted({one["seed"] for one in states})
+    check = dict(set=set_name, starts=len(seeds), seeds=seeds, states=len(states), forks=sum(len(one["kinds"]) for one in states),
+                 steps=sum(len(one["kinds"]) for one in states) * cfg["hold"]["steps"],
+                 capped=sum(one["thrust"]["capped"] for one in states),
+                 candidate_numbers=[min(min(one["candidate_numbers"]) for one in states), max(max(one["candidate_numbers"]) for one in states)])
+    made = dict(what=cfg["what"], config=cfg, hold=dict(steps=cfg["hold"]["steps"], tone_Hz=cfg["hold"]["tone_Hz"]),
+                **(dict(prefix_dir=str(Path(chosen["data_dir"]) / "prefix")) if "data_dir" in chosen else {}),
+                kinds=list(SLOPE_KINDS), pair_axes=axes.tolist(), check=check, states=states)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(check, ensure_ascii=False))
+
+
+def first(list_json, state, count, out_json):
+    """先试用的清单：清单 list_json 里第 state 个起点，只留头 count 条分叉（量速度用）。别的都照抄，所以这几条分叉的编号、
+    内容和正式的相同。"""
+    listed = json.loads(Path(list_json).read_text())
+    one = dict(listed["states"][int(state)], state=0)
+    for name in ("kinds", "candidate_numbers", "candidates"):
+        one[name] = one[name][:int(count)]
+    listed.update(states=[one], check=dict(listed["check"], pilot_of=str(list_json), state=int(state), forks=len(one["candidates"])))
+    Path(out_json).write_text(json.dumps(listed, indent=1, ensure_ascii=False) + "\n")
+    print(one["seed"], one["thrust"], one["candidate_numbers"])
+
+
+def archives(slopes_json, out_json):
+    """带推力的分叉的各套大团起点（SLOPES_JSON 的 sets 里写了 data_dir 的）留着的存档（分叉从它读档出发）：粒子一共几个、还在场的
+    几个、下一步是第几步。写 OUT_JSON。在留着存档的那台机器上跑；开跑前的输入核对（planner/thrust.py 的 inputs）读它。"""
+    cfg, made = json.loads(Path(slopes_json).read_text()), []
+    for set_name, chosen in cfg["sets"].items():
+        if "data_dir" in chosen:
+            for one in slope_starts(cfg, set_name)[1]:
+                archive = Path(chosen["data_dir"]) / "prefix" / f"run_{one['seed']:06d}" / generate.CHECKPOINT
+                with open(HERE / archive, "rb") as handle:
+                    saved = pickle.load(handle)
+                made.append(dict(set=set_name, seed=one["seed"], archive=str(archive), particles=int(len(saved["now_m"])),
+                                 particles_present=int(saved["here"].sum()), next_step=int(saved["next_step"])))
+                print(made[-1], flush=True)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(made, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "targets":
         targets(*sys.argv[2:6])
     elif sys.argv[1] == "moves":
         moves(*sys.argv[2:])
+    elif sys.argv[1] == "slopes":
+        slopes(*sys.argv[2:6])
+    elif sys.argv[1] == "first":
+        first(*sys.argv[2:6])
+    elif sys.argv[1] == "archives":
+        archives(*sys.argv[2:4])
     else:
         main(sys.argv[1], sys.argv[2])

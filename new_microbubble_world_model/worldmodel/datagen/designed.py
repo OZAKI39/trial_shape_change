@@ -210,7 +210,7 @@ def unaimed(plan, n):
 
 
 def pit_of(plan, n, aim_m, solve):
-    """按需要求解时，第 n 步的声阱是一个什么样的坑（planner/pits.py 开头的四样）：坑底在对准点 aim_m 上；点形是圆的坑，线形是长条的坑、
+    """按需要求解时，第 n 步的声阱是一个什么样的坑（planner/pits.py 开头的四样）：坑底在对准点 aim_m（helmet 自己的坐标）上；点形是圆的坑，线形是长条的坑、
     零线取动作表里的 zero_line_rad；陡度 = solve.slopes 里这种声阱的那个数（line、point 各两个：只开一对、三对合成）× 这一步的强弱。
     solve：配置的 designed.solve。"""
     family = "point" if KINDS[plan["trap_kind"][n]] == "point" else "line"
@@ -221,20 +221,24 @@ def pit_of(plan, n, aim_m, solve):
 def command(plan, n, centre_m, discs, stem, cfg, unit):
     """第 n 步（设计步，或者捞回来的那一步）的旋钮：声阱对准“团此刻的中心 centre_m（米）+ 这一步的偏移”。
     unit(音调) → helmet.unit_sound 给的这个音调的两样数（算过的留着）。
-    返回 (这一步的旋钮：tone_Hz、on、strength、timing_rad、amplitude_Pa_eq、stem_peak_Pa、scale，同 helmet.draw_knobs 的一步；对准点)。"""
+    旋钮在 helmet 自己的坐标里算：这一步 helmet 的对准点是 helmet.aim_point（helmet 跟着团走时是团的中心，否则是芯片坐标的原点），
+    声阱的对准点减去它就是交给配方、求解的那个位置（helmet 不动时两个坐标是同一个）。
+    返回 (这一步的旋钮：tone_Hz、on、strength、timing_rad、amplitude_Pa_eq、stem_peak_Pa、scale，同 helmet.draw_knobs 的一步；
+    对准点（芯片坐标）)。"""
     kind, tone_Hz, level = KINDS[plan["trap_kind"][n]], float(plan["trap_tone_Hz"][n]), float(plan["trap_level"][n])
     turn = plan["aim_direction_rad"][n]
     aim_m = centre_m + plan["aim_offset_um"][n] * 1e-6 * np.array([np.cos(turn), np.sin(turn), 0.0])
+    bottom_m = aim_m - helmet.aim_point(cfg["helmet"], centre_m)  # 声阱的对准点在 helmet 自己的坐标里
     setting = cfg["designed"].get("setting")                     # 照哪一种开法出（见本文件开头）；不写 = 配方
     if setting == "solved":
-        made = pits.solve(discs, tone_Hz, pit_of(plan, n, aim_m, cfg["designed"]["solve"]), *unit(tone_Hz), cfg["helmet"], cfg["designed"]["solve"])
+        made = pits.solve(discs, tone_Hz, pit_of(plan, n, bottom_m, cfg["designed"]["solve"]), *unit(tone_Hz), cfg["helmet"], cfg["designed"]["solve"])
         strength, timing_rad, capped = made["strength"], made["timing_rad"], 1.0
     else:
         ring, sound, rows = discs, unit(tone_Hz), np.arange(len(discs))[None]    # 交给配方的圆片、它们的单位声音、各是清单里的第几片
         if setting == "copied_below":                            # 只把上圈交给配方：一片的单位声音 = 它和正下方那一片的相加
             upper, below = pairs.columns(discs)
             ring, sound, rows = [discs[k] for k in upper], (sound[0][upper], sound[1][upper] + sound[1][below]), np.array([upper, below])
-        every = pairs.pair_commands(ring, pairs.pair_axes(ring)[0], tone_Hz, aim_m[None], stem, cfg["helmet"], level, sound,
+        every = pairs.pair_commands(ring, pairs.pair_axes(ring)[0], tone_Hz, bottom_m[None], stem, cfg["helmet"], level, sound,
                                     point=cfg["designed"]["point"] if kind == "point" else 0.0, fan=int(plan["trap_fan"][n]))
         one = next(one for one in every if one[:2] == (int(plan["trap_pair"][n]), 1))
         strength, timing_rad = np.zeros(len(discs)), np.zeros(len(discs))

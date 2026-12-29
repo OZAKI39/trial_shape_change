@@ -41,6 +41,11 @@ data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说�
 配置里有 failure 时（同一轮；只用于"主要的团 + 近邻"的样本）多一个出口，做法同 alive：消息传完以后，主要的团的笔记交给一个两层的
 小网络，写出"这一步会不会失败"的把握（失败 = 出事或被甩，标准答案见 data.py）。模型分两层回答：第一层是这个把握，
 第二层是"没失败的话团走到哪、形状怎么变"（各个格子的答案）。
+配置里 features.free_drift 为真时（2026-12-28 起，README 第 67.7、69 节）：每个团的笔记的输入里多 2 个数，接在最后——自由漂移
+= 不开声场时这个团一步漂多少（沿、横，微米；batch 的 free_drift，批 × 团 × 2），除以 features.free_drift_scale_um（照比例缩，不取对数：
+全关时团挪的就是它，是一条斜率 1 的直线；推力大、通道壁减慢少的团一步能漂几百微米，所以它的单位比“上一步挪了多少”的大）。
+芯片斜放时浮力有一个沿通道的分量，团自己会漂；这个数是量出来的（data.py 的 free_drift；闭环里关一步声量，planner/closed_loop.py），
+不是从坡度算的。平放的样本里它是 0。不写这一项时没有这 2 个输入，网络和以前一样。
 """
 
 import math
@@ -120,7 +125,9 @@ class ResponseModel(nn.Module):
                                        nn.Linear(n["sound_width"], sound_note))
             self.sound_answer = nn.Linear(sound_note, 3)  # 练习题的答案：斜率的方向（2 个数）和大小（1 个数）
         self.shape_history = f.get("shape_history", 0)                 # 形状历史往回看几步（0 = 没有这项输入）
-        self.note = layers(len(clumps.INSIDE) + 3 + width + sound_note + 6 * self.shape_history, width, width)
+        self.free_drift = bool(f.get("free_drift"))                    # 自由漂移（不开声场时这个团一步漂多少）也读进去
+        self.free_drift_scale_um = f.get("free_drift_scale_um")
+        self.note = layers(len(clumps.INSIDE) + 3 + width + sound_note + 6 * self.shape_history + 2 * self.free_drift, width, width)
         self.message = nn.ModuleList(layers(2 * width + 3, width, width) for _ in range(n["message_rounds"]))
         self.update = nn.ModuleList(layers(2 * width, width, width) for _ in range(n["message_rounds"]))
         self.main_clump = bool(d.get("main_clump"))  # "主要的团 + 近邻"的样本：第 0 个团是主要的团，只答它
@@ -157,9 +164,16 @@ class ResponseModel(nn.Module):
             seen.append((level if has_history is None else level * has_history.float())[:, None])
         return torch.cat(seen, dim=-1)
 
+    @staticmethod
+    def helmet_place(batch, inside):
+        """声场公式层要的各个团的位置（批 × 团 × 2：沿、横，微米），在 helmet 自己的坐标里：batch 带着 aim_um（批 × 2：这一步 helmet 的
+        对准点，沿、横，微米；helmet 跟着团走时由 planner/closed_loop.py 给）时是团的位置减去它；不带时 helmet 在原点不动，就是团的位置。"""
+        place = inside[..., :2].detach()
+        return place - batch["aim_um"][:, None] if "aim_um" in batch else place
+
     def field_raw(self, batch, inside, there):
         """每个团所在位置的 6 个原始量（批 × 团 × 6，双精度；没有的团是 0）。batch 带着 field、field_place 时，
-        位置和 field_place 相同的团用预先算好的，其余现算。"""
+        位置和 field_place 相同的团用预先算好的，其余现算（位置照 helmet_place 换到 helmet 自己的坐标里）。"""
         frequency, drive = plate_drive(batch["knobs"], self.tone_scale_Hz)
         raw = torch.zeros(*there.shape, 6, dtype=torch.float64)
         need = there
@@ -169,7 +183,7 @@ class ResponseModel(nn.Module):
             need = there & ~same
         if need.any():
             sample, clump = torch.nonzero(need, as_tuple=True)
-            raw[sample, clump] = self.field.raw(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
+            raw[sample, clump] = self.field.raw(frequency[sample], drive[sample], self.helmet_place(batch, inside)[sample, clump])
         return raw
 
     def field_swirl(self, batch, inside, there):
@@ -184,7 +198,7 @@ class ResponseModel(nn.Module):
             need = there & ~same
         if need.any():
             sample, clump = torch.nonzero(need, as_tuple=True)
-            swirl[sample, clump] = self.field.swirl(frequency[sample], drive[sample], inside[sample, clump, :2].detach())
+            swirl[sample, clump] = self.field.swirl(frequency[sample], drive[sample], self.helmet_place(batch, inside)[sample, clump])
         return swirl
 
     def field_numbers(self, batch, inside, there):
@@ -204,7 +218,7 @@ class ResponseModel(nn.Module):
     def forward(self, batch):
         """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall；
         有 features.local_field 时 field、field_place（和 local_field.swirl 为真时的 swirl）可有可无；features.shape_history 不是 0 时
-        另用 before_shape_move、before_has_shape_move）。
+        另用 before_shape_move、before_has_shape_move；features.free_drift 为真时另用 free_drift）。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -230,6 +244,8 @@ class ResponseModel(nn.Module):
         if self.shape_history:
             known = batch["before_has_shape_move"].float()
             seen += [(batch["before_shape_move"] / SHAPE_MOVE_SCALE * known[..., None]).flatten(2), known]
+        if self.free_drift:
+            seen.append(batch["free_drift"] / self.free_drift_scale_um)
         notes = self.note(torch.cat(seen, dim=-1))
         # 连线上的数：从这个团看另一个团在哪（沿、横），两个团的边缘隔多远（中心距 ÷ 两个半径之和，取对数）
         apart = inside[:, None, :, :2] - inside[:, :, None, :2]                      # [批, 收, 发, 2]

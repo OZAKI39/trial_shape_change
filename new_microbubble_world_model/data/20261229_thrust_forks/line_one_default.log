@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "/workspace/new_microbubble_world_model/data/20261229_run_scripts/thrust/lines.py", line 110, in <module>
+    answers = [said_place(model, batch) for model, _, _ in models]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/data/20261229_run_scripts/thrust/lines.py", line 74, in said_place
+    out = model(batch)
+          ^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/model/shape_net.py", line 159, in forward
+    out = self.base(dict(batch, **here))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/model/net.py", line 275, in forward
+    slots = readout(slots, notes, ~there)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/new_microbubble_world_model/worldmodel/model/net.py", line 93, in forward
+    slots = slots + self.look(self.norm_look(slots), notes, notes, key_padding_mask=absent, need_weights=False)[0]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/modules/activation.py", line 1368, in forward
+    attn_output, attn_output_weights = F.multi_head_attention_forward(
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/envs/worldmodel_torch/lib/python3.12/site-packages/torch/nn/functional.py", line 6272, in multi_head_attention_forward
+    attn_mask = attn_mask.view(bsz, num_heads, -1, src_len)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: cannot reshape tensor of 0 elements into shape [0, 4, -1, 4] because the unspecified dimension size -1 can be any value and is ambiguous

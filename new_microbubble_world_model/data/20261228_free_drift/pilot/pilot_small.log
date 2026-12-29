@@ -1,0 +1,12 @@
+FORKS_START pilot_small workers=8 site=configs/site_server.json out=data/20261228_slope_forks 2026-12-28T19:05:16Z load 7.46 2.05 0.81
+NVIDIA GeForce RTX 4090, 7675 MiB, 3 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+59ebd346cf7bd3c26106e4e2022059f8  worldmodel/datagen/simulate.py
+2b8ef03561f16fb9a4e5ae2116b5931d  worldmodel/planner/fork_states.py
+75cb9077db81d601489a50505fd2064e  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261228_free_drift/site.json
+2d156fe925ceb2b627f9873990b4f3f5  data/20261228_free_drift/lists/FORK_STATES_pilot_small.json
+FORKS_DONE pilot_small exit 0 runs 8 2026-12-28T19:06:42Z

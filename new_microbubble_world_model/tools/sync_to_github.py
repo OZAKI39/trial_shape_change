@@ -2,8 +2,10 @@
 
 用法（系统自带的 python3 就行）：
     python3 tools/sync_to_github.py list [BRANCH]                      # 只列清单：各部分多少个文件、多少 MB，最大的 15 个文件
-    python3 tools/sync_to_github.py commit GIT_DIR MESSAGE [BRANCH]    # 把清单里的文件做成一次提交，接在 GIT_DIR 里这个分支的后面
+    python3 tools/sync_to_github.py commit GIT_DIR MESSAGE [BRANCH [KEPT]]   # 把清单里的文件做成一次提交，接在 GIT_DIR 里这个分支的后面
 BRANCH 不写就是 main；另一个分支 brava-bg001-vessel-models 只放血管模型（见最后一段），它的第一次提交没有上一个提交。
+KEPT 是一个工程的文件夹名（例如 new_microbubble_aggregation）：写了它，这次提交里这个文件夹整个照上一次提交的样子留着，
+不读现在工作目录里的（第 70 节那一次用它把仿真器没定下来的改动留在外面）。
 GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init --bare 或 git clone --bare 得到的）。推送另外用 git push 做。
 仓库里的路径 = 在 /home/lzy/projects 下面的路径，每个工程各占一个文件夹；main 分支首页的 README.md 取自 tools/sync_to_github_README.md，
 血管模型分支的取自 tools/sync_to_github_vessel_models_README.md。
@@ -95,8 +97,15 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          第 67 节两条回归和三个闭环试验的 122 条任务（data/20261228_integral_hold/ 下面：regression、regression_drift，
                          和两种做法各一层的 <做法>/slope_*、<做法>/exam/<组名>、integral/rehearsal）也照同样的规则，没有做例子动画；
                          第 68 节两条回归和两个闭环试验的 32 条任务（data/20261228_swirl_bound/ 下面：regression、regression_drift、
-                         rehearsal、exam/<组名>）也照同样的规则，没有做例子动画
-    仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子）；
+                         rehearsal、exam/<组名>）也照同样的规则，没有做例子动画；
+                         第 69 节先试的分叉和两次试走（data/20261228_free_drift、data/20261228_vessel_programs）照现有的规则，
+                         只是仿真器里没定下来的改动抄成的那份对比（WALL_CHANGE.diff）不带；
+                         第 70 节带推力的 4,640 条分叉（data/20261229_thrust_forks 进训练的 3,780 条、
+                         data/20261229_thrust_forks_exam 考试起点的 860 条）每条只带这三个小文件，新模型的例子动画画的六个分叉
+                         （SHOWN）别的文件也带；两条回归的闭环（data/20261229_thrust_loops）照第 60 节的规则；
+                         并进分叉的训练数据（data/20261229_train_runs_with_thrust_forks）的 runs/ 是链接、不带
+    仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子；
+               提交时写了 KEPT 就照上一次提交的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
                inputs/ 不带预先算好的声场（coarse.h5）；visualization/ 只带程序。不带 evidence/、results/、build/
     跟踪程序   实验工程里本工程用到的那一个文件 bubble_tracker.py，和它的说明、依赖清单
@@ -141,6 +150,7 @@ VESSEL_PIECE_KINDS = {".swc", ".stl", ".json", ".csv", ".md", ".png"}   # 6 小�
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 RAW_FOLDERS = ("sim", "step_", "resume_frames")     # 每次仿真的原始输出、没算完的运行的存档所在的文件夹（名字以它们开头）
 RAW_FILES = {"SUMMARY.json", "outcome.npz", "trajectory.h5", "measured.npz", "practice.npz", "per_pascal.npy", "resume.pkl"}
+SIMULATOR_CHANGE = "WALL_CHANGE.diff"             # 仿真器里没定下来的改动抄成的一份对比（data/20261228_vessel_programs/simulator_wall_change）：不带
 RAW_STARTS = ("positions_", "field_")              # 名字以它们开头的也不带：每条运行的粒子位置大表、声场公式层预先算好的声场（读样本时会重算）
 PER_RUN = {"start.npz", "objects.npz", "trajectory.npz", "samples.npz", "knobs.npz", "RUN.json"}
 PER_RUN_KEPT = ("20261213_size_starts", "20261214_adjust_batch", "20261214_round2_batch", "20261214_round2_clean_holds",
@@ -153,7 +163,7 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261221_two_step_forks", "20261221_picked_forks",
                         "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop",
                         "20261224_closed_loop", "20261225_closed_loop", "20261228_small_tests", "20261228_drift_tests",
-                        "20261228_integral_hold", "20261228_swirl_bound")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261228_integral_hold", "20261228_swirl_bound", "20261229_thrust_forks", "20261229_thrust_loops")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),
@@ -170,7 +180,9 @@ SHOWN = {"20261215_pretrain_512": ("run_000007", "run_000087", "run_000191", "ru
          "20261219_large_targets": ("run_48160031", "run_80160023"),
          "20261220_transport_forks": ("run_160130023", "run_168130023", "run_176130023"),
          "20261220_large_test_starts": ("run_96130055", "run_200130055", "run_192130055",
-                                        "run_80130055", "run_88130063", "run_104130071", "run_48130071", "run_192130063", "run_200130079")}   # 例子动画画的三十一条测试运行、分叉检验画到的分叉、大团靶子画的四个分叉、搬运做法画的三个分叉：每条运行各自的文件全带
+                                        "run_80130055", "run_88130063", "run_104130071", "run_48130071", "run_192130063", "run_200130079"),
+         "20261229_thrust_forks_exam": ("run_1816130055", "run_1824130063", "run_1864130071", "run_1856130079",
+                                        "run_2240130055", "run_2896130063")}   # 例子动画画的三十一条测试运行、分叉检验画到的分叉、大团靶子画的四个分叉、搬运做法画的三个分叉、带推力的分叉里画的六个：每条运行各自的文件全带
 LOOP_SHOWN = {"20261219_closed_loop": ("shape_130039_model_gain", "shape_130023_model_gain", "move_130047_model_gain"),
               "20261220_closed_loop": ("move_130023_model_gain", "move_130047_model_gain", "move_130031_model"),
               "20261220_closed_loop_all_candidates_new_actions": ("shape_130055_model", "shape_130071_model", "move_130063_model"),
@@ -214,7 +226,7 @@ def key_data(path):
     name = parts[-1]
     if parts[0] == TIMING_FOLDER and parts[1:4] == TIMING_SHOWN and name == "trajectory.h5":
         return True
-    if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith(RAW_STARTS):
+    if any(p.startswith(RAW_FOLDERS) or p.endswith("_interrupted") for p in parts[:-1]) or name in RAW_FILES or name.startswith(RAW_STARTS) or name == SIMULATOR_CHANGE:
         return False
     if parts[0] == SUBSTEP_FOLDER and name == "result.npz":
         return parts[1] == SUBSTEP_SHOWN
@@ -277,9 +289,10 @@ def listing(branch="main"):
         print(f"{sizes[p] / 1e6:9.1f} MB  {p}")
 
 
-def commit(git_dir, message, branch="main"):
+def commit(git_dir, message, branch="main", kept=None):
+    """做一次提交。kept：一个工程的文件夹名，这次提交里它整个照上一次提交的样子留着。"""
     listed, front_page = BRANCHES[branch]
-    paths = listed()
+    paths = [p for p in listed() if Path(p).parts[0] != kept]
     env = dict(os.environ, GIT_DIR=git_dir, GIT_INDEX_FILE=str(Path(git_dir) / "sync.index"))
     git = lambda *words, text=None: subprocess.run(["git", *words], cwd=PROJECTS, env=env, input=text, capture_output=True, text=True, check=True).stdout
     sources = paths + [front_page]
@@ -288,8 +301,10 @@ def commit(git_dir, message, branch="main"):
     mode = lambda p: "100755" if os.access(PROJECTS / p, os.X_OK) else "100644"
     Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)
     git("update-index", "-z", "--add", "--index-info", text="".join(f"{mode(s)} {h}\t{n}\0" for s, h, n in zip(sources, hashes, names)))
-    tree = git("write-tree").strip()
     earlier = subprocess.run(["git", "rev-parse", "--verify", "-q", f"refs/heads/{branch}"], env=env, capture_output=True, text=True).stdout.strip()
+    if kept:
+        git("update-index", "-z", "--add", "--index-info", text=git("ls-tree", "-r", "-z", earlier, f"{kept}/"))
+    tree = git("write-tree").strip()
     made = git("commit-tree", tree, *(["-p", earlier] if earlier else []), "-m", message).strip()
     git("update-ref", f"refs/heads/{branch}", made)
     print(made, len(names), "files")

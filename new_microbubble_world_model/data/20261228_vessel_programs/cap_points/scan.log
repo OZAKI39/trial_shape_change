@@ -1,0 +1,175 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.4
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4060 Laptop GPU" (8 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/lzy/.cache/warp/1.18.0
+Module microbubble._warp_discs cd6893f load on device 'cuda:0' took 1.60 ms  (cached)
+pits: 1836
+{
+ "cap_points": {
+  "stem": 5676,
+  "sphere": 2109,
+  "lower_half_sphere": 1153,
+  "sphere_radius_um": 400.0,
+  "grid_step_um": 50.0
+ },
+ "lines": {
+  "chip": {
+   "stem": {
+    "swirl_largest": 0.02869507530142627,
+    "swirl_passed": true,
+    "slope_loss_largest": 0.00040366872949826327,
+    "slope_loss_passed": true,
+    "passed": true,
+    "along_line_largest": 0.014970569627176683,
+    "now_swirl_largest": 0.08429770122782347,
+    "at_aim_largest": 0.3217089772510406
+   },
+   "sphere": {
+    "swirl_largest": 0.030121672885329236,
+    "swirl_passed": false,
+    "slope_loss_largest": 0.011425754624610929,
+    "slope_loss_passed": true,
+    "passed": false,
+    "along_line_largest": 0.014568060765537419,
+    "now_swirl_largest": 0.34091860307869043,
+    "at_aim_largest": 0.4849247523282954
+   },
+   "lower_half_sphere": {
+    "swirl_largest": 0.03254780702020551,
+    "swirl_passed": false,
+    "slope_loss_largest": 0.021781387823276988,
+    "slope_loss_passed": false,
+    "passed": false,
+    "along_line_largest": 0.01476387958814102,
+    "now_swirl_largest": 0.24692839001339087,
+    "at_aim_largest": 0.7899815281901105
+   }
+  },
+  "follows": {
+   "stem": {
+    "swirl_largest": 0.003179638512410066,
+    "swirl_passed": true,
+    "slope_loss_largest": 4.440892098500626e-16,
+    "slope_loss_passed": true,
+    "passed": true,
+    "along_line_largest": 0.008782509122529467,
+    "now_swirl_largest": 0.0031796385124100916,
+    "at_aim_largest": 0.003179638512410066
+   },
+   "sphere": {
+    "swirl_largest": 0.0003495270176674761,
+    "swirl_passed": true,
+    "slope_loss_largest": 2.220446049250313e-16,
+    "slope_loss_passed": true,
+    "passed": true,
+    "along_line_largest": 0.0055770865613440175,
+    "now_swirl_largest": 0.0003495270176675066,
+    "at_aim_largest": 0.00028549422313363577
+   },
+   "lower_half_sphere": {
+    "swirl_largest": 0.0003524356041277818,
+    "swirl_passed": true,
+    "slope_loss_largest": 4.440892098500626e-16,
+    "slope_loss_passed": true,
+    "passed": true,
+    "along_line_largest": 0.005483838766145262,
+    "now_swirl_largest": 0.0003524356041277818,
+    "at_aim_largest": 0.00026113977237397334
+   }
+  }
+ },
+ "against_stem": {
+  "chip": {
+   "sphere": {
+    "lowest": 0.9898212841768629,
+    "median": 1.0063035716232236,
+    "highest": 1.0605281025928224,
+    "lower_by_more_than_10_percent": 0,
+    "pits": 288
+   },
+   "lower_half_sphere": {
+    "lowest": 0.9834851165089252,
+    "median": 1.0176801339072428,
+    "highest": 1.0602154640589438,
+    "lower_by_more_than_10_percent": 0,
+    "pits": 288
+   }
+  },
+  "follows": {
+   "sphere": {
+    "lowest": 0.9993966814727041,
+    "median": 1.0262477101936889,
+    "highest": 1.0677164648994004,
+    "lower_by_more_than_10_percent": 0,
+    "pits": 324
+   },
+   "lower_half_sphere": {
+    "lowest": 0.9996714745008906,
+    "median": 1.0261922031492223,
+    "highest": 1.0673797239083016,
+    "lower_by_more_than_10_percent": 0,
+    "pits": 324
+   }
+  }
+ },
+ "same_as_before": {
+  "below": {
+   "identical": 288,
+   "of": 288,
+   "largest_difference": 0.0
+  },
+  "ring": {
+   "identical": 288,
+   "of": 288,
+   "largest_difference": 0.0
+  },
+  "largest_slope": {
+   "identical": 288,
+   "of": 288,
+   "largest_difference": 0.0
+  }
+ }
+}
+{
+ "chip": {
+  "stem": {
+   "lowest": 3.785434818665659,
+   "median": 3.87625480472398,
+   "highest": 3.923266228941612
+  },
+  "sphere": {
+   "lowest": 3.7797289682492137,
+   "median": 3.923880411701436,
+   "highest": 4.032865459535793
+  },
+  "lower_half_sphere": {
+   "lowest": 3.839006760700421,
+   "median": 3.940842052549342,
+   "highest": 4.031083183173516
+  }
+ },
+ "follows": {
+  "stem": {
+   "lowest": 3.77279451901441,
+   "median": 3.8695728297086296,
+   "highest": 3.921120805228432
+  },
+  "sphere": {
+   "lowest": 3.89267716900719,
+   "median": 3.969035992030794,
+   "highest": 4.032858389419137
+  },
+  "lower_half_sphere": {
+   "lowest": 3.8941068847521105,
+   "median": 3.969290036697883,
+   "highest": 4.032163673737691
+  }
+ }
+}
+
+real	3m4.344s
+user	28m37.107s
+sys	0m46.849s

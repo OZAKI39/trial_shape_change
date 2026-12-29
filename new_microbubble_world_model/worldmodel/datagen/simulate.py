@@ -38,6 +38,9 @@ cfg["simulation"] 里或者站点设置 site 里写了 group_solve: "gpu" 时（
 cfg["simulation"] 里写了 tilt_deg 时（2026-12-28 起的运行开关，README 第 65 节；不写 = 芯片平放，和以前逐位相同）：芯片绕横跨通道的
 那条轴（x）斜过这么多度，浮力的方向从 +z 变成（0, sin, cos）——正的角度让浮力多出一个沿竖通道正方向（+y）的分量；通道、壁、声场都
 还在芯片自己的坐标里。原样交给仿真器（任务的 up_direction，仿真器 forces.CPUForces 的同名参数）；0 度就是平放。
+另写了 tilt_toward_deg 时（2026-12-28 起，README 第 70 节；不写 = 上面的沿竖通道斜，和加这一项之前逐位相同）：芯片朝任意方向斜，
+这个数是浮力沿芯片平面的那个分量（“推力”）在芯片平面里朝哪——从 +x（横跨通道）起逆时针的角度，90 = 沿竖通道往前（+y）；
+浮力的方向是（sin 坡度 · cos 这个角, sin 坡度 · sin 这个角, cos 坡度）。
 
 force_model 不推进时间：交出仿真器在一条运行里算力用的那个对象（设置同 run），给它粒子位置就得到这一刻每个粒子受的力。
 """
@@ -71,9 +74,13 @@ def libraries(site):
 
 
 def up_direction(sim):
-    """浮力的方向（“上”在芯片坐标里的单位向量）：芯片绕横跨通道的那条轴斜过 sim["tilt_deg"] 度（见本文件开头）。"""
+    """浮力的方向（“上”在芯片坐标里的单位向量）：芯片斜过 sim["tilt_deg"] 度；没写 tilt_toward_deg 时绕横跨通道的那条轴斜，
+    写了就朝它说的方向斜（见本文件开头）。"""
     tilt = np.radians(sim["tilt_deg"])
-    return [0.0, float(np.sin(tilt)), float(np.cos(tilt))]
+    if "tilt_toward_deg" not in sim:
+        return [0.0, float(np.sin(tilt)), float(np.cos(tilt))]
+    toward = np.radians(sim["tilt_toward_deg"])
+    return [float(np.sin(tilt) * np.cos(toward)), float(np.sin(tilt) * np.sin(toward)), float(np.cos(tilt))]
 
 
 def particle_response(site, sim, start, source, physics):

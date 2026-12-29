@@ -94,6 +94,14 @@ clean_hold，每一步开始前重新对准那一刻画面里最大的团，和�
 candidate_numbers：candidates 里的各项依次是第几号候选（不写 = 从 0 数起）；新加的候选接在已有的编号后面时用它，分叉的编号照
 候选号算；某个起点自己另写了 candidate_numbers 时，这个起点用它自己的（每个起点算的候选不一样时用）。
 prefix_dir：起点的存档在哪个文件夹里（不写 = OUT_DIR/prefix）；起点是别的批里已经造好的大团靶子时用它。
+2026-12-28 起（带坡的分叉，README 第 67.7、69 节）清单里的一个起点另可以写三样，都不写时和以前逐项相同：
+    run_changes            {节名: {数名: 值}}（同 CHANGES_JSON）：这个起点的各条分叉从分叉那一步起照盖上这几处改动的配置算，
+                           比如 {"simulation": {"tilt_deg": 5.0}} = 芯片斜放 5°；分叉之前的步是存档里的，不重算。同一条运行要在几个
+                           坡度下各分一遍时，清单里把它列成几个起点，各用各的候选号（分叉的编号照候选号算，不能重）。
+    “逐步的一串”里的 "off"  这一步 16 片全关（动作表记成随机步，喇叭的几样旋钮清零）。
+    free_drift_candidate   这个起点（同一个坡度）下“全关”的那条分叉的候选号：它的每条分叉的 RUN.json 的 fork 里多记
+                           free_drift_from = 那条分叉的编号，retake 抄进样本文件的 free_drift_from 一列（没写的运行是 −1）；
+                           模型的“自由漂移”这项输入从那条分叉的头一步量（model/data.py 的 free_drift）。
     prefix   运行算完以后存档就删了，所以先照原来那条运行 RUN.json 里记的种子和整份配置把它重算到第 STEP 步开始之前（起始状态、
              旋钮、动作表按种子重新生成，同 one_run），留下存档。写在 OUT_DIR/prefix/run_<种子六位>/：start.npz、resume.pkl、
              resume_frames/、parts/，算完写 PREFIX.json（不写 RUN.json，collect 不会把它当成一条运行）。第 0 步分叉的起点不用 prefix。
@@ -155,6 +163,7 @@ STOP = "STOP"                                               # 看护的主程序
 POLL_S = 5.0                                                # 看护的主程序每隔这么久把在跑的子进程看一遍
 ABORT_WAIT_S = 30.0                                         # 给卡住的子进程发 SIGABRT 以后等这么久，还不退出就 SIGKILL
 FORK_STRIDE = 8_000_000                                     # 分叉的编号 = 原来的种子 + 它 ×（候选号 + 1）；是 8 的倍数，余数不变
+SILENT = ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa")   # 16 片全关的一步里清零的几样旋钮
 
 
 def load(site_json, changes_json=None):
@@ -179,10 +188,16 @@ def build_table(site_json):
 
 
 def apparatus(site, cfg):
-    """这份配置用的通道和声源清单：(仿真器的通道对象, 16 片圆片的清单)。"""
+    """这份配置用的通道和声源清单：(仿真器的通道对象, 16 片圆片的清单)。配置的 chip 里有 vessel 时通道是一段血管（vessel/lumen.py：
+    管壁是三角面，摆在 vessel.scene_at_m 处），没有时是芯片。"""
     from . import chip, helmet
 
-    return chip.load_cavity(Path(site["simulator_root"]), cfg["chip"]["apparatus"]), helmet.load_discs(HERE / cfg["helmet"]["file"])
+    discs = helmet.load_discs(HERE / cfg["helmet"]["file"])
+    if "vessel" in cfg["chip"]:
+        from ..vessel import lumen
+
+        return lumen.cavity(cfg["chip"]["vessel"]), discs
+    return chip.load_cavity(Path(site["simulator_root"]), cfg["chip"]["apparatus"]), discs
 
 
 def prepare(site, cfg, seed):
@@ -245,6 +260,11 @@ def read_checkpoint(folder, seed, cfg):
 
 def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adhesion_force_N, knobs, plan, begin=None, until=None, linger=0):
     """有动作表的运行的仿真：每一步之前停下；是设计步（或捞回来的那一步）就按团此刻的位置出这一步的旋钮，再交给仿真器算这一步。
+    配置里写了 helmet.follows 时（datagen/helmet.py 开头）每个设计步开始时 helmet 整体平移到对着的团的中心，这一步的声场照平移以后的
+    圆片清单算；每一步 helmet 在哪记在动作表的 helmet_at_m（步 × 3，米）。不写时 helmet 在原点不动，走的是同一段程序。
+    配置里写了 camera.follows 时画面跟着团走：每个设计步开始时把画面平移到对着的团的中心在画面正中（水平两个方向，挪整数个像素），
+    这一步的各张画面都这样拍；每一步画面从原来的地方挪开了多少记在动作表的 view_at_m（步 × 3，米；第三个数是 0）。相机的程序
+    不改：交给它的是“粒子的位置 − 画面挪开的量”。不写时画面不动（挪开的量一直是 0），走的是同一段程序。
     knobs、plan 里设计步的那几行在这里填上（没算到的设计步，knobs 里留着随机抽的那一份，没有用过）。
     有粒子到了尽头时（仿真器的 status 是 PARTICLES_AT_END）把它们拿掉，从停下的那个小步接着算这一步剩下的（见本文件开头）。
     拿掉以后场里不到 FEWEST_PARTICLES 个粒子时，不再交给仿真器：这条运行到此为止（ended = too_few_particles），没算完的这一步不要。
@@ -272,8 +292,9 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     shots = camera.Pictures(start["radii_m"], view_centre_y_m, cfg["camera"], seed)
     now_m = np.array(start["positions_m"], float)                 # 全部粒子此刻的位置；离了场的是空值
     here = np.ones(len(bubbles), bool)                            # 还在场的粒子
+    view_m = np.zeros(3)                                          # 画面此刻从原来的地方挪开了多少（米）；画面不跟团走时一直是 0
     positions_m = [now_m.copy()]                                  # 每张画面那一刻的位置
-    pictures = [shots.add(now_m[None])[0]]
+    pictures = [shots.add((now_m - view_m)[None])[0]]
     sounds = {}                                                   # 算过的留着：每个音调的 helmet.unit_sound
 
     def unit(tone_Hz):
@@ -281,6 +302,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
             sounds[tone_Hz] = helmet.unit_sound(discs, tone_Hz, stem, cfg["helmet"], site["field"], site["device"])
         return sounds[tone_Hz]
 
+    at_m = np.zeros(3)                                            # helmet 的对准点此刻在哪（芯片坐标，米）；helmet 不跟团走时一直是原点
     target, parts, n, empty, ended = np.zeros(len(bubbles), bool), [], 0, 0, None
     last, stalled = steps if until is None else until, None       # 算到哪一步为止；被看护停下的是第几步（没有 = None）
     kept = False                                                  # 这一段的声阱是不是沿用上一段对着的团（每一段开头定）
@@ -299,6 +321,10 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                 positions_m.extend(frames["positions_m"])
                 pictures.extend(frames["pictures"])
         saved, resumes, checkpoint_s = len(positions_m), state["resumes"] + 1, state["checkpoint_s"]
+        if n and "helmet_at_m" in plan:
+            at_m = plan["helmet_at_m"][n - 1]
+        if n and "view_at_m" in plan:
+            view_m = plan["view_at_m"][n - 1]
         earlier = dict(total=state["elapsed_s"], prepare=state["prepare_s"])
         for unfinished in (folder / "parts").glob(f"step_{n:02d}*"):      # 没算完的那一步留下的输出
             shutil.rmtree(unfinished)
@@ -313,12 +339,15 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
             break
         if plan["step_class"][n] != designed.RANDOM:
             if plan["hold_step"][n] == 0:                         # 一段的开头：沿用上一段的团（它还有粒子在画面里时），或者重新挑一个
-                kept = bool(plan["keep_target"][n]) and bool((target & camera.pixels(now_m, view_centre_y_m, cfg["camera"])[2]).any())
+                kept = bool(plan["keep_target"][n]) and bool((target & camera.pixels(now_m - view_m, view_centre_y_m, cfg["camera"])[2]).any())
                 if not kept:
-                    target = designed.pick_target(pictures[-1], now_m, view_centre_y_m, cfg, plan["target_pick"][n])
+                    target = designed.pick_target(pictures[-1], now_m - view_m, view_centre_y_m, cfg, plan["target_pick"][n])
             target = target & here
             if target.any():
                 centre_m = np.average(now_m[target], axis=0, weights=bubbles[target])
+                at_m = helmet.aim_point(cfg["helmet"], centre_m)  # helmet 跟着团走时：这一步开始时挪到团的中心
+                if cfg["camera"].get("follows"):                  # 画面跟着团走：这一步开始时挪到团的中心在画面正中
+                    view_m = view_onto(centre_m, view_centre_y_m, cfg["camera"])
                 one, plan["aim_m"][n] = designed.command(plan, n, centre_m, discs, stem, cfg, unit)
                 for name, value in one.items():
                     knobs[name][n] = value
@@ -326,6 +355,11 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                 plan["target_centre_m"][n], plan["target_particles"][n], plan["target_kept"][n] = centre_m, target, kept
             else:
                 designed.unaimed(plan, n)
+        if cfg["helmet"].get("follows"):                          # 这一步 helmet 在哪记进动作表（没有重新对准的步留在上一步的地方）
+            plan.setdefault("helmet_at_m", np.full((steps, 3), np.nan))[n] = at_m
+        if cfg["camera"].get("follows"):                          # 这一步画面挪开了多少记进动作表（同上）
+            plan.setdefault("view_at_m", np.zeros((steps, 3)))[n] = view_m
+        placed = helmet.moved(discs, at_m)                        # 这一步算声场用的圆片清单：整体平移到对准点上
         # 这一步开始时的状态：有粒子互相压进对方时回到这里，用减半的小步重算这一步
         at_start = (now_m.copy(), here.copy(), copy.deepcopy(shots), len(positions_m), len(parts))
         halvings, again = 0, True
@@ -339,7 +373,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                 name = f"step_{n:02d}" + (f"_h{halvings}" if halvings else "") + (f"_c{calls:02d}" if calls else "")
                 began = time.perf_counter()
                 part_s, part_m, summary = simulate.run(
-                    site, cfg, cavity, discs, simulate.remaining(start, here, now_m[here]), adhesion_force_N,
+                    site, cfg, cavity, placed, simulate.remaining(start, here, now_m[here]), adhesion_force_N,
                     dict({key: values[n:n + 1] for key, values in knobs.items()}, duration_s=np.array([span * step_s])),
                     folder / "parts" / name, f"{folder.name}_{name}", step_s)
                 at_end = summary.pop("particles_at_end", [])
@@ -350,7 +384,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
                     now_m[here] = state
                     if stamp % every == 0:                        # 落在画面时刻上的才是画面；另一种是粒子到尽头之前最后算完的那个小步
                         positions_m.append(now_m.copy())
-                        pictures.append(shots.add(now_m[None])[0])
+                        pictures.append(shots.add((now_m - view_m)[None])[0])
                 done, calls = int(stamps[-1]), calls + 1
                 if summary["status"] == "PARTICLES_AT_END":
                     now_m[np.flatnonzero(here)[at_end]] = np.nan
@@ -367,7 +401,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
         if ended is None and not here.any():                      # 全部粒子都离了场：这一步剩下的画面是空的，这条运行到此为止
             for _ in range(frames_per_step - done // every):
                 positions_m.append(now_m.copy())
-                pictures.append(shots.add(now_m[None])[0])
+                pictures.append(shots.add((now_m - view_m)[None])[0])
             ended = "all_particles_left"
         elif ended is None and here.sum() < FEWEST_PARTICLES:     # 场里只剩一两个、三个粒子：仿真器算不了，这条运行到此为止
             ended = "too_few_particles"                           # 这一步没算完时，它的画面在返回前去掉（只留算完的整步）
@@ -419,7 +453,7 @@ def in_parts(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, adh
     times_s = np.arange(whole) * coarse_every * sim["fixed_step_s"]
     shown = np.array(pictures[:whole])
     if linger:                                                    # 最后那一刻再多看几张：粒子不动，只有相机噪声在变
-        shown = np.concatenate([shown, shots.add(np.repeat(positions_m[whole - 1][None], linger, axis=0))])
+        shown = np.concatenate([shown, shots.add(np.repeat((positions_m[whole - 1] - view_m)[None], linger, axis=0))])
     return times_s, np.array(positions_m[:whole]), summary, shown
 
 
@@ -461,6 +495,7 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
         np.savez_compressed(folder / "knobs.npz", **knobs, **plan)
     np.savez_compressed(folder / "trajectory.npz", times_s=times_s, positions_m=positions_m.astype(np.float32),
                         radii_m=start["radii_m"])
+    view_at_m = view_of_frames({} if plan is None else plan, len(pictures), frames_per_step, done)   # 每张画面拍的时候画面挪开了多少
     objects, events, contours = camera.track(pictures, cfg["camera"]["background_grey"])
     points = [(frame, ident, contour.reshape(-1, 2)) for frame in sorted(contours) for ident, contour in contours[frame]]
     np.savez_compressed(
@@ -472,16 +507,16 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
         contour_xy=np.concatenate([p[2] for p in points]).astype(np.int16) if points else np.zeros((0, 2), np.int16),
     )
     # 每一步开始那张画面里，每个粒子属于哪个泡泡团；每个粒子代表几个泡
-    owners = np.array([camera.owners(positions_m[k * frames_per_step], view_centre_y_m, cfg["camera"],
+    owners = np.array([camera.owners(positions_m[k * frames_per_step] - view_at_m[k * frames_per_step], view_centre_y_m, cfg["camera"],
                                      contours.get(k * frames_per_step, [])) for k in range(done + 1)])
     bubbles = np.bincount(start["member_group"], minlength=len(start["radii_m"]))
     made = samples.from_run(objects, owners, bubbles, view_centre_y_m, cfg["camera"], done, frames_per_step,
-                            cfg["samples"]["clumps_in"], cfg["samples"]["slots_out"])
+                            cfg["samples"]["clumps_in"], cfg["samples"]["slots_out"], view_at_m)
     if plan is not None:  # 设计步对准的是交给模型的第几个团、一步以后还看不看得见
         aimed = [samples.aimed_at(owners[k], owners[k + 1], made["before_id"][k], plan["target_particles"][k], bubbles) for k in range(done)]
         made.update(target_slot=np.array([slot for slot, _ in aimed], np.int32), target_seen=np.array([seen for _, seen in aimed], np.float32))
     # 每个团的泡在这一步里有几成从尽头离了场、几成还在场但到了画面外面；这一步一共多少个泡离场
-    here, in_view = at_step_ends(positions_m, frames_per_step, done, view_centre_y_m, cfg["camera"])
+    here, in_view = at_step_ends(positions_m - view_at_m[:len(positions_m), None], frames_per_step, done, view_centre_y_m, cfg["camera"])
     went = [samples.gone(owners[k], made["before_id"][k], bubbles, here[k + 1], in_view[k + 1]) for k in range(done)]
     made.update(left_fraction=np.array([left for left, _ in went]).reshape(done, -1), outside_fraction=np.array([out for _, out in went]).reshape(done, -1),
                 left_bubbles=np.array([bubbles[here[k] & ~here[k + 1]].sum() for k in range(done)], np.int32))
@@ -508,8 +543,26 @@ def finish_run(site, cfg, cavity, discs, folder, seed, view_centre_y_m, start, s
     return record
 
 
+def view_onto(centre_m, view_centre_y_m, camera_cfg):
+    """画面跟着团走时（in_parts）：把团的中心 centre_m（米）放到画面正中，画面要从原来的地方（x = 0、y = view_centre_y_m）挪开多少
+    （3 个数，米；只挪水平两个方向，挪整数个像素，这样挪前挪后像素的格子对得上）。"""
+    px_m = camera_cfg["um_per_px"] * 1e-6
+    return np.array([np.round(centre_m[0] / px_m) * px_m, np.round((centre_m[1] - view_centre_y_m) / px_m) * px_m, 0.0])
+
+
+def view_of_frames(plan, frames, frames_per_step, steps):
+    """每张画面拍的时候画面从原来的地方挪开了多少（frames × 3，米）。plan：动作表（或者存下来的 knobs.npz），画面跟着团走的运行里有
+    view_at_m（步 × 3，in_parts 记的）；没有这一项 = 画面没有挪过，全是 0。第 0 张是起始状态，没有挪；以后每一步的各张（连同这一步
+    结束、也就是下一步开始的那一张）都照这一步的挪法拍；算完的 steps 步以后多拍的那几张停住的画面（in_parts 的 linger）照最后一步的。"""
+    if "view_at_m" not in plan or steps == 0:
+        return np.zeros((frames, 3))
+    step = np.minimum(np.maximum(np.arange(frames) - 1, 0) // frames_per_step, steps - 1)
+    return np.where(np.arange(frames)[:, None] > 0, np.asarray(plan["view_at_m"])[step], 0.0)
+
+
 def at_step_ends(positions_m, frames_per_step, steps, view_centre_y_m, camera_cfg):
-    """每一步开始（也就是上一步结束）那张画面那一刻，每个粒子还在不在场、在不在画面里：两个（步数 + 1）× 粒子的 bool 数组。"""
+    """每一步开始（也就是上一步结束）那张画面那一刻，每个粒子还在不在场、在不在画面里：两个（步数 + 1）× 粒子的 bool 数组。
+    positions_m：交给相机的位置（画面跟着团走时已经减去画面挪开的量）。"""
     from . import camera
 
     at = positions_m[:steps * frames_per_step + 1:frames_per_step]
@@ -670,6 +723,7 @@ def prefix_folder(listed, out_dir, seed):
 def fork(site_json, states_json, out_dir, state, candidate):
     """读档分叉（见本文件开头）：清单 states_json 里第 state 个起点、第 candidate 个候选，从分叉那一步起换成候选的动作（“原样”的
     候选不换）走 hold.steps 步，照 finish_run 收尾，写在 out_dir/runs/run_<分叉的编号>/。被打断后再启动时从自己的存档接着算。
+    起点写了 run_changes 时分叉照改过的配置算；写了 free_drift_candidate 时 RUN.json 的 fork 里多记 free_drift_from。
     返回 RUN.json 的内容。"""
     from . import designed
 
@@ -679,21 +733,34 @@ def fork(site_json, states_json, out_dir, state, candidate):
     change, step = one["candidates"][candidate_numbers(listed, one).index(candidate)], one["step"]
     record = json.loads((Path(one["run_folder"]) / "RUN.json").read_text())
     cfg, seed = record["config"], record["seed"]
+    for section, values in one.get("run_changes", {}).items():    # 这个起点自带的改动（比如芯片斜放）
+        cfg[section].update(values)
     ident = seed + FORK_STRIDE * (candidate + 1)
     folder, source = Path(out_dir) / "runs" / f"run_{ident:06d}", prefix_folder(listed, out_dir, seed)
+    noted = dict(seed=seed, step=step, state=state, candidate=candidate, id=ident)
+    if "run_changes" in one:
+        noted["run_changes"] = one["run_changes"]
+    if "free_drift_candidate" in one:                             # 量自由漂移的那条“全关”分叉的编号
+        noted["free_drift_from"] = seed + FORK_STRIDE * (one["free_drift_candidate"] + 1)
 
-    def switch(plan):
-        """动作表第 step 步起的 hold.steps 步换成这个候选；“原样”的候选不动；“逐步的一串”每一步各换成一段。"""
+    def switch(plan, knobs):
+        """动作表第 step 步起的 hold.steps 步换成这个候选；“原样”的候选不动；“逐步的一串”每一步各换成一段，"off" 的一步 16 片全关。"""
         if isinstance(change, list):
             for k, one_step in enumerate(change):
-                designed.clean_hold(plan, step + k, 1, tone_Hz=hold["tone_Hz"], **one_step)
+                if one_step == "off":
+                    designed.unaimed(plan, step + k)
+                    for name in SILENT:
+                        knobs[name][step + k] = 0
+                else:
+                    designed.clean_hold(plan, step + k, 1, tone_Hz=hold["tone_Hz"], **one_step)
         elif change is not None:
             designed.clean_hold(plan, step, hold["steps"], tone_Hz=hold["tone_Hz"], **change)
 
     if step:                                                      # 从 prefix 的存档出发
         if not (folder / CHECKPOINT).is_file():                   # 第一次启动：存档复制一份、换掉动作表，旧的画面用链接
             saved = branch(source, folder)
-            switch(saved["plan"])
+            saved["config"] = identity(cfg)                       # 起点自带的改动：从这里起这条运行照改过的配置算（没有改动时就是原来的）
+            switch(saved["plan"], saved["knobs"])
             write_whole(folder / CHECKPOINT, lambda handle: pickle.dump(saved, handle))
         with open(folder / CHECKPOINT, "rb") as handle:
             saved = pickle.load(handle)
@@ -703,10 +770,9 @@ def fork(site_json, states_json, out_dir, state, candidate):
     else:                                                         # 第 0 步分叉：没有要重算的步，照种子从头造，直接改动作表
         folder.mkdir(parents=True, exist_ok=True)
         made = prepare(site, cfg, seed)
-        switch(made["plan"])
+        switch(made["plan"], made["knobs"])
     made = finish_run(site, cfg, made["cavity"], made["discs"], folder, seed, made["view_centre_y_m"], made["start"], made["start_record"],
-                      made["knobs"], begin, made["plan"], until=step + hold["steps"],
-                      fork=dict(seed=seed, step=step, state=state, candidate=candidate, id=ident))
+                      made["knobs"], begin, made["plan"], until=step + hold["steps"], fork=noted)
     shutil.rmtree(folder / "parts", ignore_errors=True)           # 一步都没交给仿真器的分叉（一启动就读到 STOP）没有这个文件夹
     return made
 
@@ -737,9 +803,10 @@ def forks(site_json, states_json, out_dir, workers):
         for count, name in enumerate(watch(jobs, workers, cfg["watch"]["stall_s"]), start=1):
             print(f"{count}/{len(jobs)} {name}: {say(name)}; {time.perf_counter() - begin:.0f} s", flush=True)
 
+    first = {seed: one for seed, one in zip(seeds, listed["states"]) if one["step"] and not prefixed(seed)}   # 同一条运行列成几个起点时只算一次
     run_all([(f"prefix_run_{seed:06d}", out_dir / "prefix" / f"run_{seed:06d}", ["prefix", site_json, one["run_folder"], one["step"], out_dir],
               out_dir / "logs" / f"prefix_run_{seed:06d}.log")
-             for seed, one in zip(seeds, listed["states"]) if one["step"] and not prefixed(seed)],
+             for seed, one in first.items()],
             "prefixes", lambda name: "done" if prefixed(int(name[-6:])) else "ERROR")
     jobs = []
     for state, (seed, one) in enumerate(zip(seeds, listed["states"])):
@@ -798,7 +865,7 @@ def target(site_json, targets_json, out_dir, index):
     made_s, made_GB = time.perf_counter() - begin, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6    # Linux 上 ru_maxrss 的单位是 kB
 
     silent = np.arange(settle["silent_steps"])
-    for name in ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa"):      # 静置的几步：16 片全关
+    for name in SILENT:                                           # 静置的几步：16 片全关
         knobs[name][silent] = 0
     for n in silent:
         designed.unaimed(plan, n)
@@ -941,6 +1008,7 @@ def collect(out_dir):
 def retake_run(job):
     """一条跑完的运行重新取"主要的团 + 近邻"样本。返回 {列名: 数组}（一行一条样本）；这条运行一步都没跑完时返回 None。
     读档分叉的运行只留分叉那一步以后的样本，seed 一列是分叉的编号，另有 fork_state、fork_candidate 两列（kept_from）。
+    free_drift_from 一列：量这条运行的自由漂移的那条“全关”分叉的编号（RUN.json 的 fork.free_drift_from；没有的运行是 −1，见本文件开头）。
 
     每个粒子属于哪个团，照造样本时的做法从存下来的粒子位置和轮廓重新定（存的位置是单精度的，压在轮廓边上的粒子可能和当时差一个像素）。
     """
@@ -956,16 +1024,18 @@ def retake_run(job):
     frames_per_step = round(cfg["knobs"]["step_s"] / sim["fixed_step_s"]) // sim["save_every_steps"]
     objects, start = dict(np.load(folder / "objects.npz")), np.load(folder / "start.npz")
     positions_m = np.load(folder / "trajectory.npz")["positions_m"].astype(float)
-    owners = np.array([camera.owners(positions_m[k * frames_per_step], record["view_centre_y_m"], cfg["camera"],
+    knobs = np.load(folder / "knobs.npz")
+    view_at_m = view_of_frames(knobs, max(len(positions_m), 1 + int(objects["frame"].max(initial=0))), frames_per_step, steps)   # 每张画面拍的时候画面挪开了多少
+    owners = np.array([camera.owners(positions_m[k * frames_per_step] - view_at_m[k * frames_per_step], record["view_centre_y_m"], cfg["camera"],
                                      camera.stored_outlines(objects, k * frames_per_step)) for k in range(steps + 1)])
     bubbles = np.bincount(start["member_group"], minlength=len(start["radii_m"]))
     row = samples.around_main(objects, owners, bubbles, record["view_centre_y_m"], cfg["camera"], steps, frames_per_step,
-                              how["mains"], how["neighbours"], how["slots_out"])
-    step, knobs = row["step"], np.load(folder / "knobs.npz")
+                              how["mains"], how["neighbours"], how["slots_out"], view_at_m)
+    step = row["step"]
     ident, first = kept_from(record)
     row.update(seed=np.full(len(step), ident), view_centre_y_um=np.full(len(step), record["view_centre_y_m"] * 1e6),
                wall_strength=np.full(len(step), record.get("wall_strength", 0.0)))
-    here, in_view = at_step_ends(positions_m, frames_per_step, steps, record["view_centre_y_m"], cfg["camera"])
+    here, in_view = at_step_ends(positions_m - view_at_m[:len(positions_m), None], frames_per_step, steps, record["view_centre_y_m"], cfg["camera"])
     went = [samples.gone(owners[k], ids, bubbles, here[k + 1], in_view[k + 1]) for k, ids in zip(step, row["before_id"])]
     row.update(left_fraction=np.array([left for left, _ in went]).reshape(len(step), -1), outside_fraction=np.array([out for _, out in went]).reshape(len(step), -1),
                left_bubbles=np.array([bubbles[here[k] & ~here[k + 1]].sum() for k in step], np.int32))
@@ -978,7 +1048,8 @@ def retake_run(job):
         aimed = [samples.aimed_at(owners[k], owners[k + 1], ids, knobs["target_particles"][k], bubbles) for k, ids in zip(step, row["before_id"])]
         row.update(target_slot=np.array([slot for slot, _ in aimed], np.int32), target_seen=np.array([seen for _, seen in aimed], np.float32))
     fork = record.get("fork", dict(state=-1, candidate=-1))                          # 平常的运行这两列是 −1
-    row.update(fork_state=np.full(len(step), fork["state"]), fork_candidate=np.full(len(step), fork["candidate"]))
+    row.update(fork_state=np.full(len(step), fork["state"]), fork_candidate=np.full(len(step), fork["candidate"]),
+               free_drift_from=np.full(len(step), fork.get("free_drift_from", -1)))
     return {name: values[step >= first] for name, values in row.items()}       # 读档分叉只留分叉那一步以后的样本
 
 

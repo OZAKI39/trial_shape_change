@@ -1,0 +1,687 @@
+{
+ "what": "带坡的分叉：芯片斜放时各种声阱和全关各走 6 步，给模型补“懂坡”的数据（planner/fork_states.py 的 slopes 写的；README 第 67.7、69 节）；先试的几条：small 头一个起点的头 8 条",
+ "config": {
+  "what": "带坡的分叉：芯片斜放时各种声阱和全关各走 6 步，给模型补“懂坡”的数据（planner/fork_states.py 的 slopes 写的；README 第 67.7、69 节）",
+  "purpose": "README 第 67.7 节的补数据方案（用户 2026-12-28 同意）。模型多一项输入“自由漂移”（不开声场时团一步漂多少），要有带坡的样本才学得会；另补平放时偏开团心的坑。每个（起点, 坡度）做一组读档分叉，每条 6 步、每一步声阱重新相对团心摆；同一个（起点, 坡度）下“全关”的那一条用来量自由漂移。四套起点：large_a、large_b 合起来是 12 个进训练的 130 微米起点，small 是第 48 节 96 个起点里取的 24 个，exam 是 4 个考试用的起点（只检验，不进训练）。",
+  "first_number": 183,
+  "tilts_deg": [
+   -12.5,
+   -10.0,
+   -7.5,
+   -5.0,
+   -2.5,
+   0.0,
+   2.5,
+   5.0,
+   7.5,
+   10.0,
+   12.5
+  ],
+  "magnitudes_deg": [
+   2.5,
+   5.0,
+   7.5,
+   10.0,
+   12.5
+  ],
+  "numbers_use": "候选号 = first_number + 43 × 第几个坡度（tilts_deg 里的次序）+ 第几种分叉（fork_states.SLOPE_KINDS 的次序）：183–655，接在已有的 0–182 后面。tilts_deg 的次序定了就不能改（改了同一个号就不是同一个坡度了）。坡度的正负：正 = 芯片沿通道斜过来、推力沿通道往前（simulation.tilt_deg，datagen/simulate.py）；负 = 往后。magnitudes_deg 是各套起点轮着取坡度时用的五个大小，12.5° 比血管路线上最陡的 9.8° 多留一截。",
+  "hold": {
+   "steps": 6,
+   "tone_Hz": 2500000.0,
+   "aim_offset_um": 40.0
+  },
+  "hold_use": "每条分叉走几步、音调，同以前各批分叉（configs/fork_test.json 的 hold）；aim_offset_um 只是 fork_states.candidates 要的一个数（候选 10–13 的对准点偏多远），这里不做候选 10–13。",
+  "offsets_um": [
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "across_um": [
+   20.0,
+   40.0
+  ],
+  "ahead_um": [
+   20.0,
+   40.0
+  ],
+  "transport": {
+   "pairs": 3
+  },
+  "kinds_use": "43 种分叉：全关 1；候选 0–9 过团心 10；候选 0–9 的零线／对准点沿通道往前、往后各偏开一次 20（偏开多远从 offsets_um 里轮着取）；一对的圆坑（候选 4）横跨通道往右、往左各偏开 across_um 的两个距离 4；搬运的四个方向 × ahead_um 的两个提前量 8（三对合成，两步一个动作连做三次）。偏开的距离不超过 40 微米 = 闭环里声阱离团心最远放到的地方（transport.ahead_um）。",
+  "sets": {
+   "large_a": {
+    "states_json": "data/20261219_large_targets/FORK_STATES.json",
+    "seeds": [
+     130023,
+     130031,
+     130039,
+     130047
+    ],
+    "data_dir": "data/20261219_large_targets",
+    "first_index": 0,
+    "positive": 2,
+    "negative": 2,
+    "kinds": "all",
+    "flat_kinds": "offsets"
+   },
+   "large_b": {
+    "states_json": "data/20261220_large_train_starts/FORK_STATES.json",
+    "data_dir": "data/20261220_large_train_starts",
+    "first_index": 4,
+    "positive": 2,
+    "negative": 2,
+    "kinds": "all",
+    "flat_kinds": "offsets"
+   },
+   "small": {
+    "states_json": "data/20261219_fork_test/FORK_STATES.json",
+    "count": 24,
+    "positive": 1,
+    "negative": 1,
+    "kinds": "short"
+   },
+   "exam": {
+    "states_json": "data/20261220_large_test_starts/FORK_STATES.json",
+    "data_dir": "data/20261220_large_test_starts",
+    "tilts_deg": [
+     5.0,
+     10.0
+    ],
+    "kinds": "all"
+   }
+  },
+  "sets_use": "large_a + large_b：12 个进训练的 130 微米起点（圆 6、长 6；存档在两批里，所以分成两套，first_index 接着数），每个起点 4 个坡度（正、负各 2 个）× 43 条 = 2 064 条，另加平放时偏开的 24 条 × 12 = 288 条。small：第 48 节的 96 个起点里长的、圆的各按大小排、各隔 4 个取 1 个，共 24 个，每个起点 2 个坡度（正、负各 1 个）× 25 条 = 1 200 条；存档由 generate forks 重算。exam：4 个考试用的起点（130055、130063、130071、130079），5°、10° × 43 条 = 344 条，写在另一个文件夹里，只用来检验，任何记录不进训练。"
+ },
+ "hold": {
+  "steps": 6,
+  "tone_Hz": 2500000.0
+ },
+ "kinds": [
+  "all off",
+  "candidate 0 centred",
+  "candidate 1 centred",
+  "candidate 2 centred",
+  "candidate 3 centred",
+  "candidate 4 centred",
+  "candidate 5 centred",
+  "candidate 6 centred",
+  "candidate 7 centred",
+  "candidate 8 centred",
+  "candidate 9 centred",
+  "candidate 0 offset along +",
+  "candidate 1 offset along +",
+  "candidate 2 offset along +",
+  "candidate 3 offset along +",
+  "candidate 4 offset along +",
+  "candidate 5 offset along +",
+  "candidate 6 offset along +",
+  "candidate 7 offset along +",
+  "candidate 8 offset along +",
+  "candidate 9 offset along +",
+  "candidate 0 offset along -",
+  "candidate 1 offset along -",
+  "candidate 2 offset along -",
+  "candidate 3 offset along -",
+  "candidate 4 offset along -",
+  "candidate 5 offset along -",
+  "candidate 6 offset along -",
+  "candidate 7 offset along -",
+  "candidate 8 offset along -",
+  "candidate 9 offset along -",
+  "candidate 4 offset across +, distance 0",
+  "candidate 4 offset across +, distance 1",
+  "candidate 4 offset across -, distance 0",
+  "candidate 4 offset across -, distance 1",
+  "transport across +, lead 0",
+  "transport along +, lead 0",
+  "transport across -, lead 0",
+  "transport along -, lead 0",
+  "transport across +, lead 1",
+  "transport along +, lead 1",
+  "transport across -, lead 1",
+  "transport along -, lead 1"
+ ],
+ "pair_axes": [
+  [
+   0.9807852804032304,
+   0.19509032201612872
+  ],
+  [
+   0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   0.19509032201612797,
+   0.9807852804032305
+  ],
+  [
+   -0.19509032201612872,
+   0.9807852804032304
+  ],
+  [
+   -0.555570233019602,
+   0.8314696123025455
+  ],
+  [
+   -0.8314696123025455,
+   0.555570233019602
+  ],
+  [
+   -0.9807852804032304,
+   0.19509032201612872
+  ]
+ ],
+ "check": {
+  "set": "small",
+  "starts": 24,
+  "seeds": [
+   535,
+   559,
+   583,
+   607,
+   615,
+   623,
+   687,
+   759,
+   799,
+   863,
+   871,
+   879,
+   911,
+   1055,
+   1079,
+   1095,
+   1167,
+   1215,
+   1239,
+   1255,
+   1287,
+   1319,
+   1335,
+   1367
+  ],
+  "states": 48,
+  "forks": 1200,
+  "steps": 7200,
+  "forks_by_tilt_deg": {
+   "-12.5": 125,
+   "-10": 125,
+   "-7.5": 125,
+   "-5": 125,
+   "-2.5": 100,
+   "0": 0,
+   "2.5": 125,
+   "5": 125,
+   "7.5": 125,
+   "10": 125,
+   "12.5": 100
+  },
+  "tilts_by_start": {
+   "535": [
+    12.5,
+    -2.5
+   ],
+   "559": [
+    12.5,
+    -2.5
+   ],
+   "583": [
+    5.0,
+    -7.5
+   ],
+   "607": [
+    7.5,
+    -10.0
+   ],
+   "615": [
+    10.0,
+    -12.5
+   ],
+   "623": [
+    5.0,
+    -7.5
+   ],
+   "687": [
+    5.0,
+    -7.5
+   ],
+   "759": [
+    5.0,
+    -7.5
+   ],
+   "799": [
+    7.5,
+    -10.0
+   ],
+   "863": [
+    10.0,
+    -12.5
+   ],
+   "871": [
+    10.0,
+    -12.5
+   ],
+   "879": [
+    12.5,
+    -2.5
+   ],
+   "911": [
+    5.0,
+    -7.5
+   ],
+   "1055": [
+    10.0,
+    -12.5
+   ],
+   "1079": [
+    10.0,
+    -12.5
+   ],
+   "1095": [
+    12.5,
+    -2.5
+   ],
+   "1167": [
+    7.5,
+    -10.0
+   ],
+   "1215": [
+    2.5,
+    -5.0
+   ],
+   "1239": [
+    2.5,
+    -5.0
+   ],
+   "1255": [
+    7.5,
+    -10.0
+   ],
+   "1287": [
+    2.5,
+    -5.0
+   ],
+   "1319": [
+    7.5,
+    -10.0
+   ],
+   "1335": [
+    2.5,
+    -5.0
+   ],
+   "1367": [
+    2.5,
+    -5.0
+   ]
+  },
+  "candidate_numbers": [
+   183,
+   655
+  ]
+ },
+ "states": [
+  {
+   "state": 0,
+   "seed": 1335,
+   "step": 21,
+   "run_folder": "data/20261218_check_runs_with_512/runs/run_001335",
+   "row": 82486,
+   "long": true,
+   "fallback": false,
+   "ratio_ln": 0.614855170249939,
+   "angle_deg": 168.52474975585938,
+   "area_um2": 1705.5498046875,
+   "zero_pair": 0,
+   "tilt_deg": 2.5,
+   "run_changes": {
+    "simulation": {
+     "tilt_deg": 2.5
+    }
+   },
+   "free_drift_candidate": 441,
+   "kinds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "candidate_numbers": [
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448
+   ],
+   "candidates": [
+    [
+     "off",
+     "off",
+     "off",
+     "off",
+     "off",
+     "off"
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 4,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 0,
+      "trap_pair": 6,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 2,
+      "trap_fan": 0,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 0,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ],
+    [
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     },
+     {
+      "trap_kind": 0,
+      "trap_fan": 1,
+      "trap_pair": 2,
+      "aim_offset_um": 0.0,
+      "aim_direction_rad": 0.0
+     }
+    ]
+   ]
+  }
+ ]
+}

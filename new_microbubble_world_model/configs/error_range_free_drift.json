@@ -1,0 +1,23 @@
+{
+ "purpose": "给 models/20261229_unit_free_drift 重标误差范围（README 第 59 节：范围是一版模型的属性，换了模型要重标；第 70 节第二条线的“落在重标后范围里的比例”用它）。照第 12 轮的做法：用这版模型自己的 26 条平放的闭环（configs/closed_loop_free_drift_expected.json 的 8 条 + 第四条线考试的 18 条）。",
+ "model_dir": "models/20261229_unit_free_drift",
+ "model_dir_use": "标哪一版模型；结果写在它里面的 ERROR_RANGE.json。",
+ "loops": [
+  "data/20261229_thrust_loops/integral/expected",
+  "data/20261229_thrust_loops/integral/exam/back",
+  "data/20261229_thrust_loops/integral/exam/far",
+  "data/20261229_thrust_loops/integral/exam/across",
+  "data/20261229_thrust_loops/integral/exam/rounder",
+  "data/20261229_thrust_loops/integral/exam/move_reshape"
+ ],
+ "loops_use": "用哪几遍闭环的记录（planner/closed_loop.py collect 写过 CLOSED_LOOP.json 的文件夹）：都是平放、新模型、量自由漂移交给模型、不带 b、保留积分控制。",
+ "controller": "model",
+ "controller_use": "只数这种控制器执行的动作。",
+ "coverage": 0.9,
+ "coverage_use": "范围要盖住的比例；同第 59 节，不改。",
+ "position_within_um": [
+  20.0,
+  10.0
+ ],
+ "position_within_um_use": "顺带报告：搬运的位置偏差不超过这几个数的各有几条；同第 59 节。"
+}

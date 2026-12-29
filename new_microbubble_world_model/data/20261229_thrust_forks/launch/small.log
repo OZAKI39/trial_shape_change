@@ -1,0 +1,12 @@
+FORKS_START small workers=12 site=configs/site_server.json out=data/20261229_thrust_forks 2026-12-29T00:07:12Z load 16.64 16.20 14.60
+NVIDIA GeForce RTX 4090, 8187 MiB, 100 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+07447df001809d60593d677daee7d1fa  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+afd6d26811f2e00dbde5849f4e92f34a  data/20261229_thrust_forks/lists/small.json
+FORKS_DONE small exit 0 runs 2355 2026-12-29T02:31:30Z

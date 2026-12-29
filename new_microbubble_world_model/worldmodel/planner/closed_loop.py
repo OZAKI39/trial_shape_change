@@ -14,7 +14,7 @@
     python -m worldmodel.planner.closed_loop control  CONFIG_JSON TASK_DIR [SITE_JSON]       带 PyTorch 的环境：看结果，挑下一步
     python -m worldmodel.planner.closed_loop collect  CONFIG_JSON OUT_DIR                    汇总、判据（带 PyTorch 的环境）
     python -m worldmodel.planner.closed_loop as_forks OUT_DIR DATA_DIR FIRST_NUMBER          把做完的任务当成读档分叉挂进一个样本文件夹（见本文件末尾）
-    python -m worldmodel.planner.closed_loop retold   CONFIG_JSON OUT_DIR OUT_JSON           带 PyTorch 的环境：执行过的动作交给另一版模型重答一遍（见本文件末尾）
+    python -m worldmodel.planner.closed_loop retold   CONFIG_JSON OUT_DIR OUT_JSON [FREE_JSON [WALL]]   带 PyTorch 的环境：执行过的动作交给另一版模型重答一遍（见本文件末尾）
 CONFIG_JSON = configs/closed_loop.json（每个数的来历写在那里）；STATES_JSON = planner/fork_states.py targets 写的大团靶子的清单；
 SITE_JSON 里另要有 python（simulator、torch 两个解释器的路径）：run 轮流用它们启动 simulate 和 control，两个环境之间只用文件交接。
 
@@ -267,6 +267,9 @@ hazard_max 时，model 这种控制器照下面的办法挑，不再有人工的
 
 任务自带的改动、稳住的任务（2026-12-28，“对第 64 节三件待定事项的答复”的两个小试验；README 第 65 节）。都是配置里写了才起作用，
 不写 = 和以前逐位相同。
+    run_changes_by_start   {起点的编号: {节名: {数名: 值}}}（2026-12-29，README 第 70 节）：某个起点自己另有的改动，盖在 run_changes
+                  上面（同一节里同名的数以它为准）。用到的一样：simulation.wall_strength——把每个团的通道壁修正的强弱改写成它在
+                  血管里的减慢倍数对应的值（各个团不一样）。任务的样本里记的 wall_strength 就是改写后的（头一次决策、还没分出来时也是），模型拿到的也是它。
     run_changes   {节名: {数名: 值}}（同 generate.load 的 changes_json）：这一遍闭环的每条任务从起点分出来以后，运行的配置 = 起点那条
                   运行自己的配置盖上这些改动（run_config；tasks 把它抄进 TASK.json）。起点的存档只认配置没变的运行，所以分出来的那一刻
                   把存档里记的配置换成改过的这一份（起点自己的存档不改）；任务的 run/RUN.json 里记的也是改过的。用到的三样：
@@ -326,6 +329,43 @@ drift.held：偏移量只管那几个候选，清单里是三对的长条坑 5�
     记录    HISTORY.json 的每一项另记 swirl（这一次决策里每个候选各步的漩涡数，次序同 numbers；OFFER.json 里的那一份每一步都被
             下一步的盖掉）和 swirl_blocked（被挡掉的各个候选的候选号 candidate 和它各步的漩涡数 swirl；没有被挡掉的是空的一列）。
     范围    只有照“一条界线”挑的控制器（配置里有 hazard_max，不是手工规则）有“不参加”这回事；别的控制器遇到过线的候选照旧报错。
+
+自由漂移（2026-12-28，“对第 68 节末尾五件待定事项的答复”第二部分；README 第 67.7、69 节）。配置里写了 free_drift 一节才起作用
+（tasks 把它抄进 TASK.json），不写 = 和以前逐位相同。只有 model 这种控制器、照“一条界线”挑（配置里有 hazard_max）时用。
+为什么：模型多了一项输入“不开声场时这个团一步漂多少”（model/net.py 的 features.free_drift），闭环里要量出来交给它。
+    怎么量      和训练数据同一种量法：关一步声，这一步团心挪了多少（沿、横，微米）= HISTORY.json 里那一步的 seen.move_um。
+                任务的头一次决策不挑，直接全关一步（HISTORY.json 那一项的 free_drift.move_um 是 null）；以后每次挑到“全关”，
+                做完都拿它的结果更新（free_drift_now：取最近一次做完的全关）。量的那一步算在任务的步数里。
+    怎么用      交给模型：每个候选头一步和接着推的各步的输入里都带上它（first_inputs、rolled_on；没有这项输入的模型不读它）。
+                “全关”的预测位置 = 团心 + 自由漂移（同时记着漂移量 b 时再加 b）。
+    和 b 一起用  b 记的是“模型每一步没算到的那一截”：全关的步“模型原本说的位移”这时是当时用的自由漂移（不是 0）；量自由漂移的
+                那一步 b 不更新（drift_now）。只想留着积分控制、不要 b 时，drift.mix 写 0：b 一直是初值。
+    b 只当读数  drift.reading_only 写 true（2026-12-29，README 第 70 节）：b 照旧每次决策更新、照旧记进 OFFER.json、HISTORY.json 的
+                drift_um，但是两处用处都不用它——预测里不加 b，声阱瞄路标本身（搬运的提前量也不减 b）；积分控制照旧。
+                读数的意思是“模型每一步还差多少没算到”。不写 = 和以前逐位相同。
+    记录        HISTORY.json 的每一项另记 free_drift = {move_um: 这一次决策交给模型的自由漂移（还没量到时是 null）,
+                measured_at_step: 它是在哪一步量的, age_steps: 量完以后又走了几步（刚量完是 0）}。
+
+helmet 跟着团走、连着走（2026-12-28，“对第 68 节末尾五件待定事项的答复”第三部分；README 第 68.7、69 节）。都是配置里写了才起作用，
+不写 = 和以前逐位相同。
+    run_changes.helmet.follows   helmet 每个控制步开始时整体平移到对着的团的中心（datagen/helmet.py 开头；仿真那一头在
+                generate.in_parts：算声场用的圆片清单跟着平移，旋钮在 helmet 自己的坐标里算）。闭环这一头：交给模型的输入多一项
+                aim_um（helmet 的对准点 = 团心；模型的声场公式层在“团的位置 − 对准点”处取声场，model/net.py 的 helmet_place），
+                接着推的各步用模型自己说的团心当对准点（rolled_on）；漩涡数在对准点上核（offer_swirl）。第二版规划器
+                （plan.global = search）没有接它。HISTORY.json 的每一项另记 helmet_at_m：这一次决策 helmet 对准的点（= 团心，
+                芯片坐标，米；三个数里的高度就是侧视相机给的那一个：和俯视取团心同样的做法，取它的 z，不加噪声）。
+    run_changes.camera.follows   画面跟着团走：每个控制步开始时把画面平移到团的中心在画面正中（generate.in_parts；挪整数个像素）。
+                样本里团的位置仍在固定坐标里（samples.device_units 把画面挪开的量加回来），闭环这一头不用改；出画面、压在画面
+                边上都是相对挪过的画面说的。
+    tasks.routes  连着走的任务：先稳住、连着搬过几个路标、再稳住（planner/legs.py；路线和各段怎么写、换段的规则、b 和 c 在换段时
+                怎么办、记录，都写在那里）。simulate、control 每次决策先问此刻在哪一段（legs.now），把这一段当成一条任务
+                （legs.as_task）交给上面原来的做法。候选里“沿通道”的方向取这一段的前进方向（exact_of、leads_to、held_at 的
+                channel_rad；搬运的四个方向 aims_of）；没有 routes 的任务照旧是芯片的竖通道 CHANNEL_RAD，走的是同一段程序。
+    run_changes.chip.vessel  进血管的任务：通道换成一段血管（vessel/lumen.py：管壁的三角面是硬接触，切口处粒子离场）。配置里写
+                {rig: 血管的配置文件, start_point_mm: 团心一开始放在场景里的哪一点}；起点还是芯片上压好的团，它的存档不动，
+                每条任务把血管平移到这一点正好落在团心上（start_task 给任务自带的改动加上 scene_at_m）。要和上面三项一起用
+                （helmet、画面跟着团走；路线上的点照旧相对起点写）。OFFER.json、HISTORY.json 的每一项另记 lumen_top_above_um：
+                这一次决策时团心竖直往上离管壁多远。浮力沿 +z，坡度由血管自己的形状来，不再写 simulation.tilt_deg。
 """
 
 import copy
@@ -340,12 +380,14 @@ from pathlib import Path
 
 import numpy as np
 
+from . import legs
+
 HERE = Path(__file__).resolve().parents[2]
 AIMS = np.array([[0.0, 1.0], [1.0, 0.0], [0.0, -1.0], [-1.0, 0.0]])    # 搬运的四个候选的对准方向（沿、横），同 planner/fork_test.py
 CHANNEL_RAD = np.pi / 2                                           # 芯片上通道的方向（竖通道 = +y）：水平面里从 +x 起逆时针的角度
 SILENT = ("on", "strength", "timing_rad", "amplitude_Pa_eq", "stem_peak_Pa")   # 全关的一步里清零的几样旋钮
 CARRIED = ("before_inside", "before_mask", "before_move", "before_has_move", "last_tone", "last_knobs", "has_history", "wall",
-           "held_steps")                                          # 模型接着往下推要带着的几项输入（下一步的旋钮以外的全部）
+           "held_steps", "free_drift")                            # 模型接着往下推要带着的几项输入（下一步的旋钮以外的全部）
 KNOBS_DONE = "KNOBS_DONE"                                         # knobs 算完一批以后往标准输出写的那一行
 WAYPOINTS = dict(move=[dict(along_um="goal", across_um="goal", hold=True)], shape=[])   # 默认的路标表里任务目标以前的各个路标（见本文件末尾）
 LIKE_MODEL = ("model", "model_explore")                           # 照模型挑的两种控制器：路标表、提前量自动调对它们都一样（见本文件末尾）
@@ -357,7 +399,8 @@ def tasks(config_json, states_json, out_dir):
     OUT_DIR/TASKS.json。已经有的文件夹不动。配置的 tasks 里那几项可以不写的（见本文件开头的两个任务）在这里起作用：只列哪几个起点、
     哪几种任务，搬运任务的目标位置横着偏多少、目标形状比起点变多少。配置的 tasks 里有 goals 时每个起点改成照它的目标清单列搬运任务，
     一个目标一条；controllers 里有 model_explore 时把它的随机数种子写进 TASK.json（都见本文件末尾“补偏离中心的闭环数据”）。目标里写了
-    stay 的是稳住的任务，写了 steps 的用它自己的步数上限（见本文件末尾“任务自带的改动、稳住的任务”）。"""
+    stay 的是稳住的任务，写了 steps 的用它自己的步数上限（见本文件末尾“任务自带的改动、稳住的任务”）。配置的 tasks 里有 routes 时每个
+    起点改成照它的各条路线列连着走的任务，一条路线一条（planner/legs.py）；任务的步数上限 = 各次稳住的步数 + 搬的各段合起来的步数。"""
     cfg, listed = json.loads(Path(config_json).read_text()), json.loads(Path(states_json).read_text())
     out_dir, names = Path(out_dir), []
     shape, move = cfg["tasks"]["shape"], cfg["tasks"]["move"]
@@ -376,6 +419,14 @@ def tasks(config_json, states_json, out_dir):
                        dict(ratio_ln=aim["ratio_ln"], along_um=start["along_um"] + aim["along_um"], across_um=start["across_um"] + aim["across_um"],
                             steps=aim.get("steps", move["steps"]), **({"stay": True} if aim.get("stay") else {})), dict(goal_index=index))
                       for index, aim in enumerate(cfg["tasks"]["goals"]["by_start"][str(one["seed"])])]
+        if "routes" in cfg["tasks"]:                              # 连着走（planner/legs.py）：一条路线一条任务，目标 = 路线的最后一个点
+            wanted = []
+            for index, plan in enumerate(cfg["tasks"]["routes"]["by_start"][str(one["seed"])]):
+                route = legs.of(start, plan, move["tolerance_um"])
+                steps = route["move_steps"] + sum(leg.get("hold_steps", 0) for leg in route["legs"])
+                wanted.append(("move", f"route_{one['seed']}_{index:02d}",
+                               dict(ratio_ln=start["ratio_ln"], along_um=route["points_um"][-1][0], across_um=route["points_um"][-1][1], steps=steps),
+                               dict(route=route)))
         for count, (kind, stem, goal, more) in enumerate(wanted):
             for controller in cfg["controllers"]:
                 name = f"{stem}_{controller}"
@@ -393,14 +444,23 @@ def tasks(config_json, states_json, out_dir):
 
 def start_task(cfg, listed, one):
     """一条任务里说起点和候选的那几项（simulate 只用这几项）：one = 清单 listed 里的一个起点。tasks 再加上名字、任务、控制器和目标；
-    planner/pick.py 给每个起点出候选时也用它。配置里有 transport、parameters、run_changes、drift 这几节时原样抄进任务。"""
+    planner/pick.py 给每个起点出候选时也用它。配置里有 transport、parameters、run_changes、drift、free_drift 这几节时原样抄进任务；
+    有 run_changes_by_start 时这个起点的那一份再盖到 run_changes 上（见本文件末尾“任务自带的改动”）；
+    run_changes.chip.vessel（进血管的任务）另加上这个起点自己的 scene_at_m。"""
     seen = json.loads((Path(one["run_folder"]) / "PREFIX.json").read_text())["state"]
     task = dict(seed=one["seed"], tier_um=one["tier_um"], long=one["long"], run_folder=one["run_folder"], fork_step=one["step"],
                 tone_Hz=listed["hold"]["tone_Hz"], aim_offset_um=listed["config"]["hold"]["aim_offset_um"],
                 start=dict(ratio_ln=seen["ratio_ln"], along_um=seen["along_um"], across_um=seen["across_um"], diameter_um=seen["diameter_um"]))
-    for name in ("transport", "parameters", "run_changes", "drift"):
+    for name in ("transport", "parameters", "run_changes", "drift", "free_drift"):
         if name in cfg:
             task[name] = cfg[name]
+    for section, values in cfg.get("run_changes_by_start", {}).get(str(one["seed"]), {}).items():   # 这个起点自己另有的改动，盖在上面
+        task["run_changes"] = dict(task.get("run_changes", {}), **{section: dict(task.get("run_changes", {}).get(section, {}), **values)})
+    vessel = cfg.get("run_changes", {}).get("chip", {}).get("vessel")
+    if vessel is not None:                                        # 进血管的任务：把血管摆到这个起点的团心上（vessel/lumen.py 的 placed）
+        from ..vessel import lumen
+
+        task["run_changes"] = dict(task["run_changes"], chip=dict(cfg["run_changes"]["chip"], vessel=lumen.placed(vessel, task["start"], one["run_folder"])))
     return task
 
 
@@ -420,12 +480,17 @@ def recipe_axes(discs, cfg):
     return pairs.pair_axes([discs[k] for k in pairs.columns(discs)[0]] if cfg["designed"].get("setting") == "copied_below" else discs)[1]
 
 
-def exact_of(cfg, angle_deg):
+def exact_of(cfg, angle_deg, channel_rad=CHANNEL_RAD):
     """按需要求解时候选要带的两个方向（fork_states.offered 的 exact）：团的长轴朝哪（angle_deg = 相机看到的朝向，0 = 沿竖通道）、
-    通道朝哪。不是这种开法时是 None。"""
+    通道朝哪（channel_rad；不给 = 芯片的竖通道，连着走的任务给这一段的前进方向，planner/legs.py）。不是这种开法时是 None。"""
     if cfg["designed"].get("setting") != "solved":
         return None
-    return dict(long_axis_rad=float(np.pi / 2 - np.radians(float(angle_deg))), channel_rad=CHANNEL_RAD)
+    return dict(long_axis_rad=float(np.pi / 2 - np.radians(float(angle_deg))), channel_rad=channel_rad)
+
+
+def helmet_follows(cfg):
+    """闭环的配置 cfg 的 run_changes 里 helmet 是不是跟着团走（helmet.follows，datagen/helmet.py 开头）。"""
+    return bool(cfg.get("run_changes", {}).get("helmet", {}).get("follows"))
 
 
 def field_discs(cfg):
@@ -435,7 +500,8 @@ def field_discs(cfg):
 
 def choices_of(task_dir):
     """这条任务已经写下的各个选择（steps/choice_XX.json 的内容，按步号排），和它们一共是几步（一个选择 = 它的头一步 + follow 里的几步）。"""
-    chosen = [json.loads(path.read_text()) for path in sorted((Path(task_dir) / "steps").glob("choice_*.json"))]
+    files = sorted((Path(task_dir) / "steps").glob("choice_*.json"), key=lambda path: int(path.stem.split("_")[1]))   # 按步号的大小排（100 步以上名字的次序不是步号的次序）
+    chosen = [json.loads(path.read_text()) for path in files]
     return chosen, sum(1 + len(one.get("follow") or []) for one in chosen)
 
 
@@ -481,6 +547,7 @@ def simulate(site_json, task_dir, config_json=None):
         run_ended = made["simulation"]["ended"] if made["steps_done"] < step else None    # 这一步没算完运行就结束了（粒子走到尽头离了场等）
     how = json.loads((HERE / "configs" / "generator.json").read_text())["main_clump_samples"]
     rows = generate.retake_run((run, how))
+    rows["wall_strength"][:] = cfg["simulation"].get("wall_strength", 0.0)   # 头一次决策时样本还是起点那条运行的：任务改写了这一项时也交改写后的
     np.savez_compressed(task_dir / "SAMPLES.npz", **rows)
     if choices and run_ended is not None:                         # 没有下一步了：只告诉控制器这条运行是怎么结束的
         np.savez_compressed(task_dir / "OFFER.npz", tone_Hz=np.zeros(0))
@@ -492,7 +559,8 @@ def simulate(site_json, task_dir, config_json=None):
         saved = pickle.load(handle)
     with np.load(run / generate.CHECKPOINT_FRAMES / f"step_{step - 1:02d}.npz") as frames:
         picture = frames["pictures"][-1]
-    target = designed.pick_target(picture, saved["now_m"], record["view_centre_y_m"], cfg, 0.0) & saved["here"]
+    view_m = saved["plan"]["view_at_m"][step - 1] if "view_at_m" in saved["plan"] else np.zeros(3)   # 这张画面拍的时候画面挪开了多少（画面跟着团走时）
+    target = designed.pick_target(picture, saved["now_m"] - view_m, record["view_centre_y_m"], cfg, 0.0) & saved["here"]
     last = np.flatnonzero((rows["step"] == step - 1) & (rows["clump"] == 0))
     offer = dict(step=step, offers=[], zero_pair=None)
     made = dict(strength=np.zeros((0, len(discs))), timing_rad=np.zeros((0, len(discs))), tone_Hz=np.zeros(0), duration_s=np.zeros(0))
@@ -501,7 +569,14 @@ def simulate(site_json, task_dir, config_json=None):
         centre_m = np.average(saved["now_m"][target], axis=0, weights=bubbles[target])
         axes = recipe_axes(discs, cfg)
         zero_pair = zero_pair_at(axes, rows["after"][last[0], 0, 5])
-        exact = exact_of(cfg, rows["after"][last[0], 0, 5])
+        seen = rows["after"][last[0] if choices else largest_now(rows, step), 0].astype(float)   # 控制器这一次决策看到的团（同 control；双精度，和它算的一致）
+        history = json.loads((task_dir / "HISTORY.json").read_text()) if choices else []
+        mine, past, since, channel_rad = task, history, history, CHANNEL_RAD   # 这一次决策当成哪条任务、它自己的各次决策；偏移量 c 接着哪些决策累加；通道朝哪
+        if "route" in task:                                       # 连着走（planner/legs.py）：此刻在路线的哪一段
+            at = legs.now(task, history, seen[:2])
+            mine, past = legs.as_task(task, history, at)
+            since, channel_rad = history if at["same_point"] else [], at["channel_rad"]
+        exact = exact_of(cfg, rows["after"][last[0], 0, 5], channel_rad)
         if exact is not None:
             offer["exact"] = exact
         turn = transports_done(task, choices)[1]
@@ -510,21 +585,21 @@ def simulate(site_json, task_dir, config_json=None):
         if "ahead_min_um" in (task.get("transport") or {}) and task.get("controller") in LIKE_MODEL:   # 提前量自动调（见本文件末尾）
             loop = json.loads(Path(config_json).read_text())
             if loop.get("plan", {}).get("global", "none") != "search":
-                seen = rows["after"][last[0] if choices else largest_now(rows, step), 0].astype(float)   # 控制器这一次决策看到的团（同 control；双精度，和它算的一致）
-                history = json.loads((task_dir / "HISTORY.json").read_text()) if choices else []
-                aim = waypoint_at(loop, task, history, ratio_of(seen), seen[:2])[0]
+                aim = waypoint_at(loop, mine, past, ratio_of(seen), seen[:2])[0]
                 if "drift" in task and task["controller"] == "model":   # 漂移量（见本文件末尾）：声阱瞄“路标的位置 − b × 候选的步数”
                     drift = drift_now(task["drift"], history, rows, step, seen[:2])
                     offer["drift_um"] = drift
+                    if task["drift"].get("reading_only"):         # b 只算出来当读数（见本文件末尾）：声阱瞄路标本身
+                        drift = [0.0, 0.0]
                     steady = "integral" in task["drift"]          # 积分控制（见本文件末尾）：三对的长条坑瞄“路标的位置 − 偏移量 c”
                     if steady:
-                        integral = integral_now(task["drift"], task["transport"], history, choices[-1]["trap"] if choices else None, axes, aim, seen[:2])
+                        integral = integral_now(task["drift"], task["transport"], since, choices[-1]["trap"] if choices else None, axes, aim, seen[:2])
                         offer["integral_um"] = integral
                     if "along_um" in aim:
-                        held = held_at(task["transport"], aimed_at(aim, integral if steady else drift, 1), seen[:2], capped=steady)
+                        held = held_at(task["transport"], aimed_at(aim, integral if steady else drift, 1), seen[:2], capped=steady, channel_rad=channel_rad)
                         aim = aimed_at(aim, drift, 1 + task["transport"]["then_cross_trough"])
                     offer["held_at"] = held
-                ahead_um = leads_to(task["transport"], aim, seen[:2])
+                ahead_um = leads_to(task["transport"], aim, seen[:2], channel_rad)
                 offer["ahead_um"] = ahead_um
         numbers, each = fork_states.offered(zero_pair, axes, task["aim_offset_um"], task.get("transport"), task.get("parameters"), turn, ahead_um,
                                             exact, held, task.get("drift", {}).get("held"))
@@ -532,6 +607,10 @@ def simulate(site_json, task_dir, config_json=None):
         made = knobs_at(saved["plan"], step, task["tone_Hz"], each, centre_m, discs, stem, cfg, unit_sounds(discs, stem, cfg, site))
         offer.update(offers=[{name: (int(value) if name.startswith("trap") else float(value)) for name, value in trap.items()} for trap in offers],
                      zero_pair=zero_pair, numbers=numbers, follow=follow, centre_m=centre_m.tolist())
+        if "vessel" in cfg["chip"]:                               # 进血管的任务：团心此刻离管顶多远（竖直往上到管壁）
+            from ..vessel import lumen
+
+            offer["lumen_top_above_um"] = lumen.top_above_um(cavity, centre_m)
     np.savez_compressed(task_dir / "OFFER.npz", **made)
     (task_dir / "OFFER.json").write_text(json.dumps(offer, indent=1) + "\n")
 
@@ -693,9 +772,12 @@ def cost_of(ratio_ln, place_um, goal, cost):
     return float(total)
 
 
-def first_inputs(model_cfg, tones_Hz, rows, last, made, now):
+def first_inputs(model_cfg, tones_Hz, rows, last, made, now, free_um=(0.0, 0.0), follows=False, wall=None):
     """一份模型对每个候选的头一步的那一批输入：主要的团是此刻的团（now，8 个数），没有近邻；“上一步挪了多少”和上一步的旋钮取自
-    上一步的那条样本（rows 的第 last 行）；这一步的旋钮是 made（OFFER.npz）里各个候选的。"""
+    上一步的那条样本（rows 的第 last 行）；这一步的旋钮是 made（OFFER.npz）里各个候选的。free_um：自由漂移（沿、横，微米/步；
+    见本文件末尾），不给 = 0；没有这项输入的模型不读它。follows：helmet 是不是跟着团走（helmet_follows）——跟着走时另带 aim_um
+    （这一步 helmet 的对准点 = 团此刻的中心），模型的声场公式层算的是团相对 helmet 的位置上的声场（model/net.py 的 helmet_place）；
+    规划器的搜索（searched）没有接这一项。wall：交给模型的通道壁修正的强弱（wall_strength）；不给 = 这条运行自己的（样本里记的）。"""
     import torch
 
     from ..model import clumps, data
@@ -709,14 +791,15 @@ def first_inputs(model_cfg, tones_Hz, rows, last, made, now):
     gone[:, 0] = now[:2] - rows["before"][last, 0, :2]                # 上一步挪了多少
     repeat = lambda values: np.repeat(np.asarray(values)[None], count, axis=0)
     return dict(
+        **(dict(aim_um=torch.as_tensor(repeat(now[:2]).astype(np.float32))) if follows else {}),
         before_inside=clumps.to_inside(torch.as_tensor(before)), before_move=torch.as_tensor(gone), before_has_move=torch.as_tensor(mask),
         before_mask=torch.as_tensor(mask), tone=torch.as_tensor(data.tone_index(made["tone_Hz"], tones_Hz)),
         knobs=torch.as_tensor(data.knob_numbers(made["tone_Hz"], made["duration_s"], made["strength"], made["timing_rad"], model_cfg)),
         last_tone=torch.as_tensor(data.tone_index(repeat(rows["tone_Hz"][last]), tones_Hz)),
         last_knobs=torch.as_tensor(data.knob_numbers(repeat(rows["tone_Hz"][last]), repeat(rows["duration_s"][last]), repeat(rows["strength"][last]),
                                                      repeat(rows["timing_rad"][last]), model_cfg)),
-        has_history=torch.ones(count, dtype=torch.bool), wall=torch.full((count,), float(rows["wall_strength"][last])),
-        held_steps=torch.zeros(count))
+        has_history=torch.ones(count, dtype=torch.bool), wall=torch.full((count,), float(rows["wall_strength"][last] if wall is None else wall)),
+        held_steps=torch.zeros(count), free_drift=torch.tensor(free_um, dtype=torch.float32).expand(count, before.shape[1], 2).contiguous())
 
 
 def predicted(cfg, rows, last, made, now):
@@ -732,7 +815,7 @@ def predicted(cfg, rows, last, made, now):
     for model_dir in cfg["model_dirs"]:
         model, model_cfg, tones_Hz = load_model(HERE / model_dir, field_discs(cfg))
         torch.set_num_threads(model_cfg["training"]["threads"])
-        x = first_inputs(model_cfg, np.asarray(tones_Hz, float), rows, last, made, now)
+        x = first_inputs(model_cfg, np.asarray(tones_Hz, float), rows, last, made, now, follows=helmet_follows(cfg))
         with torch.no_grad():
             out = model(x)
         present, _ = answered(out)
@@ -744,9 +827,9 @@ def predicted(cfg, rows, last, made, now):
     return np.mean(shape, axis=0), np.mean(move, axis=0), good
 
 
-def rolled(cfg, rows, last, made, now, steps):
+def rolled(cfg, rows, last, made, now, steps, free_um=(0.0, 0.0)):
     """每份模型把每个候选连着推完它的几步（见本文件开头“一条界线”）。steps（候选）：各个候选一共几步（1 + OFFER.json 里它的 follow 的
-    长度）；别的参数同 predicted。返回 dict（模型 = cfg.model_dirs 的顺序）：
+    长度）；free_um：自由漂移（同 first_inputs）；别的参数同 predicted。返回 dict（模型 = cfg.model_dirs 的顺序）：
     ratio_ln   （模型 × 候选）动作做完以后的 ln(长 ÷ 宽)
     place_um   （模型 × 候选 × 2：沿、横）动作做完以后的位置
     failure    （模型 × 候选 × 最多几步）每一步“会失败”的把握；这个候选没有的步是 0；答不出团的那一步和它以后的各步是 1
@@ -761,7 +844,7 @@ def rolled(cfg, rows, last, made, now, steps):
         model, model_cfg, tones_Hz = load_model(HERE / model_dir, field_discs(cfg))
         torch.set_num_threads(model_cfg["training"]["threads"])
         tones_Hz = np.asarray(tones_Hz, float)
-        one = rolled_on(model, model_cfg, tones_Hz, first_inputs(model_cfg, tones_Hz, rows, last, made, now), made, steps)
+        one = rolled_on(model, model_cfg, tones_Hz, first_inputs(model_cfg, tones_Hz, rows, last, made, now, free_um, helmet_follows(cfg)), made, steps)
         for name, value in zip(made_all, one):
             made_all[name].append(value)
     return {name: np.array(value) for name, value in made_all.items()}
@@ -793,7 +876,8 @@ def rolled_on(model, model_cfg, tones_Hz, x, made, steps, onward=False):
             x = dict(start, tone=torch.as_tensor(data.tone_index(tone, tones_Hz)),
                      knobs=torch.as_tensor(data.knob_numbers(tone, duration, strength, timing, model_cfg)),
                      last_tone=x["tone"][more], last_knobs=x["knobs"][more], has_history=x["has_history"][more], wall=x["wall"][more],
-                     held_steps=x["held_steps"][more])
+                     held_steps=x["held_steps"][more], free_drift=x["free_drift"][more],
+                     **(dict(aim_um=start["before_inside"][:, 0, :2].clone()) if "aim_um" in x else {}))   # helmet 跟着走：下一步对准模型自己答的位置
             keep = keep[more]
         with torch.no_grad():
             out = model(x)
@@ -808,14 +892,15 @@ def rolled_on(model, model_cfg, tones_Hz, x, made, steps, onward=False):
             ends = dict(check.own_main_start({name: out[name][over] for name in ("inside", "reference")}, present[over],
                                              {name: x[name][over] for name in ("before_inside", "before_mask", "before_move", "before_has_move")}, x),
                         last_tone=x["tone"][over], last_knobs=x["knobs"][over], has_history=x["has_history"][over], wall=x["wall"][over],
-                        held_steps=x["held_steps"][over], turn=torch.as_tensor(said[over][:, 5:7]))
+                        held_steps=x["held_steps"][over], free_drift=x["free_drift"][over], turn=torch.as_tensor(said[over][:, 5:7]))
             for name, value in ends.items():
                 left.setdefault(name, torch.zeros((count, *value.shape[1:]), dtype=value.dtype))[keep[over]] = value
     return ratio, place, failure, good, left
 
 
 def offer_swirl(cfg, made, now, steps):
-    """一份候选里每个候选每一步的声场在团此刻的中心（now 的头两个数：相机看到的团心）处的漩涡数：一列，每个候选一列数（它的几步）。
+    """一份候选里每个候选每一步的声场在团此刻的中心（now 的头两个数：相机看到的团心；helmet 跟着团走时是 helmet 的对准点）处的
+    漩涡数：一列，每个候选一列数（它的几步）。
     用 cfg.model_dirs 头一份模型的声场公式层（model/field.py 的 swirl）。"""
     import torch
 
@@ -828,7 +913,7 @@ def offer_swirl(cfg, made, now, steps):
         drive.append(made["follow_strength"][c, :count - 1] * np.exp(1j * made["follow_timing_rad"][c, :count - 1]))
         owner.append(np.full(count - 1, c))
     tone, drive, owner = np.concatenate(tone), np.concatenate(drive), np.concatenate(owner)
-    here = np.repeat(np.asarray(now[None, :2], float), len(tone), axis=0)
+    here = np.repeat(np.asarray(now[None, :2], float), len(tone), axis=0) * (not helmet_follows(cfg))   # helmet 跟着团走时团心就在对准点上
     swirl = field.swirl(torch.as_tensor(tone), torch.as_tensor(drive), torch.as_tensor(here)).numpy()
     return [swirl[owner == c].tolist() for c in range(len(steps))]
 
@@ -943,14 +1028,34 @@ def waypoint_at(cfg, task, history, ratio_ln, place_um):
     return table[which], which, pointer
 
 
-def leads_to(transport, aim, place_um):
-    """搬运的四个候选各自的提前量（微米；见本文件末尾“规划只出状态”的 transport.ahead_min_um）。aim：当前路标；place_um：团心（沿、横）。
+def aims_of(channel_rad):
+    """通道朝 channel_rad 时搬运的四个候选的对准方向（4 × 2，沿、横；俯视的固定坐标）：AIMS 跟着通道从竖通道转过去。通道就是竖通道
+    时是 AIMS 本身。"""
+    turn = channel_rad - CHANNEL_RAD
+    return AIMS @ np.array([[np.cos(turn), -np.sin(turn)], [np.sin(turn), np.cos(turn)]])
+
+
+def leads_to(transport, aim, place_um, channel_rad=CHANNEL_RAD):
+    """搬运的四个候选各自的提前量（微米；见本文件末尾“规划只出状态”的 transport.ahead_min_um）。aim：当前路标；place_um：团心（沿、横）；
+    channel_rad：通道朝哪（定四个候选的搬运方向，aims_of；不给 = 芯片的竖通道）。
     路标管位置时，d =（路标的位置 − 团心）在这个候选的搬运方向上的分量：d 大于 0，提前量 = d，限制在 transport.ahead_min_um 到
     transport.ahead_um 之间；d 不大于 0、或者路标不管位置，提前量 = transport.ahead_um。"""
     if "along_um" not in aim:
         return [transport["ahead_um"]] * len(AIMS)
-    left = AIMS @ np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
+    left = aims_of(channel_rad) @ np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
     return [float(np.clip(d, transport["ahead_min_um"], transport["ahead_um"])) if d > 0 else transport["ahead_um"] for d in left]
+
+
+def free_drift_now(history):
+    """这一次决策交给模型的自由漂移（见本文件末尾“自由漂移”）：最近一次做完的“全关”那一步里团心挪了多少。history：HISTORY.json 的
+    各项（上一个动作的结果 seen 已经填上）。返回 {move_um: [沿, 横]（微米/步）, measured_at_step: 那一步的步号, age_steps: 它做完以后
+    又走了几步}；还没有做完的全关时 move_um、measured_at_step 是 None，age_steps 也是 None。"""
+    walked = 0
+    for one in reversed(history):
+        if one["candidate"] is None and "seen" in one:
+            return dict(move_um=one["seen"]["move_um"], measured_at_step=one["step"], age_steps=walked)
+        walked += one["steps"]
+    return dict(move_um=None, measured_at_step=None, age_steps=None)
 
 
 def drift_after(drift_um, mix, moved_um, said_um, steps):
@@ -964,12 +1069,16 @@ def drift_now(drift, history, rows, step, place_um):
     """这一次决策用的漂移量 b（沿、横，微米/步；见本文件末尾“漂移量”）。任务的头一次决策是初值 drift.expected_um（不写 = 0、0）；
     以后是上一次决策的 b（history 最后一项的 drift_um）照上一个动作的结果更新一次（drift_after）：相机看到的位移 = 团此刻的位置
     place_um − 那个动作开始时的位置（样本 rows 里它头一步的那一行），模型原本说的位移 = 那一项的 said.move_um，全关的步是 0。
-    drift：任务的 drift 一节；step：下一步的步号。"""
+    任务量着自由漂移时（history 的各项有 free_drift，见本文件末尾）：全关的步“模型原本说的位移”是当时用的自由漂移；量自由漂移的
+    那一步（free_drift.move_um 是 null）b 不变。drift：任务的 drift 一节；step：下一步的步号。"""
     if not history:
         return [float(value) for value in drift.get("expected_um", (0.0, 0.0))]
     last = history[-1]
+    free = last.get("free_drift", dict(move_um=(0.0, 0.0)))["move_um"]
+    if free is None:
+        return last["drift_um"]
     first = int(np.flatnonzero((rows["step"] == step - last["steps"]) & (rows["clump"] == 0))[0])
-    said = last["said"]["move_um"] if "said" in last else (0.0, 0.0)
+    said = last["said"]["move_um"] if "said" in last else free
     return drift_after(last["drift_um"], drift["mix"], np.asarray(place_um) - rows["before"][first, 0, :2], said, last["steps"])
 
 
@@ -978,15 +1087,16 @@ def aimed_at(aim, drift_um, steps):
     return dict(aim, along_um=aim["along_um"] - drift_um[0] * steps, across_um=aim["across_um"] - drift_um[1] * steps)
 
 
-def held_at(transport, aim, place_um, capped=False):
+def held_at(transport, aim, place_um, capped=False, channel_rad=CHANNEL_RAD):
     """保持用的候选的零线／对准点过哪里（fork_states.candidates 的 held_at）：瞄的位置 aim（aimed_at 给的）离团心 place_um
     不超过 transport.ahead_um 时是 [离团心多远（微米）, 朝哪边（从“横跨往右”起逆时针的角度，弧度；π/2 = 沿通道往前）]；
-    超过时：capped 为假是 None，照旧过团心；为真（积分控制）是从团心朝它 transport.ahead_um 远的地方，不退回过团心。"""
+    超过时：capped 为假是 None，照旧过团心；为真（积分控制）是从团心朝它 transport.ahead_um 远的地方，不退回过团心。
+    channel_rad：通道朝哪（不给 = 芯片的竖通道）；“朝哪边”是相对它说的，aim、place_um 都在俯视的固定坐标里。"""
     away = np.array([aim["along_um"] - place_um[0], aim["across_um"] - place_um[1]])
     far = float(np.hypot(*away))
     if far > transport["ahead_um"] and not capped:
         return None
-    return [min(far, transport["ahead_um"]), float(np.arctan2(away[0], away[1]))]
+    return [min(far, transport["ahead_um"]), float(np.arctan2(away[0], away[1]) - (channel_rad - CHANNEL_RAD))]
 
 
 def zero_line_normal(trap, axes):
@@ -1253,18 +1363,25 @@ def control(config_json, task_dir, site_json=None):
     place = None if state is None else (state["along_um"], state["across_um"])
     gains = gains_after(history, cfg["gain"], task["controller"] == "model_gain")
     reached = False
+    mine, past, left, routed = task, history, goal["steps"] - walked, {}   # 这一次决策当成哪条任务、它自己的各次决策、它的步数上限里还剩几步
+    if state is not None and "route" in task:                     # 连着走（planner/legs.py）：此刻在路线的哪一段，这一段当成一条任务
+        at = legs.now(task, history, place)
+        mine, past = legs.as_task(task, history, at)
+        left, routed = at["goal"]["steps"] - at["walked"], dict(route=at["record"])
     if ended is None:
-        reached = reached_by(task["kind"], kinds, goal, state["ratio_ln"], place)
-        if reached and not goal.get("stay"):                      # 稳住的任务到了目标不结束（见本文件末尾）
+        reached = at["finished"] if routed else reached_by(task["kind"], kinds, goal, state["ratio_ln"], place)
+        if reached and routed:
+            ended = "route finished"
+        elif reached and not goal.get("stay"):                    # 稳住的任务到了目标不结束（见本文件末尾）
             ended = "reached"
-        elif walked >= goal["steps"]:
+        elif left <= 0:
             ended = "steps used up"
         elif not offer["offers"]:
             ended = "no cluster to aim at"
     if ended is not None:
         result = dict(name=task["name"], kind=task["kind"], controller=task["controller"], seed=task["seed"], tier_um=task["tier_um"], long=task["long"],
                       success=reached, ended=ended, steps=walked, state=state, goal=goal, gains=gains,
-                      cost=None if state is None else cost_of(state["ratio_ln"], place, goal, cfg["cost"]), **split, **planned, history=history)
+                      cost=None if state is None else cost_of(state["ratio_ln"], place, goal, cfg["cost"]), **split, **planned, **routed, history=history)
         (task_dir / "HISTORY.json").write_text(json.dumps(history, indent=1) + "\n")
         (task_dir / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
         return
@@ -1272,7 +1389,11 @@ def control(config_json, task_dir, site_json=None):
     numbers = offer.get("numbers") or list(range(len(offer["offers"])))          # 各个候选的候选号；pick 是它在这一列里的位置
     follow = offer.get("follow") or [[] for _ in numbers]
     permitted = cfg["candidates"].get("allowed")
-    entry = dict(step=step, state=state, gains=gains)
+    entry = dict(step=step, state=state, gains=gains, **routed)
+    if helmet_follows(cfg):                                       # helmet 跟着团走（见本文件末尾）：这一次决策它对准的点
+        entry["helmet_at_m"] = offer["centre_m"]
+    if "lumen_top_above_um" in offer:                             # 进血管的任务：这一次决策时团心离管顶多远
+        entry["lumen_top_above_um"] = offer["lumen_top_above_um"]
     swirling = {}                                                 # 压、搬两族里漩涡数过线的候选：候选号 → 它各步的漩涡数
     swirl_blocks = cfg["candidates"].get("swirl_blocks", False) and task["controller"] != "hand" and "hazard_max" in cfg   # 过线的只挡掉（见本文件末尾）
     if "swirl_max" in cfg["candidates"]:                          # 核一次这份候选的漩涡数（见本文件开头）
@@ -1286,13 +1407,15 @@ def control(config_json, task_dir, site_json=None):
         pick = numbers.index(by_hand(cfg, task, state["ratio_ln"], place))
     elif "hazard_max" in cfg:                                     # 一条界线（见本文件开头）
         lengths = [1 + len(rest) for rest in follow]
-        answers = rolled(cfg, rows, last, made, now, lengths)
+        free = free_drift_now(history) if "free_drift" in task else None          # 自由漂移（见本文件末尾）；None = 这条任务不量
+        free_um = (0.0, 0.0) if free is None or free["move_um"] is None else free["move_um"]
+        answers = rolled(cfg, rows, last, made, now, lengths, free_um)
         left_out = [permitted is not None and number not in permitted for number in numbers]   # 不在 candidates.allowed 里的不参加
-        unfit = [out or length > goal["steps"] - walked or number in swirling                    # 再加上任务剩下的步数装不下的、漩涡数过线的：都不参加挑选
+        unfit = [out or length > left or number in swirling                                      # 再加上任务剩下的步数装不下的、漩涡数过线的：都不参加挑选
                  for out, length, number in zip(left_out, lengths, numbers)]
-        aim, led = goal, {}                                       # 当前路标（没有全局规划时就是任务的目标）；HISTORY.json 里多记的几项
+        aim, led = mine["goal"], {}                               # 当前路标（没有全局规划时就是任务的目标）；HISTORY.json 里多记的几项
         if mode == "two_stage":                                   # 照路标表走（见本文件末尾“规划只出状态”）
-            aim, which, pointer = waypoint_at(cfg, task, history, state["ratio_ln"], place)
+            aim, which, pointer = waypoint_at(cfg, mine, past, state["ratio_ln"], place)
             led = dict(waypoint=which, pointer=pointer, plan=0, replanned=False, replan_reason=None)
         elif mode == "search":
             spot = lambda one: {name: one[name] for name in ("along_um", "across_um", "ratio_ln")}
@@ -1315,9 +1438,13 @@ def control(config_json, task_dir, site_json=None):
             led["waypoint"] = dict(index=led["waypoint"], along_um=aim.get("along_um"), across_um=aim.get("across_um"), ratio_ln=aim.get("ratio_ln"))
         drift = offer.get("drift_um")                             # 漂移量 b（见本文件末尾）；simulate 出候选时算的，没有这一项 = 不用
         told, rested = answers, place                             # 打分用的各个候选的回答、“全关”以后的位置
-        if drift is not None:                                     # 只动位置：每个候选的预测位置加上 b × 它的步数，“全关”是团心 + b
-            told = dict(answers, place_um=answers["place_um"] + np.array(lengths)[None, :, None] * np.array(drift))
-            rested = (place[0] + drift[0], place[1] + drift[1])
+        if free is not None:                                      # “全关”以后团自己漂多少：量到的自由漂移
+            rested = (place[0] + free_um[0], place[1] + free_um[1])
+            led["free_drift"] = free
+        if drift is not None:                                     # 只动位置：每个候选的预测位置加上 b × 它的步数，“全关”再加 b
+            used = (0.0, 0.0) if task["drift"].get("reading_only") else drift   # b 只当读数时预测里不加它（见本文件末尾）
+            told = dict(answers, place_um=answers["place_um"] + np.array(lengths)[None, :, None] * np.array(used))
+            rested = (rested[0] + used[0], rested[1] + used[1])
             led.update(drift_um=drift, held_at=offer["held_at"])
             if "integral_um" in offer:                            # 积分控制的偏移量 c（见本文件末尾）
                 led["integral_um"] = offer["integral_um"]
@@ -1337,7 +1464,7 @@ def control(config_json, task_dir, site_json=None):
                 asked.write_text(json.dumps(ask, indent=1) + "\n")
                 return
             looked = looked_ahead(cfg, rows, last, made, now, lengths, open_, dict(np.load(asked.with_suffix(".npz"))), aim, left_out,
-                                  goal["steps"] - walked if running else None)
+                                  left if running else None)
             worth, then, chance = [None] * len(numbers), [None] * len(numbers), [None] * len(numbers)
             for k, c in enumerate(open_):
                 b = looked["best"][k]
@@ -1350,6 +1477,8 @@ def control(config_json, task_dir, site_json=None):
                 rest = stay + min([stay] + [scored["distance"][c] for c in open_])
         best = min(open_, key=lambda c: score[c], default=None)
         pick = best if best is not None and score[best] < rest else None
+        if free is not None and free["move_um"] is None:          # 还没量到自由漂移：这一步不挑，全关一步来量
+            pick = None
         if task["controller"] == "model_explore":                 # 只用来收数据：偶尔改成从没有被挡掉的候选里随机挑一个（见本文件末尾）
             draw = np.random.default_rng([*task["explore"]["seed"], step])
             entry["explored"] = bool(open_) and bool(draw.random() < task["explore"]["probability"])
@@ -1483,9 +1612,12 @@ def as_forks(out_dir, data_dir, first_number):
     print(len(listed), "runs,", sum(one["steps"] for one in listed), "steps")
 
 
-def retold(config_json, out_dir, out_json):
+def retold(config_json, out_dir, out_json, free_json=None, wall=None):
     """带 PyTorch 的环境，不算仿真：一遍闭环（OUT_DIR）里执行过的每个动作，照当时的状态交给 CONFIG_JSON 的 model_dirs 那几份模型各答
-    一遍，写 OUT_JSON（见本文件末尾“补偏离中心的闭环数据”）。"""
+    一遍，写 OUT_JSON（见本文件末尾“补偏离中心的闭环数据”）。free_json：给了就是 {起点的编号: [沿, 横]}，每条任务的自由漂移
+    （微米/步；见本文件末尾“自由漂移”），重答时交给模型，OUT_JSON 的每条任务另记 free_drift_um；不给（或者写 ""）= 0。
+    wall：给了就把这个数当通道壁修正的强弱（wall_strength）交给模型、代替各条运行自己的，OUT_JSON 另记 wall_given
+    （离线扫描“模型认不认这个数”用）；不给 = 各条运行自己的。"""
     import torch
 
     from ..model.shape_net import load_model
@@ -1493,10 +1625,13 @@ def retold(config_json, out_dir, out_json):
     cfg, out_dir = json.loads(Path(config_json).read_text()), Path(out_dir)
     loaded = [load_model(HERE / model_dir, field_discs(cfg)) for model_dir in cfg["model_dirs"]]
     torch.set_num_threads(loaded[0][1]["training"]["threads"])
-    record = dict(model_dirs=cfg["model_dirs"], closed_loop=str(out_dir), tasks=[])
+    wall = None if wall is None else float(wall)
+    record = dict(model_dirs=cfg["model_dirs"], closed_loop=str(out_dir), **({} if wall is None else dict(wall_given=wall)), tasks=[])
+    free = json.loads(Path(free_json).read_text()) if free_json else {}
     for name in json.loads((out_dir / "TASKS.json").read_text()):
         folder = out_dir / "tasks" / name
         one = json.loads((folder / "RESULT.json").read_text())
+        free_um = free.get(str(one["seed"]), (0.0, 0.0))
         acted = []
         if one["history"] and (folder / "run" / "knobs.npz").is_file():
             rows, knobs = dict(np.load(folder / "SAMPLES.npz")), np.load(folder / "run" / "knobs.npz")
@@ -1513,13 +1648,13 @@ def retold(config_json, out_dir, out_json):
                 told = dict(along_um=[], across_um=[], ratio_ln=[], failure=[], answered=[])
                 for model, model_cfg, tones_Hz in loaded:
                     tones_Hz = np.asarray(tones_Hz, float)
-                    ratio, place, failure, good, _ = rolled_on(model, model_cfg, tones_Hz, first_inputs(model_cfg, tones_Hz, rows, last, made, now),
-                                                               made, np.array([steps]))
+                    ratio, place, failure, good, _ = rolled_on(model, model_cfg, tones_Hz,
+                                                               first_inputs(model_cfg, tones_Hz, rows, last, made, now, free_um, helmet_follows(cfg), wall), made, np.array([steps]))
                     for key, value in zip(told, (place[0, 0], place[0, 1], ratio[0], failure[0].tolist(), good[0])):
                         told[key].append(value.item() if isinstance(value, np.generic) else value)
                 acted.append(dict(step=step, candidate=entry["candidate"], steps=steps, state=entry["state"], measured=measured, told=told))
         record["tasks"].append(dict(name=name, controller=one["controller"], kind=one["kind"], seed=one["seed"], ended=one["ended"], goal=one["goal"],
-                                    actions=acted))
+                                    **({"free_drift_um": list(free_um)} if free_json else {}), actions=acted))
     Path(out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(out_json).write_text(json.dumps(record, indent=1) + "\n")
     print(len(record["tasks"]), "tasks,", sum(len(one["actions"]) for one in record["tasks"]), "actions retold")

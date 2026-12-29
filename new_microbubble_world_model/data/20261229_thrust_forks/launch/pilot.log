@@ -1,0 +1,25 @@
+FORKS_START pilot_low workers=16 site=data/20261229_thrust_forks/site.json out=data/20261229_thrust_forks 2026-12-28T23:28:32Z load 0.13 0.14 0.16
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+f82a8d657b73ab79ad850384a95c550b  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+d0d825758b1e8d649da00b3bc3dddc46  data/20261229_thrust_forks/lists/pilot_low.json
+FORKS_DONE pilot_low exit 0 runs 16 2026-12-28T23:30:47Z
+FORKS_START pilot_high workers=16 site=data/20261229_thrust_forks/site.json out=data/20261229_thrust_forks 2026-12-28T23:30:47Z load 11.66 5.35 2.13
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+2bb0b3a7378c134336cb4802abd6e23b  worldmodel/datagen/generate.py
+683001a9167d0f086e6a68f6cb16939e  worldmodel/datagen/designed.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+f82a8d657b73ab79ad850384a95c550b  configs/slope_forks.json
+b79d77ef0169a9be3aa9da100ce37464  configs/generator.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_thrust_forks/site.json
+bb183e57295144cdf902a87aa3b548a1  data/20261229_thrust_forks/lists/pilot_high.json
+FORKS_DONE pilot_high exit 0 runs 32 2026-12-28T23:33:32Z
+CHAIN_DONE pilot_low pilot_high 2026-12-28T23:33:32Z

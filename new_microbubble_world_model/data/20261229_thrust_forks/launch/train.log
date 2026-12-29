@@ -1,0 +1,53 @@
+TRAIN_START 2026-12-29T07:24:41Z load 0.75 8.25 13.16
+40f6acde5da12a56bdb099e541e4dfe2  configs/unit_free_drift.json
+88772ec1b5f3419e257228f6ee7959bc  configs/model_field_unit_free_drift.json
+7ae3f713d272ba53a2fb72436cb1f84c  configs/shape_net.json
+093a6cfb23e07374fc063cc7d318e2f4  configs/level_head.json
+a6e32d3e4399b6d44af0344a38d960df  tools/retrain_unit.sh
+42b6555e6b03bdf929660fa788b36ef9  worldmodel/model/unit.py
+2f10c6033a79078ac04e69793471cc9b  worldmodel/model/data.py
+952a495747447e445364bc197f1d1e8e  worldmodel/model/net.py
+95a479a5eab30569aaf5ebc1e7792fc4  worldmodel/model/train.py
+6b5f76413d7a585a8dfa91d3624a31e1  worldmodel/datagen/generate.py
+81a8c190b2c6a47410810ad1121f9daf  data/20261229_run_scripts/thrust/lines.py
+8c1d6607acaa188f31665b3acf676092  data/20261229_thrust_forks/combos/COMBOS.json
+LINKED old 3477 forks 3780 total 7255
+COLLECT exit 0 2026-12-29T07:25:13Z
+RETAKE exit 0 2026-12-29T07:25:29Z
+dataset.npz rows 39846 earlier rows in the new file 39846 added rows 22641 by start {535: 300, 559: 300, 583: 300, 607: 300, 615: 300, 623: 300, 687: 300, 759: 300, 799: 300, 863: 300, 871: 300, 879: 300, 911: 300, 1055: 300, 1079: 300, 1095: 300, 1167: 300, 1215: 300, 1239: 300, 1255: 300, 1287: 300, 1319: 300, 1335: 300, 1367: 300, 130023: 1284, 130031: 1290, 130039: 1278, 130047: 1288, 130087: 1284, 130095: 1289, 130103: 1290, 130111: 1283, 130119: 1290, 130127: 1290, 130135: 1285, 130143: 1290} rows from the exam starts 0 columns 57 different []
+dataset_main_clump.npz rows 148041 earlier rows in the new file 148041 added rows 46324 by start {535: 777, 559: 1200, 583: 1200, 607: 900, 615: 1200, 623: 1200, 687: 1200, 759: 1200, 799: 1200, 863: 1200, 871: 1200, 879: 1200, 911: 1200, 1055: 1084, 1079: 1200, 1095: 691, 1167: 1200, 1215: 1200, 1239: 1200, 1255: 1200, 1287: 1200, 1319: 1200, 1335: 1200, 1367: 1200, 130023: 1634, 130031: 1652, 130039: 1447, 130047: 1647, 130087: 1670, 130095: 1431, 130103: 1478, 130111: 1523, 130119: 1674, 130127: 1485, 130135: 1640, 130143: 1591} rows from the exam starts 0 columns 59 different []
+SAME_EARLIER_ROWS exit 0 2026-12-29T07:25:30Z
+RETRAIN_START 2026-12-29T07:25:30Z
+tools/retrain_unit.sh: 第 84 行： 217236 浮点异常            $PY -B -m worldmodel.model.unit criteria $UNIT $OUT > $OUT/logs/criteria.log 2>&1
+RETRAIN exit 0 2026-12-29T09:05:52Z
+data/20261229_run_scripts/thrust/train.sh: 第 47 行： 217380 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 1 exit 136 2026-12-29T09:05:55Z
+data/20261229_run_scripts/thrust/train.sh: 第 47 行： 217505 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 2 exit 136 2026-12-29T09:05:59Z
+data/20261229_run_scripts/thrust/train.sh: 第 47 行： 217630 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 3 exit 136 2026-12-29T09:06:04Z
+START unit=configs/unit_free_drift.json train=data/20261229_train_runs_with_thrust_forks previous=models/20261222_unit_tolerance only=all 2026-12-29T07:25:30Z
+prepare exit 0 2026-12-29T07:31:50Z
+seed 1 base exit 0 2026-12-29T08:41:58Z
+seed 0 base exit 0 2026-12-29T08:42:04Z
+seed 1 shape_net exit 0 2026-12-29T08:42:45Z
+seed 0 shape_net exit 0 2026-12-29T08:42:51Z
+seed 1 level_head exit 0 2026-12-29T08:43:19Z
+seed 0 level_head exit 0 2026-12-29T08:43:27Z
+seed 1 check_holds exit 0 2026-12-29T08:46:17Z
+seed 0 check_holds exit 0 2026-12-29T08:46:24Z
+seed 2 base exit 0 2026-12-29T08:59:23Z
+seed 2 shape_net exit 0 2026-12-29T09:01:02Z
+seed 2 level_head exit 0 2026-12-29T09:02:12Z
+seed 2 check_holds exit 0 2026-12-29T09:05:28Z
+all seeds done 2026-12-29T09:05:28Z
+check_levels exit 0 2026-12-29T09:05:29Z
+compare_holds exit 0 2026-12-29T09:05:35Z
+compare_holds with the reference exit 0 2026-12-29T09:05:42Z
+criteria exit 136 2026-12-29T09:05:52Z
+UNIT_DONE 2026-12-29T09:05:52Z
+LINE_ONE exit 0 2026-12-29T09:06:09Z
+LINE_ONE_default exit 1 2026-12-29T09:06:12Z
+slopes {"one_pair_long/slow_below_2": 0.700107686384392, "one_pair_long/slow_2_or_more": 0.6124873877373459, "one_pair_round/slow_below_2": 0.009906981782485648, "one_pair_round/slow_2_or_more": 0.020798133971412676, "three_pair_long/slow_below_2": 0.6343504507164777, "three_pair_long/slow_2_or_more": 0.7637939685608004, "three_pair_round/slow_below_2": 0.04198374664953854, "three_pair_round/slow_2_or_more": 0.01707239951346406, "all_off/slow_below_2": 0.0345548897764364, "all_off/slow_2_or_more": 0.018876921014231933} used 15238
+LINE_ONE_FAILED
+TRAIN_DONE 2026-12-29T09:06:12Z

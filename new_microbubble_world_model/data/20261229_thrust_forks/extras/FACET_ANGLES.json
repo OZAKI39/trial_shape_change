@@ -1,0 +1,30 @@
+{
+ "rig": "configs/vessel_rig.json",
+ "scene_dir": "data/20261227_vessel_scene/branches_descend",
+ "work_points": [
+  "W1",
+  "W2",
+  "W3"
+ ],
+ "route_mm": 10.99994950124018,
+ "sample_step_mm": 0.005,
+ "samples": 2200,
+ "facets_in_the_wall": 13388,
+ "facet_changes": 182,
+ "mean_length_on_one_facet_um": 60.10901366797912,
+ "angle_deg": {
+  "median": 0.359486562193679,
+  "mean": 1.0425858606237322,
+  "p75": 0.9197792353469705,
+  "p90": 1.6058858456751859,
+  "p99": 14.850470504398935,
+  "largest": 14.93581853370707
+ },
+ "changes_above_deg": {
+  "2": 12,
+  "5": 6,
+  "10": 6,
+  "20": 0
+ },
+ "largest_at_route_mm": 5.200000000000005
+}
