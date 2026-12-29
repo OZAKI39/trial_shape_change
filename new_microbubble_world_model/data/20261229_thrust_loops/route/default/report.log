@@ -1,0 +1,33 @@
+{
+ "tasks": 8,
+ "criteria": {
+  "ran_to_the_end": {
+   "ended_badly": [
+    "route_130055_00_model",
+    "route_130055_01_model",
+    "route_130063_00_model",
+    "route_130063_01_model",
+    "route_130071_00_model",
+    "route_130071_01_model",
+    "route_130079_00_model",
+    "route_130079_01_model"
+   ],
+   "allowed": 0,
+   "passed": false
+  },
+  "last_waypoint": {
+   "missed": [
+    "route_130055_00_model",
+    "route_130055_01_model",
+    "route_130063_00_model",
+    "route_130063_01_model",
+    "route_130071_00_model",
+    "route_130071_01_model",
+    "route_130079_00_model",
+    "route_130079_01_model"
+   ],
+   "allowed": 0,
+   "passed": false
+  }
+ }
+}

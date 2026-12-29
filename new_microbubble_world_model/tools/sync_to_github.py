@@ -103,7 +103,10 @@ GIT_DIR 是一个只有 git 记录、没有工作文件的文件夹（git init -
                          第 70 节带推力的 4,640 条分叉（data/20261229_thrust_forks 进训练的 3,780 条、
                          data/20261229_thrust_forks_exam 考试起点的 860 条）每条只带这三个小文件，新模型的例子动画画的六个分叉
                          （SHOWN）别的文件也带；两条回归的闭环（data/20261229_thrust_loops）照第 60 节的规则；
-                         并进分叉的训练数据（data/20261229_train_runs_with_thrust_forks）的 runs/ 是链接、不带
+                         并进分叉的训练数据（data/20261229_train_runs_with_thrust_forks）的 runs/ 是链接、不带；
+                         第 71 节默认模型“连着走”的 8 条任务（data/20261229_thrust_loops/route/default）和新模型的 62 条闭环任务
+                         （data/20261229_drift_share_loops/integral/ 下面：slope_*、expected、exam/<组名>）也照第 60 节的规则，
+                         新模型的例子动画画的还是第 70 节那六个分叉
     仿真器     根目录的说明和设置文件、microbubble/、workflows/、configs/、native/、tests/ 全部（现在工作目录里的样子；
                提交时写了 KEPT 就照上一次提交的样子）；
                docs/ 只带说明文档（.md），不带服务器清理记录、任务定义和技术路线两份草稿、附图、PDF；
@@ -163,7 +166,8 @@ PER_RUN_RECORDS_KEPT = ("20261215_pretrain_512", "20261218_check_runs", "2026121
                         "20261221_two_step_forks", "20261221_picked_forks",
                         "20261221_closed_loop", "20261222_closed_loop", "20261222_lead_forks", "20261223_closed_loop",
                         "20261224_closed_loop", "20261225_closed_loop", "20261228_small_tests", "20261228_drift_tests",
-                        "20261228_integral_hold", "20261228_swirl_bound", "20261229_thrust_forks", "20261229_thrust_loops")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
+                        "20261228_integral_hold", "20261228_swirl_bound", "20261229_thrust_forks", "20261229_thrust_loops",
+                        "20261229_drift_share_loops")   # data/ 下这几个文件夹（名字以它们开头）里，每条运行只带上面这三个
 FORK_STRIDE = 8_000_000          # 分叉的编号 = 原来的种子 + FORK_STRIDE ×（候选号 + 1），同 worldmodel/datagen/generate.py
 FORK_SHOWN = tuple(f"run_{seed + FORK_STRIDE * (candidate + 1):06d}"
                    for seed, candidates in ((1527, (5,)), (1319, (5,)), (807, (0, 9)), (975, (6,)), (1167, (2,)), (623, (12,)), (1223, (10,)),

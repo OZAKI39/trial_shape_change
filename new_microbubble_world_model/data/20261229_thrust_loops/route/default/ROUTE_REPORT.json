@@ -1,0 +1,625 @@
+{
+ "tasks": 8,
+ "criteria": {
+  "ran_to_the_end": {
+   "ended_badly": [
+    "route_130055_00_model",
+    "route_130055_01_model",
+    "route_130063_00_model",
+    "route_130063_01_model",
+    "route_130071_00_model",
+    "route_130071_01_model",
+    "route_130079_00_model",
+    "route_130079_01_model"
+   ],
+   "allowed": 0,
+   "passed": false
+  },
+  "last_waypoint": {
+   "missed": [
+    "route_130055_00_model",
+    "route_130055_01_model",
+    "route_130063_00_model",
+    "route_130063_01_model",
+    "route_130071_00_model",
+    "route_130071_01_model",
+    "route_130079_00_model",
+    "route_130079_01_model"
+   ],
+   "allowed": 0,
+   "passed": false
+  }
+ },
+ "rows": [
+  {
+   "name": "route_130055_00_model",
+   "seed": 130055,
+   "ended": "flung",
+   "success": false,
+   "steps": 14,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 14,
+     "steps_inside": 2,
+     "away_at_the_end_um": 159.49462602108613
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": 155.3863770665068,
+   "prediction_gap_um": {
+    "actions": 12,
+    "median": 32.98155296580054,
+    "largest": 142.65091061937244,
+    "median_with_drift": 35.92652799261036,
+    "largest_with_drift": 118.60234604156437
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130055_01_model",
+   "seed": 130055,
+   "ended": "flung",
+   "success": false,
+   "steps": 10,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 10,
+     "steps_inside": 2,
+     "away_at_the_end_um": 101.33093621951507
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": -17.751270026101537,
+   "prediction_gap_um": {
+    "actions": 8,
+    "median": 32.98155296580054,
+    "largest": 127.14075222772192,
+    "median_with_drift": 40.75107021261297,
+    "largest_with_drift": 84.96880399901677
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130063_00_model",
+   "seed": 130063,
+   "ended": "flung",
+   "success": false,
+   "steps": 4,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 4,
+     "steps_inside": 0,
+     "away_at_the_end_um": 234.1163283570384
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": 230.43065731676526,
+   "prediction_gap_um": {
+    "actions": 3,
+    "median": 56.9833142415423,
+    "largest": 116.33709578927312,
+    "median_with_drift": 40.37260434034161,
+    "largest_with_drift": 87.84310804028594
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130063_01_model",
+   "seed": 130063,
+   "ended": "flung",
+   "success": false,
+   "steps": 4,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 4,
+     "steps_inside": 0,
+     "away_at_the_end_um": 234.1163283570384
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": -92.74040310533947,
+   "prediction_gap_um": {
+    "actions": 3,
+    "median": 56.9833142415423,
+    "largest": 116.33709578927312,
+    "median_with_drift": 40.37260434034161,
+    "largest_with_drift": 87.84310804028594
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130071_00_model",
+   "seed": 130071,
+   "ended": "flung",
+   "success": false,
+   "steps": 27,
+   "move_steps": 7,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 20,
+     "steps_inside": 2,
+     "away_at_the_end_um": 23.82145030978785
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 4
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 3
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [
+    {
+     "step": 26,
+     "from_leg": 0,
+     "leg": 1,
+     "beyond_um": -10.521289378721594,
+     "away_um": 23.82145030978785,
+     "drift_um": [
+      20.234310812458716,
+      -1.9549927646994556
+     ],
+     "integral_before_um": [
+      35.51389049924054,
+      -2.3364039253781668
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 30,
+     "from_leg": 1,
+     "leg": 2,
+     "beyond_um": 38.47582671014558,
+     "away_um": 38.72028622788218,
+     "drift_um": [
+      45.09594925907883,
+      3.5659264540900795
+     ],
+     "integral_before_um": [
+      0.0,
+      0.0
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "beyond_waypoint_largest_um": 86.14072844354405,
+   "beyond_hold_point_largest_um": 80.9211277660538,
+   "prediction_gap_um": {
+    "actions": 23,
+    "median": 35.47405330834267,
+    "largest": 109.23580859439623,
+    "median_with_drift": 34.9457590497705,
+    "largest_with_drift": 75.87666960454972
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130071_01_model",
+   "seed": 130071,
+   "ended": "flung",
+   "success": false,
+   "steps": 51,
+   "move_steps": 31,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 20,
+     "steps_inside": 2,
+     "away_at_the_end_um": 23.82145030978785
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 26
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 5
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [
+    {
+     "step": 26,
+     "from_leg": 0,
+     "leg": 1,
+     "beyond_um": 10.521289378721594,
+     "away_um": 23.82145030978785,
+     "drift_um": [
+      20.234310812458716,
+      -1.9549927646994556
+     ],
+     "integral_before_um": [
+      35.51389049924054,
+      -2.3364039253781668
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "step": 52,
+     "from_leg": 1,
+     "leg": 2,
+     "beyond_um": 1.5175357166122296,
+     "away_um": 48.064682893548465,
+     "drift_um": [
+      18.63228125814875,
+      -17.10992689326053
+     ],
+     "integral_before_um": [
+      39.86209091341373,
+      3.318690707302841
+     ],
+     "integral_um": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "beyond_waypoint_largest_um": 1.5175357166122296,
+   "beyond_hold_point_largest_um": 10.521289378721594,
+   "prediction_gap_um": {
+    "actions": 50,
+    "median": 26.782499887417238,
+    "largest": 99.71032365069243,
+    "median_with_drift": 27.61844077692288,
+    "largest_with_drift": 82.7283890806203
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130079_00_model",
+   "seed": 130079,
+   "ended": "flung",
+   "success": false,
+   "steps": 6,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 6,
+     "steps_inside": 0,
+     "away_at_the_end_um": 108.40409692889111
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": 107.77438457348404,
+   "prediction_gap_um": {
+    "actions": 5,
+    "median": 31.038726855238476,
+    "largest": 100.70493679657113,
+    "median_with_drift": 25.711554921086773,
+    "largest_with_drift": 80.43471963999473
+   },
+   "free_drift_oldest_steps": null
+  },
+  {
+   "name": "route_130079_01_model",
+   "seed": 130079,
+   "ended": "flung",
+   "success": false,
+   "steps": 6,
+   "move_steps": 0,
+   "move_steps_max": 100,
+   "last_waypoint_entered": false,
+   "holds": [
+    {
+     "leg": 0,
+     "point": 0,
+     "steps": 6,
+     "steps_inside": 0,
+     "away_at_the_end_um": 108.40409692889111
+    },
+    {
+     "leg": 6,
+     "point": 5,
+     "steps": 0,
+     "steps_inside": 0,
+     "away_at_the_end_um": null
+    }
+   ],
+   "waypoints": [
+    {
+     "leg": 1,
+     "point": 1,
+     "steps": 0
+    },
+    {
+     "leg": 2,
+     "point": 2,
+     "steps": 0
+    },
+    {
+     "leg": 3,
+     "point": 3,
+     "steps": 0
+    },
+    {
+     "leg": 4,
+     "point": 4,
+     "steps": 0
+    },
+    {
+     "leg": 5,
+     "point": 5,
+     "steps": 0
+    }
+   ],
+   "switches": [],
+   "beyond_waypoint_largest_um": null,
+   "beyond_hold_point_largest_um": -9.397662237668612,
+   "prediction_gap_um": {
+    "actions": 5,
+    "median": 31.038726855238476,
+    "largest": 100.70493679657113,
+    "median_with_drift": 25.711554921086773,
+    "largest_with_drift": 80.43471963999473
+   },
+   "free_drift_oldest_steps": null
+  }
+ ]
+}

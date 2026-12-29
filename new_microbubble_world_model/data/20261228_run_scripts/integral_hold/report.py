@@ -7,7 +7,7 @@
 
 OUT_JSON 的内容：
     regression、regression_drift   两条回归（small_tests/same_steps.py 写的 SAME_STEPS.json）：不写 drift 一节、只写第 66 节的 drift 一节时，
-                 和原来的记录是不是每一步相同
+                 和原来的记录是不是每一步相同（TESTS_DIR 里没有这两个文件夹时不写这两项；README 第 71 节的那一遍没有另跑回归）
     slope        试验一“只加坡，再做一遍”：{坡度: {lines 丙, integral 丁, feedback 第 66 节的甲, without 第 65 节不带 b 的那一遍}}
     exam         试验二“平放的考试”：{lines, integral, feedback 第 66 节的那一遍, reference 第 61 节打开显卡开关的那一遍}，各是五组合起来
     rehearsal    试验三“排练”（跑了才有）：{做法: 一遍}
@@ -253,8 +253,8 @@ def main(tests_dir, range_json, out_json):
     ranges = {True: listed["transport"]["position_um"]["range"], False: listed["other"]["position_um"]["range"]}
     record = dict(what="README 第 67 节三个闭环试验的结果（data/20261228_run_scripts/integral_hold/report.py）",
                   range_um=dict(transport=ranges[True], other=ranges[False]),
-                  regression=json.loads((tests_dir / "regression" / "SAME_STEPS.json").read_text()),
-                  regression_drift=json.loads((tests_dir / "regression_drift" / "SAME_STEPS.json").read_text()), slope={}, exam={})
+                  **{name: json.loads((tests_dir / name / "SAME_STEPS.json").read_text()) for name in ("regression", "regression_drift")
+                     if (tests_dir / name).is_dir()}, slope={}, exam={})
     for tilt in (0, 5, 10):
         record["slope"][str(tilt)] = {method: slope_loop(tests_dir / method / f"slope_{tilt}deg", ranges) for method in METHODS
                                       if (tests_dir / method / f"slope_{tilt}deg").is_dir()}
@@ -268,7 +268,7 @@ def main(tests_dir, range_json, out_json):
     if rehearsed:
         record["rehearsal"] = rehearsed
     Path(out_json).write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
-    print("regressions same:", record["regression"]["same"], record["regression_drift"]["same"])
+    print("regressions same:", [record[name]["same"] for name in ("regression", "regression_drift") if name in record])
     loops = [(f"slope {tilt} {name}", one) for tilt, some in record["slope"].items() for name, one in some.items()]
     loops += [(f"exam {name}", one) for name, one in record["exam"].items()] + [(f"rehearsal {name}", one) for name, one in rehearsed.items()]
     for name, one in loops:

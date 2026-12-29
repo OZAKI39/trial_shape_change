@@ -60,6 +60,9 @@
     那个文件夹的 model.pt 里的，再照配置的遍数和学习率接着训；留下哪一遍看 training.keep。
     这一版多了自由漂移这项输入（features.free_drift，net.py）、而上一版没有时：每个团的笔记第一层多出来的那 2 列权重从 0 开始，
     其余参数照取。这样接着训之前，不管自由漂移是多少，网络的答案和上一版逐位相同。
+    这一版把自由漂移直接加进位置的答案（features.free_drift_share，net.py）、而上一版没有时：写份额的那一层（share）用这一版
+    起点的值（权重 0，偏置让两个份额都是 free_drift_share.start）。这样接着训之前，自由漂移是 0 的样本上答案和上一版逐位相同，
+    别的样本上位置多出“起点的份额 × 自由漂移”。
 
 配置的 training 里另有三个开关（2026-12-21 起，“改动清单（第五轮）”改动 1、2；都不写 = 和以前一样）：
     keep    "last" = 留最后一遍的网络，不按验证误差挑（接着训用：验证样本里大团只有十几条，按它挑会挑中普通运行上最好的那一遍，
@@ -309,6 +312,18 @@ def practise(cfg, model, examples):
     return history
 
 
+def earlier_state(model, folder):
+    """接着训的起点（见本文件开头 training.start_from）：上一版模型（folder/model.pt）的参数，补成这一版网络 model 的样子。
+    上一版没有自由漂移这项输入时，每个团的笔记第一层多出来的那 2 列权重是 0；上一版没有写份额的那一层（share）时用这一版起点的值。"""
+    state = torch.load(Path(folder) / "model.pt", weights_only=True)["state"]
+    first = state["note.0.weight"]
+    if first.shape[1] < model.note[0].in_features:
+        state["note.0.weight"] = torch.cat([first, torch.zeros(len(first), model.note[0].in_features - first.shape[1])], dim=1)
+    if model.drift_share and "share.weight" not in state:
+        state.update({f"share.{name}": value for name, value in model.share.state_dict().items()})
+    return state
+
+
 def main(config_json, data_dir, out_dir):
     cfg = json.loads(Path(config_json).read_text())
     t = cfg["training"]
@@ -328,11 +343,7 @@ def main(config_json, data_dir, out_dir):
         print("no-change terms on the training runs:", ", ".join(f"{name} {value:.3f}" for name, value in still.items()), f"({pairs} pairs)", flush=True)
     model = ResponseModel(cfg, len(loaded["tones_Hz"]))
     if t.get("start_from"):                      # 接着训：参数先取上一版的
-        state = torch.load(Path(t["start_from"]) / "model.pt", weights_only=True)["state"]
-        first = state["note.0.weight"]
-        if first.shape[1] < model.note[0].in_features:            # 上一版没有自由漂移这项输入：多出来的 2 列从 0 开始
-            state["note.0.weight"] = torch.cat([first, torch.zeros(len(first), model.note[0].in_features - first.shape[1])], dim=1)
-        model.load_state_dict(state)
+        model.load_state_dict(earlier_state(model, t["start_from"]))
     if t.get("only"):                            # 只更新点到的几块，其余冻住
         model.requires_grad_(False)
         for name in t["only"]:

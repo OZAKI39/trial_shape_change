@@ -1,0 +1,254 @@
+{
+ "what": "模型预测的实测误差范围（planner/error_range.py，README 第 59 节）。ranges：每一类动作（transport 搬运、other 其余一步的动作）、每个量（position_um 位置偏差，微米；shape_ln 形状偏差，ln(长 ÷ 宽) 之差）的范围 = samples 个偏差从小到大第 rank 个。一个动作做完以后偏差不超过它那一类的范围算“在范围内”。范围是 config.model_dir 这一版模型的属性，换了模型要重标；用了哪几遍闭环的记录在 config.loops。",
+ "samples": {
+  "decisions": 158,
+  "left_out": {
+   "all_off": 26,
+   "not_every_model_answered": 0,
+   "last_action_of_a_task_not_ended_normally": 0
+  },
+  "counted": 132,
+  "repeats": 26,
+  "largest_difference_between_repeats": {
+   "predictions": 0.0,
+   "results": 0.0
+  },
+  "kept": 106,
+  "transport": 42,
+  "other": 64,
+  "by_start": {
+   "130055": {
+    "transport": 7,
+    "other": 12
+   },
+   "130063": {
+    "transport": 10,
+    "other": 24
+   },
+   "130071": {
+    "transport": 12,
+    "other": 14
+   },
+   "130079": {
+    "transport": 13,
+    "other": 14
+   }
+  },
+  "model_dirs": [
+   [
+    "models/20261229_unit_drift_share/seed0/combined",
+    "models/20261229_unit_drift_share/seed1/combined",
+    "models/20261229_unit_drift_share/seed2/combined"
+   ]
+  ]
+ },
+ "ranges": {
+  "transport": {
+   "position_um": {
+    "samples": 42,
+    "rank": 39,
+    "range": 26.581781996148397
+   },
+   "shape_ln": {
+    "samples": 42,
+    "rank": 39,
+    "range": 0.11337971687316895
+   }
+  },
+  "other": {
+   "position_um": {
+    "samples": 64,
+    "rank": 59,
+    "range": 14.085287891823718
+   },
+   "shape_ln": {
+    "samples": 64,
+    "rank": 59,
+    "range": 0.09515001376469928
+   }
+  }
+ },
+ "report": {
+  "leave_one_start_out": {
+   "total": {
+    "transport": {
+     "position_um": {
+      "samples": 42,
+      "inside": 35,
+      "share": 0.8333333333333334
+     },
+     "shape_ln": {
+      "samples": 42,
+      "inside": 39,
+      "share": 0.9285714285714286
+     }
+    },
+    "other": {
+     "position_um": {
+      "samples": 64,
+      "inside": 57,
+      "share": 0.890625
+     },
+     "shape_ln": {
+      "samples": 64,
+      "inside": 57,
+      "share": 0.890625
+     }
+    }
+   },
+   "by_start": {
+    "130055": {
+     "transport": {
+      "position_um": {
+       "samples": 7,
+       "inside": 7,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 7,
+       "inside": 7,
+       "share": 1.0
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 12,
+       "inside": 11,
+       "share": 0.9166666666666666
+      },
+      "shape_ln": {
+       "samples": 12,
+       "inside": 12,
+       "share": 1.0
+      }
+     }
+    },
+    "130063": {
+     "transport": {
+      "position_um": {
+       "samples": 10,
+       "inside": 3,
+       "share": 0.3
+      },
+      "shape_ln": {
+       "samples": 10,
+       "inside": 9,
+       "share": 0.9
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 24,
+       "inside": 18,
+       "share": 0.75
+      },
+      "shape_ln": {
+       "samples": 24,
+       "inside": 24,
+       "share": 1.0
+      }
+     }
+    },
+    "130071": {
+     "transport": {
+      "position_um": {
+       "samples": 12,
+       "inside": 12,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 12,
+       "inside": 10,
+       "share": 0.8333333333333334
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 14,
+       "inside": 14,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 14,
+       "inside": 9,
+       "share": 0.6428571428571429
+      }
+     }
+    },
+    "130079": {
+     "transport": {
+      "position_um": {
+       "samples": 13,
+       "inside": 13,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 13,
+       "inside": 13,
+       "share": 1.0
+      }
+     },
+     "other": {
+      "position_um": {
+       "samples": 14,
+       "inside": 14,
+       "share": 1.0
+      },
+      "shape_ln": {
+       "samples": 14,
+       "inside": 12,
+       "share": 0.8571428571428571
+      }
+     }
+    }
+   }
+  },
+  "medians": {
+   "transport": {
+    "position_um": {
+     "error": 9.813039743378573,
+     "spread_between_models": 1.490873430892428
+    },
+    "shape_ln": {
+     "error": 0.05606564382712047,
+     "spread_between_models": 0.00895508139582468
+    }
+   },
+   "other": {
+    "position_um": {
+     "error": 5.194334553773685,
+     "spread_between_models": 1.0647685018166868
+    },
+    "shape_ln": {
+     "error": 0.040203591187794985,
+     "spread_between_models": 0.008751880877096286
+    }
+   }
+  },
+  "one_position_range_for_both_kinds": {
+   "samples": 106,
+   "rank": 97,
+   "range": 20.493903319210144,
+   "inside": {
+    "transport": {
+     "samples": 42,
+     "inside": 36,
+     "share": 0.8571428571428571
+    },
+    "other": {
+     "samples": 64,
+     "inside": 61,
+     "share": 0.953125
+    }
+   }
+  },
+  "transport_position_error_within": {
+   "samples": 42,
+   "within_um": {
+    "20": 35,
+    "10": 22
+   }
+  }
+ }
+}
+写了 models/20261229_unit_drift_share/ERROR_RANGE.json

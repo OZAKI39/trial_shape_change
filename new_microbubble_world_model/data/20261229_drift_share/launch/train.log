@@ -1,0 +1,50 @@
+TRAIN_START 2026-12-29T11:18:03Z load 0.40 1.39 1.35
+e8f329e83b60e553dd757bbae81874a3  configs/unit_drift_share.json
+03ca8eef4b71ef94317ec439bdb47a6d  configs/model_field_unit_drift_share.json
+7ae3f713d272ba53a2fb72436cb1f84c  configs/shape_net.json
+093a6cfb23e07374fc063cc7d318e2f4  configs/level_head.json
+a6e32d3e4399b6d44af0344a38d960df  tools/retrain_unit.sh
+42b6555e6b03bdf929660fa788b36ef9  worldmodel/model/unit.py
+2f10c6033a79078ac04e69793471cc9b  worldmodel/model/data.py
+4ac0efd7a66efd1258977ee3d68b5709  worldmodel/model/net.py
+d06be4e1bed44fa3fd90370d7225e9cc  worldmodel/model/field.py
+622118d7b7242dacc558b90317ff458e  worldmodel/model/train.py
+24e9b738a8ed18888b9d900f8bb7a485  data/20261229_run_scripts/drift_share/start_checks.py
+9c7593c85e18918ff369be9a4d79620f  data/20261229_run_scripts/drift_share/lines.py
+8c1d6607acaa188f31665b3acf676092  data/20261229_thrust_forks/combos/COMBOS.json
+a77f7236f8c04a5237631371d910ab9f  data/20261229_train_runs_with_thrust_forks/dataset_main_clump.npz
+START_CHECKS exit 0 2026-12-29T11:18:09Z
+START_CHECKS PASSED 6.866455078125e-05
+RETRAIN_START 2026-12-29T11:18:09Z
+tools/retrain_unit.sh: 第 84 行： 1046480 浮点异常            $PY -B -m worldmodel.model.unit criteria $UNIT $OUT > $OUT/logs/criteria.log 2>&1
+RETRAIN exit 0 2026-12-29T14:17:01Z
+data/20261229_run_scripts/drift_share/train.sh: 第 38 行： 1046610 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 1 exit 136 2026-12-29T14:17:03Z
+data/20261229_run_scripts/drift_share/train.sh: 第 38 行： 1046735 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 2 exit 136 2026-12-29T14:17:07Z
+data/20261229_run_scripts/drift_share/train.sh: 第 38 行： 1046862 浮点异常            $TORCH -B -m worldmodel.model.unit criteria $UNIT $MODEL > $MODEL/logs/criteria_again_$TRY.log 2>&1
+CRITERIA again 3 exit 136 2026-12-29T14:17:10Z
+START unit=configs/unit_drift_share.json train=data/20261229_train_runs_with_thrust_forks previous=models/20261222_unit_tolerance only=all 2026-12-29T11:18:09Z
+prepare exit 0 2026-12-29T11:18:13Z
+seed 1 base exit 0 2026-12-29T13:38:34Z
+seed 0 base exit 0 2026-12-29T13:38:54Z
+seed 1 shape_net exit 0 2026-12-29T13:39:22Z
+seed 0 shape_net exit 0 2026-12-29T13:39:40Z
+seed 1 level_head exit 0 2026-12-29T13:39:56Z
+seed 0 level_head exit 0 2026-12-29T13:40:15Z
+seed 1 check_holds exit 0 2026-12-29T13:42:49Z
+seed 0 check_holds exit 0 2026-12-29T13:43:09Z
+seed 2 base exit 0 2026-12-29T14:10:41Z
+seed 2 shape_net exit 0 2026-12-29T14:12:20Z
+seed 2 level_head exit 0 2026-12-29T14:13:30Z
+seed 2 check_holds exit 0 2026-12-29T14:16:43Z
+all seeds done 2026-12-29T14:16:43Z
+check_levels exit 0 2026-12-29T14:16:44Z
+compare_holds exit 0 2026-12-29T14:16:50Z
+compare_holds with the reference exit 0 2026-12-29T14:16:57Z
+criteria exit 136 2026-12-29T14:17:01Z
+UNIT_DONE 2026-12-29T14:17:01Z
+LINE_ONE exit 0 2026-12-29T14:17:15Z
+slopes {"one_pair_long/slow_below_2": 0.9327418481341285, "three_pair_long/slow_below_2": 0.8074340810718852, "one_pair_long/slow_2_or_more": 0.9598035497534879, "three_pair_long/slow_2_or_more": 0.8791700996099613, "all_off/slow_below_2": 0.984072463422297, "all_off/slow_2_or_more": 0.9596334703891272} used 15239
+LINE_ONE_PASSED
+TRAIN_DONE 2026-12-29T14:17:15Z

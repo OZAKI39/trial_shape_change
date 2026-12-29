@@ -15,11 +15,14 @@
 #                                                                         WORKERS = 第三条线同时做几条任务
 #     bash data/20261229_run_scripts/thrust/loops.sh route NAME WORKERS    “连着走”的一遍；NAME = default 或 free_drift
 # 启动：setsid nohup bash data/20261229_run_scripts/thrust/loops.sh lines 12 < /dev/null >> 日志文件 2>&1 &
+# 换一版模型跑同一套（README 第 71 节）：环境变量 NAME = 配置名里的那一段（默认 free_drift；configs/closed_loop_NAME_*.json、
+# configs/error_range_NAME.json、configs/closed_loop_route_thrust_NAME.json），OUT = 结果的文件夹（默认 data/20261229_thrust_loops）。
 cd /workspace/new_microbubble_world_model || exit 1
 export PYTHONPATH=/workspace/new_microbubble_world_model:/workspace/new_microbubble_aggregation:/workspace/new_microbubble_experiment/experiment/microbubble_tracking
 PY="/workspace/envs/microbubble/bin/python -B -W error::RuntimeWarning"
 TORCH=/workspace/envs/worldmodel_torch/bin/python
-OUT=data/20261229_thrust_loops
+OUT=${OUT:-data/20261229_thrust_loops}
+NAME=${NAME:-free_drift}
 STATES=data/20261220_large_test_starts/FORK_STATES.json
 SAME=data/20261228_run_scripts/small_tests/same_steps.py
 mkdir -p $OUT
@@ -45,8 +48,8 @@ collected() {    # collected 文件夹：汇总一遍闭环（写 CLOSED_LOOP.js
 
 echo "STAGE_START $* $(date -u +%FT%TZ) load $(cut -d' ' -f1-3 /proc/loadavg)"
 nvidia-smi --query-gpu=name,memory.used,utilization.gpu --format=csv,noheader
-md5sum worldmodel/planner/*.py worldmodel/datagen/*.py worldmodel/model/*.py configs/closed_loop_free_drift_*.json configs/closed_loop_route_thrust_*.json \
-    configs/closed_loop_drift_slope_5deg.json configs/closed_loop_slope_regression.json configs/error_range_free_drift.json configs/site_server.json \
+md5sum worldmodel/planner/*.py worldmodel/datagen/*.py worldmodel/model/*.py configs/closed_loop_${NAME}_*.json configs/closed_loop_route_thrust_*.json \
+    configs/closed_loop_drift_slope_5deg.json configs/closed_loop_slope_regression.json configs/error_range_$NAME.json configs/site_server.json \
     $OUT/site.json inputs/helmet_vessel_rig_two_rings.json
 if [ "$1" = regression ]; then
     one regression slope_regression 1
@@ -61,16 +64,16 @@ if [ "$1" = regression ]; then
     echo "REGRESSION_DRIFT_SAME $(date -u +%FT%TZ)"
 elif [ "$1" = lines ]; then
     ( for GROUP in back far across rounder move_reshape; do    # 考试和第三条线同时跑，一组接一组
-          one integral/exam/$GROUP free_drift_exam_$GROUP 4
+          one integral/exam/$GROUP ${NAME}_exam_$GROUP 4
           collected integral/exam/$GROUP
       done
-      one integral/expected free_drift_expected 8
+      one integral/expected ${NAME}_expected 8
       collected integral/expected ) &
     for TILT in 0 5 10; do
-        one integral/slope_${TILT}deg free_drift_slope_${TILT}deg $2
+        one integral/slope_${TILT}deg ${NAME}_slope_${TILT}deg $2
     done
     wait
-    $TORCH -B -m worldmodel.planner.error_range calibrate configs/error_range_free_drift.json > $OUT/error_range_calibrate.log 2>&1
+    $TORCH -B -m worldmodel.planner.error_range calibrate configs/error_range_$NAME.json > $OUT/error_range_calibrate.log 2>&1
     echo "ERROR_RANGE exit $? $(date -u +%FT%TZ)"
 elif [ "$1" = route ]; then
     one route/$2 route_thrust_$2 $3

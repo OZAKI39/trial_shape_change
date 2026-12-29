@@ -1,0 +1,121 @@
+STAGE_START lines 12 2026-12-29T14:23:38Z load 0.26 2.14 7.48
+NVIDIA GeForce RTX 4090, 354 MiB, 0 %
+5d0b0543f1e90553e3250a31d83e0986  worldmodel/planner/closed_loop.py
+f06856e05331214bd05ab9ae2fa99af0  worldmodel/planner/cycle.py
+a0308065cb94777cc612fa0bc14c33ae  worldmodel/planner/drag.py
+317194951f723664a0daa568539c6e0c  worldmodel/planner/error_range.py
+4e6f5ba8d916f7dc9a67b340c21024bb  worldmodel/planner/estimate.py
+676bc04e792d2a3ccf503a53866dfc54  worldmodel/planner/execute.py
+f7de43b098c25b2005b1b6c57da8f6b3  worldmodel/planner/flow.py
+14a55be40b7df55daa4756dadd1542aa  worldmodel/planner/follow.py
+f430bd651dfc823ae7e41587bc12842a  worldmodel/planner/fork_states.py
+531e7d19ab4d7ab8db4ed70681d04bdd  worldmodel/planner/fork_test.py
+5ebbfe54e5fd187a1d84feac235594c9  worldmodel/planner/__init__.py
+ed5e320384da00368c640158f3e7c1c9  worldmodel/planner/judge.py
+8fd24e8b183bb8b2cdcae7ea2371d5c6  worldmodel/planner/legs.py
+2257a8332231bb3532807570e099364f  worldmodel/planner/loosen.py
+c8fbba99c9eeafe8a453ac135ac41d4e  worldmodel/planner/pairs.py
+40ecb6e5bc4b4d9254a9cb2a10e6109a  worldmodel/planner/pick.py
+3358aa789662945d304cc45f0580f9c4  worldmodel/planner/pits.py
+655f0b76c42f2deb55734ac2208f05c7  worldmodel/planner/plan.py
+13b0365048784972879ae0fe880a449d  worldmodel/planner/rotation.py
+b01116d356fe3903f5a2e7b4c2ae91b3  worldmodel/planner/search.py
+497191b86d663a46a5bd695a79eaae77  worldmodel/planner/size.py
+82d22d4f909365c7c6caf7edad85fff5  worldmodel/planner/spectrum.py
+27b7b481dee0bd084d821448342cc1c9  worldmodel/planner/steps_to_go.py
+b26c0875404c32acbf387d135be227e9  worldmodel/planner/together.py
+2094929b6a6e55e9c0a4d7c3e9aadd9a  worldmodel/planner/transport.py
+82ac129d17a49e789839985265fc260c  worldmodel/planner/trap.py
+623af92de97ffec37965d469400694a7  worldmodel/datagen/camera.py
+85c5c2bded1651fc858ee4a057cb8d64  worldmodel/datagen/chip.py
+7101769d782d722f59e71f908cce9fcb  worldmodel/datagen/designed.py
+6b5f76413d7a585a8dfa91d3624a31e1  worldmodel/datagen/generate.py
+340f69120aed746242a4f5c676fdd11e  worldmodel/datagen/helmet.py
+754f1b78e0baa4ae4caad42752af6867  worldmodel/datagen/__init__.py
+22cb9e40ca58e2cc437216101f13de0e  worldmodel/datagen/practice.py
+e431db8c3e34bbe09c61c409fad0b3d6  worldmodel/datagen/samples.py
+e1371effabb79b6f8461391a901d012f  worldmodel/datagen/simulate.py
+5e8d30f35d8d6687097d6bd4fb581f71  worldmodel/datagen/starts.py
+3755c913c32942ba0e24e3e38e7a2ebd  worldmodel/datagen/vibration.py
+3ad27a3ee5255eccb60365be26dd57ed  worldmodel/model/check_by_tag.py
+843c2dde3cac2bb08779ad75c166613c  worldmodel/model/check_holds.py
+9b664563a101d13ee3db0a0c94810078  worldmodel/model/check_levels.py
+855f7047f06762a1afd409dbb65a145f  worldmodel/model/check.py
+df15486bbebf5633e60db8afdad13b90  worldmodel/model/clumps.py
+af5dc5d2a2b705e9074ac47f3906f51d  worldmodel/model/compare_holds.py
+2f10c6033a79078ac04e69793471cc9b  worldmodel/model/data.py
+6a870f21e1f90796e8ec4feb57b76df1  worldmodel/model/field_check.py
+d06be4e1bed44fa3fd90370d7225e9cc  worldmodel/model/field.py
+166863f176f73e2c9f8efcf13265733e  worldmodel/model/hold_paths.py
+eb0ed3c2081e5f9b431e339b61f15b56  worldmodel/model/__init__.py
+e57dea19da16343b629761f8efb9139e  worldmodel/model/level_head.py
+062b24a79215998db623e05180c1e53a  worldmodel/model/neighbours.py
+ed5d09349e5e6b847925a782626f340c  worldmodel/model/neighbour_use.py
+4ac0efd7a66efd1258977ee3d68b5709  worldmodel/model/net.py
+e06c6eb244f821abfee6cf5b965df567  worldmodel/model/shape_net.py
+c28f40bfe41489f76f3993ebd99f9cd9  worldmodel/model/speed.py
+622118d7b7242dacc558b90317ff458e  worldmodel/model/train.py
+42b6555e6b03bdf929660fa788b36ef9  worldmodel/model/unit.py
+5946c181e16ecdc22fbf7577cfd588b4  worldmodel/model/wiring.py
+3ad80a6b4f8dacb8e831c1a31cc5ec6a  configs/closed_loop_drift_share_exam_across.json
+dc17e775712c28f76ef4c44a1f010b5a  configs/closed_loop_drift_share_exam_back.json
+4ee99b0393b1c3c609cceee49e793422  configs/closed_loop_drift_share_exam_far.json
+9b07fe6ddf327101d8680329273c1490  configs/closed_loop_drift_share_exam_move_reshape.json
+9ea46eb8c519f1c3e436e8274f49e376  configs/closed_loop_drift_share_exam_rounder.json
+96bfc32e37d1e7989324484d10ac19c5  configs/closed_loop_drift_share_expected.json
+c6987c4cfe38fa559b01029afc4ac282  configs/closed_loop_drift_share_slope_0deg.json
+9cb70382cce05fdc6f80d6fad9b4d442  configs/closed_loop_drift_share_slope_10deg.json
+882bc998044c967c3e6ca743e1938735  configs/closed_loop_drift_share_slope_5deg.json
+4b56b76e7e61d6d6e1b7ab0a162d66a5  configs/closed_loop_route_thrust_default.json
+0feecc384b971ffeeede00944ad313c4  configs/closed_loop_route_thrust_drift_share.json
+951fea51383f0ffe0e467beff7062961  configs/closed_loop_route_thrust_free_drift.json
+a6f09da596557b50520eb8d269066f27  configs/closed_loop_drift_slope_5deg.json
+f7e7a8aaca9c1db5ccbbdf2ea4d1ff37  configs/closed_loop_slope_regression.json
+51edb5215b6f03c0055d45302c400fa5  configs/error_range_drift_share.json
+45a10f02de32948479356977b462b048  configs/site_server.json
+a3f24fbd01198dad80addca9d37d9547  data/20261229_drift_share_loops/site.json
+1a47b39a9a09de637e83d895b6ad9028  inputs/helmet_vessel_rig_two_rings.json
+12 tasks
+4 tasks
+BATCH integral/exam/back exit 0 finished 4 2026-12-29T14:27:11Z
+COLLECT integral/exam/back exit 0 2026-12-29T14:27:13Z
+4 tasks
+BATCH integral/slope_0deg exit 0 finished 12 2026-12-29T14:29:12Z
+12 tasks
+BATCH integral/exam/far exit 0 finished 4 2026-12-29T14:32:29Z
+COLLECT integral/exam/far exit 0 2026-12-29T14:32:31Z
+4 tasks
+BATCH integral/exam/across exit 0 finished 4 2026-12-29T14:34:16Z
+COLLECT integral/exam/across exit 0 2026-12-29T14:34:18Z
+2 tasks
+BATCH integral/slope_5deg exit 0 finished 11 2026-12-29T14:34:58Z
+12 tasks
+BATCH integral/exam/rounder exit 0 finished 2 2026-12-29T14:35:05Z
+COLLECT integral/exam/rounder exit 0 2026-12-29T14:35:07Z
+4 tasks
+BATCH integral/exam/move_reshape exit 0 finished 4 2026-12-29T14:40:27Z
+COLLECT integral/exam/move_reshape exit 0 2026-12-29T14:40:28Z
+8 tasks
+BATCH integral/slope_10deg exit 0 finished 12 2026-12-29T14:40:48Z
+BATCH integral/expected exit 0 finished 8 2026-12-29T14:42:53Z
+COLLECT integral/expected exit 0 2026-12-29T14:42:54Z
+ERROR_RANGE exit 0 2026-12-29T14:42:54Z
+STAGE_DONE lines 12 2026-12-29T14:42:54Z
+CHECKS_START 2026-12-29T14:42:54Z load 4.64 9.98 11.10
+9c7593c85e18918ff369be9a4d79620f  data/20261229_run_scripts/drift_share/lines.py
+4e6f5ba8d916f7dc9a67b340c21024bb  worldmodel/planner/estimate.py
+75bd5cee66de51b88afc905d0f5448be  configs/estimate.json
+8c1d6607acaa188f31665b3acf676092  data/20261229_thrust_forks/combos/COMBOS.json
+2b8b75f7057fb6700c274a74ae107b05  models/20261229_unit_drift_share/ERROR_RANGE.json
+e614cd68b24db230689e1d3c47ee5de1  models/20261222_unit_tolerance/ERROR_RANGE.json
+EXAM_FORKS 860
+COLLECT exit 0 2026-12-29T14:42:56Z
+RETAKE exit 0 2026-12-29T14:42:58Z
+LINE_TWO exit 0 2026-12-29T14:43:05Z
+LINE_TWO_default exit 0 2026-12-29T14:43:07Z
+ESTIMATE exit 0 2026-12-29T14:51:25Z
+slopes {"one_pair_long/slow_below_2": 0.9361245502382349, "three_pair_long/slow_below_2": 0.8141550695617068, "one_pair_long/slow_2_or_more": 1.003247411830938, "three_pair_long/slow_2_or_more": 0.9397494837610257, "all_off/slow_below_2": 0.9617904665400814, "all_off/slow_2_or_more": 0.9871339585206138} used 5104
+shares {"0": 0.822, "1": 0.798, "2": 0.796, "3": 0.603, "4": 0.561}
+LINE_TWO_FAILED
+CHECKS_DONE 2026-12-29T14:51:25Z
+LATER_DONE 2026-12-29T14:51:25Z

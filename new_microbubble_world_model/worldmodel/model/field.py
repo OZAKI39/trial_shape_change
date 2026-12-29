@@ -48,6 +48,7 @@ from torch import nn
 HERE = Path(__file__).resolve().parents[2]
 RAW = ("squared", "slope_along", "slope_across", "curve_along", "curve_across", "curve_cross")  # |p|²、g 两个、二阶导数三个
 NUMBERS = 8
+LEAN = slice(4, 6)                            # 8 个数里“曲率的偏向”那 2 个的位置（net.py 的 drift_passed 取它的方向）
 QUADRATURE_ORDERS = ((5e6, 96), (10e6, 192))  # 同仿真器 microbubble.acoustics.DIRECT_QUADRATURE_ORDERS（频率上限, 阶数）
 CHUNK = 1000                                  # 一次最多算多少个位置（每个位置 5 个点 × 16 片 × 求积点；只管占多少内存，不改结果）
 ALL_OFF_LEVEL = -4.0                          # 16 片全关时的驱动强度

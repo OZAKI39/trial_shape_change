@@ -12,7 +12,9 @@
 # 样本文件夹 data/20261229_thrust_forks_exam 要先在笔记本上合过（generate collect、retake）。
 # 用法（在本工程根目录，笔记本上；$PYT、$SIM、PYTHONPATH 同画图的程序，$PYT、$SIM 要 export 给这个脚本）：
 #   bash data/20261229_run_scripts/thrust/cases.sh
-MODEL=models/20261229_unit_free_drift
+# 换一版模型画同样的六条（README 第 71 节）：环境变量 MODEL = 模型的文件夹，FIGURES = 动画放哪（默认是第 70 节的）。
+MODEL=${MODEL:-models/20261229_unit_free_drift}
+FIGURES=${FIGURES:-figures/20261229_thrust_cases}
 DIR=$MODEL/cases
 SEED=$DIR/seed0_combined
 DATA=data/20261229_thrust_forks_exam
@@ -22,6 +24,6 @@ for NAME in shape_net.pt level_head.pt BASE.json TRAINING.json; do
 done
 PYTHONPATH=. $PYT -B -m worldmodel.model.check $SEED $DATA > $DIR/logs/seed0.check.log 2>&1
 echo "check exit $?"
-$SIM -B -m worldmodel.figures.test_cases configs/site_laptop.json $DATA $SEED figures/20261229_thrust_cases fork_steps \
+$SIM -B -m worldmodel.figures.test_cases configs/site_laptop.json $DATA $SEED $FIGURES fork_steps \
     1816130055 1824130063 1864130071 1856130079 2240130055 2896130063 > $DIR/logs/cases.log 2>&1
 echo "cases exit $?"

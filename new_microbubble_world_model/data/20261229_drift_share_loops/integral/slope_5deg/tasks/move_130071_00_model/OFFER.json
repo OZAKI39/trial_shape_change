@@ -1,0 +1,287 @@
+{
+ "step": 25,
+ "offers": [
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 2,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 4,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 6,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 0,
+   "trap_pair": 0,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 0,
+   "trap_pair": 2,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 12.858627768599495,
+   "aim_direction_rad": -1.3194623406598045
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 4,
+   "aim_offset_um": 12.858627768599495,
+   "aim_direction_rad": -1.3194623406598045
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 6,
+   "aim_offset_um": 12.858627768599495,
+   "aim_direction_rad": -1.3194623406598045
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 12.858627768599495,
+   "aim_direction_rad": -1.3194623406598045
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 0.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 1.5707963267948966
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 3.141592653589793
+  },
+  {
+   "trap_kind": 2,
+   "trap_fan": 1,
+   "trap_pair": 2,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 4.71238898038469
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 10.0,
+   "aim_direction_rad": 0.0
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 3,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 1.5707963267948966
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 0,
+   "aim_offset_um": 40.0,
+   "aim_direction_rad": 3.141592653589793
+  },
+  {
+   "trap_kind": 0,
+   "trap_fan": 1,
+   "trap_pair": 3,
+   "aim_offset_um": 10.0,
+   "aim_direction_rad": 4.71238898038469
+  }
+ ],
+ "zero_pair": 2,
+ "drift_um": [
+  0.6207714512600739,
+  -0.45440284965297895
+ ],
+ "integral_um": [
+  3.8152789255394457,
+  -0.29078754873421064
+ ],
+ "held_at": [
+  12.858627768599495,
+  -1.3194623406598045
+ ],
+ "ahead_um": [
+  10.0,
+  40.0,
+  40.0,
+  10.0
+ ],
+ "numbers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  23,
+  24,
+  25,
+  26
+ ],
+ "follow": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 4,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 7,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 4,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0
+   }
+  ],
+  [
+   {
+    "trap_kind": 0,
+    "trap_fan": 1,
+    "trap_pair": 7,
+    "aim_offset_um": 0.0,
+    "aim_direction_rad": 0.0
+   }
+  ]
+ ],
+ "centre_m": [
+  1.4725097674038053e-05,
+  -1.3284801981675119e-05,
+  4.2422996730581475e-05
+ ],
+ "swirl": [
+  [
+   8.757212867947202e-07
+  ],
+  [
+   -6.988724267749336e-06
+  ],
+  [
+   3.3745904499470424e-06
+  ],
+  [
+   1.1239547036299656e-05
+  ],
+  [
+   0.9999998653191401
+  ],
+  [
+   -2.80983040875484e-05
+  ],
+  [
+   -3.056391933953991e-05
+  ],
+  [
+   -3.755471796522609e-06
+  ],
+  [
+   -1.465842677362951e-06
+  ],
+  [
+   0.9999999144251769
+  ],
+  [
+   0.9993977586335917
+  ],
+  [
+   0.9995364880141302
+  ],
+  [
+   0.9998283182073752
+  ],
+  [
+   0.9997645759321161
+  ],
+  [
+   3.7440663520957546e-05,
+   -2.3479118720210296e-06
+  ],
+  [
+   0.0001387013932428192,
+   5.720090192610808e-06
+  ],
+  [
+   -0.00013122948504895628,
+   -2.3479118720210296e-06
+  ],
+  [
+   -3.26635241687158e-05,
+   5.720090192610808e-06
+  ]
+ ]
+}

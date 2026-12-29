@@ -1,0 +1,19 @@
+{
+ "rows": 5132,
+ "used": 5104,
+ "left_out": {
+  "cluster_gone_after_the_step": 28,
+  "not_every_model_answered": 0
+ },
+ "slopes": {
+  "one_pair_long/slow_below_2": 0.056927369608870834,
+  "three_pair_long/slow_below_2": 0.2856658211681549,
+  "one_pair_long/slow_2_or_more": 0.12704208431817496,
+  "three_pair_long/slow_2_or_more": 0.6742980279207855,
+  "all_off/slow_below_2": -0.002934569263010908,
+  "all_off/slow_2_or_more": -0.142883202892262
+ },
+ "long_pits_passed": false,
+ "all_off_passed": false,
+ "slope_line_passed": false
+}

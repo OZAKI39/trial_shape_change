@@ -1,0 +1,20 @@
+0 flat {"samples": 14805, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": true}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 0.0, "place_difference_minus_share_times_drift_largest_um": 0.0}
+0 all_off_with_drift {"samples": 1470, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 6.866455078125e-05}
+0 sound_on_with_drift {"samples": 4486, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 7.43865966796875e-05}
+1 flat {"samples": 14805, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": true}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 0.0, "place_difference_minus_share_times_drift_largest_um": 0.0}
+1 all_off_with_drift {"samples": 1470, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 6.866455078125e-05}
+1 sound_on_with_drift {"samples": 4486, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 0.00010985136032104492}
+2 flat {"samples": 14805, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": true}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 0.0, "place_difference_minus_share_times_drift_largest_um": 0.0}
+2 all_off_with_drift {"samples": 1470, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 6.103515625e-05}
+2 sound_on_with_drift {"samples": 4486, "bitwise_same": {"presence": true, "reference": true, "points": true, "mix": true, "alive": true, "failure": true, "inside_other_seven": true, "inside_place": false}, "share_min": 0.8999999761581421, "share_max": 0.8999999761581421, "free_drift_largest_um": 165.56480407714844, "place_difference_minus_share_times_drift_largest_um": 0.00010985136032104492}
+{
+ "model_json": "configs/model_field_unit_drift_share.json",
+ "previous_dir": "models/20261222_unit_tolerance",
+ "data_dir": "data/20261229_train_runs_with_thrust_forks",
+ "rows": 194365,
+ "every": 10,
+ "start_share": 0.9,
+ "check_1_flat_bitwise_same": true,
+ "check_2_all_off_largest_um": 6.866455078125e-05,
+ "check_2_other_outputs_bitwise_same": true
+}

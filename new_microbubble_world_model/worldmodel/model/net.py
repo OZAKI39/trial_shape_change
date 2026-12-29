@@ -46,6 +46,14 @@ data.py）。它不是旋钮，是这条运行的水有多“稠”的一个说�
 全关时团挪的就是它，是一条斜率 1 的直线；推力大、通道壁减慢少的团一步能漂几百微米，所以它的单位比“上一步挪了多少”的大）。
 芯片斜放时浮力有一个沿通道的分量，团自己会漂；这个数是量出来的（data.py 的 free_drift；闭环里关一步声量，planner/closed_loop.py），
 不是从坡度算的。平放的样本里它是 0。不写这一项时没有这 2 个输入，网络和以前一样。
+配置里有 features.free_drift_share 时（2026-12-29 起，“对第 70 节的答复”第二部分；要同时有 features.free_drift 和 features.local_field）：
+自由漂移另外直接加进位置的答案——位置（沿、横）= 原样 + 网络写的改动量 × move_scale_um + S × 自由漂移（drift_passed）。
+S 是“推力漏过去几成”：S = (e1 + e2) / 2 × I + (e1 − e2) / 2 × [[c, s], [s, −c]]。e1、e2 是作答时每个格子多写的 2 个数（share：另一个
+线性层，读同样的格子，过 sigmoid 落在 0–1 之间），e1 是声场最陡的方向上漏过去的份额，e2 是最平的方向上的；(c, s) 是这个团所在位置
+“曲率的偏向”那 2 个声场数的方向（公式层算好的，不让网络学），全关时是 (0, 0)，S = (e1 + e2) / 2 × I。为什么：坑里的团被恒定的力
+推着时，一步的位移 = 没有推力时的位移 + 份额 × 自由漂移，份额只看坑在这个方向有多硬，不看推力多大；长条的坑只拦横跨沟的推力，
+所以份额分方向。起点：share 的权重是 0，偏置取让 e1 = e2 = free_drift_share.start 的值（“推力几乎全漏过去”，网络学的是坑拦住多少）。
+平放的样本自由漂移是 0，这一项是 0，答案和不写这一项时逐位相同。作为输入的那 2 个数照旧留着（失败出口要靠它认出“漂得远”）。
 """
 
 import math
@@ -55,7 +63,7 @@ from torch import nn
 
 from . import clumps
 from .data import DISCS, KNOB_NUMBERS, plate_drive
-from .field import LocalField, drive_level
+from .field import LEAN, LocalField, drive_level
 
 SHAPE_MOVE_SCALE = 0.1  # 形状历史的 5 个数进网络之前除以它（一步里形状的对数变化大多在 0.1 上下）
 
@@ -144,6 +152,11 @@ class ResponseModel(nn.Module):
         self.answer = nn.Linear(width, 1 + len(clumps.INSIDE) + self.spread)
         nn.init.zeros_(self.answer.weight)  # 一开始改动量是 0，答案就是"原样"
         nn.init.zeros_(self.answer.bias)
+        self.drift_share = f.get("free_drift_share")                   # 自由漂移直接加进位置的答案（见本文件开头）；None = 不加
+        if self.drift_share:
+            self.share = nn.Linear(width, 2)                           # 每个格子的 e1、e2（过 sigmoid 之前）
+            nn.init.zeros_(self.share.weight)                          # 一开始每个格子的份额都是 start
+            nn.init.constant_(self.share.bias, math.log(self.drift_share["start"] / (1 - self.drift_share["start"])))
         self.mix_in = bool(cfg.get("mix_in"))
         if self.mix_in:
             self.mix = layers(2 * width, width, 1)           # 这个近邻的泡会不会混进来
@@ -209,6 +222,22 @@ class ResponseModel(nn.Module):
         return self.field.numbers(self.field_raw(batch, inside, there), frequency, (batch["knobs"][:, 2:2 + DISCS] ** 2).sum(-1),
                                   inside[..., 5:7].detach(), there, swirl)
 
+    @staticmethod
+    def drift_passed(share, points, free_drift, field, there):
+        """自由漂移里漏过去的那一截 S × 自由漂移（批 × 格子 × 2：沿、横，微米；S 见本文件开头）。
+        share（批 × 格子 × 2）：e1、e2，声场最陡的方向上、最平的方向上各漏过去几成；points（批 × 格子 × 团）：每个格子对每个团指了几成；
+        free_drift（批 × 团 × 2）；field（批 × 团 × 声场数）：公式层给的声场数；there（批 × 团）：有没有这个团。
+        格子指着哪个团，就用哪个团的自由漂移和 (c, s)，按指的成数平均（同 reference 的做法）。(c, s) = “曲率的偏向”那 2 个数
+        （两倍角记法，指着最陡的方向）归一化以后的方向；这 2 个数是 0（全关、各个方向一样陡）时取 (0, 0)。"""
+        lean = field[..., LEAN]
+        size = lean.norm(dim=-1, keepdim=True)
+        way = torch.where(size > 0, lean / size.clamp_min(1e-30), torch.zeros_like(lean)) * there[..., None]
+        c, s = (points @ way).unbind(-1)
+        drift = points @ (free_drift * there[..., None])
+        even, odd = share.sum(-1) / 2, (share[..., 0] - share[..., 1]) / 2
+        return torch.stack([even * drift[..., 0] + odd * (c * drift[..., 0] + s * drift[..., 1]),
+                            even * drift[..., 1] + odd * (s * drift[..., 0] - c * drift[..., 1])], dim=-1)
+
     def listen(self, tone, knobs, place):
         """"听声音"：tone（批）音调序号，knobs（批, KNOB_NUMBERS）这一步旋钮的一串数，
         place（批, 个数, 2）位置（沿、横，已除以 along_scale_um、across_scale_um）→ 每个位置的声音笔记（批, 个数, sound_note）。"""
@@ -219,6 +248,7 @@ class ResponseModel(nn.Module):
         """batch：data.take 给出的一批（用到 before_*、tone、knobs、last_tone、last_knobs、has_history；features.wall_strength 为真时另用 wall；
         有 features.local_field 时 field、field_place（和 local_field.swirl 为真时的 swirl）可有可无；features.shape_history 不是 0 时
         另用 before_shape_move、before_has_shape_move；features.free_drift 为真时另用 free_drift）。
+        有 features.free_drift_share 时返回的 dict 里另有 drift_share（批, 格子, 2）：每个格子的 e1、e2。
 
         返回 dict：presence（批, 格子）这一格有没有泡泡团（没过 sigmoid 的数）；inside（批, 格子, 9）这一格的泡泡团；
         reference（批, 格子, 9）原样；points（批, 格子, 团）每个格子对每个团指了几成。
@@ -240,7 +270,8 @@ class ResponseModel(nn.Module):
             sound = self.listen(batch["tone"], batch["knobs"], seen[0][..., :2])
             seen.append(sound)
         if self.local_field:
-            seen.append(self.field_numbers(batch, inside, there))
+            field = self.field_numbers(batch, inside, there)
+            seen.append(field)
         if self.shape_history:
             known = batch["before_has_shape_move"].float()
             seen += [(batch["before_shape_move"] / SHAPE_MOVE_SCALE * known[..., None]).flatten(2), known]
@@ -283,7 +314,13 @@ class ResponseModel(nn.Module):
         reference = points @ (inside * there[..., None])
         answer = self.answer(slots)
         numbers = 1 + len(clumps.INSIDE)
-        out = dict(presence=answer[..., 0], inside=reference + answer[..., 1:numbers] * self.change_unit, reference=reference, points=points)
+        said = reference + answer[..., 1:numbers] * self.change_unit
+        if self.drift_share:                                           # 位置另加漏过去的那一截自由漂移
+            share = self.share(slots).sigmoid()
+            said = torch.cat([said[..., :2] + self.drift_passed(share, points, batch["free_drift"], field, there), said[..., 2:]], dim=-1)
+        out = dict(presence=answer[..., 0], inside=said, reference=reference, points=points)
+        if self.drift_share:
+            out["drift_share"] = share
         if self.practice:
             out["sound"] = self.sound_answer(sound)
         if self.spread:

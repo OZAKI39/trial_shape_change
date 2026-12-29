@@ -24,7 +24,7 @@ ESTIMATE_JSON：planner/estimate.py offline 写的离线检验（同名的 .npz 
     a    估出来的减慢倍数 ÷ 真值的中位数（纵，对数刻度）对用了前几步（横），六种分叉各一条线；点线 = 1
     b    减慢倍数估在真值 1.5 倍以内的分叉占多少（纵）对用了前几步（横）
     c    用 6 步时每条带坑的分叉：估的减慢倍数（纵）对真值（横），都是对数刻度；斜线 = 相等
-    d    自由漂移估计差的中位数（纵，微米/步）对用了前几步（横）；灰虚线 = 自由漂移真值大小的中位数
+    d    自由漂移估计差的中位数（纵，微米/步，对数刻度）对用了前几步（横）；灰虚线 = 自由漂移真值大小的中位数
     e    自由漂移估在真值上下 20 % 以内的分叉占多少（纵）对用了前几步（横）
     f    用 6 步时每条带坑的分叉：估的自由漂移（纵）对真值（横），沿通道、横跨通道的分量各一种记号；斜线 = 相等
 """
@@ -221,7 +221,7 @@ def estimate(out_dir, estimate_json):
     # 对用了前几步：a、b 减慢倍数，d、e 自由漂移
     panels = (("a", "slow_factor_ratio_median", "Estimated ÷ true slow-down factor,\nmedian", 0, 0.585),
               ("b", "slow_factor_within_1p5", "Share of forks with the slow-down\nfactor within ×1.5 of the truth", 1, 0.585),
-              ("d", "free_error_um_median", "Median error of the free drift\n(µm per step)", 0, 0.090),
+              ("d", "free_error_um_median", "Median free-drift error (µm per step)", 0, 0.090),
               ("e", "free_within_20_percent", "Share of forks with the free drift\nwithin 20 % of the truth", 1, 0.090))
     for letter, key, label, k, bottom in panels:
         ax = fig.add_axes([column(k), bottom, 0.240, 0.330])
@@ -239,9 +239,13 @@ def estimate(out_dir, estimate_json):
             handles, labels = ax.get_legend_handles_labels()
         elif letter == "d":
             size = [made["by_steps"][str(count)]["every"]["free_true_um_median"] for count in steps]
-            ax.plot(steps, size, color="#8C8C8C", lw=0.8, ls="--")
-            ax.text(steps[-1], size[-1], "Median size of\nthe true free drift ", ha="right", va="bottom", color="#5A5A5A")
-            ax.set_ylim(bottom=0)
+            mark, = ax.plot(steps, size, color="#8C8C8C", lw=0.8, ls="--")
+            ax.set_yscale("log")                                                       # 误差从零点几微米到上万微米，线性的轴上只看得见最大的一条
+            ax.set_ylim(0.2, 60000.0)
+            ax.set_yticks([1, 10, 100, 1000, 10000])
+            ax.set_yticklabels(["1", "10", "100", "1,000", "10,000"])
+            ax.set_yticks([], minor=True)
+            ax.legend([mark], ["Median size of the true free drift"], loc="upper right", handlelength=1.6, borderaxespad=0.1)
         else:
             ax.set_ylim(-0.03, 1.03)
         ax.set_xticks(steps)
@@ -282,7 +286,7 @@ def estimate(out_dir, estimate_json):
     ax.set_ylim(-reach, reach)
     ax.set_xlabel("True free drift (µm per step)")
     ax.set_ylabel(f"Estimate from {last} steps\n(µm per step)")
-    ax.legend(loc="upper left", handletextpad=0.2, borderaxespad=0.1, markerscale=1.6)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), handletextpad=0.2, borderaxespad=0.2, labelspacing=0.2, markerscale=1.6)
     style.letter(ax, "f", dx=-0.17)
     style.save(fig, out_dir, "fig_thrust_estimate")
 

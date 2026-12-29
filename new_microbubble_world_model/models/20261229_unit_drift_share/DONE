@@ -1,0 +1,20 @@
+START unit=configs/unit_drift_share.json train=data/20261229_train_runs_with_thrust_forks previous=models/20261222_unit_tolerance only=all 2026-12-29T11:18:09Z
+prepare exit 0 2026-12-29T11:18:13Z
+seed 1 base exit 0 2026-12-29T13:38:34Z
+seed 0 base exit 0 2026-12-29T13:38:54Z
+seed 1 shape_net exit 0 2026-12-29T13:39:22Z
+seed 0 shape_net exit 0 2026-12-29T13:39:40Z
+seed 1 level_head exit 0 2026-12-29T13:39:56Z
+seed 0 level_head exit 0 2026-12-29T13:40:15Z
+seed 1 check_holds exit 0 2026-12-29T13:42:49Z
+seed 0 check_holds exit 0 2026-12-29T13:43:09Z
+seed 2 base exit 0 2026-12-29T14:10:41Z
+seed 2 shape_net exit 0 2026-12-29T14:12:20Z
+seed 2 level_head exit 0 2026-12-29T14:13:30Z
+seed 2 check_holds exit 0 2026-12-29T14:16:43Z
+all seeds done 2026-12-29T14:16:43Z
+check_levels exit 0 2026-12-29T14:16:44Z
+compare_holds exit 0 2026-12-29T14:16:50Z
+compare_holds with the reference exit 0 2026-12-29T14:16:57Z
+criteria exit 136 2026-12-29T14:17:01Z
+UNIT_DONE 2026-12-29T14:17:01Z

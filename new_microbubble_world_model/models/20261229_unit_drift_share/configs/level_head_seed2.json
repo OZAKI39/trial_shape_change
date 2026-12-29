@@ -1,0 +1,30 @@
+{
+ "purpose": "档次头（worldmodel/model/level_head.py；2026-12-18 起）：接在形状小网络第二层 GELU 之后的数上，给出主要的团这一步长宽比的变化 Δa = Δln 长 − Δln 宽 落在各箱的概率。形状小网络和模型 B 都不动，只训练这个头；样本、范围、训练 / 验证的分法都取它接的那个组合模型的小网络的（训练时给的 SHAPE_DIR）。整段落在五档的概率由 check_holds 的抽样连推和 check_levels 的三个种子合抽得到。",
+ "bins": {
+  "first": -0.675,
+  "width": 0.025,
+  "count": 56,
+  "sigma_in_widths": 0.75,
+  "use": "箱：count 个，从 first 起，每个宽 width（−0.675 到 +0.725），盖住训练样本一步 Δa 的第 1 到第 99 百分位；五档的界线 ±0.10、±0.40 正好落在箱边上，换界线不用重训，把箱重新加起来就行。软标签：以真实的 Δa 为中心、标准差 = sigma_in_widths × width 的高斯落在每个箱里的面积，第一个和最后一个箱向外延到无穷（HL-Gauss）。"
+ },
+ "levels": {
+  "edges": [
+   0.1,
+   0.4
+  ],
+  "use": "一整段长宽比变化（ln(长/宽) 的变化）分五档的界线，和 clumps.LEVEL_EDGES 相同；训练时存进 level_head.pt，读模型时核对，不同就报错。"
+ },
+ "network": {
+  "hidden": 64,
+  "use": "两层：小网络第二层的 128 个数 → hidden 个（GELU）→ count 个 logits，hidden = 64 时 11896 个参数。"
+ },
+ "training": {
+  "epochs": 120,
+  "batch": 256,
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "seed": 2,
+  "threads": 4,
+  "use": "小网络冻住，只训练头。误差 = 交叉熵（软标签乘各箱的对数概率，加起来取负，对样本取平均）。AdamW，学习率按余弦曲线从 learning_rate 降到 0（每一批更新一次），把训练样本整个过 epochs 遍，每批 batch 条；留下验证交叉熵最小的那一遍。seed：随机数种子（头一开始的参数、样本的顺序）；种子 k 的头接在种子 k 的组合模型上，check_holds 抽样用的随机数种子也由它定（测试段 100 + k，验证段 200 + k）。threads：用几个 CPU 线程。"
+ }
+}
